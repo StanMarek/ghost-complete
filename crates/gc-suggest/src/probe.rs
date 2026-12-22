@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
+use std::process::{ExitStatus, Stdio};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, SystemTime};
 
@@ -223,8 +223,42 @@ impl Drop for Group {
     }
 }
 
+/// What `<program> <args> --help` prints, on stderr if stdout is empty, and
+/// whatever its exit status is.
+pub async fn help(
+    program: &Path,
+    args: &[String],
+    env: &HashMap<String, String>,
+    timeout: Duration,
+) -> Result<String> {
+    let mut command = Command::new(program);
+    command
+        .args(args)
+        .arg("--help")
+        .env_clear()
+        .envs(env)
+        // Some open a manual page.
+        .envs([("PAGER", "cat"), ("MANPAGER", "cat"), ("GIT_PAGER", "cat")])
+        .envs([("NO_COLOR", "1"), ("TERM", "dumb"), ("COLUMNS", "200")]);
+    let (stdout, stderr, _) = output(command, timeout).await?;
+    Ok(if stdout.trim().is_empty() {
+        stderr
+    } else {
+        stdout
+    })
+}
+
 /// The output of `command`, which gets no input and can't reach the terminal.
-pub async fn run(mut command: Command, timeout: Duration) -> Result<String> {
+pub(crate) async fn run(command: Command, timeout: Duration) -> Result<String> {
+    let (stdout, _, status) = output(command, timeout).await?;
+    if !status.success() {
+        bail!("{status}");
+    }
+    Ok(stdout)
+}
+
+/// Its stdout, stderr and exit status.
+async fn output(mut command: Command, timeout: Duration) -> Result<(String, String, ExitStatus)> {
     let path = command
         .as_std()
         .get_envs()
@@ -238,7 +272,7 @@ pub async fn run(mut command: Command, timeout: Duration) -> Result<String> {
         .env_remove(SHELL_FPATH)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::piped())
         .kill_on_drop(true);
     // SAFETY: setsid is async-signal-safe.
     unsafe {
@@ -252,27 +286,24 @@ pub async fn run(mut command: Command, timeout: Duration) -> Result<String> {
     let mut child = command.spawn()?;
     let group = child.id().map(|pid| Group(pid as i32));
     let stdout = child.stdout.take().context("no stdout")?;
+    let stderr = child.stderr.take().context("no stderr")?;
+    let (mut stdout, mut stderr) = (stdout.take(MAX_OUTPUT_BYTES), stderr.take(MAX_OUTPUT_BYTES));
     let finished = tokio::time::timeout(timeout, async {
-        let mut output = Vec::new();
-        stdout
-            .take(MAX_OUTPUT_BYTES)
-            .read_to_end(&mut output)
-            .await?;
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        tokio::try_join!(stdout.read_to_end(&mut out), stderr.read_to_end(&mut err),)?;
         let status = child.wait().await?;
         // Its id may be reused from here on.
         std::mem::forget(group);
-        anyhow::Ok((output, status))
+        anyhow::Ok((out, err, status))
     })
     .await;
     let Ok(finished) = finished else {
         crate::latency::timed_out();
         bail!("timed out after {} ms", timeout.as_millis());
     };
-    let (output, status) = finished?;
-    if !status.success() {
-        bail!("{status}");
-    }
-    Ok(String::from_utf8_lossy(&output).into_owned())
+    let (out, err, status) = finished?;
+    let text = |bytes: Vec<u8>| String::from_utf8_lossy(&bytes).into_owned();
+    Ok((text(out), text(err), status))
 }
 
 /// Reported by our zsh integration, along with the environment: the shell's

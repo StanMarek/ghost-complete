@@ -22,14 +22,10 @@ if [[ -n $_gc_fpath_checked ]]; then
 else
   compinit -i -d "$_gc_dump"
 fi
-case ${_comps[$_gc_command]-} in
-  # Not known. Or it has the program evaluate files of the current directory,
-  # which may be a repository that somebody else wrote. That's fine on Tab, but
-  # not while the user is still typing.
-  ''|_make|_scons|_rake|_django|_ansible|_vagrant|_quilt|_composer)
-    print -n -- $'\1begin\1'
-    _gc_end ;;
-esac
+if (( ! ${+_comps[$_gc_command]} )); then
+  print -n -- $'\1begin\1'
+  _gc_end
+fi
 
 zstyle ':completion:*' matcher-list ''
 zstyle ':completion:*' completer _complete
@@ -42,6 +38,23 @@ zstyle ':completion:*' verbose yes
 _files() { return 1 }
 _path_files() { return 1 }
 _directories() { return 1 }
+
+# Some functions have a program evaluate a project's files, which may come from
+# somebody else. That's fine on Tab, but not while the user is still typing. We
+# run in /, where there is no project. These are for one given by its path.
+for _gc_name in _aap _ansible _ant _composer _django _gradle _make _quilt \
+    _rake _scons _vagrant; do
+  functions[$_gc_name]='return 1'
+done
+# Completes the command of the line, and also the one after `eval` or `nice`.
+# Leave that one out: the engine only knows about the first.
+autoload +X -Uz _normal
+functions[_gc_normal]=$functions[_normal]
+_gc_depth=0
+_normal() {
+  (( _gc_depth++ )) && return 1
+  _gc_normal "$@"
+}
 
 # Print the matches instead of adding them to zsh's list.
 compadd() {

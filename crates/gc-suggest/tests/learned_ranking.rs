@@ -241,7 +241,9 @@ fn explains_the_order() {
         .find(|e| e.suggestion.text == "stash")
         .unwrap();
     assert!(stash.matched > 0);
-    assert_eq!((stash.learned.directory, stash.learned.global), (60, 30));
+    // One less when a second has passed.
+    assert!((59..=60).contains(&stash.learned.directory), "{stash:?}");
+    assert!((29..=30).contains(&stash.learned.global), "{stash:?}");
     assert_eq!(
         stash.suggestion.score,
         stash.matched + stash.accepted + stash.learned.total()

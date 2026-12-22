@@ -142,7 +142,7 @@ async fn ask(ctx: &ProviderCtx, command: &str, args: &[String], partial: &str) -
             .into_iter()
             .chain(args.iter().cloned())
             .collect();
-        let run = zsh_capture::complete(&words, partial, &ctx.cwd, &ctx.env);
+        let run = zsh_capture::complete(&words, partial, &ctx.env);
         if let Some(found) = answer("zsh_completion", command, run).await {
             return found;
         }

@@ -4956,11 +4956,19 @@ mod tests {
 
     #[test]
     fn trigger_recomputes_when_shell_env_changes_for_same_buffer() {
+        use gc_suggest::providers::command_completion::Sources;
+
         let mut handler = make_handler();
         handler.engine = Arc::new(
             SuggestionEngine::new(&[PathBuf::from(".")])
                 .unwrap()
-                .with_suggest_config(50, false, 0, false, false, false, true),
+                .with_suggest_config(50, false, 0, false, false, false, true)
+                // Needs a runtime.
+                .with_fallback(Sources {
+                    cobra: false,
+                    clap: Vec::new(),
+                    zsh: false,
+                }),
         );
         let parser = Arc::new(Mutex::new(gc_parser::TerminalParser::new(24, 80)));
         {

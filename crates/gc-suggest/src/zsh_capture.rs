@@ -29,7 +29,6 @@ const INNER: &str = include_str!("zsh_capture/inner.zsh");
 pub async fn complete(
     words: &[String],
     partial: &str,
-    cwd: &Path,
     env: &HashMap<String, String>,
 ) -> Result<Vec<Candidate>> {
     let Some(line) = command_line(words, partial) else {
@@ -53,7 +52,8 @@ pub async fn complete(
         .env("_GC_COMMAND", &words[0])
         .env("_GC_LINE", line)
         .args(["-f", "-c", OUTER])
-        .current_dir(cwd);
+        // Not where the user is: see `_make` in inner.zsh.
+        .current_dir("/");
     Ok(parse(&probe::run(command, TIMEOUT).await?))
 }
 

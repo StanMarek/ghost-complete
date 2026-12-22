@@ -92,9 +92,21 @@ async fn zsh_completes_what_has_no_spec() {
     let found = complete(&engine, &home, "foo --color=al").await;
     assert_eq!(texts(&found), [("always", None)]);
 
-    // `gmake` would evaluate the makefile. Nobody knows `unknown`, it has a spec, or it could run something.
+    // Would show the makefile's directory if it ran there.
+    std::fs::write(
+        home.join("functions/_cwd"),
+        "#compdef cwd\n[[ -e Makefile ]] && compadd here\n",
+    )
+    .unwrap();
+    let evil = format!("gmake -f {} ", home.join("Makefile").display());
+    // `gmake` would evaluate the makefile, nobody knows `unknown`, `bar` has a
+    // spec, and the others could run something.
     for line in [
         "gmake ",
+        evil.as_str(),
+        "eval gmake ",
+        "eval foo ",
+        "cwd ",
         "unknown ",
         "bar ",
         "foo $(touch ran) ",
