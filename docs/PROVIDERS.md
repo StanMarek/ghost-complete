@@ -129,7 +129,7 @@ A subset of providers do not shell out at all — they parse a project file in t
 ### ux-14 tool providers
 
 Phase 5 adds typed providers for CLI state that was previously fetched through
-Fig JS generators. The current corpus contains 583 provider-dispatched
+Fig JS generators. The current corpus contains 600 provider-dispatched
 generator entries. `ghost-complete status --json` reports this total as
 `counters.native_provider_dispatched` and groups it under
 `counters.native_provider_counts`.

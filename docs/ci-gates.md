@@ -27,7 +27,7 @@ Eight CI gates live in `.github/workflows/ci.yml`: binary size, snapshot diff, f
 - Absolute ceiling failure: binary size exceeds 110 MB.
 - Delta budget failure: binary grew by more than the selected budget (2 MB strict / 5 MB with label) since the baseline was recorded.
 
-**Status today:** production-live and **passing**. The binary-size baseline is 21,383,696 bytes (~20.4 MiB, ~21.4 MB), under the original 30 MB ceiling and well below the 110 MB absolute ceiling. The `ux-8` AWS spec restoration previously brought the binary to ~102 MB; ux-12b zstd compression reclaimed that embedded-corpus growth. The artifact upload + label override were added in `ux-9b` Phase 4. Ready to add to branch protection.
+**Status today:** production-live and **passing**. The binary-size baseline is 24,390,064 bytes (~23.3 MiB, ~24.4 MB), under the original 30 MB ceiling and well below the 110 MB absolute ceiling. The `ux-8` AWS spec restoration previously brought the binary to ~102 MB; ux-12b zstd compression reclaimed that embedded-corpus growth. The artifact upload + label override were added in `ux-9b` Phase 4. Ready to add to branch protection.
 
 **How to debug locally:**
 
