@@ -85,7 +85,43 @@
     },
     {
       "description": "Show loaded specs and JS compatibility",
-      "name": "status"
+      "name": "status",
+      "options": [
+        {
+          "description": "Exit nonzero if any spec failed to parse",
+          "name": [
+            "--strict"
+          ]
+        },
+        {
+          "description": "Emit JSON output",
+          "name": [
+            "--json"
+          ]
+        },
+        {
+          "args": {
+            "name": "path",
+            "template": "filepaths"
+          },
+          "description": "Override the embedded coverage baseline",
+          "name": [
+            "--baseline"
+          ]
+        },
+        {
+          "description": "Show the full per-command JS-only list",
+          "name": [
+            "--verbose"
+          ]
+        },
+        {
+          "description": "Show how fast recent sessions responded",
+          "name": [
+            "--latency"
+          ]
+        }
+      ]
     },
     {
       "description": "Show resolved configuration",
@@ -100,6 +136,10 @@
     {
       "description": "Run health checks",
       "name": "doctor"
+    },
+    {
+      "description": "Print the most recent crash report",
+      "name": "crash-log"
     }
   ]
 }
