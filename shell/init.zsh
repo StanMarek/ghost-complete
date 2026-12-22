@@ -53,21 +53,40 @@ _gc_is_self_or_ancestor() {
 }
 
 # A terminal that injects its zsh integration through ZDOTDIR (Ghostty,
-# kitty) loses it in the shell behind the proxy: its .zshenv already ran here
-# and put the user's ZDOTDIR back, and the hook it left for the first prompt
-# never runs, because we exec before that prompt. Point ZDOTDIR at the
-# integration again so the shell the proxy starts loads it too. A no-op in
-# shells the terminal didn't inject, such as tmux panes.
+# kitty, iTerm2, VS Code) loses it in the shell behind the proxy: its .zshenv
+# already ran here and put the user's ZDOTDIR back, and we exec before the
+# first prompt. Point ZDOTDIR at the integration again so the shell the proxy
+# starts loads it too. A no-op in shells the terminal didn't inject, such as
+# tmux panes.
 _gc_rearm_terminal_integration() {
   emulate -L zsh
-  local hook var dir
-  # Each terminal's first-prompt hook, and the variable its .zshenv restores
-  # the user's ZDOTDIR from.
+  local hook var dir caller
+  # VS Code's .zshrc sources the user's, which is running now, and defines its
+  # hooks after it. It must be one of our callers: the variable alone may be
+  # inherited. USER_ZDOTDIR, where it finds the user's files, is still set.
+  if [[ -n $VSCODE_ZDOTDIR && $VSCODE_INJECTION == 1 ]]; then
+    dir=${VSCODE_ZDOTDIR:a}
+    for caller in $funcfiletrace; do
+      [[ ${${caller%:*}:a} == $dir/.zshrc ]] || continue
+      export USER_ZDOTDIR ZDOTDIR=$dir
+      return
+    done
+  fi
+  # A precmd hook of each terminal's integration, and the variable its .zshenv
+  # restores the user's ZDOTDIR from.
   for hook var in \
       _ghostty_deferred_init GHOSTTY_ZSH_ZDOTDIR \
-      _ksi_deferred_init KITTY_ORIG_ZDOTDIR; do
-    # Still pending: the terminal injected this shell, no prompt has run yet.
+      _ksi_deferred_init KITTY_ORIG_ZDOTDIR \
+      iterm2_precmd IT2_ORIG_ZDOTDIR; do
+    # Ghostty's and kitty's hooks are there only until the first prompt, so
+    # the terminal injected this shell.
     (( ${precmd_functions[(Ie)$hook]:-0} )) || continue
+    # iTerm2's hook stays, and is also there when .zshrc loaded the script
+    # iTerm2 installs in the home directory, which has a leading dot.
+    [[ $hook != iterm2_precmd \
+      || ( -n $ITERM_INJECT_SHELL_INTEGRATION \
+        && ${functions_source[$hook]:t} == iterm2_shell_integration.zsh ) ]] \
+      || continue
     dir=${functions_source[$hook]:A:h}
     # That .zshenv is what puts the user's ZDOTDIR back. Without it zsh would
     # look for the user's startup files in the integration directory.

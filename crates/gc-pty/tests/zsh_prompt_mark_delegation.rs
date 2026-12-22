@@ -1,5 +1,6 @@
 //! When the terminal's own zsh integration is loaded in the shell (Ghostty,
-//! kitty; `init.zsh` re-arms it behind the proxy, #186), the terminal marks
+//! kitty, iTerm2, VS Code; `init.zsh` re-arms it behind the proxy, #186, #212,
+//! #213, or the user loads it from `.zshrc`), the terminal marks
 //! prompts itself, and its precmd hook runs last: our `133;A` would reach the
 //! terminal before its `133;D` for the previous command. Our hooks must then
 //! send the proxy only the private OSC 7771, which never reaches the
@@ -83,10 +84,51 @@ fn kitty_integration_gets_only_private_marks() {
 }
 
 #[test]
+fn iterm2_integration_gets_only_private_marks() {
+    let Some(out) = hook_output(
+        &format!("iterm2_precmd() {{ :; }}\n{NO_ENV_REPORT}"),
+        &[("TERM_PROGRAM", "iTerm.app"), PROXY],
+    ) else {
+        return;
+    };
+    assert_eq!(out, PRIVATE_ONLY);
+}
+
+/// VS Code marks prompts with its own OSC 633, and reads OSC 133 as well: ours
+/// on top would mark every prompt twice.
+#[test]
+fn vscode_integration_gets_only_private_marks() {
+    for env in [
+        ("VSCODE_INJECTION", "1"),
+        // Loaded from .zshrc, not injected.
+        ("TERM_PROGRAM", "vscode"),
+    ] {
+        let Some(out) = hook_output(
+            &format!("__vsc_precmd() {{ :; }}\n{NO_ENV_REPORT}"),
+            &[env, PROXY],
+        ) else {
+            return;
+        };
+        assert_eq!(out, PRIVATE_ONLY, "with {env:?}");
+    }
+}
+
+/// Unchanged: VS Code with its integration turned off.
+#[test]
+fn vscode_without_its_integration_keeps_osc133() {
+    let Some(out) = hook_output("", &[("VSCODE_INJECTION", "1")]) else {
+        return;
+    };
+    assert_eq!(out, "\x1b]133;A\x07\x1b]133;C\x07");
+}
+
+#[test]
 fn terminal_integration_without_proxy_gets_nothing() {
     for (hook, env) in [
         ("_ghostty_precmd", ("TERM_PROGRAM", "ghostty")),
         ("_ksi_precmd", ("KITTY_WINDOW_ID", "1")),
+        ("iterm2_precmd", ("TERM_PROGRAM", "iTerm.app")),
+        ("__vsc_precmd", ("TERM_PROGRAM", "vscode")),
     ] {
         let Some(out) = hook_output(&format!("{hook}() {{ :; }}"), &[env]) else {
             return;

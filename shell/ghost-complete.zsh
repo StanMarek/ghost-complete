@@ -6,7 +6,7 @@
 # Provides prompt boundary markers so the proxy can detect prompt
 # boundaries and track the current command buffer.
 # OSC 133: semantic prompts, for terminals that parse them (Ghostty, kitty,
-#   WezTerm, ...). Left to the terminal when its own zsh integration is loaded.
+#   WezTerm, ...). Not sent when the terminal's own zsh integration is loaded.
 # OSC 7771: Ghost Complete's private prompt boundary, stripped by the proxy
 # OSC 7: current working directory reporting
 
@@ -162,14 +162,17 @@ _gc_native_osc133() {
 }
 
 # True when the terminal's own zsh integration is loaded in this shell
-# (Ghostty, kitty; init.zsh re-arms it for the shell behind the proxy). The
-# terminal then marks prompts itself, and its precmd hook moves itself to
-# run last, so our 133;A would reach the terminal ahead of its 133;D for the
-# previous command. Leave the OSC 133 stream to the terminal and give the
-# proxy our marks on the private OSC 7771, which it strips from the output.
+# (Ghostty, kitty, iTerm2, VS Code; init.zsh re-arms it for the shell behind
+# the proxy, or .zshrc loads it). The terminal then marks prompts itself, with
+# OSC 133 or, in VS Code, OSC 633. Ours would mark each prompt twice, and where
+# the terminal's precmd hook runs last (Ghostty, kitty) our 133;A would come
+# ahead of its 133;D for the previous command. Leave the terminal's stream
+# alone and give the proxy our marks on the private OSC 7771, which it strips
+# from the output.
 _gc_terminal_marks_prompts() {
     (( ${+functions[_ghostty_precmd]} || ${+functions[_ghostty_deferred_init]} \
-        || ${+functions[_ksi_precmd]} || ${+functions[_ksi_deferred_init]} ))
+        || ${+functions[_ksi_precmd]} || ${+functions[_ksi_deferred_init]} \
+        || ${+functions[iterm2_precmd]} || ${+functions[__vsc_precmd]} ))
 }
 
 _gc_precmd() {

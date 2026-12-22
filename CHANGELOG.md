@@ -48,6 +48,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   integration to that shell. While it is loaded, Ghost Complete keeps its
   own prompt marks private to the proxy, so the terminal sees each prompt
   marked once, in order (#186).
+- **VS Code's and iTerm2's automatically loaded shell integration now works
+  in the shell you type into.** They lost it behind the proxy for the same
+  reason as Ghostty and Kitty: no command decorations, sticky scroll or "run
+  recent command" in VS Code and its forks, no marks or command status in
+  iTerm2. `init.zsh` now hands both to that shell. Ghost Complete also keeps
+  its own prompt marks private to the proxy while either integration is
+  loaded, including one you load from `.zshrc` yourself, so prompts are no
+  longer marked twice (#212, #213).
 - **A proxy started by the terminal no longer starts a second one.**
   `init.zsh` recognised its parent proxy by name, and a terminal that
   launches the proxy the way `login` starts a shell names it

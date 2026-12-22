@@ -4,7 +4,8 @@
 //! hook it left for the first prompt never runs, because `init.zsh` execs the
 //! proxy first (#186). `init.zsh` must point `ZDOTDIR` at the integration
 //! again before the exec, handing the terminal exactly the `ZDOTDIR` the new
-//! shell would have inherited anyway.
+//! shell would have inherited anyway. iTerm2 injects the same way, but its
+//! `.zshenv` loads the integration directly, with no first-prompt hook (#213).
 //!
 //! Runs the real `init.zsh` under zsh. The integration directories are
 //! fixtures written to the terminals' contract: `.zshenv` restores `ZDOTDIR`
@@ -21,16 +22,30 @@ use std::process::{Command, Stdio};
 enum Terminal {
     Ghostty,
     Kitty,
+    ITerm2,
 }
 
 impl Terminal {
-    const ALL: [Terminal; 2] = [Terminal::Ghostty, Terminal::Kitty];
+    const ALL: [Terminal; 3] = [Terminal::Ghostty, Terminal::Kitty, Terminal::ITerm2];
 
-    /// The hook the integration leaves pending until the first prompt.
+    /// Terminals whose integration leaves a hook pending until the first
+    /// prompt, and drops it there.
+    const DEFERRED: [Terminal; 2] = [Terminal::Ghostty, Terminal::Kitty];
+
+    /// The precmd hook that shows the integration is loaded.
     fn hook(self) -> &'static str {
         match self {
             Terminal::Ghostty => "_ghostty_deferred_init",
             Terminal::Kitty => "_ksi_deferred_init",
+            Terminal::ITerm2 => "iterm2_precmd",
+        }
+    }
+
+    /// The integration script in the terminal's directory.
+    fn script(self) -> &'static str {
+        match self {
+            Terminal::ITerm2 => "iterm2_shell_integration.zsh",
+            _ => "integration.zsh",
         }
     }
 
@@ -39,6 +54,7 @@ impl Terminal {
         match self {
             Terminal::Ghostty => "GHOSTTY_ZSH_ZDOTDIR",
             Terminal::Kitty => "KITTY_ORIG_ZDOTDIR",
+            Terminal::ITerm2 => "IT2_ORIG_ZDOTDIR",
         }
     }
 }
@@ -79,13 +95,14 @@ fi
 _fixture_zshenv=${ZDOTDIR-$HOME}/.zshenv
 [[ -r $_fixture_zshenv ]] && source $_fixture_zshenv
 unset _fixture_zshenv
-[[ -o interactive ]] && source ${${(%):-%x}:A:h}/integration.zsh
+[[ -o interactive ]] && source ${${(%):-%x}:A:h}/SCRIPT
 "#;
 
 /// Prints what the proxy would hand to its shell.
 const PRINT_ENV_PROXY: &str = r#"#!/bin/sh
-printf 'ZDOTDIR=%s GHOSTTY_ZSH_ZDOTDIR=%s KITTY_ORIG_ZDOTDIR=%s\n' \
-  "${ZDOTDIR-unset}" "${GHOSTTY_ZSH_ZDOTDIR-unset}" "${KITTY_ORIG_ZDOTDIR-unset}"
+printf 'ZDOTDIR=%s GHOSTTY_ZSH_ZDOTDIR=%s KITTY_ORIG_ZDOTDIR=%s IT2_ORIG_ZDOTDIR=%s\n' \
+  "${ZDOTDIR-unset}" "${GHOSTTY_ZSH_ZDOTDIR-unset}" "${KITTY_ORIG_ZDOTDIR-unset}" \
+  "${IT2_ORIG_ZDOTDIR-unset}"
 "#;
 
 /// Starts an interactive zsh, as the proxy does, and reports what it loaded.
@@ -102,7 +119,8 @@ source "$2"
 print -r -- SHELL_KEPT
 "#;
 
-const UNTOUCHED: &str = "ZDOTDIR=unset GHOSTTY_ZSH_ZDOTDIR=unset KITTY_ORIG_ZDOTDIR=unset\n";
+const UNTOUCHED: &str =
+    "ZDOTDIR=unset GHOSTTY_ZSH_ZDOTDIR=unset KITTY_ORIG_ZDOTDIR=unset IT2_ORIG_ZDOTDIR=unset\n";
 
 fn write_exe(path: &Path, body: &str) {
     std::fs::write(path, body).unwrap();
@@ -118,12 +136,14 @@ fn write_integration(dir: &Path, term: Terminal, kind: Integration) -> PathBuf {
     if !matches!(kind, Integration::NotPending) {
         body.push_str(&format!("precmd_functions+=({hook})\n"));
     }
-    let file = dir.join("integration.zsh");
+    let file = dir.join(term.script());
     std::fs::write(&file, body).unwrap();
     if !matches!(kind, Integration::NoZshenv) {
         std::fs::write(
             dir.join(".zshenv"),
-            ZSHENV.replace("RESTORE_VAR", term.restore_var()),
+            ZSHENV
+                .replace("RESTORE_VAR", term.restore_var())
+                .replace("SCRIPT", term.script()),
         )
         .unwrap();
     }
@@ -177,6 +197,9 @@ fn source_init_zsh(
     match term {
         Terminal::Ghostty => cmd.env("TERM_PROGRAM", "ghostty"),
         Terminal::Kitty => cmd.env("KITTY_WINDOW_ID", "1"),
+        Terminal::ITerm2 => cmd
+            .env("TERM_PROGRAM", "iTerm.app")
+            .env("ITERM_INJECT_SHELL_INTEGRATION", "1"),
     };
     if let Branch::Tmux = branch {
         cmd.env("TMUX", "/tmp/tmux-test/default,1,0")
@@ -222,13 +245,21 @@ fn proxy_env(
 }
 
 /// What the proxy should see: `ZDOTDIR`, `term`'s restore variable set to
-/// `restore`, and the other terminal's variable unset.
+/// `restore`, and the other terminals' variables unset.
 fn expected(term: Terminal, zdotdir: &str, restore: &str) -> String {
-    let (ghostty, kitty) = match term {
-        Terminal::Ghostty => (restore, "unset"),
-        Terminal::Kitty => ("unset", restore),
+    let value = |var| {
+        if var == term.restore_var() {
+            restore
+        } else {
+            "unset"
+        }
     };
-    format!("ZDOTDIR={zdotdir} GHOSTTY_ZSH_ZDOTDIR={ghostty} KITTY_ORIG_ZDOTDIR={kitty}\n")
+    format!(
+        "ZDOTDIR={zdotdir} GHOSTTY_ZSH_ZDOTDIR={} KITTY_ORIG_ZDOTDIR={} IT2_ORIG_ZDOTDIR={}\n",
+        value("GHOSTTY_ZSH_ZDOTDIR"),
+        value("KITTY_ORIG_ZDOTDIR"),
+        value("IT2_ORIG_ZDOTDIR"),
+    )
 }
 
 #[test]
@@ -318,7 +349,8 @@ fn integration_without_zshenv_is_left_alone() {
                 &[],
             );
             assert_eq!(
-                out, "ZDOTDIR=/custom/zdot GHOSTTY_ZSH_ZDOTDIR=unset KITTY_ORIG_ZDOTDIR=unset\n",
+                out,
+                expected(term, "/custom/zdot", "unset"),
                 "{term:?} {branch:?}"
             );
         }
@@ -329,7 +361,7 @@ fn integration_without_zshenv_is_left_alone() {
 /// user loaded the integration by hand, after a prompt).
 #[test]
 fn integration_that_already_ran_is_left_alone() {
-    for term in Terminal::ALL {
+    for term in Terminal::DEFERRED {
         for branch in BRANCHES {
             let (out, _) = proxy_env(
                 term,
@@ -341,6 +373,42 @@ fn integration_that_already_ran_is_left_alone() {
             assert_eq!(out, UNTOUCHED, "{term:?} {branch:?}");
         }
     }
+}
+
+/// iTerm2's manual install (`~/.iterm2_shell_integration.zsh`) loads from
+/// `~/.zshrc`, which the shell behind the proxy runs anyway. Its directory is
+/// the home directory, whose `.zshenv` is the user's own.
+#[test]
+fn manually_installed_iterm2_integration_is_left_alone() {
+    let tmp = tempfile::tempdir().unwrap();
+    let home = tmp.path();
+    let bin = home.join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    write_exe(&bin.join("ghost-complete"), PRINT_ENV_PROXY);
+    std::fs::write(home.join(".zshenv"), "").unwrap();
+    let manual = home.join(".iterm2_shell_integration.zsh");
+    std::fs::write(
+        &manual,
+        "iterm2_precmd() { :; }\nprecmd_functions+=(iterm2_precmd)\n",
+    )
+    .unwrap();
+    let script = home.join("shell.zsh");
+    std::fs::write(&script, SHELL_SCRIPT).unwrap();
+    let output = Command::new("zsh")
+        .arg("-f")
+        .arg(&script)
+        .arg(&manual)
+        .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../shell/init.zsh"))
+        .arg("")
+        .env_clear()
+        .env("HOME", home)
+        .env("PATH", format!("{}:/usr/bin:/bin", bin.display()))
+        .env("TERM_PROGRAM", "iTerm.app")
+        .env("ITERM_INJECT_SHELL_INTEGRATION", "1")
+        .stdin(Stdio::null())
+        .output()
+        .expect("run zsh");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), UNTOUCHED);
 }
 
 #[test]

@@ -270,7 +270,7 @@ Shell integration scripts in `shell/` emit semantic prompt markers:
 - **OSC 7771** — Ghost Complete's own marker (used as fallback on Alacritty, iTerm2, Terminal.app)
 - **OSC 7773** — Ghost Complete's exported environment snapshot, consumed by the proxy and stripped before terminal output
 
-Prompt markers are emitted simultaneously by the integration scripts, so the parser can use whichever the terminal supports.
+The parser accepts either prompt marker. When the terminal's own zsh integration is loaded in the shell (Ghostty, Kitty, iTerm2, VSCode), it marks prompts itself, and the script sends only OSC 7771, which the proxy strips.
 
 Without shell integration, features are limited — prompt boundary detection falls back to heuristics, and manual trigger (Ctrl+/) is the only way to invoke completions.
 
