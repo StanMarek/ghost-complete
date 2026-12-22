@@ -231,6 +231,10 @@ or after 30 seconds, because git config can include files that aren't watched.
 Aliases that run a shell command (`!cmd`) or take placeholders (`$1`) are listed,
 but not expanded; nothing an alias defines is ever executed.
 
+A project's config may come from someone else, so its files are read only if they
+are regular files of at most 1 MiB, opened without blocking. Git follows
+`include.path` itself; its run is limited to two seconds and 1 MiB of output.
+
 ### Spec Cache Eviction
 
 The lazy-loading layer above parses each spec on first access and keeps it

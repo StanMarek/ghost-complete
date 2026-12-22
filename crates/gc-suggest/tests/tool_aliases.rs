@@ -128,3 +128,29 @@ fn a_cargo_alias_from_a_parent_directory_resolves() {
     assert!(flags.contains(&"--example".to_string()), "{flags:?}");
     assert!(!flags.contains(&"--release".to_string()));
 }
+
+/// A repository's config may be hostile. Loading, listing, resolving and
+/// running generators for its aliases must not execute anything it names.
+#[tokio::test]
+async fn nothing_a_repository_config_defines_is_executed() {
+    let repo = git_repo(
+        "gcxsh = !touch pwned\n gcxsub = \"checkout;touch pwned\"\n\
+         gcxexp = checkout $(touch pwned)\n gcxopt = -c core.pager='touch pwned' -p log\n\
+         gcxadd = add `touch pwned`\n\
+         [pager]\n config = touch pwned\n[core]\n pager = touch pwned\n",
+    );
+    let cwd = repo.path();
+    wait_for(cwd, "git gcx", "gcxsh");
+    for alias in ["gcxsh", "gcxsub", "gcxexp", "gcxopt", "gcxadd"] {
+        for rest in ["", "x", "--", "--staged "] {
+            let line = format!("git {alias} {rest}");
+            let ctx = parse_command_context(&line, line.len());
+            let result = complete(cwd, &line);
+            let _ = ENGINE
+                .run_generators(&result.script_generators, &ctx, cwd, 5_000)
+                .await;
+            let _ = ENGINE.resolve_git(&result.git_generators, cwd, "").await;
+        }
+    }
+    assert!(!cwd.join("pwned").exists());
+}

@@ -7,11 +7,16 @@
 //! only stats the config files unless one changed or [`MAX_AGE`] has passed
 //! (config files can include others, which aren't watched).
 //!
+//! A project's config files may come from someone else. They are only read
+//! through [`read_config`], which neither blocks nor reads without limit, and
+//! what they define is only ever looked up in a spec or shown.
+//!
 //! Aliases that run a shell command (`!cmd`) are listed, but never expanded
 //! or executed.
 
 use std::collections::{HashMap, HashSet};
-use std::io::Read;
+use std::io::{self, Read};
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -27,6 +32,8 @@ use crate::types::{Suggestion, SuggestionKind, SuggestionSource};
 const RECHECK_AFTER: Duration = Duration::from_secs(1);
 /// How long aliases are reused while the watched files stay the same.
 const MAX_AGE: Duration = Duration::from_secs(30);
+/// More than any real config file, or list of aliases, takes.
+const MAX_BYTES: u64 = 1 << 20;
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(2);
 /// Directories and projects to remember before starting over.
 const MAX_CACHED: usize = 256;
@@ -101,7 +108,7 @@ impl ToolAlias {
 }
 
 type Aliases = Arc<Vec<ToolAlias>>;
-/// Size and mtime of each config file, `None` for a missing one.
+/// Size and mtime of each config file, `None` for one that can't be read.
 type Fingerprint = Vec<(PathBuf, Option<(SystemTime, u64)>)>;
 
 struct Checked {
@@ -226,6 +233,7 @@ impl ToolAliases {
             .map(|file| {
                 let stamp = std::fs::metadata(&file)
                     .ok()
+                    .filter(|m| m.is_file())
                     .and_then(|m| Some((m.modified().ok()?, m.len())));
                 (file, stamp)
             })
@@ -240,7 +248,7 @@ impl ToolAliases {
             .map(|l| Arc::clone(&l.aliases));
         let aliases = fresh.unwrap_or_else(|| {
             let aliases = Arc::new(match tool {
-                Tool::Git => load_git(&cwd),
+                Tool::Git => load_git(&cwd, &fingerprint, &self.user),
                 Tool::Cargo => load_cargo(&fingerprint),
                 Tool::Gh => load_gh(&fingerprint, &cwd),
             });
@@ -276,8 +284,10 @@ fn config_files(tool: Tool, cwd: &Path, user: &UserConfig) -> (PathBuf, Vec<Path
         Tool::Git => {
             let root = cwd.ancestors().find(|dir| dir.join(".git").exists());
             let mut files: Vec<PathBuf> = root
-                .and_then(|root| git_common_dir(&root.join(".git")))
-                .map(|dir| dir.join("config"))
+                .map(|root| match git_common_dir(&root.join(".git")) {
+                    Ok(dir) => dir.join("config"),
+                    Err(unreadable) => unreadable,
+                })
                 .into_iter()
                 .collect();
             files.extend(user.git.iter().cloned());
@@ -296,21 +306,68 @@ fn config_files(tool: Tool, cwd: &Path, user: &UserConfig) -> (PathBuf, Vec<Path
     }
 }
 
-/// Follow a worktree's or submodule's `.git` file to the directory that holds
-/// the shared config.
-fn git_common_dir(dot_git: &Path) -> Option<PathBuf> {
-    if dot_git.is_dir() {
-        return Some(dot_git.to_path_buf());
-    }
-    let link = std::fs::read_to_string(dot_git).ok()?;
-    let git_dir = dot_git.parent()?.join(link.strip_prefix("gitdir:")?.trim());
-    Some(match std::fs::read_to_string(git_dir.join("commondir")) {
-        Ok(common) => git_dir.join(common.trim()),
-        Err(_) => git_dir,
-    })
+/// Open a config file for reading, if it is a regular file of a sane size.
+/// Without O_NONBLOCK, opening a FIFO would wait for a writer.
+fn open_config(path: &Path) -> io::Result<std::fs::File> {
+    let check = |metadata: std::fs::Metadata| {
+        if metadata.is_file() && metadata.len() <= MAX_BYTES {
+            Ok(())
+        } else {
+            Err(io::Error::other("not a regular file, or too large"))
+        }
+    };
+    // Before opening too, since that alone can have an effect on a device.
+    check(std::fs::metadata(path)?)?;
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NONBLOCK)
+        .open(path)?;
+    check(file.metadata()?)?;
+    Ok(file)
 }
 
-fn load_git(cwd: &Path) -> Vec<ToolAlias> {
+fn read_config(path: &Path) -> io::Result<String> {
+    let bytes = read_limited(open_config(path)?)?;
+    String::from_utf8(bytes).map_err(io::Error::other)
+}
+
+/// Read to the end, or fail after [`MAX_BYTES`].
+fn read_limited(source: impl Read) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    source.take(MAX_BYTES + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > MAX_BYTES {
+        return Err(io::Error::other("too large"));
+    }
+    Ok(bytes)
+}
+
+/// Follow a worktree's or submodule's `.git` file to the directory that holds
+/// the shared config. Fails with the path that can't be read.
+fn git_common_dir(dot_git: &Path) -> Result<PathBuf, PathBuf> {
+    if dot_git.is_dir() {
+        return Ok(dot_git.to_path_buf());
+    }
+    let link = read_config(dot_git).map_err(|_| dot_git)?;
+    let target = link.strip_prefix("gitdir:").ok_or(dot_git)?;
+    let git_dir = dot_git.parent().ok_or(dot_git)?.join(target.trim());
+    let common = git_dir.join("commondir");
+    match read_config(&common) {
+        Ok(dir) => Ok(git_dir.join(dir.trim())),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(git_dir),
+        Err(_) => Err(common),
+    }
+}
+
+/// Git reads the files itself and follows `include.path`, up to its own limit
+/// on depth. What the check here can't cover, [`output`] cuts short.
+fn load_git(cwd: &Path, files: &Fingerprint, user: &UserConfig) -> Vec<ToolAlias> {
+    let unsafe_to_read = files.iter().any(|(file, _)| {
+        !user.git.contains(file)
+            && open_config(file).is_err_and(|e| e.kind() != io::ErrorKind::NotFound)
+    });
+    if unsafe_to_read {
+        return Vec::new();
+    }
     let mut command = Command::new("git");
     command.args(["config", "-z", "--get-regexp", r"^alias\."]);
     parse_git(&output(command, cwd).unwrap_or_default())
@@ -335,8 +392,12 @@ fn parse_git(text: &str) -> Vec<ToolAlias> {
 fn load_cargo(files: &Fingerprint) -> Vec<ToolAlias> {
     let mut aliases: Vec<ToolAlias> = Vec::new();
     for (file, _) in files.iter().filter(|(_, stamp)| stamp.is_some()) {
-        let Ok(text) = std::fs::read_to_string(file) else {
-            continue;
+        let text = match read_config(file) {
+            Ok(text) => text,
+            Err(e) => {
+                tracing::debug!("skipping {}: {e}", file.display());
+                continue;
+            }
         };
         for alias in parse_cargo(&text) {
             // The nearest file wins.
@@ -411,7 +472,8 @@ fn parse_gh(text: &str) -> Vec<ToolAlias> {
         .collect()
 }
 
-/// `command`'s output, or `None` if it fails or takes too long.
+/// `command`'s output, or `None` if it fails, takes too long or prints too
+/// much.
 fn output(mut command: Command, cwd: &Path) -> Option<String> {
     let mut child = command
         .current_dir(cwd)
@@ -422,11 +484,8 @@ fn output(mut command: Command, cwd: &Path) -> Option<String> {
         .inspect_err(|e| tracing::debug!("can't list aliases: {e}"))
         .ok()?;
     // Read on the side: a full pipe would keep the child from exiting.
-    let mut stdout = child.stdout.take()?;
-    let reader = std::thread::spawn(move || {
-        let mut bytes = Vec::new();
-        stdout.read_to_end(&mut bytes).ok().map(|_| bytes)
-    });
+    let stdout = child.stdout.take()?;
+    let reader = std::thread::spawn(move || read_limited(stdout).ok());
     let deadline = Instant::now() + COMMAND_TIMEOUT;
     let status = loop {
         match child.try_wait() {
@@ -632,6 +691,101 @@ mod tests {
             assert!(Instant::now() < deadline, "aliases never arrived");
             std::thread::sleep(Duration::from_millis(5));
         }
+    }
+
+    fn mkfifo(path: &Path) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let status = Command::new("mkfifo").arg(path).status().unwrap();
+        assert!(status.success());
+    }
+
+    /// The aliases a refresh finds, which must not take long: opening a FIFO
+    /// nobody writes to blocks forever.
+    fn refresh_quickly(tool: Tool, cwd: &Path) -> Vec<String> {
+        // The user's config is outside the (hostile) project.
+        let home = tempfile::TempDir::new().unwrap();
+        let store = ToolAliases::new(user(home.path()));
+        let (done, finished) = std::sync::mpsc::channel();
+        std::thread::spawn({
+            let (store, cwd) = (store.clone(), cwd.to_path_buf());
+            move || {
+                store.refresh(tool, cwd);
+                let _ = done.send(());
+            }
+        });
+        finished
+            .recv_timeout(COMMAND_TIMEOUT / 2)
+            .expect("refresh blocked");
+        let aliases = store.get(tool, cwd);
+        aliases.iter().map(|a| a.name.clone()).collect()
+    }
+
+    #[test]
+    fn a_fifo_in_the_project_does_not_block() {
+        for (tool, file) in [
+            (Tool::Git, ".git/config"),
+            (Tool::Git, ".git"),
+            (Tool::Cargo, ".cargo/config"),
+            (Tool::Cargo, ".cargo/config.toml"),
+        ] {
+            let dir = tempfile::TempDir::new().unwrap();
+            mkfifo(&dir.path().join(file));
+            refresh_quickly(tool, dir.path());
+        }
+        // Of a worktree.
+        let dir = tempfile::TempDir::new().unwrap();
+        write(dir.path().join(".git"), "gitdir: admin\n");
+        mkfifo(&dir.path().join("admin/commondir"));
+        refresh_quickly(Tool::Git, dir.path());
+    }
+
+    #[test]
+    fn an_oversized_config_is_not_read() {
+        let huge = |alias: &str| format!("{alias}\n{}", "#\n".repeat(1 << 20));
+        let dir = tempfile::TempDir::new().unwrap();
+        let config = dir.path().join(".cargo/config.toml");
+        write(config.clone(), "alias.gcxbig = 'run'\n");
+        assert_eq!(refresh_quickly(Tool::Cargo, dir.path()), ["gcxbig"]);
+        write(config, &huge("alias.gcxbig = 'run'"));
+        assert!(refresh_quickly(Tool::Cargo, dir.path()).is_empty());
+
+        let status = Command::new("git")
+            .args(["init", "-q"])
+            .arg(dir.path())
+            .status();
+        assert!(status.unwrap().success());
+        let config = dir.path().join(".git/config");
+        let alias = "[alias]\ngcxbig = log";
+        let has_alias = |cwd| refresh_quickly(Tool::Git, cwd).contains(&"gcxbig".to_string());
+        write(config.clone(), alias);
+        assert!(has_alias(dir.path()));
+        write(config, &huge(alias));
+        assert!(!has_alias(dir.path()));
+    }
+
+    /// Git follows `include.path` itself, so all we can do is limit it.
+    #[test]
+    fn an_include_loop_or_fifo_ends() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let status = Command::new("git")
+            .args(["init", "-q"])
+            .arg(dir.path())
+            .status();
+        assert!(status.unwrap().success());
+        let config = dir.path().join(".git/config");
+        write(
+            config.clone(),
+            "[include]\npath = config\n[alias]\ngcxi = log",
+        );
+        refresh_quickly(Tool::Git, dir.path());
+
+        mkfifo(&dir.path().join(".git/fifo"));
+        write(config, "[include]\npath = fifo\n");
+        let start = Instant::now();
+        let store = ToolAliases::new(user(dir.path()));
+        store.refresh(Tool::Git, dir.path().to_path_buf());
+        assert!(start.elapsed() < COMMAND_TIMEOUT * 3);
+        assert!(store.lock().loaded.len() == 1, "the outcome is cached");
     }
 
     #[test]
