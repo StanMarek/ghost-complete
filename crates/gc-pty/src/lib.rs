@@ -13,6 +13,7 @@ pub mod feedback;
 pub mod handler;
 pub mod input;
 mod passthrough;
+mod preview;
 mod proxy;
 mod resize;
 mod spawn;

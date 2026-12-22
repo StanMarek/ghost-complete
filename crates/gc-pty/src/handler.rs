@@ -12,11 +12,12 @@ use gc_overlay::types::{
 };
 use gc_overlay::{
     clear_detail_box, clear_popup, compute_detail_layout, description_overflows_main_popup,
-    popup_additional_scroll_deficit, render_detail_box, render_indicator_row, DetailLayout,
-    FeedbackKind, PopupTheme,
+    detail_lines, popup_additional_scroll_deficit, render_detail_lines, render_indicator_row,
+    DetailLayout, FeedbackKind, PopupTheme,
 };
 use gc_parser::TerminalParser;
 use gc_suggest::latency;
+use gc_suggest::preview::PreviewTarget;
 use gc_suggest::{SpecCacheSweep, Suggestion, SuggestionEngine};
 use gc_terminal::TerminalProfile;
 use tokio::sync::{mpsc, Notify};
@@ -25,6 +26,7 @@ use crate::crash;
 use crate::dynamic_result::{DynamicResult, ProviderTag};
 use crate::feedback::AsyncFeedback;
 use crate::input::{ArrowDir, Chord, KeyEvent, ALT_AMBIGUOUS};
+use crate::preview::{Preview, Previews};
 
 /// The keys bound to one action.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -324,6 +326,10 @@ struct PendingOverlayCleanup {
     scope: CleanupScope,
 }
 
+/// How long the box keeps showing the previous selection while the preview of
+/// the new one loads.
+const PREVIEW_GRACE_MS: u64 = 150;
+
 #[derive(Debug, Clone, Copy)]
 struct OverlayRect {
     start_row: u16,
@@ -620,6 +626,9 @@ pub struct InputHandler {
     retired: bool,
     /// `config.popup.wrap_navigation`.
     wrap_navigation: bool,
+    previews: Previews,
+    /// Directory that the suggestions were computed in.
+    suggest_cwd: PathBuf,
     /// Text of the suggestion `accept_word` just took a word from, when the
     /// user had selected it. Typing the word closes the popup and the next
     /// trigger rebuilds it; this puts the selection back, so that repeated
@@ -690,6 +699,8 @@ impl InputHandler {
             crashed_providers: Arc::default(),
             retired: false,
             wrap_navigation: false,
+            previews: Previews::default(),
+            suggest_cwd: PathBuf::from("."),
             word_accept_target: None,
         })
     }
@@ -745,6 +756,11 @@ impl InputHandler {
     pub fn with_tab_accepts_top(mut self, enabled: bool) -> Self {
         self.tab_accepts_top = enabled;
         self
+    }
+
+    /// Also applied on config reload.
+    pub(crate) fn configure_previews(&mut self, config: &gc_config::PopupConfig) {
+        self.previews.configure(config);
     }
 
     /// Wrap from the last suggestion to the first and back. Corresponds to
@@ -1860,6 +1876,7 @@ impl InputHandler {
         self.buffer_generation = self.buffer_generation.wrapping_add(1);
 
         latency::triggered();
+        self.suggest_cwd.clone_from(&cwd);
         let sync_result = latency::sync_suggest(|| {
             self.engine
                 .suggest_sync_with_env(&ctx, &cwd, &buffer, shell_env.as_ref())
@@ -1994,6 +2011,7 @@ impl InputHandler {
         self.buffer_generation = self.buffer_generation.wrapping_add(1);
 
         latency::triggered();
+        self.suggest_cwd.clone_from(&cwd);
         let result = match latency::sync_suggest(|| {
             self.engine
                 .suggest_sync_with_env(&ctx, &cwd, &buffer, shell_env.as_ref())
@@ -2940,12 +2958,23 @@ impl InputHandler {
                 .last_change_at
                 .map(|t| now.saturating_duration_since(t).as_millis() as u64)
                 .unwrap_or(u64::MAX);
-            if elapsed < self.detail_box_debounce_ms {
+            let shown_until = if elapsed < self.detail_box_debounce_ms {
+                self.detail_box_debounce_ms
+            } else if elapsed < self.detail_box_debounce_ms + PREVIEW_GRACE_MS
+                && matches!(self.preview(selected), Preview::Loading)
+            {
+                // Usually there in a moment. Going straight to it spares the
+                // box a flicker.
+                self.detail_box_debounce_ms + PREVIEW_GRACE_MS
+            } else {
+                0
+            };
+            if elapsed < shown_until {
                 // Still within the debounce window — keep showing the prior
                 // detail (or skip rendering on the very first paint when no
                 // prior idx exists). Schedule a wake-up so the next render
                 // happens after the window expires.
-                self.schedule_detail_debounce_wakeup(self.detail_box_debounce_ms - elapsed);
+                self.schedule_detail_debounce_wakeup(shown_until - elapsed);
                 self.detail_debounce.displayed_idx
             } else {
                 self.detail_debounce.last_change_at = None;
@@ -2964,24 +2993,10 @@ impl InputHandler {
             }
             return None;
         };
-        let Some(desc) = suggestion.description.as_deref() else {
-            if target_is_current_selection {
-                self.detail_debounce.displayed_idx = Some(idx);
-            }
-            return None;
-        };
-        if desc.is_empty() {
-            if target_is_current_selection {
-                self.detail_debounce.displayed_idx = Some(idx);
-            }
-            return None;
-        }
-
-        // Skip the detail box when the inline description already fits in
-        // the main popup row — no truncation, no information to add. Saves
-        // screen real estate for short descriptions like git's "branch" /
-        // "current branch" labels.
-        if !description_overflows_main_popup(
+        // Leave out a description that already fits in the main popup row —
+        // no truncation, no information to add. Saves screen real estate for
+        // short descriptions like git's "branch" / "current branch" labels.
+        let desc = if description_overflows_main_popup(
             suggestion,
             main_layout,
             self.suggestions.len(),
@@ -2990,16 +3005,30 @@ impl InputHandler {
             screen_rows,
             self.theme.icons.cols(),
         ) {
+            suggestion.description.clone().unwrap_or_default()
+        } else {
+            String::new()
+        };
+        let preview = match self.preview(idx) {
+            Preview::Ready(lines) => lines,
+            Preview::Loading => Arc::default(),
+        };
+        if desc.is_empty() && preview.is_empty() {
             self.detail_debounce.displayed_idx = Some(idx);
             return None;
         }
 
-        let Some(layout) = compute_detail_layout(
+        let desc_lines = if desc.is_empty() {
+            0
+        } else {
+            self.detail_box_lines
+        };
+        let Some(mut layout) = compute_detail_layout(
             main_layout,
             screen_rows,
             screen_cols,
             self.detail_box_max_width,
-            self.detail_box_lines,
+            desc_lines.saturating_add(preview.len() as u16),
             self.theme.borders,
         ) else {
             if target_is_current_selection {
@@ -3008,9 +3037,37 @@ impl InputHandler {
             return None;
         };
 
-        render_detail_box(buf, &layout, desc, &self.theme);
+        let border_pad: u16 = if self.theme.borders { 2 } else { 0 };
+        let lines = detail_lines(
+            &desc,
+            desc_lines
+                .min(layout.height.saturating_sub(border_pad))
+                .into(),
+            &preview,
+            layout.width.saturating_sub(border_pad).into(),
+        );
+        if !preview.is_empty() {
+            layout.height = layout.height.min(lines.len() as u16 + border_pad);
+        }
+        render_detail_lines(buf, &layout, &lines, &self.theme);
         self.detail_debounce.displayed_idx = Some(idx);
         Some(layout)
+    }
+
+    /// The preview of a suggestion. Only loaded if it is the selected one, so
+    /// that drawing the previous one doesn't cancel that.
+    fn preview(&mut self, idx: usize) -> Preview {
+        let target = self
+            .suggestions
+            .get(idx)
+            .and_then(|s| PreviewTarget::of(s, &self.suggest_cwd, self.previews.kinds()));
+        match target {
+            None => Preview::Ready(Arc::default()),
+            Some(target) if self.overlay.selected == Some(idx) => {
+                self.previews.get(target, &self.detail_redraw_notify)
+            }
+            Some(target) => Preview::Ready(self.previews.loaded(&target)),
+        }
     }
 
     /// Spawn a one-shot tokio task that fires `detail_redraw_notify` after
@@ -3055,8 +3112,10 @@ impl InputHandler {
         }
         // Only re-render if the displayed detail idx actually trails the
         // current selection — avoids needless repaints when the user
-        // navigated and stopped within the same item.
-        if self.detail_debounce.displayed_idx == self.overlay.selected {
+        // navigated and stopped within the same item — or a preview is there
+        // to be added to it.
+        let preview_arrived = self.previews.take_arrived();
+        if self.detail_debounce.displayed_idx == self.overlay.selected && !preview_arrived {
             return;
         }
         let (cursor_row, cursor_col, screen_rows, screen_cols) = match parser.lock() {
@@ -3261,6 +3320,7 @@ impl InputHandler {
     }
 
     fn teardown_popup(&mut self, stdout: &mut dyn Write, preserve_trigger_request: bool) {
+        self.previews.cancel();
         let detail_layout = self.last_detail_layout.clone();
         if let Some(layout) = self.last_layout.clone() {
             let mut buf = Vec::new();
@@ -4918,6 +4978,8 @@ mod tests {
             crashed_providers: Arc::default(),
             retired: false,
             wrap_navigation: false,
+            previews: Previews::default(),
+            suggest_cwd: PathBuf::from("."),
             word_accept_target: None,
         }
     }
@@ -6440,6 +6502,91 @@ mod tests {
         handler.commit_overlay_write(ticket);
         assert!(handler.last_detail_layout.is_none());
         assert!(handler.visible);
+    }
+
+    /// Draw the popup, committed, and return what was written.
+    fn draw(handler: &mut InputHandler) -> String {
+        let mut out = Vec::new();
+        handler.render_at(&mut out, 5, 0, 24, 120);
+        handler.commit_overlay_write(handler.overlay_write_ticket());
+        String::from_utf8(out).unwrap()
+    }
+
+    /// Two files in a directory, the first selected, with previews on.
+    fn preview_handler(dir: &std::path::Path) -> InputHandler {
+        std::fs::write(dir.join("a.txt"), "ALPHA\n\x1b]0;evil\x07ONE\n").unwrap();
+        std::fs::write(dir.join("b.txt"), "BRAVO\n").unwrap();
+        let file = |name: &str| Suggestion {
+            text: name.into(),
+            kind: gc_suggest::SuggestionKind::FilePath,
+            ..Default::default()
+        };
+        let mut handler = make_visible_handler(vec![file("a.txt"), file("b.txt")])
+            .with_description_box(DescriptionBoxMode::Side, 60, 5, 5);
+        handler.configure_previews(&gc_config::PopupConfig {
+            preview: true,
+            ..Default::default()
+        });
+        handler.suggest_cwd = dir.to_path_buf();
+        handler.overlay.selected = Some(0);
+        handler
+    }
+
+    /// Wait for the wake-up, then do what the proxy does.
+    async fn redraw_when_woken(handler: &mut InputHandler) -> String {
+        let notify = handler.detail_redraw_notify();
+        tokio::time::timeout(std::time::Duration::from_secs(5), notify.notified())
+            .await
+            .expect("the preview should wake the redraw loop");
+        handler.clear_detail_debounce_pending();
+        let parser = Arc::new(Mutex::new(gc_parser::TerminalParser::new(24, 120)));
+        parser.lock().unwrap().process_bytes(b"\x1b[6;1H");
+        let mut out = Vec::new();
+        handler.render_for_detail_redraw(&parser, &mut out);
+        handler.commit_overlay_write(handler.overlay_write_ticket());
+        String::from_utf8(out).unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_preview_appears_once_loaded_and_follows_the_selection() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let mut handler = preview_handler(dir.path());
+
+        assert!(!draw(&mut handler).contains("ALPHA"));
+        assert!(handler.last_detail_layout.is_none());
+
+        let out = redraw_when_woken(&mut handler).await;
+        assert!(out.contains("ALPHA"), "{out:?}");
+        assert!(out.contains("]0;evilONE"), "{out:?}");
+        assert!(!out.contains("\x1b]"), "{out:?}");
+        assert_eq!(handler.last_detail_layout.as_ref().unwrap().height, 2);
+
+        handler.overlay.selected = Some(1);
+        // The old one stays until the new one is there.
+        assert!(draw(&mut handler).contains("ALPHA"));
+        let mut out = redraw_when_woken(&mut handler).await;
+        if !out.contains("BRAVO") {
+            // That was the timer.
+            out = redraw_when_woken(&mut handler).await;
+        }
+        assert!(out.contains("BRAVO"), "{out:?}");
+        assert!(!out.contains("ALPHA"), "{out:?}");
+
+        handler.dismiss(&mut Vec::new());
+        handler.commit_overlay_write(handler.overlay_write_ticket());
+        assert!(handler.last_detail_layout.is_none());
+    }
+
+    #[tokio::test]
+    async fn without_previews_no_box_is_drawn_for_a_file() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let mut handler = preview_handler(dir.path());
+        handler.configure_previews(&gc_config::PopupConfig::default());
+        draw(&mut handler);
+        let notify = handler.detail_redraw_notify();
+        let woken = tokio::time::timeout(std::time::Duration::from_millis(100), notify.notified());
+        assert!(woken.await.is_err());
+        assert!(handler.last_detail_layout.is_none());
     }
 
     // --- Custom keybinding behavior test ---

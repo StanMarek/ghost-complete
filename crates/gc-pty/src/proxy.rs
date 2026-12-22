@@ -245,6 +245,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
             config.experimental.aws_sdk_fallback_to_cli,
         );
     handler.set_wrap_navigation(config.popup.wrap_navigation);
+    handler.configure_previews(&config.popup);
     handler.set_auto_themes(auto_themes);
     let dynamic_notify = handler.dynamic_notify();
     let feedback_notify = handler.feedback_tick_notify();

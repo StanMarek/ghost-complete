@@ -21,7 +21,7 @@ use crate::ansi;
 use crate::layout::{DESC_GAP_COLS, TRAILING_PAD_COLS};
 use crate::render::{sanitize_display_text, PopupTheme};
 use crate::types::PopupLayout;
-use crate::util::{display_text, TRUNCATION_ELLIPSIS};
+use crate::util::{display_text, truncate_with_ellipsis, TRUNCATION_ELLIPSIS};
 
 /// Minimum available space used to choose useful detail-box placement tiers.
 /// The final layout width can still be clamped by `max_width` or screen edges.
@@ -346,15 +346,61 @@ pub fn wrap_description(text: &str, max_width: usize, max_lines: usize) -> Vec<S
     lines
 }
 
-/// Render the detail box into `buf`. Sanitizes `description` against ANSI
-/// injection (mirrors `write_description` in render.rs).
-///
-/// The caller is responsible for sync framing — this function only emits
-/// cursor moves, optional border glyphs, and the wrapped content rows.
+/// One row of the detail box.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DetailLine {
+    pub text: String,
+    /// Part of the preview, not of the description.
+    pub is_preview: bool,
+}
+
+/// The rows of a box `width` columns wide inside: `description` wrapped to at
+/// most `description_lines`, then the lines of `preview`, cut off at the edge.
+pub fn detail_lines(
+    description: &str,
+    description_lines: usize,
+    preview: &[String],
+    width: usize,
+) -> Vec<DetailLine> {
+    let description = wrap_description(
+        &sanitize_display_text(description),
+        width,
+        description_lines,
+    );
+    let preview = preview
+        .iter()
+        .map(|line| truncate_with_ellipsis(&sanitize_display_text(line), width).0);
+    let row = |is_preview| move |text| DetailLine { text, is_preview };
+    description
+        .into_iter()
+        .map(row(false))
+        .chain(preview.map(row(true)))
+        .collect()
+}
+
+/// Render the detail box into `buf` with `description`, wrapped.
 pub fn render_detail_box(
     buf: &mut Vec<u8>,
     layout: &DetailLayout,
     description: &str,
+    theme: &PopupTheme,
+) {
+    let border_pad: u16 = if theme.borders { 2 } else { 0 };
+    let width = layout.width.saturating_sub(border_pad) as usize;
+    let height = layout.height.saturating_sub(border_pad) as usize;
+    let lines = detail_lines(description, height, &[], width);
+    render_detail_lines(buf, layout, &lines, theme);
+}
+
+/// Render the detail box into `buf` with `lines` made by [`detail_lines`] for
+/// its width, which also strips what the terminal would act on.
+///
+/// The caller is responsible for sync framing — this function only emits
+/// cursor moves, optional border glyphs, and the wrapped content rows.
+pub fn render_detail_lines(
+    buf: &mut Vec<u8>,
+    layout: &DetailLayout,
+    lines: &[DetailLine],
     theme: &PopupTheme,
 ) {
     if layout.width == 0 || layout.height == 0 {
@@ -371,9 +417,6 @@ pub fn render_detail_box(
     }
 
     ansi::save_cursor(buf);
-
-    let sanitized = sanitize_display_text(description);
-    let lines = wrap_description(&sanitized, content_width, content_height);
 
     // Top border
     if theme.borders {
@@ -400,10 +443,14 @@ pub fn render_detail_box(
             buf.extend_from_slice("│".as_bytes());
             ansi::reset(buf);
         }
-        if !theme.description_on.is_empty() {
-            buf.extend_from_slice(&theme.description_on);
-        }
-        let line_text = lines.get(row_idx).map(String::as_str).unwrap_or("");
+        let line = lines.get(row_idx);
+        let style = if line.is_some_and(|line| line.is_preview) {
+            &theme.item_text_on
+        } else {
+            &theme.description_on
+        };
+        buf.extend_from_slice(style);
+        let line_text = line.map_or("", |line| line.text.as_str());
         let _ = write!(buf, "{line_text}");
         let line_cols = UnicodeWidthStr::width(line_text);
         let pad = content_width.saturating_sub(line_cols);
@@ -475,6 +522,26 @@ mod tests {
             description: desc.map(String::from),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn preview_lines_follow_the_description_and_are_cut_off_not_wrapped() {
+        let preview = ["fn main() {".to_string(), "日本語 \x1b[2J".to_string()];
+        let lines = detail_lines("one two three four", 2, &preview, 9);
+        let rows: Vec<_> = lines
+            .iter()
+            .map(|line| (line.text.as_str(), line.is_preview))
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                ("one two", false),
+                ("three…", false),
+                ("fn main(…", true),
+                ("日本語 […", true)
+            ]
+        );
+        assert!(rows.iter().all(|(text, _)| text.width() <= 9));
     }
 
     // --- description_overflows_main_popup ---

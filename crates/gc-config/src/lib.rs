@@ -286,6 +286,18 @@ pub struct PopupConfig {
     /// Default 80, matching `render_block_ms`.
     #[serde(deserialize_with = "deserialize_saturating_u16")]
     pub description_box_debounce_ms: u16,
+    /// Show a preview of the selected file, directory or git branch in the
+    /// description box. Needs the box to be on. Default `false`.
+    pub preview: bool,
+    /// Maximum number of preview lines. `0` resets to default 10; values above
+    /// 40 clamp to 40.
+    #[serde(deserialize_with = "deserialize_saturating_u16")]
+    pub preview_lines: u16,
+    /// What `preview` covers: the first lines of files, the entries of
+    /// directories, the last commit of git branches. All default `true`.
+    pub preview_files: bool,
+    pub preview_directories: bool,
+    pub preview_branches: bool,
     /// When `true`, the accept key (Tab) accepts the top-ranked suggestion even
     /// when nothing has been navigated yet, instead of forwarding a literal tab
     /// to the shell. Lets users coming from Fig/Kiro keep a "type, glance, Tab"
@@ -319,6 +331,11 @@ impl Default for PopupConfig {
             description_box_max_width: 60,
             description_box_lines: 5,
             description_box_debounce_ms: 80,
+            preview: false,
+            preview_lines: 10,
+            preview_files: true,
+            preview_directories: true,
+            preview_branches: true,
             tab_accepts_top: false,
             wrap_navigation: false,
             icons: IconMode::Nerd,
@@ -1008,6 +1025,7 @@ const POPUP_MAX_WIDTH_CEILING: u16 = 500;
 const DESC_BOX_MAX_WIDTH_FLOOR: u16 = 20;
 const DESC_BOX_MAX_WIDTH_CEILING: u16 = 200;
 const DESC_BOX_LINES_CEILING: u16 = 20;
+const PREVIEW_LINES_CEILING: u16 = 40;
 const DESC_BOX_DEBOUNCE_CEILING: u16 = 500;
 
 /// Returns every leaf field path in dotted form, e.g. `popup.render_block_ms`.
@@ -1037,6 +1055,11 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "popup.description_box_max_width",
         "popup.description_box_lines",
         "popup.description_box_debounce_ms",
+        "popup.preview",
+        "popup.preview_lines",
+        "popup.preview_files",
+        "popup.preview_directories",
+        "popup.preview_branches",
         "popup.tab_accepts_top",
         "popup.wrap_navigation",
         "popup.icons",
@@ -1231,6 +1254,18 @@ impl GhostConfig {
                 DESC_BOX_LINES_CEILING,
             );
             self.popup.description_box_lines = DESC_BOX_LINES_CEILING;
+        }
+        if self.popup.preview_lines == 0 {
+            tracing::warn!("popup.preview_lines=0 is invalid, resetting to 10");
+            self.popup.preview_lines = 10;
+        }
+        if self.popup.preview_lines > PREVIEW_LINES_CEILING {
+            tracing::warn!(
+                "popup.preview_lines={} exceeds ceiling {}, clamping",
+                self.popup.preview_lines,
+                PREVIEW_LINES_CEILING
+            );
+            self.popup.preview_lines = PREVIEW_LINES_CEILING;
         }
         if self.popup.description_box_debounce_ms > DESC_BOX_DEBOUNCE_CEILING {
             tracing::warn!(
@@ -2115,6 +2150,16 @@ max_width = 80
         let config = GhostConfig::load(Some(tmp.path())).unwrap();
         assert_eq!(config.popup.min_width, 50);
         assert_eq!(config.popup.max_width, 50);
+    }
+
+    #[test]
+    fn preview_lines_are_clamped() {
+        for (given, expected) in [(0, 10), (7, 7), (99, 40)] {
+            let mut config: GhostConfig =
+                toml::from_str(&format!("[popup]\npreview_lines = {given}")).unwrap();
+            config.normalize();
+            assert_eq!(config.popup.preview_lines, expected);
+        }
     }
 
     #[test]

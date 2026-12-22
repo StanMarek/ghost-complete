@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Previews in the description box.** With `[popup] preview = true` and
+  `description_box = "side"`, the box shows the first lines of the selected
+  file, the entries of a directory, or the last commit of a git branch (#200).
 - **File rows say what a file is and how git sees it.** Files are described by
   type and symlinks by their target. In a git repository the description starts
   with `modified`, `staged`, `untracked`, `deleted` or `conflicted`, in colors

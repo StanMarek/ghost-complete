@@ -201,6 +201,7 @@ fn apply_config_reload(handler: &Arc<Mutex<InputHandler>>, config: &GhostConfig)
             config.popup.tab_accepts_top,
         );
         h.set_wrap_navigation(config.popup.wrap_navigation);
+        h.configure_previews(&config.popup);
         h.set_auto_themes(auto_themes);
         (cleanup, h.overlay_write_ticket())
     };

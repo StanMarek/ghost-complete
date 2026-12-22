@@ -49,7 +49,7 @@ pub(crate) struct RepoStatus {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum StatusError {
+pub(crate) enum StatusError {
     Failed,
     TimedOut,
 }
@@ -339,7 +339,7 @@ async fn run_git_status(root: &Path) -> Result<Vec<u8>, StatusError> {
         })
 }
 
-async fn git(root: &Path, args: &[&str]) -> Result<std::process::Output, StatusError> {
+pub(crate) async fn git(root: &Path, args: &[&str]) -> Result<std::process::Output, StatusError> {
     tokio::process::Command::new("git")
         .args(args)
         .current_dir(root)

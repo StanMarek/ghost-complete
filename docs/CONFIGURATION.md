@@ -41,6 +41,11 @@ Controls the popup appearance.
 | `description_box_max_width` | integer | `60` | Maximum width (display columns) for the description box. Clamped to `[20, 200]`. The actual rendered width adapts to the columns remaining beside the main popup. |
 | `description_box_lines` | integer | `5` | Maximum wrapped lines in the description box. Long descriptions are hard-truncated with an ellipsis on the final line. `0` resets to default `5`; values above `20` are clamped to `20`. |
 | `description_box_debounce_ms` | integer | `80` | Debounce window (ms) for description-box updates on selection change. Holding arrow keys causes the box to update at most once per window, avoiding flicker. Set to `0` to disable debounce. Clamped to `[0, 500]`. |
+| `preview` | bool | `false` | Preview the selected file, directory or git branch in the description box, see [Previews](#previews). |
+| `preview_lines` | integer | `10` | Maximum preview lines. `0` resets to default `10`; values above `40` are clamped to `40`. |
+| `preview_files` | bool | `true` | With `preview`, show the first lines of files. |
+| `preview_directories` | bool | `true` | With `preview`, show the entries of directories. |
+| `preview_branches` | bool | `true` | With `preview`, show the last commit of git branches. |
 | `tab_accepts_top` | bool | `false` | When `true`, the accept key (Tab) accepts the top-ranked suggestion even when you haven't navigated yet, instead of forwarding a literal tab to the shell. Restores the Fig/Kiro "type, glance, Tab" flow without the extra arrow-key press. Only the `accept` action is affected: with the default bindings the `accept_and_enter` action (Enter) is a separate binding and still runs the command line, so a stray Enter never silently accepts the top suggestion. (If you rebind the `accept` action itself onto Enter, Enter becomes the accept key and will accept the top item.) |
 | `wrap_navigation` | bool | `false` | When `true`, moving up from the first suggestion (or with nothing selected) selects the last one, and moving down from the last selects the first. When `false`, up on the first suggestion clears the selection and down on the last does nothing. Page movement never wraps. |
 | `icons` | string | `"nerd"` | Icons in front of the suggestions. `"nerd"` needs a [Nerd Font](https://www.nerdfonts.com/); `"ascii"` uses plain characters that every font has; `"none"` removes the icon column. Replace single icons with [`[theme.icons]`](#themeicons). |
@@ -59,12 +64,37 @@ description_box = "off"
 description_box_max_width = 60
 description_box_lines = 5
 description_box_debounce_ms = 80
+preview = false
+preview_lines = 10
+preview_files = true
+preview_directories = true
+preview_branches = true
 tab_accepts_top = false
 wrap_navigation = false
 icons = "nerd"
 ```
 
 Popup width is content-driven (sized to the longest visible suggestion) and clamped to `[min_width, max_width]`. Descriptions that don't fit are truncated with a single-column ellipsis (`…`). Set `description_box = "side"` to surface a wrapped description when the inline description would be hidden or truncated. The box is capped by `description_box_lines` and available rows without permanently widening the main popup.
+
+#### Previews
+
+Previews need the description box, so turn on both:
+
+```toml
+[popup]
+description_box = "side"
+preview = true
+```
+
+| Selected | Preview |
+|----------|---------|
+| File | The first lines, or the size of a binary file |
+| Directory | Its entries, hidden ones last |
+| Git branch | The last commit's subject, author and date, and how far the branch is ahead of or behind its upstream |
+
+The status of a Docker container or a Kubernetes pod is part of its description, which the box shows in full anyway.
+
+Previews load in the background and never hold up the popup. Control characters are removed. At most 16 kB of a file are read, only regular files are opened, and files that iCloud hasn't downloaded stay that way. A preview shows what is in a file just by selecting it, so think of `.env` files before turning it on while sharing your screen; `preview_files = false` keeps the other two.
 
 ### `[suggest]`
 
@@ -189,7 +219,7 @@ Customize keyboard shortcuts. Each value is a key name, or an array of key names
 | `page_down` | string or string[] | `"page_down"` | Move selection down one page |
 | `first` | string or string[] | `"home"` | Select the first suggestion |
 | `last` | string or string[] | `"end"` | Select the last suggestion |
-| `toggle_detail` | string or string[] | `[]` | Show or hide the description box (see `description_box`) until the next press or config reload. The box appears for a selected suggestion whose description doesn't fit in its row. |
+| `toggle_detail` | string or string[] | `[]` | Show or hide the description box (see `description_box`) until the next press or config reload. The box appears for a selected suggestion that has a [preview](#previews) or whose description doesn't fit in its row. |
 | `trigger` | string or string[] | `"ctrl+/"` | Manually trigger completions |
 
 ```toml
@@ -712,7 +742,7 @@ If the proxy can't start (a `config.toml` that doesn't parse, an invalid key nam
 | `[trigger]` | `auto_chars` | Yes |
 | `[trigger]` | `delay_ms` | No |
 | `[trigger]` | `auto_trigger` | Yes |
-| `[popup]` | `max_visible`, `borders`, `feedback_dismiss_ms`, `spinner`, `show_provider_errors`, `render_block_ms`, `min_width`, `max_width`, `description_box`, `description_box_max_width`, `description_box_lines`, `description_box_debounce_ms`, `tab_accepts_top`, `wrap_navigation`, `icons` | Yes |
+| `[popup]` | `max_visible`, `borders`, `feedback_dismiss_ms`, `spinner`, `show_provider_errors`, `render_block_ms`, `min_width`, `max_width`, `description_box`, `description_box_max_width`, `description_box_lines`, `description_box_debounce_ms`, `preview`, `preview_lines`, `preview_files`, `preview_directories`, `preview_branches`, `tab_accepts_top`, `wrap_navigation`, `icons` | Yes |
 | `[suggest]` | All fields | No |
 | `[suggest.providers]` | All fields | No |
 | `[suggest.spec_cache]` | All fields | No |

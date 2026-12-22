@@ -26,6 +26,7 @@ pub mod latency;
 pub mod mirror;
 pub mod path_filter;
 pub mod pipeline;
+pub mod preview;
 pub mod priority;
 mod provider;
 pub mod providers;
