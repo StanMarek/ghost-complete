@@ -8,7 +8,8 @@
         "type": "npm_scripts"
       }
     ],
-    "isOptional": true
+    "isOptional": true,
+    "is_command": true
   },
   "description": "Manage packages and run scripts",
   "name": "yarn",
@@ -1006,6 +1007,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--latest"
+          ],
           "description": "Install exact version",
           "name": [
             "-E",
@@ -1563,6 +1567,7 @@
             "requires_js": true
           }
         ],
+        "is_command": true,
         "name": "cli"
       },
       "description": "Creates new projects from any create-* starter kits",
@@ -2982,6 +2987,9 @@
               ]
             },
             {
+              "depends_on": [
+                "--latest"
+              ],
               "description": "Install exact version. Only used when --latest is specified",
               "name": [
                 "-E",
@@ -3006,6 +3014,9 @@
               ]
             },
             {
+              "depends_on": [
+                "--latest"
+              ],
               "description": "Install most recent release with the same major version. Only used when --latest is specified",
               "name": [
                 "-C",
@@ -5273,6 +5284,7 @@
               "type": "npm_scripts"
             }
           ],
+          "is_command": true,
           "name": "script"
         },
         {
@@ -6018,6 +6030,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--latest"
+          ],
           "description": "Install exact version. Only used when --latest is specified",
           "name": [
             "-E",
@@ -6042,6 +6057,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--latest"
+          ],
           "description": "Install most recent release with the same major version. Only used when --latest is specified",
           "name": [
             "-C",
@@ -6924,6 +6942,7 @@
             "name": "version",
             "suggestions": [
               {
+                "insert_value": "from sources",
                 "name": "from-sources"
               },
               {

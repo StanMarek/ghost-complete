@@ -89,7 +89,8 @@
       "name": [
         "--colour",
         "--color"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Highlight levels of file sizes distinctly",
@@ -344,12 +345,18 @@
     },
     {
       "description": "Shows icons before each folder or file",
+      "exclusive_on": [
+        "--no-icons"
+      ],
       "name": [
         "--icons"
       ]
     },
     {
       "description": "Does not display icons",
+      "exclusive_on": [
+        "--icons"
+      ],
       "name": [
         "--no-icons"
       ]

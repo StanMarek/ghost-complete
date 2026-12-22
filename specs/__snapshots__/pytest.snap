@@ -99,6 +99,9 @@
           }
         ]
       },
+      "depends_on": [
+        "--color"
+      ],
       "description": "Whether code should be highlighted (only if --color is also enabled)",
       "name": [
         "--code-highlight"
@@ -189,6 +192,7 @@
         "name": "nodeid_prefix"
       },
       "description": "Deselect item (via node id prefix) during collection (multi-allowed)",
+      "is_repeatable": true,
       "name": [
         "--deselect"
       ]
@@ -299,6 +303,7 @@
         "template": "filepaths"
       },
       "description": "Ignore path during collection (multi-allowed)",
+      "is_repeatable": true,
       "name": [
         "--ignore"
       ]
@@ -309,6 +314,7 @@
         "template": "filepaths"
       },
       "description": "Ignore path pattern during collection (multi-allowed)",
+      "is_repeatable": true,
       "name": [
         "--ignore-glob"
       ]
@@ -628,6 +634,7 @@
         "name": "Plugin name"
       },
       "description": "Early-load given plugin module name or entry point (multi-allowed)",
+      "is_repeatable": true,
       "name": [
         "-p"
       ]
@@ -863,6 +870,7 @@
     },
     {
       "description": "Increase verbosity",
+      "is_repeatable": true,
       "name": [
         "--verbose",
         "-v"
@@ -889,6 +897,7 @@
         "name": "Warnings to report"
       },
       "description": "Set which warnings to report, see -W option of python itself",
+      "is_repeatable": true,
       "name": [
         "--pythonwarnings",
         "-W"

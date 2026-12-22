@@ -23,54 +23,149 @@
   "options": [
     {
       "description": "Display the process audit user ID and other process audit properties, which requires privilege",
+      "exclusive_on": [
+        "-A",
+        "-F",
+        "-G",
+        "-M",
+        "-P",
+        "-g",
+        "-p",
+        "-u"
+      ],
       "name": [
         "-A"
       ]
     },
     {
       "description": "Display the full name of the user",
+      "exclusive_on": [
+        "-A",
+        "-F",
+        "-G",
+        "-M",
+        "-P",
+        "-g",
+        "-p",
+        "-u"
+      ],
       "name": [
         "-F"
       ]
     },
     {
       "description": "Display the different group IDs (effective, real and supplementary) as white-space separated numbers, in no particular order",
+      "exclusive_on": [
+        "-A",
+        "-F",
+        "-G",
+        "-M",
+        "-P",
+        "-g",
+        "-p",
+        "-u"
+      ],
       "name": [
         "-G"
       ]
     },
     {
       "description": "Display the MAC label of the current process",
+      "exclusive_on": [
+        "-A",
+        "-F",
+        "-G",
+        "-M",
+        "-P",
+        "-g",
+        "-p",
+        "-u"
+      ],
       "name": [
         "-M"
       ]
     },
     {
       "description": "Display the id as a password file entry",
+      "exclusive_on": [
+        "-A",
+        "-F",
+        "-G",
+        "-M",
+        "-P",
+        "-g",
+        "-p",
+        "-u"
+      ],
       "name": [
         "-P"
       ]
     },
     {
       "description": "Display the effective group ID as a number",
+      "exclusive_on": [
+        "-A",
+        "-F",
+        "-G",
+        "-M",
+        "-P",
+        "-g",
+        "-p",
+        "-u"
+      ],
       "name": [
         "-g"
       ]
     },
     {
+      "depends_on": [
+        "-G",
+        "-g",
+        "-u"
+      ],
       "description": "Display the name of the user or group ID for the -G, -g and -u options instead of the number.  If any of the ID numbers cannot be mapped into names the number will be displayed as usual",
+      "exclusive_on": [
+        "-A",
+        "-F",
+        "-G",
+        "-M",
+        "-P",
+        "-g",
+        "-p",
+        "-u"
+      ],
       "name": [
         "-n"
       ]
     },
     {
       "description": "Make the output human-readable",
+      "exclusive_on": [
+        "-A",
+        "-F",
+        "-G",
+        "-M",
+        "-P",
+        "-g",
+        "-p",
+        "-u"
+      ],
       "name": [
         "-p"
       ]
     },
     {
       "description": "Display the effective user ID as a number",
+      "exclusive_on": [
+        "-A",
+        "-F",
+        "-G",
+        "-M",
+        "-P",
+        "-g",
+        "-p",
+        "-u"
+      ],
       "name": [
         "-u"
       ]

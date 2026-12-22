@@ -13,6 +13,7 @@
         "template": "folders"
       },
       "description": "Additional directories to allow tool access to",
+      "is_repeatable": true,
       "name": [
         "--add-dir"
       ]
@@ -46,6 +47,7 @@
         "name": "tools"
       },
       "description": "Tools to allow (e.g. \"Bash(git:*) Edit\")",
+      "is_repeatable": true,
       "name": [
         "--allowedTools",
         "--allowed-tools"
@@ -117,6 +119,7 @@
         "name": "tools"
       },
       "description": "Tools to deny",
+      "is_repeatable": true,
       "name": [
         "--disallowedTools",
         "--disallowed-tools"
@@ -224,6 +227,7 @@
         "template": "filepaths"
       },
       "description": "Load MCP servers from JSON files or strings",
+      "is_repeatable": true,
       "name": [
         "--mcp-config"
       ]
@@ -324,6 +328,7 @@
         "template": "folders"
       },
       "description": "Load plugins from directories for this session",
+      "is_repeatable": true,
       "name": [
         "--plugin-dir"
       ]
@@ -584,6 +589,7 @@
                 "name": "env"
               },
               "description": "Set environment variables (KEY=value)",
+              "is_repeatable": true,
               "name": [
                 "-e",
                 "--env"
@@ -594,6 +600,7 @@
                 "name": "header"
               },
               "description": "Set WebSocket headers",
+              "is_repeatable": true,
               "name": [
                 "-H",
                 "--header"

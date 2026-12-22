@@ -445,6 +445,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-s",
+        "--standalone"
+      ],
       "description": "Include an automatically generated table of contents (or, in the case of latex, context, docx, odt, opendocument, rst, or ms, an instruction to create one) in the output document. It has no effect on man, docbook4, docbook5, or jats output",
       "name": [
         "--toc",
@@ -905,6 +909,7 @@
         "template": "filepaths"
       },
       "description": "Set the bibliography field in the document’s metadata to FILE, overriding any value set in the metadata. If you supply this argument multiple times, each FILE will be added to bibliography. If FILE is a URL, it will be fetched via HTTP. If FILE is not found relative to the working directory, it will be sought in the resource path",
+      "is_repeatable": true,
       "name": [
         "--bibliography"
       ]
@@ -931,12 +936,18 @@
     },
     {
       "description": "Use natbib for citations in LaTeX output. It is intended for use in producing a LaTeX file that can be processed with bibtex",
+      "exclusive_on": [
+        "--citeproc"
+      ],
       "name": [
         "--natbib"
       ]
     },
     {
       "description": "Use biblatex for citations in LaTeX output. It is intended for use in producing a LaTeX file that can be processed with bibtex or biber",
+      "exclusive_on": [
+        "--citeproc"
+      ],
       "name": [
         "--biblatex"
       ]

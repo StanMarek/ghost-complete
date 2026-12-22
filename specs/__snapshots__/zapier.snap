@@ -94,6 +94,7 @@
         "delete:app"
       ],
       "description": "Delete your integration (including all versions)",
+      "is_dangerous": true,
       "name": "delete:integration",
       "options": [
         {
@@ -111,6 +112,7 @@
         "name": "version"
       },
       "description": "Delete a specific version of your integration",
+      "is_dangerous": true,
       "name": "delete:version",
       "options": [
         {
@@ -261,6 +263,7 @@
         }
       ],
       "description": "Unset environment variables for a version",
+      "is_dangerous": true,
       "name": "env:unset",
       "options": [
         {
@@ -783,6 +786,7 @@
         }
       ],
       "description": "Add a team member to your integration",
+      "is_dangerous": true,
       "name": "team:add",
       "options": [
         {
@@ -842,6 +846,7 @@
         "team:delete"
       ],
       "description": "Remove a team member from all versions of your integration",
+      "is_dangerous": true,
       "name": "team:remove",
       "options": [
         {
@@ -911,6 +916,7 @@
       "options": [
         {
           "description": "Skip confirmation. Useful for running programmatically",
+          "is_dangerous": true,
           "name": [
             "-f",
             "--force"
@@ -1017,10 +1023,12 @@
         "name": "email"
       },
       "description": "Remove a user from all versions of your integration",
+      "is_dangerous": true,
       "name": "users:remove",
       "options": [
         {
           "description": "Skips confirmation. Useful for running programmatically",
+          "is_dangerous": true,
           "name": [
             "-f",
             "--force"

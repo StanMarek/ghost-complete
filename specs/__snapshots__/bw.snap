@@ -108,6 +108,11 @@
             ]
           },
           "description": "Two-step login method",
+          "exclusive_on": [
+            "--sso",
+            "--apikey",
+            "--check"
+          ],
           "name": [
             "--method"
           ]
@@ -118,18 +123,39 @@
             "name": "code"
           },
           "description": "Two-step login code",
+          "exclusive_on": [
+            "--method",
+            "--apikey",
+            "--check"
+          ],
           "name": [
             "--code"
           ]
         },
         {
           "description": "Log in with Single-Sign On",
+          "exclusive_on": [
+            "--method",
+            "--code",
+            "--apikey",
+            "--passwordenv",
+            "--passwordfile",
+            "--check"
+          ],
           "name": [
             "--sso"
           ]
         },
         {
           "description": "Log in with an Api Key",
+          "exclusive_on": [
+            "--method",
+            "--code",
+            "--sso",
+            "--passwordenv",
+            "--passwordfile",
+            "--check"
+          ],
           "name": [
             "--apikey"
           ]
@@ -140,6 +166,14 @@
             "name": "passwordenv"
           },
           "description": "Environment variable storing your password",
+          "exclusive_on": [
+            "--method",
+            "--code",
+            "--sso",
+            "--apikey",
+            "--passwordfile",
+            "--check"
+          ],
           "name": [
             "--passwordenv"
           ]
@@ -151,12 +185,26 @@
             "template": "filepaths"
           },
           "description": "Path to a file containing your password as its first line",
+          "exclusive_on": [
+            "--passwordenv",
+            "--sso",
+            "--apikey",
+            "--check"
+          ],
           "name": [
             "--passwordfile"
           ]
         },
         {
           "description": "Check login status",
+          "exclusive_on": [
+            "--method",
+            "--code",
+            "--sso",
+            "--apikey",
+            "--passwordenv",
+            "--passwordfile"
+          ],
           "name": [
             "--check"
           ]
@@ -210,6 +258,10 @@
       "options": [
         {
           "description": "Check lock status",
+          "exclusive_on": [
+            "--passwordenv",
+            "--passwordfile"
+          ],
           "name": [
             "--check"
           ]
@@ -220,6 +272,9 @@
             "name": "passwordenv"
           },
           "description": "Supply an environment variable storing your password",
+          "exclusive_on": [
+            "--passwordfile"
+          ],
           "name": [
             "--passwordenv"
           ]
@@ -231,12 +286,20 @@
             "template": "filepaths"
           },
           "description": "Path to a file containing your password as its first line",
+          "exclusive_on": [
+            "--passwordenv"
+          ],
           "name": [
             "--passwordfile"
           ]
         },
         {
           "description": "Display help for unlock command",
+          "exclusive_on": [
+            "--check",
+            "--passwordenv",
+            "--passwordfile"
+          ],
           "name": [
             "-h",
             "--help"
@@ -251,6 +314,9 @@
       "options": [
         {
           "description": "Force a full sync",
+          "exclusive_on": [
+            "--last"
+          ],
           "name": [
             "-f",
             "--force"
@@ -258,6 +324,10 @@
         },
         {
           "description": "Show details of the last sync",
+          "exclusive_on": [
+            "--force",
+            "-f"
+          ],
           "name": [
             "--last"
           ]
@@ -278,6 +348,16 @@
       "options": [
         {
           "description": "Include uppercase characters",
+          "exclusive_on": [
+            "-p",
+            "--words",
+            "-c",
+            "--capitalize",
+            "--separator",
+            "--includeNumber",
+            "-h",
+            "--help"
+          ],
           "name": [
             "-u",
             "--uppercase"
@@ -285,6 +365,16 @@
         },
         {
           "description": "Include lowercase characters",
+          "exclusive_on": [
+            "-p",
+            "--words",
+            "-c",
+            "--capitalize",
+            "--separator",
+            "--includeNumber",
+            "-h",
+            "--help"
+          ],
           "name": [
             "-l",
             "--lowercase"
@@ -292,6 +382,16 @@
         },
         {
           "description": "Include numeric characters",
+          "exclusive_on": [
+            "-p",
+            "--words",
+            "-c",
+            "--capitalize",
+            "--separator",
+            "--includeNumber",
+            "-h",
+            "--help"
+          ],
           "name": [
             "-n",
             "--number"
@@ -299,6 +399,16 @@
         },
         {
           "description": "Include special characters",
+          "exclusive_on": [
+            "-p",
+            "--words",
+            "-c",
+            "--capitalize",
+            "--separator",
+            "--includeNumber",
+            "-h",
+            "--help"
+          ],
           "name": [
             "-s",
             "--special"
@@ -310,12 +420,39 @@
             "name": "length"
           },
           "description": "Define password length",
+          "exclusive_on": [
+            "-p",
+            "--words",
+            "-c",
+            "--capitalize",
+            "--separator",
+            "--includeNumber",
+            "-h",
+            "--help"
+          ],
           "name": [
             "--length"
           ]
         },
         {
           "description": "Display help for generate command",
+          "exclusive_on": [
+            "-p",
+            "--words",
+            "-c",
+            "--capitalize",
+            "--separator",
+            "--includeNumber",
+            "-u",
+            "--uppercase",
+            "-l",
+            "--lowercase",
+            "-n",
+            "--number",
+            "-s",
+            "--special",
+            "--length"
+          ],
           "name": [
             "-h",
             "--help"
@@ -337,12 +474,38 @@
                 "name": "Number of words"
               },
               "description": "Number of words to include in passphrase",
+              "exclusive_on": [
+                "-u",
+                "--uppercase",
+                "-l",
+                "--lowercase",
+                "-n",
+                "--number",
+                "-s",
+                "--special",
+                "--length",
+                "-h",
+                "--help"
+              ],
               "name": [
                 "--words"
               ]
             },
             {
               "description": "Title case passphrase",
+              "exclusive_on": [
+                "-u",
+                "--uppercase",
+                "-l",
+                "--lowercase",
+                "-n",
+                "--number",
+                "-s",
+                "--special",
+                "--length",
+                "-h",
+                "--help"
+              ],
               "name": [
                 "-c",
                 "--capitalize"
@@ -354,12 +517,39 @@
                 "name": "separator"
               },
               "description": "Define word separator",
+              "exclusive_on": [
+                "-u",
+                "--uppercase",
+                "-l",
+                "--lowercase",
+                "-n",
+                "--number",
+                "-s",
+                "--special",
+                "--length",
+                "-h",
+                "--help"
+              ],
+              "insert_value": "--separator '{cursor}'",
               "name": [
                 "--separator"
               ]
             },
             {
               "description": "Include a number in output",
+              "exclusive_on": [
+                "-u",
+                "--uppercase",
+                "-l",
+                "--lowercase",
+                "-n",
+                "--number",
+                "-s",
+                "--special",
+                "--length",
+                "-h",
+                "--help"
+              ],
               "name": [
                 "--includeNumber"
               ]
@@ -953,6 +1143,7 @@
         }
       ],
       "description": "Delete an object from the vault",
+      "is_dangerous": true,
       "name": "delete",
       "options": [
         {
@@ -961,6 +1152,7 @@
             "name": "itemid"
           },
           "description": "Attachment's item id",
+          "is_dangerous": true,
           "name": [
             "--itemid"
           ]
@@ -971,12 +1163,14 @@
             "name": "organizationid"
           },
           "description": "Organization id for an organization object",
+          "is_dangerous": true,
           "name": [
             "--organizationid"
           ]
         },
         {
           "description": "Permanently deletes the item instead of soft-deleting it (item only)",
+          "is_dangerous": true,
           "name": [
             "-p",
             "--permanent"
@@ -984,6 +1178,12 @@
         },
         {
           "description": "Display help for the delete command",
+          "exclusive_on": [
+            "--itemid",
+            "--organizationid",
+            "-p",
+            "--permanent"
+          ],
           "name": [
             "-h",
             "--help"
@@ -1375,6 +1575,7 @@
         }
       ],
       "description": "--DEPRECATED-- Move an item to an organization",
+      "is_dangerous": true,
       "name": "share",
       "options": [
         {
@@ -1553,6 +1754,10 @@
                 "name": "password"
               },
               "description": "Password needed to access the Send",
+              "exclusive_on": [
+                "--passwordenv",
+                "--passwordfile"
+              ],
               "name": [
                 "--password"
               ]
@@ -1563,6 +1768,10 @@
                 "name": "passwordenv"
               },
               "description": "Environment variable storing the Send's password",
+              "exclusive_on": [
+                "--password",
+                "--passwordfile"
+              ],
               "name": [
                 "--passwordenv"
               ]
@@ -1574,6 +1783,10 @@
                 "template": "filepaths"
               },
               "description": "Path to a file containing the Send's password as its first line",
+              "exclusive_on": [
+                "--passwordenv",
+                "--password"
+              ],
               "name": [
                 "--passwordfile"
               ]
@@ -1620,6 +1833,10 @@
                 "template": "filepaths"
               },
               "description": "File to Send. Can also be specified in parent's JSON",
+              "exclusive_on": [
+                "--text",
+                "--hidden"
+              ],
               "name": [
                 "--file"
               ]
@@ -1630,11 +1847,17 @@
                 "name": "text"
               },
               "description": "Text to Send. Can also be specified in parent's JSON",
+              "exclusive_on": [
+                "--file"
+              ],
               "name": [
                 "--text"
               ]
             },
             {
+              "depends_on": [
+                "--text"
+              ],
               "description": "Text hidden flag. Valid only with the --text option",
               "name": [
                 "--hidden"
@@ -1802,6 +2025,7 @@
         },
         {
           "description": "Approve all pending requests for an organisation",
+          "is_dangerous": true,
           "name": "approve-all",
           "options": [
             {
@@ -1911,6 +2135,10 @@
             "name": "password"
           },
           "description": "Password needed to access the Send",
+          "exclusive_on": [
+            "--passwordenv",
+            "--passwordfile"
+          ],
           "name": [
             "--password"
           ]
@@ -1921,6 +2149,10 @@
             "name": "passwordenv"
           },
           "description": "Environment variable storing the Send's password",
+          "exclusive_on": [
+            "--password",
+            "--passwordfile"
+          ],
           "name": [
             "--passwordenv"
           ]
@@ -1932,6 +2164,10 @@
             "template": "filepaths"
           },
           "description": "Path to a file containing the Send's password as its first line",
+          "exclusive_on": [
+            "--passwordenv",
+            "--password"
+          ],
           "name": [
             "--passwordfile"
           ]

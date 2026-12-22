@@ -43,7 +43,8 @@
       "description": "Activate Bun's debugger for a file",
       "name": [
         "--inspect"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -64,7 +65,8 @@
       "description": "Activate Bun's Debugger, wait for a connection before executing",
       "name": [
         "--inspect-wait"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -85,7 +87,8 @@
       "description": "Activate Bun's Debugger, set breakpoint on first line of code and wait",
       "name": [
         "--inspect-brk"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable auto reload in the Bun runtime, test runner, or bundler",
@@ -143,6 +146,7 @@
               "requires_js": true
             }
           ],
+          "is_command": true,
           "name": "template",
           "suggestions": [
             {
@@ -957,6 +961,7 @@
             "name": "string"
           },
           "description": "Changes the function called when compiling JSX fragments",
+          "insert_value": "--jsx-fragment='{cursor}'",
           "name": [
             "--jsx-fragment"
           ],
@@ -999,6 +1004,7 @@
             "isVariadic": true,
             "name": "args"
           },
+          "is_repeatable": true,
           "name": [
             "-r",
             "--preload"
@@ -1048,6 +1054,7 @@
             "isVariadic": true,
             "name": "k=v"
           },
+          "is_repeatable": true,
           "name": [
             "-d",
             "--define"
@@ -1059,6 +1066,7 @@
             "isVariadic": true,
             "name": "args"
           },
+          "is_repeatable": true,
           "name": [
             "-e",
             "--external"
@@ -1075,6 +1083,7 @@
             "isVariadic": true,
             "name": "args"
           },
+          "is_repeatable": true,
           "name": [
             "-l",
             "--loader"
@@ -1170,7 +1179,8 @@
           "description": "Activate Bun's debugger for a file",
           "name": [
             "--inspect"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1191,7 +1201,8 @@
           "description": "Activate Bun's Debugger, wait for a connection before executing",
           "name": [
             "--inspect-wait"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1212,7 +1223,8 @@
           "description": "Activate Bun's Debugger, set breakpoint on first line of code and wait",
           "name": [
             "--inspect-brk"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Exit if the entrypoint does not exist",
@@ -1373,7 +1385,8 @@
           "name": [
             "--sourcemap"
           ],
-          "priority": 50
+          "priority": 50,
+          "requires_separator": "-"
         },
         {
           "args": {
@@ -1783,6 +1796,7 @@
             "name": "string"
           },
           "description": "Changes the function called when compiling JSX fragments",
+          "insert_value": "--jsx-fragment='{cursor}'",
           "name": [
             "--jsx-fragment"
           ],
@@ -1825,6 +1839,7 @@
             "isVariadic": true,
             "name": "args"
           },
+          "is_repeatable": true,
           "name": [
             "-r",
             "--preload"
@@ -1874,6 +1889,7 @@
             "isVariadic": true,
             "name": "k=v"
           },
+          "is_repeatable": true,
           "name": [
             "-d",
             "--define"
@@ -1885,6 +1901,7 @@
             "isVariadic": true,
             "name": "args"
           },
+          "is_repeatable": true,
           "name": [
             "-e",
             "--external"
@@ -1901,6 +1918,7 @@
             "isVariadic": true,
             "name": "args"
           },
+          "is_repeatable": true,
           "name": [
             "-l",
             "--loader"
@@ -1996,7 +2014,8 @@
           "description": "Activate Bun's debugger for a file",
           "name": [
             "--inspect"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2017,7 +2036,8 @@
           "description": "Activate Bun's Debugger, wait for a connection before executing",
           "name": [
             "--inspect-wait"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2038,7 +2058,8 @@
           "description": "Activate Bun's Debugger, set breakpoint on first line of code and wait",
           "name": [
             "--inspect-brk"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Exit if the entrypoint does not exist",
@@ -2262,6 +2283,7 @@
             ]
           }
         ],
+        "is_command": true,
         "name": "command",
         "suggestions": [
           {

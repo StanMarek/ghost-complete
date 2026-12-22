@@ -17,18 +17,22 @@
   "options": [
     {
       "args": {
+        "is_command": true,
         "name": "command"
       },
       "description": "Execute the Python code in command. command can be one or more statements separated by newlines, with significant leading whitespace as in normal module code",
+      "insert_value": "-c '{cursor}'",
       "name": [
         "-c"
       ]
     },
     {
       "args": {
+        "is_command": true,
         "name": "command"
       },
       "description": "Search sys.path for the named module and execute its contents as the __main__ module",
+      "insert_value": "-m '{cursor}'",
       "name": [
         "-m"
       ]

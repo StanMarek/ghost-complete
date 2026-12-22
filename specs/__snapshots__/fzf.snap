@@ -4,6 +4,10 @@
   "options": [
     {
       "description": "Enables extended-search mode",
+      "exclusive_on": [
+        "+x",
+        "--no-extended"
+      ],
       "name": [
         "-x",
         "--extended"
@@ -11,6 +15,10 @@
     },
     {
       "description": "Disables extended-search mode",
+      "exclusive_on": [
+        "-x",
+        "--extended"
+      ],
       "name": [
         "+x",
         "--no-extended"
@@ -42,12 +50,18 @@
     },
     {
       "description": "Case-insensitive match (default: smart-case match)",
+      "exclusive_on": [
+        "+i"
+      ],
       "name": [
         "-i"
       ]
     },
     {
       "description": "Case-sensitive match (default: smart-case match)",
+      "exclusive_on": [
+        "-i"
+      ],
       "name": [
         "+i"
       ]

@@ -345,6 +345,7 @@
             "name": "model"
           },
           "description": "Restate data for specified models and models downstream from the one specified",
+          "is_repeatable": true,
           "name": [
             "--restate-model"
           ]
@@ -378,6 +379,7 @@
             "name": "model"
           },
           "description": "Allow destructive forward-only changes to models whose names match the expression",
+          "is_repeatable": true,
           "name": [
             "--allow-destructive-model"
           ]
@@ -420,6 +422,7 @@
             "name": "model"
           },
           "description": "Select specific model changes that should be included in the plan",
+          "is_repeatable": true,
           "name": [
             "--select-model"
           ]
@@ -429,6 +432,7 @@
             "name": "model"
           },
           "description": "Backfill only the models whose names match the expression",
+          "is_repeatable": true,
           "name": [
             "--backfill-model"
           ]
@@ -502,6 +506,7 @@
             "name": "model"
           },
           "description": "Select specific models to run. Note: this always includes upstream dependencies",
+          "is_repeatable": true,
           "name": [
             "--select-model"
           ]
@@ -563,6 +568,7 @@
             "name": "model"
           },
           "description": "Select specific models to include in the dag",
+          "is_repeatable": true,
           "name": [
             "--select-model"
           ]
@@ -586,6 +592,7 @@
             }
           ],
           "description": "Queries that will be used to generate data for the model's dependencies",
+          "is_repeatable": true,
           "name": [
             "-q",
             "--query"
@@ -608,6 +615,7 @@
             }
           ],
           "description": "Key-value pairs that will define variables needed by the model",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--var"
@@ -654,6 +662,7 @@
             "name": "pattern"
           },
           "description": "Only run tests matching pattern",
+          "is_repeatable": true,
           "name": [
             "-k",
             "--match-pattern"
@@ -682,6 +691,7 @@
             "name": "model"
           },
           "description": "A model to audit",
+          "is_repeatable": true,
           "name": [
             "--model"
           ]

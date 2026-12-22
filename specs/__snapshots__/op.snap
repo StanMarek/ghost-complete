@@ -260,6 +260,7 @@
                 "suggestions": [
                   {
                     "description": "Read from stdin",
+                    "hidden": true,
                     "name": "-"
                   }
                 ]
@@ -284,6 +285,7 @@
                 "suggestions": [
                   {
                     "description": "Read from stdin",
+                    "hidden": true,
                     "name": "-"
                   }
                 ]
@@ -411,6 +413,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -481,6 +484,7 @@
               "suggestions": [
                 {
                   "description": "Read from stdin",
+                  "hidden": true,
                   "name": "-"
                 }
               ]
@@ -528,6 +532,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -647,6 +652,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -660,6 +666,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -688,6 +695,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -729,6 +737,7 @@
                 "suggestions": [
                   {
                     "description": "Read from stdin",
+                    "hidden": true,
                     "name": "-"
                   }
                 ]
@@ -783,7 +792,8 @@
               "description": "Give the item a randomly generated password",
               "name": [
                 "--generate-password"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -829,6 +839,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -887,6 +898,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -1013,6 +1025,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -1034,6 +1047,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               },
               {
@@ -1059,6 +1073,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -1083,6 +1098,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -1107,6 +1123,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -1124,6 +1141,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -1234,6 +1252,7 @@
                 "suggestions": [
                   {
                     "description": "Read from stdin",
+                    "hidden": true,
                     "name": "-"
                   }
                 ]
@@ -1352,6 +1371,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -1365,6 +1385,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -1420,6 +1441,7 @@
             "suggestions": [
               {
                 "description": "Read from stdin",
+                "hidden": true,
                 "name": "-"
               }
             ]
@@ -1486,9 +1508,11 @@
     },
     {
       "args": {
+        "is_command": true,
         "name": "command"
       },
       "description": "Pass secrets as environment variables to a process",
+      "insert_value": "run -- {cursor}",
       "name": "run",
       "options": [
         {
@@ -1498,7 +1522,8 @@
           "description": "Enable Dotenv integration with specific Dotenv files to parse. For example: --env-file=.env",
           "name": [
             "--env-file"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Disable masking of secrets on stdout and stderr",

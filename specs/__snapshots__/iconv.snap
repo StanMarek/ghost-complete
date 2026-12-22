@@ -38,6 +38,10 @@
         "name": "encoding"
       },
       "description": "Specifies the encoding of the input",
+      "exclusive_on": [
+        "-l",
+        "--list"
+      ],
       "name": [
         "-f",
         "--from-code"
@@ -62,6 +66,10 @@
         "name": "encoding"
       },
       "description": "Specifies the encoding of the output",
+      "exclusive_on": [
+        "-l",
+        "--list"
+      ],
       "name": [
         "-t",
         "--to-code"
@@ -69,12 +77,25 @@
     },
     {
       "description": "Discard unconvertible characters",
+      "exclusive_on": [
+        "-l",
+        "--list"
+      ],
       "name": [
         "-c"
       ]
     },
     {
       "description": "List the supported encodings",
+      "exclusive_on": [
+        "-f",
+        "--from-code",
+        "-t",
+        "--to-code",
+        "--unicode-subst",
+        "--byte-subst",
+        "--widechar-subst"
+      ],
       "name": [
         "-l",
         "--list"
@@ -86,9 +107,14 @@
         "name": "FORMATSTRING"
       },
       "description": "Substitution for unconvertible Unicode characters",
+      "exclusive_on": [
+        "-l",
+        "--list"
+      ],
       "name": [
         "--unicode-subst"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -96,9 +122,14 @@
         "name": "FORMATSTRING"
       },
       "description": "Substitution for unconvertible bytes",
+      "exclusive_on": [
+        "-l",
+        "--list"
+      ],
       "name": [
         "--byte-subst"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -106,9 +137,14 @@
         "name": "FORMATSTRING"
       },
       "description": "Substitution for unconvertible wide characters",
+      "exclusive_on": [
+        "-l",
+        "--list"
+      ],
       "name": [
         "--widechar-subst"
-      ]
+      ],
+      "requires_separator": "="
     }
   ]
 }

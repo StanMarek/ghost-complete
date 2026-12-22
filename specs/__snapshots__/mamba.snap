@@ -33,12 +33,18 @@
       "options": [
         {
           "description": "Stack the environment being activated on top of the previous active environment",
+          "exclusive_on": [
+            "--no-stack"
+          ],
           "name": [
             "--stack"
           ]
         },
         {
           "description": "Do not stack the environment. Overrides 'auto_stack' setting",
+          "exclusive_on": [
+            "--stack"
+          ],
           "name": [
             "--no-stack"
           ]
@@ -135,6 +141,7 @@
         },
         {
           "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--verbose"
@@ -163,6 +170,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -254,6 +262,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -287,6 +296,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--channel"
+          ],
           "description": "Do not search default or .condarc channels. Requires --channel",
           "name": [
             "--override-channels"
@@ -297,6 +309,7 @@
             "name": "repodata"
           },
           "description": "Specify name of repodata on remote server. Conda will try whatever you specify, but will ultimately fall back to repodata.json if your specs are not satisfiable with what you specify here. This is used to employ repodata that is reduced in time scope. You may pass this flag more than once. Leftmost entries are tried first, and the fallback to repodata.json is added for you automatically",
+          "is_repeatable": true,
           "name": [
             "--repodata-fn"
           ]
@@ -315,6 +328,7 @@
         },
         {
           "description": "Do not install, update, remove, or change dependencies. This WILL lead to broken environments and inconsistent behavior. Use at your own risk",
+          "is_dangerous": true,
           "name": [
             "--no-deps"
           ]
@@ -385,6 +399,7 @@
         },
         {
           "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--verbose"
@@ -523,6 +538,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -700,6 +716,7 @@
         },
         {
           "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--verbose"
@@ -792,6 +809,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -891,6 +909,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -943,6 +962,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -1057,6 +1077,7 @@
         },
         {
           "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--verbose"
@@ -1105,6 +1126,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -1219,6 +1241,7 @@
         },
         {
           "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--verbose"
@@ -1246,6 +1269,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -1352,6 +1376,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--channel"
+          ],
           "description": "Do not search default or .condarc channels. Requires --channel",
           "name": [
             "--override-channels"
@@ -1452,6 +1479,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -1622,6 +1650,7 @@
         },
         {
           "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--verbose"
@@ -1692,6 +1721,7 @@
             "name": "environment"
           },
           "description": "Name of environment",
+          "insert_value": "-n '{cursor}'",
           "name": [
             "-n",
             "--name"
@@ -1862,6 +1892,7 @@
         },
         {
           "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--verbose"
@@ -1999,6 +2030,7 @@
             },
             {
               "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+              "is_repeatable": 3,
               "name": [
                 "-v",
                 "--verbose"
@@ -2120,6 +2152,7 @@
             },
             {
               "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+              "is_repeatable": 3,
               "name": [
                 "-v",
                 "--verbose"
@@ -2226,6 +2259,7 @@
             },
             {
               "description": "Can be used multiple times. Once for INFO, twice for DEBUG, three times for TRACE",
+              "is_repeatable": 3,
               "name": [
                 "-v",
                 "--verbose"

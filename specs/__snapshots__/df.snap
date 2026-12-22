@@ -13,6 +13,11 @@
     },
     {
       "description": "Use 512-byte blocks (default)",
+      "exclusive_on": [
+        "-g",
+        "-k",
+        "-m"
+      ],
       "name": [
         "-b",
         "-P"
@@ -20,30 +25,54 @@
     },
     {
       "description": "Use 1073741824-byte (1-Gbyte) blocks",
+      "exclusive_on": [
+        "-b",
+        "-P",
+        "-m",
+        "-k"
+      ],
       "name": [
         "-g"
       ]
     },
     {
       "description": "Use 1048576-byte (1-Mbyte) blocks",
+      "exclusive_on": [
+        "-b",
+        "-P",
+        "-g",
+        "-k"
+      ],
       "name": [
         "-m"
       ]
     },
     {
       "description": "Use 1024-byte (1-Kbyte) blocks",
+      "exclusive_on": [
+        "-b",
+        "-P",
+        "-g",
+        "-m"
+      ],
       "name": [
         "-k"
       ]
     },
     {
       "description": "\"Human-readable\" output, uses base 10 unit suffixes",
+      "exclusive_on": [
+        "-h"
+      ],
       "name": [
         "-H"
       ]
     },
     {
       "description": "\"Human-readable\" output, uses base 2 unit suffixes",
+      "exclusive_on": [
+        "-H"
+      ],
       "name": [
         "-h"
       ]

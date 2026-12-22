@@ -77,7 +77,8 @@
           "description": "Use another database (default is the one set with 'MYSQL_DATABASE')",
           "name": [
             "--db"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -86,7 +87,8 @@
           "description": "Use another mysql username (default is 'root')",
           "name": [
             "--db-user"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -95,7 +97,8 @@
           "description": "Use another database password (default is the one set with 'MYSQL_ROOT_PASSWORD', see fin config)",
           "name": [
             "--db-password"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -104,7 +107,8 @@
           "description": "Override charset when creating a database (default is utf8)",
           "name": [
             "--db-charset"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -113,7 +117,8 @@
           "description": "Override collation when creating a database (default is utf8_general_ci)",
           "name": [
             "--db-collation"
-          ]
+          ],
+          "requires_separator": "="
         }
       ],
       "subcommands": [
@@ -374,7 +379,8 @@
               "description": "Provide project name upfront",
               "name": [
                 "--name"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -383,7 +389,8 @@
               "description": "Provide software choice number upfront",
               "name": [
                 "--choice"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -392,7 +399,8 @@
               "description": "Clone from a custom repo: name (--choice is set to '0' automatically)",
               "name": [
                 "--repo"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -401,7 +409,8 @@
               "description": "Clone from a custom repo: branch name (optional)",
               "name": [
                 "--branch"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Avoid confirmation",
@@ -625,7 +634,8 @@
               "description": "Set non-default DOCKSAL_STACK during config generate",
               "name": [
                 "--stack"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -634,7 +644,8 @@
               "description": "Set non-default DOCROOT during config generate",
               "name": [
                 "--docroot"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -660,7 +671,8 @@
               "description": "Set in environment specific project ENV file",
               "name": [
                 "--env"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -688,7 +700,8 @@
               "description": "Remove from environment specific project ENV file",
               "name": [
                 "--env"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -713,7 +726,8 @@
               "description": "Get value from environment specific project ENV file",
               "name": [
                 "--env"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         }
@@ -721,6 +735,7 @@
     },
     {
       "args": {
+        "is_command": true,
         "name": "command|file"
       },
       "description": "Execute a command or a script in cli",
@@ -756,18 +771,30 @@
           "options": [
             {
               "description": "Save Docksal system images",
+              "exclusive_on": [
+                "--project",
+                "--all"
+              ],
               "name": [
                 "--system"
               ]
             },
             {
               "description": "Save current project's images",
+              "exclusive_on": [
+                "--system",
+                "--all"
+              ],
               "name": [
                 "--project"
               ]
             },
             {
               "description": "Save all images available on the host",
+              "exclusive_on": [
+                "--system",
+                "--project"
+              ],
               "name": [
                 "--all"
               ]
@@ -896,7 +923,8 @@
           "description": "Override default container image",
           "name": [
             "--image"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -926,7 +954,8 @@
           "description": "Override a hostname for ngrok to route to (default is $VIRTUAL_HOST)",
           "name": [
             "--host"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -1290,6 +1319,7 @@
               "name": "container"
             },
             {
+              "is_command": true,
               "name": "command"
             }
           ],
@@ -2181,6 +2211,7 @@
               "name": "container"
             },
             {
+              "is_command": true,
               "name": "command"
             }
           ],
@@ -4747,6 +4778,7 @@
                   "name": "container"
                 },
                 {
+                  "is_command": true,
                   "name": "command"
                 }
               ],
@@ -5595,6 +5627,7 @@
                   "name": "container"
                 },
                 {
+                  "is_command": true,
                   "name": "command"
                 }
               ],
@@ -10359,6 +10392,7 @@
                 },
                 {
                   "isOptional": true,
+                  "is_command": true,
                   "name": "COMMAND"
                 }
               ],
@@ -13172,6 +13206,7 @@
                 "template": "filepaths"
               },
               "description": "Compose configuration files",
+              "is_repeatable": true,
               "name": [
                 "--file",
                 "-f"
@@ -13179,6 +13214,7 @@
             },
             {
               "description": "Do not print ANSI control characters (DEPRECATED)",
+              "hidden": true,
               "name": [
                 "--no-ansi"
               ]
@@ -13198,6 +13234,7 @@
                 "name": "profile"
               },
               "description": "Specify a profile to enable",
+              "is_repeatable": true,
               "name": [
                 "--profile"
               ]
@@ -13224,6 +13261,7 @@
             },
             {
               "description": "Show more output",
+              "hidden": true,
               "name": [
                 "--verbose"
               ]
@@ -13233,6 +13271,7 @@
                 "name": "workdir"
               },
               "description": "DEPRECATED! USE --project-directory INSTEAD. Specify an alternate working directory (default: the path of the, first specified, Compose file)",
+              "hidden": true,
               "name": [
                 "--workdir"
               ]
@@ -13273,18 +13312,21 @@
                     "name": "key=value"
                   },
                   "description": "Set build-time variables for services",
+                  "is_repeatable": true,
                   "name": [
                     "--build-arg"
                   ]
                 },
                 {
                   "description": "Compress the build context using gzip. DEPRECATED",
+                  "hidden": true,
                   "name": [
                     "--compress"
                   ]
                 },
                 {
                   "description": "Always remove intermediate containers. DEPRECATED",
+                  "hidden": true,
                   "name": [
                     "--force-rm"
                   ]
@@ -13294,6 +13336,7 @@
                     "name": "memory"
                   },
                   "description": "Set memory limit for the build container. Not supported on buildkit yet",
+                  "hidden": true,
                   "name": [
                     "--memory",
                     "-m"
@@ -13307,12 +13350,14 @@
                 },
                 {
                   "description": "Do not remove intermediate containers after a successful build. DEPRECATED",
+                  "hidden": true,
                   "name": [
                     "--no-rm"
                   ]
                 },
                 {
                   "description": "Build images in parallel. DEPRECATED",
+                  "hidden": true,
                   "name": [
                     "--parallel"
                   ]
@@ -13487,6 +13532,7 @@
               "options": [
                 {
                   "description": "Copy to all the containers of the service",
+                  "hidden": true,
                   "name": [
                     "--all"
                   ]
@@ -13643,6 +13689,7 @@
                 },
                 {
                   "isVariadic": true,
+                  "is_command": true,
                   "name": "command"
                 }
               ],
@@ -13661,6 +13708,7 @@
                     "name": "key=value"
                   },
                   "description": "Set environment variables",
+                  "is_repeatable": true,
                   "name": [
                     "--env",
                     "-e"
@@ -13677,6 +13725,7 @@
                 },
                 {
                   "description": "Keep STDIN open even if not attached",
+                  "hidden": true,
                   "name": [
                     "--interactive",
                     "-i"
@@ -13697,6 +13746,7 @@
                 },
                 {
                   "description": "Allocate a pseudo-TTY",
+                  "hidden": true,
                   "name": [
                     "--tty",
                     "-t"
@@ -14071,6 +14121,7 @@
                     ]
                   },
                   "description": "Filter services by status. Values: [paused | restarting | removing | running | dead | created | exited]",
+                  "is_repeatable": true,
                   "name": [
                     "--status"
                   ]
@@ -14110,12 +14161,14 @@
                 },
                 {
                   "description": "DEPRECATED disable parallel pulling",
+                  "hidden": true,
                   "name": [
                     "--no-parallel"
                   ]
                 },
                 {
                   "description": "DEPRECATED pull multiple images in parallel",
+                  "hidden": true,
                   "name": [
                     "--parallel"
                   ]
@@ -14208,6 +14261,7 @@
               "options": [
                 {
                   "description": "Deprecated - no effect",
+                  "hidden": true,
                   "name": [
                     "--all",
                     "-a"
@@ -14252,6 +14306,7 @@
                   "name": "service"
                 },
                 {
+                  "is_command": true,
                   "name": "command"
                 }
               ],
@@ -14279,6 +14334,7 @@
                     "name": "env"
                   },
                   "description": "Set environment variables",
+                  "is_repeatable": true,
                   "name": [
                     "--env",
                     "-e"
@@ -14296,6 +14352,7 @@
                     "name": "label"
                   },
                   "description": "Add or override a label",
+                  "is_repeatable": true,
                   "name": [
                     "--label",
                     "-l"
@@ -14328,6 +14385,7 @@
                     "name": "publish"
                   },
                   "description": "Publish a container's port(s) to the host",
+                  "is_repeatable": true,
                   "name": [
                     "--publish",
                     "-p"
@@ -14353,6 +14411,7 @@
                 },
                 {
                   "description": "Allocate a pseudo-TTY",
+                  "hidden": true,
                   "name": [
                     "--tty",
                     "-t"
@@ -14379,6 +14438,7 @@
                     "name": "volume"
                   },
                   "description": "Bind mount a volume",
+                  "is_repeatable": true,
                   "name": [
                     "--volume",
                     "-v"
@@ -14521,6 +14581,7 @@
                     "name": "attach"
                   },
                   "description": "Attach to service output",
+                  "is_repeatable": true,
                   "name": [
                     "--attach"
                   ]
@@ -14619,6 +14680,7 @@
                     "name": "scale"
                   },
                   "description": "Scale SERVICE to NUM instances. Overrides the `scale` setting in the Compose file if present",
+                  "is_repeatable": true,
                   "name": [
                     "--scale"
                   ]
@@ -14724,6 +14786,7 @@
             "template": "filepaths"
           },
           "description": "Compose configuration files",
+          "is_repeatable": true,
           "name": [
             "--file",
             "-f"
@@ -14731,6 +14794,7 @@
         },
         {
           "description": "Do not print ANSI control characters (DEPRECATED)",
+          "hidden": true,
           "name": [
             "--no-ansi"
           ]
@@ -14750,6 +14814,7 @@
             "name": "profile"
           },
           "description": "Specify a profile to enable",
+          "is_repeatable": true,
           "name": [
             "--profile"
           ]
@@ -14776,6 +14841,7 @@
         },
         {
           "description": "Show more output",
+          "hidden": true,
           "name": [
             "--verbose"
           ]
@@ -14785,6 +14851,7 @@
             "name": "workdir"
           },
           "description": "DEPRECATED! USE --project-directory INSTEAD. Specify an alternate working directory (default: the path of the, first specified, Compose file)",
+          "hidden": true,
           "name": [
             "--workdir"
           ]
@@ -14825,18 +14892,21 @@
                 "name": "key=value"
               },
               "description": "Set build-time variables for services",
+              "is_repeatable": true,
               "name": [
                 "--build-arg"
               ]
             },
             {
               "description": "Compress the build context using gzip. DEPRECATED",
+              "hidden": true,
               "name": [
                 "--compress"
               ]
             },
             {
               "description": "Always remove intermediate containers. DEPRECATED",
+              "hidden": true,
               "name": [
                 "--force-rm"
               ]
@@ -14846,6 +14916,7 @@
                 "name": "memory"
               },
               "description": "Set memory limit for the build container. Not supported on buildkit yet",
+              "hidden": true,
               "name": [
                 "--memory",
                 "-m"
@@ -14859,12 +14930,14 @@
             },
             {
               "description": "Do not remove intermediate containers after a successful build. DEPRECATED",
+              "hidden": true,
               "name": [
                 "--no-rm"
               ]
             },
             {
               "description": "Build images in parallel. DEPRECATED",
+              "hidden": true,
               "name": [
                 "--parallel"
               ]
@@ -15039,6 +15112,7 @@
           "options": [
             {
               "description": "Copy to all the containers of the service",
+              "hidden": true,
               "name": [
                 "--all"
               ]
@@ -15195,6 +15269,7 @@
             },
             {
               "isVariadic": true,
+              "is_command": true,
               "name": "command"
             }
           ],
@@ -15213,6 +15288,7 @@
                 "name": "key=value"
               },
               "description": "Set environment variables",
+              "is_repeatable": true,
               "name": [
                 "--env",
                 "-e"
@@ -15229,6 +15305,7 @@
             },
             {
               "description": "Keep STDIN open even if not attached",
+              "hidden": true,
               "name": [
                 "--interactive",
                 "-i"
@@ -15249,6 +15326,7 @@
             },
             {
               "description": "Allocate a pseudo-TTY",
+              "hidden": true,
               "name": [
                 "--tty",
                 "-t"
@@ -15623,6 +15701,7 @@
                 ]
               },
               "description": "Filter services by status. Values: [paused | restarting | removing | running | dead | created | exited]",
+              "is_repeatable": true,
               "name": [
                 "--status"
               ]
@@ -15662,12 +15741,14 @@
             },
             {
               "description": "DEPRECATED disable parallel pulling",
+              "hidden": true,
               "name": [
                 "--no-parallel"
               ]
             },
             {
               "description": "DEPRECATED pull multiple images in parallel",
+              "hidden": true,
               "name": [
                 "--parallel"
               ]
@@ -15760,6 +15841,7 @@
           "options": [
             {
               "description": "Deprecated - no effect",
+              "hidden": true,
               "name": [
                 "--all",
                 "-a"
@@ -15804,6 +15886,7 @@
               "name": "service"
             },
             {
+              "is_command": true,
               "name": "command"
             }
           ],
@@ -15831,6 +15914,7 @@
                 "name": "env"
               },
               "description": "Set environment variables",
+              "is_repeatable": true,
               "name": [
                 "--env",
                 "-e"
@@ -15848,6 +15932,7 @@
                 "name": "label"
               },
               "description": "Add or override a label",
+              "is_repeatable": true,
               "name": [
                 "--label",
                 "-l"
@@ -15880,6 +15965,7 @@
                 "name": "publish"
               },
               "description": "Publish a container's port(s) to the host",
+              "is_repeatable": true,
               "name": [
                 "--publish",
                 "-p"
@@ -15905,6 +15991,7 @@
             },
             {
               "description": "Allocate a pseudo-TTY",
+              "hidden": true,
               "name": [
                 "--tty",
                 "-t"
@@ -15931,6 +16018,7 @@
                 "name": "volume"
               },
               "description": "Bind mount a volume",
+              "is_repeatable": true,
               "name": [
                 "--volume",
                 "-v"
@@ -16073,6 +16161,7 @@
                 "name": "attach"
               },
               "description": "Attach to service output",
+              "is_repeatable": true,
               "name": [
                 "--attach"
               ]
@@ -16171,6 +16260,7 @@
                 "name": "scale"
               },
               "description": "Scale SERVICE to NUM instances. Overrides the `scale` setting in the Compose file if present",
+              "is_repeatable": true,
               "name": [
                 "--scale"
               ]
@@ -16314,7 +16404,8 @@
           "description": "Update Docksal to the latest development version",
           "name": [
             "DOCKSAL_VERSION"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },

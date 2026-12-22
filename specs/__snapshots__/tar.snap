@@ -8,6 +8,11 @@
         "name": "FILE"
       },
       "description": "Handle new GNU-format incremental backups",
+      "exclusive_on": [
+        "G",
+        "-G",
+        "--incremental"
+      ],
       "name": [
         "g",
         "-g",
@@ -34,6 +39,11 @@
     },
     {
       "description": "Handle old GNU-format incremental backups",
+      "exclusive_on": [
+        "g",
+        "-g",
+        "--listed-incremental"
+      ],
       "name": [
         "G",
         "-G",
@@ -55,6 +65,11 @@
           }
         ]
       },
+      "depends_on": [
+        "S",
+        "-S",
+        "--sparse"
+      ],
       "description": "Set version of the sparse format to use",
       "name": [
         "--sparse-version"
@@ -70,12 +85,18 @@
     },
     {
       "description": "Ignore subprocess exit codes",
+      "exclusive_on": [
+        "--no-ignore-command-error"
+      ],
       "name": [
         "--ignore-command-error"
       ]
     },
     {
       "description": "Treat non-zero exit codes of children as error",
+      "exclusive_on": [
+        "--ignore-command-error"
+      ],
       "name": [
         "--no-ignore-command-error"
       ]
@@ -88,36 +109,56 @@
     },
     {
       "description": "Enable POSIX ACLs support",
+      "exclusive_on": [
+        "--no-acls"
+      ],
       "name": [
         "--acls"
       ]
     },
     {
       "description": "Disable POSIX ACLs support",
+      "exclusive_on": [
+        "--acls"
+      ],
       "name": [
         "--no-acls"
       ]
     },
     {
       "description": "Enable SELinux context support",
+      "exclusive_on": [
+        "--no-selinux"
+      ],
       "name": [
         "--selinux"
       ]
     },
     {
       "description": "Disable SELinux context support",
+      "exclusive_on": [
+        "--selinux"
+      ],
       "name": [
         "--no-selinux"
       ]
     },
     {
       "description": "Enable extended attributes support",
+      "exclusive_on": [
+        "--no-xattrs"
+      ],
       "name": [
         "--xattrs"
       ]
     },
     {
       "description": "Disable extended attributes support",
+      "exclusive_on": [
+        "--xattrs",
+        "--xattrs-exclude",
+        "--xattrs-include"
+      ],
       "name": [
         "--no-xattrs"
       ]
@@ -128,6 +169,9 @@
         "name": "PATTERN"
       },
       "description": "Specify the exclude pattern for xattr keys",
+      "exclusive_on": [
+        "--no-xattrs"
+      ],
       "name": [
         "--xattrs-exclude"
       ]
@@ -176,6 +220,7 @@
         "template": "folders"
       },
       "description": "Change to DIR before performing any operations",
+      "is_repeatable": true,
       "name": [
         "C",
         "-C",
@@ -194,6 +239,11 @@
       ]
     },
     {
+      "depends_on": [
+        "T",
+        "-T",
+        "--files-from"
+      ],
       "description": "Disable the effect of the previous --null option",
       "name": [
         "--no-null"
@@ -201,23 +251,40 @@
     },
     {
       "description": "Avoid descending automatically in directories",
+      "exclusive_on": [
+        "--recursion"
+      ],
       "name": [
         "--no-recursion"
       ]
     },
     {
       "description": "Do not unquote input file or member names",
+      "exclusive_on": [
+        "--unquote"
+      ],
       "name": [
         "--no-unquote"
       ]
     },
     {
+      "depends_on": [
+        "T",
+        "-T",
+        "--files-from"
+      ],
       "description": "Treat each line read from a file list as if it were supplied in the command line",
+      "is_repeatable": true,
       "name": [
         "--no-verbatim-files-from"
       ]
     },
     {
+      "depends_on": [
+        "T",
+        "-T",
+        "--files-from"
+      ],
       "description": "Instruct subsequent -T options to read null-terminated names verbatim",
       "name": [
         "-null"
@@ -225,6 +292,9 @@
     },
     {
       "description": "Recurse into directories",
+      "exclusive_on": [
+        "--no-recursion"
+      ],
       "name": [
         "--recursion"
       ]
@@ -233,6 +303,9 @@
       "args": {
         "name": "STRING"
       },
+      "depends_on": [
+        "--backup"
+      ],
       "description": "Backup before removal, override usual suffix",
       "name": [
         "--suffix"
@@ -244,6 +317,7 @@
         "template": "filepaths"
       },
       "description": "Get names to extract or create from FILE",
+      "is_repeatable": true,
       "name": [
         "T",
         "-T",
@@ -252,12 +326,21 @@
     },
     {
       "description": "Unquote file or member names",
+      "exclusive_on": [
+        "--no-unquote"
+      ],
       "name": [
         "--unquote"
       ]
     },
     {
+      "depends_on": [
+        "T",
+        "-T",
+        "--files-from"
+      ],
       "description": "Treat each line obtained from a file list as a file name, even if it starts with a dash",
+      "is_repeatable": true,
       "name": [
         "--verbatim-files-from"
       ]
@@ -268,6 +351,7 @@
         "template": "filepaths"
       },
       "description": "Exclude files matching patterns listed in FILE",
+      "is_repeatable": true,
       "name": [
         "X",
         "-X",
@@ -381,6 +465,7 @@
     },
     {
       "description": "Verbosely list files processed",
+      "is_repeatable": true,
       "name": [
         "v",
         "-v",
@@ -426,7 +511,15 @@
       "name": "c",
       "options": [
         {
+          "depends_on": [
+            "g",
+            "-g",
+            "--listed-incremental"
+          ],
           "description": "Check device numbers when creating incremental archives",
+          "exclusive_on": [
+            "--no-check-device"
+          ],
           "name": [
             "--check-device"
           ]
@@ -435,13 +528,27 @@
           "args": {
             "name": "NUMBER"
           },
+          "depends_on": [
+            "g",
+            "-g",
+            "--listed-incremental"
+          ],
           "description": "Set dump level for created listed-incremental archive",
           "name": [
             "--level"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
+          "depends_on": [
+            "g",
+            "-g",
+            "--listed-incremental"
+          ],
           "description": "Do not check device numbers when creating incremental archives",
+          "exclusive_on": [
+            "--check-device"
+          ],
           "name": [
             "--no-check-device"
           ]
@@ -453,6 +560,11 @@
           ]
         },
         {
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Disable the use of some potentially harmful options",
           "name": [
             "--restrict"
@@ -590,6 +702,7 @@
             "name": "PATTERN"
           },
           "description": "Exclude files matching PATTERN",
+          "is_repeatable": true,
           "name": [
             "--exclude"
           ]
@@ -602,18 +715,30 @@
         },
         {
           "description": "Exclude contents of directories containing file CACHEDIR.TAG, except for the tag file itself",
+          "exclusive_on": [
+            "--exclude-caches-all",
+            "--exclude-caches-under"
+          ],
           "name": [
             "--exclude-caches"
           ]
         },
         {
           "description": "Exclude directories containing file CACHEDIR.TAG and the file itself",
+          "exclusive_on": [
+            "--exclude-caches",
+            "--exclude-caches-under"
+          ],
           "name": [
             "--exclude-caches-all"
           ]
         },
         {
           "description": "Exclude everything under directories containing CACHEDIR.TAG",
+          "exclusive_on": [
+            "--exclude-caches",
+            "--exclude-caches-all"
+          ],
           "name": [
             "--exclude-caches-under"
           ]
@@ -623,6 +748,9 @@
             "name": "FILE"
           },
           "description": "Read exclusion patterns from FILE in directory before dumping",
+          "exclusive_on": [
+            "--exclude-ignore-recursive"
+          ],
           "name": [
             "--exclude-ignore"
           ]
@@ -632,6 +760,9 @@
             "name": "FILE"
           },
           "description": "Same  as --exclude-ignore, except that patterns from FILE affect both the directory and all its subdirectories",
+          "exclusive_on": [
+            "--exclude-ignore"
+          ],
           "name": [
             "--exclude-ignore-recursive"
           ]
@@ -641,6 +772,10 @@
             "name": "FILE"
           },
           "description": "Exclude contents of directories containing FILE, except for FILE itself",
+          "exclusive_on": [
+            "--exclude-tag-all",
+            "--exclude-tag-under"
+          ],
           "name": [
             "--exclude-tag"
           ]
@@ -650,6 +785,10 @@
             "name": "FILE"
           },
           "description": "Exclude directories containing FILE",
+          "exclusive_on": [
+            "--exclude-tag",
+            "--exclude-tag-under"
+          ],
           "name": [
             "--exclude-tag-all"
           ]
@@ -659,18 +798,28 @@
             "name": "FILE"
           },
           "description": "Exclude everything under directories containing FILE",
+          "exclusive_on": [
+            "--exclude-tag",
+            "--exclude-tag-all"
+          ],
           "name": [
             "--exclude-tag-under"
           ]
         },
         {
           "description": "Exclude version control system directories",
+          "exclusive_on": [
+            "--exclude-vcs-ignores"
+          ],
           "name": [
             "--exclude-vcs"
           ]
         },
         {
           "description": "Exclude files that match patterns read from VCS-specific ignore files",
+          "exclusive_on": [
+            "--exclude-vcs"
+          ],
           "name": [
             "--exclude-vcs-ignores"
           ]
@@ -718,54 +867,109 @@
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Patterns match file name start",
+          "exclusive_on": [
+            "--no-anchored"
+          ],
           "name": [
             "--anchored"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Ignore case",
+          "exclusive_on": [
+            "--no-ignore-case"
+          ],
           "name": [
             "--ignore-case"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Patterns match after any /",
+          "exclusive_on": [
+            "--anchored"
+          ],
           "name": [
             "--no-anchored"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Case sensitive matching",
+          "exclusive_on": [
+            "--ignore-case"
+          ],
           "name": [
             "--no-ignore-case"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Verbatim string matching",
+          "exclusive_on": [
+            "--wildcards"
+          ],
           "name": [
             "--no-wildcards"
           ]
         },
         {
+          "depends_on": [
+            "--exclude",
+            "--wildcards"
+          ],
           "description": "Wildcards do not match /",
+          "exclusive_on": [
+            "--no-wildcards",
+            "--wildcards-match-slash"
+          ],
           "name": [
             "--no-wildcards-match-slash"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Use wildcards",
+          "exclusive_on": [
+            "--no-wildcards"
+          ],
           "name": [
             "--wildcards"
           ]
         },
         {
+          "depends_on": [
+            "--exclude",
+            "--wildcards"
+          ],
           "description": "Wildcards match /",
+          "exclusive_on": [
+            "--no-wildcards",
+            "--no-wildcards-match-slash"
+          ],
           "name": [
             "--wildcards-match-slash"
           ]
         },
         {
+          "depends_on": [
+            "--mtime"
+          ],
           "description": "Only set time when the file is more recent than what was given with --mtime",
           "name": [
             "--clamp-mtime"
@@ -781,6 +985,34 @@
         },
         {
           "description": "Use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "a",
             "-a",
@@ -792,6 +1024,34 @@
             "name": "COMMAND"
           },
           "description": "Filter data through COMMAND",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "I",
             "-I",
@@ -800,6 +1060,34 @@
         },
         {
           "description": "Filter the archive through bzip2",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "j",
             "-j",
@@ -808,6 +1096,34 @@
         },
         {
           "description": "Filter the archive through xz",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "J",
             "-J",
@@ -816,30 +1132,170 @@
         },
         {
           "description": "Filter the archive through lzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzip"
           ]
         },
         {
           "description": "Filter the archive through lzma",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzma"
           ]
         },
         {
           "description": "Filter the archive through lzop",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzop"
           ]
         },
         {
           "description": "Do not use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--no-auto-compress"
           ]
         },
         {
           "description": "Filter the archive through gzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "z",
             "-z",
@@ -850,6 +1306,34 @@
         },
         {
           "description": "Filter the archive through compress",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "Z",
             "-Z",
@@ -859,6 +1343,34 @@
         },
         {
           "description": "Filter the archive through zstd",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--zstd"
           ]
@@ -868,6 +1380,7 @@
             "name": "EXPRESSION"
           },
           "description": "Use sed replace EXPRESSION to transform file names",
+          "is_repeatable": true,
           "name": [
             "--transform",
             "--xform"
@@ -893,12 +1406,22 @@
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file time to its full resolution",
           "name": [
             "--full-time"
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file modification times in UTC",
           "name": [
             "--utc"
@@ -921,27 +1444,35 @@
             "name": "NUMBER",
             "suggestions": [
               {
+                "insert_value": "{cursor}b",
                 "name": "Blocks"
               },
               {
+                "insert_value": "{cursor}c",
                 "name": "Bytes"
               },
               {
+                "insert_value": "{cursor}G",
                 "name": "Gigabytes"
               },
               {
+                "insert_value": "{cursor}K",
                 "name": "Kilobytes"
               },
               {
+                "insert_value": "{cursor}M",
                 "name": "Megabytes"
               },
               {
+                "insert_value": "{cursor}P",
                 "name": "Petabytes"
               },
               {
+                "insert_value": "{cursor}T",
                 "name": "Terabytes"
               },
               {
+                "insert_value": "{cursor}w",
                 "name": "Words"
               }
             ]
@@ -978,6 +1509,13 @@
             ]
           },
           "description": "Create archive of the given format",
+          "exclusive_on": [
+            "--old-archive",
+            "--portability",
+            "--posix",
+            "o",
+            "-o"
+          ],
           "name": [
             "H",
             "-H",
@@ -986,6 +1524,15 @@
         },
         {
           "description": "Same as --format=v7",
+          "exclusive_on": [
+            "H",
+            "-H",
+            "--format",
+            "--pax-option",
+            "--posix",
+            "o",
+            "-o"
+          ],
           "name": [
             "--old-archive",
             "--portability"
@@ -995,13 +1542,35 @@
           "args": {
             "name": "keyword[[:]=value][,keyword[[:]=value]]..."
           },
+          "depends_on": [
+            "H",
+            "-H",
+            "--format"
+          ],
           "description": "Control pax keywords when creating PAX archives",
+          "exclusive_on": [
+            "--old-archive",
+            "--portability",
+            "--old-archive",
+            "--portability",
+            "--posix",
+            "o",
+            "-o"
+          ],
           "name": [
             "--pax-option"
           ]
         },
         {
           "description": "Same as --format=posix",
+          "exclusive_on": [
+            "H",
+            "-H",
+            "--format",
+            "--old-archive",
+            "--portability",
+            "--pax-option"
+          ],
           "name": [
             "--posix"
           ]
@@ -1120,12 +1689,23 @@
             ]
           },
           "description": "Enable or disable warning messages identified by KEYWORD",
+          "is_repeatable": true,
           "name": [
             "--warning"
           ]
         },
         {
           "description": "Same as --old-archive",
+          "exclusive_on": [
+            "H",
+            "-H",
+            "--format",
+            "--old-archive",
+            "--portability",
+            "--posix",
+            "o",
+            "-o"
+          ],
           "name": [
             "o",
             "-o"
@@ -1143,6 +1723,11 @@
           ]
         },
         {
+          "depends_on": [
+            "f",
+            "-f",
+            "--file"
+          ],
           "description": "Archive file is local even if it has a colon",
           "name": [
             "--force-local"
@@ -1165,27 +1750,35 @@
             "name": "N",
             "suggestions": [
               {
+                "insert_value": "{cursor}b",
                 "name": "Blocks"
               },
               {
+                "insert_value": "{cursor}c",
                 "name": "Bytes"
               },
               {
+                "insert_value": "{cursor}G",
                 "name": "Gigabytes"
               },
               {
+                "insert_value": "{cursor}K",
                 "name": "Kilobytes"
               },
               {
+                "insert_value": "{cursor}M",
                 "name": "Megabytes"
               },
               {
+                "insert_value": "{cursor}P",
                 "name": "Petabytes"
               },
               {
+                "insert_value": "{cursor}T",
                 "name": "Terabytes"
               },
               {
+                "insert_value": "{cursor}w",
                 "name": "Words"
               }
             ]
@@ -1227,6 +1820,11 @@
           "args": {
             "name": "FILE"
           },
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Tar will keep track of which volume of a multi-volume archive it is working in FILE",
           "name": [
             "--volno-file"
@@ -1261,6 +1859,11 @@
           ]
         },
         {
+          "depends_on": [
+            "f",
+            "-f",
+            "--file"
+          ],
           "description": "Archive file is local even if it has a colon",
           "name": [
             "--force-local"
@@ -1283,27 +1886,35 @@
             "name": "N",
             "suggestions": [
               {
+                "insert_value": "{cursor}b",
                 "name": "Blocks"
               },
               {
+                "insert_value": "{cursor}c",
                 "name": "Bytes"
               },
               {
+                "insert_value": "{cursor}G",
                 "name": "Gigabytes"
               },
               {
+                "insert_value": "{cursor}K",
                 "name": "Kilobytes"
               },
               {
+                "insert_value": "{cursor}M",
                 "name": "Megabytes"
               },
               {
+                "insert_value": "{cursor}P",
                 "name": "Petabytes"
               },
               {
+                "insert_value": "{cursor}T",
                 "name": "Terabytes"
               },
               {
+                "insert_value": "{cursor}w",
                 "name": "Words"
               }
             ]
@@ -1345,6 +1956,11 @@
           "args": {
             "name": "FILE"
           },
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Tar will keep track of which volume of a multi-volume archive it is working in FILE",
           "name": [
             "--volno-file"
@@ -1387,6 +2003,11 @@
           ]
         },
         {
+          "depends_on": [
+            "f",
+            "-f",
+            "--file"
+          ],
           "description": "Archive file is local even if it has a colon",
           "name": [
             "--force-local"
@@ -1409,27 +2030,35 @@
             "name": "N",
             "suggestions": [
               {
+                "insert_value": "{cursor}b",
                 "name": "Blocks"
               },
               {
+                "insert_value": "{cursor}c",
                 "name": "Bytes"
               },
               {
+                "insert_value": "{cursor}G",
                 "name": "Gigabytes"
               },
               {
+                "insert_value": "{cursor}K",
                 "name": "Kilobytes"
               },
               {
+                "insert_value": "{cursor}M",
                 "name": "Megabytes"
               },
               {
+                "insert_value": "{cursor}P",
                 "name": "Petabytes"
               },
               {
+                "insert_value": "{cursor}T",
                 "name": "Terabytes"
               },
               {
+                "insert_value": "{cursor}w",
                 "name": "Words"
               }
             ]
@@ -1471,6 +2100,11 @@
           "args": {
             "name": "FILE"
           },
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Tar will keep track of which volume of a multi-volume archive it is working in FILE",
           "name": [
             "--volno-file"
@@ -1478,6 +2112,9 @@
         },
         {
           "description": "Assume the archive is seekable",
+          "exclusive_on": [
+            "--no-seek"
+          ],
           "name": [
             "n",
             "-n",
@@ -1486,6 +2123,11 @@
         },
         {
           "description": "Assume the archive is not seekable",
+          "exclusive_on": [
+            "n",
+            "-n",
+            "--seek"
+          ],
           "name": [
             "--no-seek"
           ]
@@ -1529,6 +2171,34 @@
         },
         {
           "description": "Use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "a",
             "-a",
@@ -1540,6 +2210,34 @@
             "name": "COMMAND"
           },
           "description": "Filter data through COMMAND",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "I",
             "-I",
@@ -1548,6 +2246,34 @@
         },
         {
           "description": "Filter the archive through bzip2",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "j",
             "-j",
@@ -1556,6 +2282,34 @@
         },
         {
           "description": "Filter the archive through xz",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "J",
             "-J",
@@ -1564,30 +2318,170 @@
         },
         {
           "description": "Filter the archive through lzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzip"
           ]
         },
         {
           "description": "Filter the archive through lzma",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzma"
           ]
         },
         {
           "description": "Filter the archive through lzop",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzop"
           ]
         },
         {
           "description": "Do not use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--no-auto-compress"
           ]
         },
         {
           "description": "Filter the archive through gzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "z",
             "-z",
@@ -1598,6 +2492,34 @@
         },
         {
           "description": "Filter the archive through compress",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "Z",
             "-Z",
@@ -1607,6 +2529,34 @@
         },
         {
           "description": "Filter the archive through zstd",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--zstd"
           ]
@@ -1616,6 +2566,7 @@
             "name": "EXPRESSION"
           },
           "description": "Use sed replace EXPRESSION to transform file names",
+          "is_repeatable": true,
           "name": [
             "--transform",
             "--xform"
@@ -1641,12 +2592,22 @@
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file time to its full resolution",
           "name": [
             "--full-time"
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file modification times in UTC",
           "name": [
             "--utc"
@@ -1696,6 +2657,11 @@
           ]
         },
         {
+          "depends_on": [
+            "f",
+            "-f",
+            "--file"
+          ],
           "description": "Archive file is local even if it has a colon",
           "name": [
             "--force-local"
@@ -1718,27 +2684,35 @@
             "name": "N",
             "suggestions": [
               {
+                "insert_value": "{cursor}b",
                 "name": "Blocks"
               },
               {
+                "insert_value": "{cursor}c",
                 "name": "Bytes"
               },
               {
+                "insert_value": "{cursor}G",
                 "name": "Gigabytes"
               },
               {
+                "insert_value": "{cursor}K",
                 "name": "Kilobytes"
               },
               {
+                "insert_value": "{cursor}M",
                 "name": "Megabytes"
               },
               {
+                "insert_value": "{cursor}P",
                 "name": "Petabytes"
               },
               {
+                "insert_value": "{cursor}T",
                 "name": "Terabytes"
               },
               {
+                "insert_value": "{cursor}w",
                 "name": "Words"
               }
             ]
@@ -1780,6 +2754,11 @@
           "args": {
             "name": "FILE"
           },
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Tar will keep track of which volume of a multi-volume archive it is working in FILE",
           "name": [
             "--volno-file"
@@ -1792,6 +2771,11 @@
           ]
         },
         {
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Disable the use of some potentially harmful options",
           "name": [
             "--restrict"
@@ -1929,6 +2913,7 @@
             "name": "PATTERN"
           },
           "description": "Exclude files matching PATTERN",
+          "is_repeatable": true,
           "name": [
             "--exclude"
           ]
@@ -1941,18 +2926,30 @@
         },
         {
           "description": "Exclude contents of directories containing file CACHEDIR.TAG, except for the tag file itself",
+          "exclusive_on": [
+            "--exclude-caches-all",
+            "--exclude-caches-under"
+          ],
           "name": [
             "--exclude-caches"
           ]
         },
         {
           "description": "Exclude directories containing file CACHEDIR.TAG and the file itself",
+          "exclusive_on": [
+            "--exclude-caches",
+            "--exclude-caches-under"
+          ],
           "name": [
             "--exclude-caches-all"
           ]
         },
         {
           "description": "Exclude everything under directories containing CACHEDIR.TAG",
+          "exclusive_on": [
+            "--exclude-caches",
+            "--exclude-caches-all"
+          ],
           "name": [
             "--exclude-caches-under"
           ]
@@ -1962,6 +2959,9 @@
             "name": "FILE"
           },
           "description": "Read exclusion patterns from FILE in directory before dumping",
+          "exclusive_on": [
+            "--exclude-ignore-recursive"
+          ],
           "name": [
             "--exclude-ignore"
           ]
@@ -1971,6 +2971,9 @@
             "name": "FILE"
           },
           "description": "Same  as --exclude-ignore, except that patterns from FILE affect both the directory and all its subdirectories",
+          "exclusive_on": [
+            "--exclude-ignore"
+          ],
           "name": [
             "--exclude-ignore-recursive"
           ]
@@ -1980,6 +2983,10 @@
             "name": "FILE"
           },
           "description": "Exclude contents of directories containing FILE, except for FILE itself",
+          "exclusive_on": [
+            "--exclude-tag-all",
+            "--exclude-tag-under"
+          ],
           "name": [
             "--exclude-tag"
           ]
@@ -1989,6 +2996,10 @@
             "name": "FILE"
           },
           "description": "Exclude directories containing FILE",
+          "exclusive_on": [
+            "--exclude-tag",
+            "--exclude-tag-under"
+          ],
           "name": [
             "--exclude-tag-all"
           ]
@@ -1998,18 +3009,28 @@
             "name": "FILE"
           },
           "description": "Exclude everything under directories containing FILE",
+          "exclusive_on": [
+            "--exclude-tag",
+            "--exclude-tag-all"
+          ],
           "name": [
             "--exclude-tag-under"
           ]
         },
         {
           "description": "Exclude version control system directories",
+          "exclusive_on": [
+            "--exclude-vcs-ignores"
+          ],
           "name": [
             "--exclude-vcs"
           ]
         },
         {
           "description": "Exclude files that match patterns read from VCS-specific ignore files",
+          "exclusive_on": [
+            "--exclude-vcs"
+          ],
           "name": [
             "--exclude-vcs-ignores"
           ]
@@ -2057,54 +3078,109 @@
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Patterns match file name start",
+          "exclusive_on": [
+            "--no-anchored"
+          ],
           "name": [
             "--anchored"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Ignore case",
+          "exclusive_on": [
+            "--no-ignore-case"
+          ],
           "name": [
             "--ignore-case"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Patterns match after any /",
+          "exclusive_on": [
+            "--anchored"
+          ],
           "name": [
             "--no-anchored"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Case sensitive matching",
+          "exclusive_on": [
+            "--ignore-case"
+          ],
           "name": [
             "--no-ignore-case"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Verbatim string matching",
+          "exclusive_on": [
+            "--wildcards"
+          ],
           "name": [
             "--no-wildcards"
           ]
         },
         {
+          "depends_on": [
+            "--exclude",
+            "--wildcards"
+          ],
           "description": "Wildcards do not match /",
+          "exclusive_on": [
+            "--no-wildcards",
+            "--wildcards-match-slash"
+          ],
           "name": [
             "--no-wildcards-match-slash"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Use wildcards",
+          "exclusive_on": [
+            "--no-wildcards"
+          ],
           "name": [
             "--wildcards"
           ]
         },
         {
+          "depends_on": [
+            "--exclude",
+            "--wildcards"
+          ],
           "description": "Wildcards match /",
+          "exclusive_on": [
+            "--no-wildcards",
+            "--no-wildcards-match-slash"
+          ],
           "name": [
             "--wildcards-match-slash"
           ]
         },
         {
+          "depends_on": [
+            "--mtime"
+          ],
           "description": "Only set time when the file is more recent than what was given with --mtime",
           "name": [
             "--clamp-mtime"
@@ -2120,6 +3196,34 @@
         },
         {
           "description": "Use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "a",
             "-a",
@@ -2131,6 +3235,34 @@
             "name": "COMMAND"
           },
           "description": "Filter data through COMMAND",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "I",
             "-I",
@@ -2139,6 +3271,34 @@
         },
         {
           "description": "Filter the archive through bzip2",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "j",
             "-j",
@@ -2147,6 +3307,34 @@
         },
         {
           "description": "Filter the archive through xz",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "J",
             "-J",
@@ -2155,30 +3343,170 @@
         },
         {
           "description": "Filter the archive through lzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzip"
           ]
         },
         {
           "description": "Filter the archive through lzma",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzma"
           ]
         },
         {
           "description": "Filter the archive through lzop",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzop"
           ]
         },
         {
           "description": "Do not use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--no-auto-compress"
           ]
         },
         {
           "description": "Filter the archive through gzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "z",
             "-z",
@@ -2189,6 +3517,34 @@
         },
         {
           "description": "Filter the archive through compress",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "Z",
             "-Z",
@@ -2198,6 +3554,34 @@
         },
         {
           "description": "Filter the archive through zstd",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--zstd"
           ]
@@ -2207,6 +3591,7 @@
             "name": "EXPRESSION"
           },
           "description": "Use sed replace EXPRESSION to transform file names",
+          "is_repeatable": true,
           "name": [
             "--transform",
             "--xform"
@@ -2232,12 +3617,22 @@
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file time to its full resolution",
           "name": [
             "--full-time"
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file modification times in UTC",
           "name": [
             "--utc"
@@ -2270,6 +3665,11 @@
           ]
         },
         {
+          "depends_on": [
+            "f",
+            "-f",
+            "--file"
+          ],
           "description": "Archive file is local even if it has a colon",
           "name": [
             "--force-local"
@@ -2292,27 +3692,35 @@
             "name": "N",
             "suggestions": [
               {
+                "insert_value": "{cursor}b",
                 "name": "Blocks"
               },
               {
+                "insert_value": "{cursor}c",
                 "name": "Bytes"
               },
               {
+                "insert_value": "{cursor}G",
                 "name": "Gigabytes"
               },
               {
+                "insert_value": "{cursor}K",
                 "name": "Kilobytes"
               },
               {
+                "insert_value": "{cursor}M",
                 "name": "Megabytes"
               },
               {
+                "insert_value": "{cursor}P",
                 "name": "Petabytes"
               },
               {
+                "insert_value": "{cursor}T",
                 "name": "Terabytes"
               },
               {
+                "insert_value": "{cursor}w",
                 "name": "Words"
               }
             ]
@@ -2354,6 +3762,11 @@
           "args": {
             "name": "FILE"
           },
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Tar will keep track of which volume of a multi-volume archive it is working in FILE",
           "name": [
             "--volno-file"
@@ -2366,6 +3779,11 @@
           ]
         },
         {
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Disable the use of some potentially harmful options",
           "name": [
             "--restrict"
@@ -2503,6 +3921,7 @@
             "name": "PATTERN"
           },
           "description": "Exclude files matching PATTERN",
+          "is_repeatable": true,
           "name": [
             "--exclude"
           ]
@@ -2515,18 +3934,30 @@
         },
         {
           "description": "Exclude contents of directories containing file CACHEDIR.TAG, except for the tag file itself",
+          "exclusive_on": [
+            "--exclude-caches-all",
+            "--exclude-caches-under"
+          ],
           "name": [
             "--exclude-caches"
           ]
         },
         {
           "description": "Exclude directories containing file CACHEDIR.TAG and the file itself",
+          "exclusive_on": [
+            "--exclude-caches",
+            "--exclude-caches-under"
+          ],
           "name": [
             "--exclude-caches-all"
           ]
         },
         {
           "description": "Exclude everything under directories containing CACHEDIR.TAG",
+          "exclusive_on": [
+            "--exclude-caches",
+            "--exclude-caches-all"
+          ],
           "name": [
             "--exclude-caches-under"
           ]
@@ -2536,6 +3967,9 @@
             "name": "FILE"
           },
           "description": "Read exclusion patterns from FILE in directory before dumping",
+          "exclusive_on": [
+            "--exclude-ignore-recursive"
+          ],
           "name": [
             "--exclude-ignore"
           ]
@@ -2545,6 +3979,9 @@
             "name": "FILE"
           },
           "description": "Same  as --exclude-ignore, except that patterns from FILE affect both the directory and all its subdirectories",
+          "exclusive_on": [
+            "--exclude-ignore"
+          ],
           "name": [
             "--exclude-ignore-recursive"
           ]
@@ -2554,6 +3991,10 @@
             "name": "FILE"
           },
           "description": "Exclude contents of directories containing FILE, except for FILE itself",
+          "exclusive_on": [
+            "--exclude-tag-all",
+            "--exclude-tag-under"
+          ],
           "name": [
             "--exclude-tag"
           ]
@@ -2563,6 +4004,10 @@
             "name": "FILE"
           },
           "description": "Exclude directories containing FILE",
+          "exclusive_on": [
+            "--exclude-tag",
+            "--exclude-tag-under"
+          ],
           "name": [
             "--exclude-tag-all"
           ]
@@ -2572,18 +4017,28 @@
             "name": "FILE"
           },
           "description": "Exclude everything under directories containing FILE",
+          "exclusive_on": [
+            "--exclude-tag",
+            "--exclude-tag-all"
+          ],
           "name": [
             "--exclude-tag-under"
           ]
         },
         {
           "description": "Exclude version control system directories",
+          "exclusive_on": [
+            "--exclude-vcs-ignores"
+          ],
           "name": [
             "--exclude-vcs"
           ]
         },
         {
           "description": "Exclude files that match patterns read from VCS-specific ignore files",
+          "exclusive_on": [
+            "--exclude-vcs"
+          ],
           "name": [
             "--exclude-vcs-ignores"
           ]
@@ -2631,54 +4086,109 @@
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Patterns match file name start",
+          "exclusive_on": [
+            "--no-anchored"
+          ],
           "name": [
             "--anchored"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Ignore case",
+          "exclusive_on": [
+            "--no-ignore-case"
+          ],
           "name": [
             "--ignore-case"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Patterns match after any /",
+          "exclusive_on": [
+            "--anchored"
+          ],
           "name": [
             "--no-anchored"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Case sensitive matching",
+          "exclusive_on": [
+            "--ignore-case"
+          ],
           "name": [
             "--no-ignore-case"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Verbatim string matching",
+          "exclusive_on": [
+            "--wildcards"
+          ],
           "name": [
             "--no-wildcards"
           ]
         },
         {
+          "depends_on": [
+            "--exclude",
+            "--wildcards"
+          ],
           "description": "Wildcards do not match /",
+          "exclusive_on": [
+            "--no-wildcards",
+            "--wildcards-match-slash"
+          ],
           "name": [
             "--no-wildcards-match-slash"
           ]
         },
         {
+          "depends_on": [
+            "--exclude"
+          ],
           "description": "Use wildcards",
+          "exclusive_on": [
+            "--no-wildcards"
+          ],
           "name": [
             "--wildcards"
           ]
         },
         {
+          "depends_on": [
+            "--exclude",
+            "--wildcards"
+          ],
           "description": "Wildcards match /",
+          "exclusive_on": [
+            "--no-wildcards",
+            "--no-wildcards-match-slash"
+          ],
           "name": [
             "--wildcards-match-slash"
           ]
         },
         {
+          "depends_on": [
+            "--mtime"
+          ],
           "description": "Only set time when the file is more recent than what was given with --mtime",
           "name": [
             "--clamp-mtime"
@@ -2694,6 +4204,34 @@
         },
         {
           "description": "Use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "a",
             "-a",
@@ -2705,6 +4243,34 @@
             "name": "COMMAND"
           },
           "description": "Filter data through COMMAND",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "I",
             "-I",
@@ -2713,6 +4279,34 @@
         },
         {
           "description": "Filter the archive through bzip2",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "j",
             "-j",
@@ -2721,6 +4315,34 @@
         },
         {
           "description": "Filter the archive through xz",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "J",
             "-J",
@@ -2729,30 +4351,170 @@
         },
         {
           "description": "Filter the archive through lzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzip"
           ]
         },
         {
           "description": "Filter the archive through lzma",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzma"
           ]
         },
         {
           "description": "Filter the archive through lzop",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzop"
           ]
         },
         {
           "description": "Do not use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--no-auto-compress"
           ]
         },
         {
           "description": "Filter the archive through gzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "z",
             "-z",
@@ -2763,6 +4525,34 @@
         },
         {
           "description": "Filter the archive through compress",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "Z",
             "-Z",
@@ -2772,6 +4562,34 @@
         },
         {
           "description": "Filter the archive through zstd",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--zstd"
           ]
@@ -2781,6 +4599,7 @@
             "name": "EXPRESSION"
           },
           "description": "Use sed replace EXPRESSION to transform file names",
+          "is_repeatable": true,
           "name": [
             "--transform",
             "--xform"
@@ -2806,12 +4625,22 @@
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file time to its full resolution",
           "name": [
             "--full-time"
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file modification times in UTC",
           "name": [
             "--utc"
@@ -2845,6 +4674,11 @@
           ]
         },
         {
+          "depends_on": [
+            "f",
+            "-f",
+            "--file"
+          ],
           "description": "Archive file is local even if it has a colon",
           "name": [
             "--force-local"
@@ -2867,27 +4701,35 @@
             "name": "N",
             "suggestions": [
               {
+                "insert_value": "{cursor}b",
                 "name": "Blocks"
               },
               {
+                "insert_value": "{cursor}c",
                 "name": "Bytes"
               },
               {
+                "insert_value": "{cursor}G",
                 "name": "Gigabytes"
               },
               {
+                "insert_value": "{cursor}K",
                 "name": "Kilobytes"
               },
               {
+                "insert_value": "{cursor}M",
                 "name": "Megabytes"
               },
               {
+                "insert_value": "{cursor}P",
                 "name": "Petabytes"
               },
               {
+                "insert_value": "{cursor}T",
                 "name": "Terabytes"
               },
               {
+                "insert_value": "{cursor}w",
                 "name": "Words"
               }
             ]
@@ -2929,6 +4771,11 @@
           "args": {
             "name": "FILE"
           },
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Tar will keep track of which volume of a multi-volume archive it is working in FILE",
           "name": [
             "--volno-file"
@@ -2936,6 +4783,9 @@
         },
         {
           "description": "Assume the archive is seekable",
+          "exclusive_on": [
+            "--no-seek"
+          ],
           "name": [
             "n",
             "-n",
@@ -2944,6 +4794,11 @@
         },
         {
           "description": "Assume the archive is not seekable",
+          "exclusive_on": [
+            "n",
+            "-n",
+            "--seek"
+          ],
           "name": [
             "--no-seek"
           ]
@@ -2987,6 +4842,34 @@
         },
         {
           "description": "Use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "a",
             "-a",
@@ -2998,6 +4881,34 @@
             "name": "COMMAND"
           },
           "description": "Filter data through COMMAND",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "I",
             "-I",
@@ -3006,6 +4917,34 @@
         },
         {
           "description": "Filter the archive through bzip2",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "j",
             "-j",
@@ -3014,6 +4953,34 @@
         },
         {
           "description": "Filter the archive through xz",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "J",
             "-J",
@@ -3022,30 +4989,170 @@
         },
         {
           "description": "Filter the archive through lzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzip"
           ]
         },
         {
           "description": "Filter the archive through lzma",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzma"
           ]
         },
         {
           "description": "Filter the archive through lzop",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--lzop"
           ]
         },
         {
           "description": "Do not use archive suffix to determine the compression program",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--no-auto-compress"
           ]
         },
         {
           "description": "Filter the archive through gzip",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "z",
             "-z",
@@ -3056,6 +5163,34 @@
         },
         {
           "description": "Filter the archive through compress",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "Z",
             "-Z",
@@ -3065,6 +5200,34 @@
         },
         {
           "description": "Filter the archive through zstd",
+          "exclusive_on": [
+            "a",
+            "-a",
+            "--auto-compress",
+            "I",
+            "-I",
+            "--use-compress-program",
+            "j",
+            "-j",
+            "--bzip2",
+            "J",
+            "-J",
+            "--xz",
+            "--lzip",
+            "--lzma",
+            "--lzop",
+            "--no-auto-compress",
+            "z",
+            "-z",
+            "--gzip",
+            "--gunzip",
+            "--ungzip",
+            "Z",
+            "-Z",
+            "--compress",
+            "--uncompress",
+            "--zstd"
+          ],
           "name": [
             "--zstd"
           ]
@@ -3074,6 +5237,7 @@
             "name": "EXPRESSION"
           },
           "description": "Use sed replace EXPRESSION to transform file names",
+          "is_repeatable": true,
           "name": [
             "--transform",
             "--xform"
@@ -3099,12 +5263,22 @@
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file time to its full resolution",
           "name": [
             "--full-time"
           ]
         },
         {
+          "depends_on": [
+            "v",
+            "-v",
+            "--verbose"
+          ],
           "description": "Print file modification times in UTC",
           "name": [
             "--utc"
@@ -3129,6 +5303,24 @@
         },
         {
           "description": "Don't replace existing files when extracting",
+          "exclusive_on": [
+            "--keep-newer-files",
+            "--keep-directory-symlink",
+            "--no-overwrite-dir",
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--overwrite",
+            "--overwrite-dir",
+            "--recursive-unlink",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "k",
             "-k",
@@ -3137,18 +5329,63 @@
         },
         {
           "description": "Don't replace existing files that are newer than their archive copies",
+          "exclusive_on": [
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--overwrite",
+            "--overwrite-dir",
+            "--recursive-unlink",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "--keep-newer-files"
           ]
         },
         {
           "description": "Don't replace existing symlinks to directories when extracting",
+          "exclusive_on": [
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--overwrite",
+            "--overwrite-dir",
+            "--recursive-unlink",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "--keep-directory-symlink"
           ]
         },
         {
           "description": "Preserve metadata of existing directories",
+          "exclusive_on": [
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--overwrite",
+            "--overwrite-dir",
+            "--recursive-unlink",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "--no-overwrite-dir"
           ]
@@ -3164,30 +5401,138 @@
         },
         {
           "description": "Overwrite existing files when extracting",
+          "exclusive_on": [
+            "--overwrite-dir",
+            "--recursive-unlink",
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--keep-newer-files",
+            "--keep-directory-symlink",
+            "--no-overwrite-dir",
+            "--overwrite",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "--overwrite"
           ]
         },
         {
           "description": "Overwrite metadata of existing directories when extracting",
+          "exclusive_on": [
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--keep-newer-files",
+            "--keep-directory-symlink",
+            "--no-overwrite-dir",
+            "--overwrite",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "--overwrite-dir"
           ]
         },
         {
           "description": "Recursively remove all files in the directory prior to extracting it",
+          "exclusive_on": [
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--keep-newer-files",
+            "--keep-directory-symlink",
+            "--no-overwrite-dir",
+            "--overwrite",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "--recursive-unlink"
           ]
         },
         {
           "description": "Don't replace existing files when extracting, silently skip over them",
+          "exclusive_on": [
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--overwrite",
+            "--overwrite-dir",
+            "--recursive-unlink",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout",
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--keep-newer-files",
+            "--keep-directory-symlink",
+            "--no-overwrite-dir",
+            "--overwrite",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "--skip-old-files"
           ]
         },
         {
           "description": "Remove each file prior to extracting over it",
+          "exclusive_on": [
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--overwrite",
+            "--overwrite-dir",
+            "--recursive-unlink",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout",
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--keep-newer-files",
+            "--keep-directory-symlink",
+            "--no-overwrite-dir",
+            "--overwrite",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "U",
             "-U",
@@ -3196,6 +5541,35 @@
         },
         {
           "description": "Extract files to standard output",
+          "exclusive_on": [
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--overwrite",
+            "--overwrite-dir",
+            "--recursive-unlink",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout",
+            "k",
+            "-k",
+            "--keep-old-files",
+            "--keep-newer-files",
+            "--keep-directory-symlink",
+            "--no-overwrite-dir",
+            "--overwrite",
+            "--skip-old-files",
+            "U",
+            "-U",
+            "--unlink-first",
+            "O",
+            "-O",
+            "--to-stdout"
+          ],
           "name": [
             "O",
             "-O",
@@ -3214,6 +5588,9 @@
         },
         {
           "description": "Delay setting modification times and permissions of extracted directories until the end of extraction",
+          "exclusive_on": [
+            "--no-delay-directory-restore"
+          ],
           "name": [
             "--delay-directory-restore"
           ]
@@ -3228,24 +5605,39 @@
         },
         {
           "description": "Cancel the effect of the prior --delay-directory-restore option",
+          "exclusive_on": [
+            "--delay-directory-restore"
+          ],
           "name": [
             "--no-delay-directory-restore"
           ]
         },
         {
           "description": "Extract files as yourself",
+          "exclusive_on": [
+            "--same-owner"
+          ],
           "name": [
             "--no-same-owner"
           ]
         },
         {
           "description": "Apply the user's umask when extracting permissions from the archive",
+          "exclusive_on": [
+            "p",
+            "-p",
+            "--preserve-permissions",
+            "--same-permissions"
+          ],
           "name": [
             "--no-same-permissions"
           ]
         },
         {
           "description": "Extract information about file permissions",
+          "exclusive_on": [
+            "--no-same-permissions"
+          ],
           "name": [
             "p",
             "-p",
@@ -3261,6 +5653,9 @@
         },
         {
           "description": "Try extracting files with the same ownership as exists in the archive",
+          "exclusive_on": [
+            "--no-same-owner"
+          ],
           "name": [
             "--same-owner"
           ]
@@ -3414,12 +5809,17 @@
             ]
           },
           "description": "Enable or disable warning messages identified by KEYWORD",
+          "is_repeatable": true,
           "name": [
             "--warning"
           ]
         },
         {
           "description": "Same as --no-same-owner",
+          "exclusive_on": [
+            "--no-same-owner",
+            "--same-owner"
+          ],
           "name": [
             "o",
             "-o"
@@ -3447,6 +5847,11 @@
           ]
         },
         {
+          "depends_on": [
+            "f",
+            "-f",
+            "--file"
+          ],
           "description": "Archive file is local even if it has a colon",
           "name": [
             "--force-local"
@@ -3469,27 +5874,35 @@
             "name": "N",
             "suggestions": [
               {
+                "insert_value": "{cursor}b",
                 "name": "Blocks"
               },
               {
+                "insert_value": "{cursor}c",
                 "name": "Bytes"
               },
               {
+                "insert_value": "{cursor}G",
                 "name": "Gigabytes"
               },
               {
+                "insert_value": "{cursor}K",
                 "name": "Kilobytes"
               },
               {
+                "insert_value": "{cursor}M",
                 "name": "Megabytes"
               },
               {
+                "insert_value": "{cursor}P",
                 "name": "Petabytes"
               },
               {
+                "insert_value": "{cursor}T",
                 "name": "Terabytes"
               },
               {
+                "insert_value": "{cursor}w",
                 "name": "Words"
               }
             ]
@@ -3531,6 +5944,11 @@
           "args": {
             "name": "FILE"
           },
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Tar will keep track of which volume of a multi-volume archive it is working in FILE",
           "name": [
             "--volno-file"
@@ -3569,6 +5987,11 @@
           ]
         },
         {
+          "depends_on": [
+            "f",
+            "-f",
+            "--file"
+          ],
           "description": "Archive file is local even if it has a colon",
           "name": [
             "--force-local"
@@ -3591,27 +6014,35 @@
             "name": "N",
             "suggestions": [
               {
+                "insert_value": "{cursor}b",
                 "name": "Blocks"
               },
               {
+                "insert_value": "{cursor}c",
                 "name": "Bytes"
               },
               {
+                "insert_value": "{cursor}G",
                 "name": "Gigabytes"
               },
               {
+                "insert_value": "{cursor}K",
                 "name": "Kilobytes"
               },
               {
+                "insert_value": "{cursor}M",
                 "name": "Megabytes"
               },
               {
+                "insert_value": "{cursor}P",
                 "name": "Petabytes"
               },
               {
+                "insert_value": "{cursor}T",
                 "name": "Terabytes"
               },
               {
+                "insert_value": "{cursor}w",
                 "name": "Words"
               }
             ]
@@ -3653,6 +6084,11 @@
           "args": {
             "name": "FILE"
           },
+          "depends_on": [
+            "M",
+            "-M",
+            "--multi-volume"
+          ],
           "description": "Tar will keep track of which volume of a multi-volume archive it is working in FILE",
           "name": [
             "--volno-file"

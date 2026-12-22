@@ -66,6 +66,9 @@
     },
     {
       "description": "Disable using the system installed GHC (on the PATH) if it is available and its version matches. Disabled by default",
+      "exclusive_on": [
+        "--system-ghc"
+      ],
       "name": [
         "--no-system-ghc"
       ]
@@ -78,6 +81,9 @@
     },
     {
       "description": "Disable downloading and installing GHC if necessary (can be done manually with stack setup). Enabled by default",
+      "exclusive_on": [
+        "--install-ghc"
+      ],
       "name": [
         "--no-install-ghc"
       ]
@@ -236,6 +242,9 @@
         },
         {
           "description": "Disable copying any generated executables to the local bin path (default: disabled)",
+          "exclusive_on": [
+            "--no-copy-bins"
+          ],
           "name": [
             "--no-copy-bins"
           ]
@@ -248,6 +257,9 @@
         },
         {
           "description": "Disable generating Haddocks the package(s) in this directory/configuration (default: disabled)",
+          "exclusive_on": [
+            "--no-haddock"
+          ],
           "name": [
             "--no-haddock"
           ]
@@ -272,6 +284,9 @@
         },
         {
           "description": "Disable building Haddocks for dependencies (default: true if building Haddocks, false otherwise)",
+          "exclusive_on": [
+            "--haddock-deps"
+          ],
           "name": [
             "--no-haddock-deps"
           ]
@@ -356,6 +371,9 @@
         },
         {
           "description": "Disable executable profiling for TARGETs and all its dependencies (default: disabled)",
+          "exclusive_on": [
+            "--executable-profiling"
+          ],
           "name": [
             "--no-executable-profiling"
           ]
@@ -368,6 +386,9 @@
         },
         {
           "description": "Disable library stripping for TARGETs and all its dependencies (default: enabled",
+          "exclusive_on": [
+            "--library-stripping"
+          ],
           "name": [
             "--no-library-stripping"
           ]
@@ -380,6 +401,9 @@
         },
         {
           "description": "Disable executable stripping for TARGETs and all its dependencies (default: enabled)",
+          "exclusive_on": [
+            "--executable-stripping"
+          ],
           "name": [
             "--no-executable-stripping"
           ]

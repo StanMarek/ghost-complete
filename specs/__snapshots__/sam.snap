@@ -538,6 +538,7 @@
             "name": "env var"
           },
           "description": "Input environment variables through command line to pass into build containers, you can either input function specific format (FuncName.VarName=Value) or global format (VarName=Value)",
+          "is_repeatable": true,
           "name": [
             "-e",
             "--container-env-var"
@@ -560,6 +561,7 @@
             "name": "image uri"
           },
           "description": "Container image URIs",
+          "is_repeatable": true,
           "name": [
             "-bi",
             "--build-image"
@@ -737,6 +739,7 @@
                 "name": "port number"
               },
               "description": "When specified, Lambda function will start in debug mode and expose this port to localhost",
+              "is_repeatable": true,
               "name": [
                 "-d",
                 "--debug-port"
@@ -953,6 +956,9 @@
               "args": {
                 "name": "text"
               },
+              "depends_on": [
+                "--warm-containers"
+              ],
               "description": "Specifies the Lambda Function logicalId to apply debug options to when --warm-containers is specified.  This parameter applies to --debug-port, --debugger-path, and --debug-args",
               "name": [
                 "--debug-function"
@@ -987,6 +993,7 @@
                 "name": "port number"
               },
               "description": "When specified, Lambda function will start in debug mode and expose this port to localhost",
+              "is_repeatable": true,
               "name": [
                 "-d",
                 "--debug-port"
@@ -1206,6 +1213,9 @@
               "args": {
                 "name": "text"
               },
+              "depends_on": [
+                "--warm-containers"
+              ],
               "description": "Specifies the Lambda Function logicalId to apply debug options to when --warm-containers is specified.  This parameter applies to --debug-port, --debugger-path, and --debug-args",
               "name": [
                 "--debug-function"
@@ -1240,6 +1250,7 @@
                 "name": "port number"
               },
               "description": "When specified, Lambda function will start in debug mode and expose this port to localhost",
+              "is_repeatable": true,
               "name": [
                 "-d",
                 "--debug-port"
@@ -1480,6 +1491,7 @@
             "name": "mapping"
           },
           "description": "Specify mapping of Function Logical ID to ECR Repo uri",
+          "is_repeatable": true,
           "name": [
             "--image-repositories"
           ]
@@ -1692,6 +1704,7 @@
             "name": "mapping"
           },
           "description": "Specify mapping of Function Logical ID to ECR Repo uri",
+          "is_repeatable": true,
           "name": [
             "--image-repositories"
           ]
@@ -1903,6 +1916,7 @@
         },
         {
           "description": "Specify this flag to allow SAM CLI to skip through the guided prompts",
+          "is_dangerous": true,
           "name": [
             "--no-prompts"
           ]

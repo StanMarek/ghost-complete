@@ -35,6 +35,7 @@
         "name": "device id"
       },
       "description": "Target device id or name (prefixes allowed)",
+      "insert_value": "--device-id '{cursor}'",
       "name": [
         "-d",
         "--device-id"
@@ -85,6 +86,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -223,6 +225,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -339,6 +342,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -368,6 +372,7 @@
             "template": "filepaths"
           },
           "description": "The main entry-point file of the application, as run on the device. If the --target option is omitted, but a file name is provided on the command line, then that is used instead. (defaults to \"lib/main.dart\")",
+          "insert_value": "--target ",
           "name": [
             "-t",
             "--target"
@@ -511,6 +516,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -609,6 +615,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -635,6 +642,7 @@
             "name": "path"
           },
           "description": "The main entry-point file of the application, as run on the device.\n If the --target option is omitted, but a file name is provided on the command line, then that is used instead.\n(defaults to \"lib/main.dart\")",
+          "insert_value": "--target ",
           "name": [
             "-t",
             "--target"
@@ -706,6 +714,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -756,6 +765,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -960,6 +970,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -1041,11 +1052,13 @@
                 "name": "objc"
               },
               {
+                "insert_value": "swift",
                 "name": "swift (default)"
               }
             ]
           },
           "description": "[objc, swift (default)]",
+          "insert_value": "--ios-language ",
           "name": [
             "-i",
             "--ios-language"
@@ -1058,11 +1071,13 @@
                 "name": "java"
               },
               {
+                "insert_value": "kotlin",
                 "name": "kotlin (default)"
               }
             ]
           },
           "description": "[java, kotlin (default)]",
+          "insert_value": "--android-language ",
           "name": [
             "-a",
             "--android-language"
@@ -1101,6 +1116,7 @@
             "name": "type",
             "suggestions": [
               {
+                "insert_value": "app",
                 "name": "app (default)"
               },
               {
@@ -1115,6 +1131,7 @@
             ]
           },
           "description": "Specify the type of project to create. [app] (default) Generate a Flutter application. [module] Generate a project to add a Flutter module to an existing Android or iOS application. [package]            Generate a shareable Flutter project containing modular Dart code. [plugin] Generate a shareable Flutter project containing an API in Dart code with a platform-specific implementation for Android, for iOS code, or for both",
+          "insert_value": "--template ",
           "name": [
             "-t",
             "--template"
@@ -1125,6 +1142,7 @@
             "name": "id"
           },
           "description": "Specifies the Flutter code sample to use as the main.dart for an application. Implies --template=app. The value should be the sample ID of the desired sample from the API documentation website (http://docs.flutter.dev). An example can be found at https://master-api.flutter.dev/flutter/widgets/SingleChildScrollView-class.html",
+          "insert_value": "--sample ",
           "name": [
             "-s",
             "--sample"
@@ -1179,6 +1197,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -1251,6 +1270,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -1307,6 +1327,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -1357,6 +1378,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -1483,6 +1505,7 @@
         },
         {
           "description": "Pass a list of arguments to the Dart entrypoint at application startup. By default this is main(List<String> args). Specify this option multiple times each with one argument to pass multiple arguments to the Dart entrypoint. Currently this is only supported on desktop platforms",
+          "is_repeatable": true,
           "name": [
             "-a",
             "--dart-entrypoint-args"
@@ -1494,6 +1517,7 @@
             "template": "filepaths"
           },
           "description": "The main entry-point file of the application, as run on the device. If the --target option is omitted, but a file name is provided on the command line, then that is used instead. (defaults to \"lib/main.dart\")",
+          "insert_value": "--target ",
           "name": [
             "-t",
             "--target"
@@ -1723,6 +1747,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -1752,6 +1777,7 @@
             "name": "emulator id"
           },
           "description": "The full or partial ID of the emulator to launch",
+          "insert_value": "--launch '{cursor}'",
           "name": [
             "--launch"
           ]
@@ -1807,6 +1833,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -1884,6 +1911,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -2045,6 +2073,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -2113,6 +2142,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -2179,6 +2209,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -2331,6 +2362,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -2457,6 +2489,7 @@
         },
         {
           "description": "Pass a list of arguments to the Dart entrypoint at application startup. By default this is main(List<String> args). Specify this option multiple times each with one argument to pass multiple arguments to the Dart entrypoint. Currently this is only supported on desktop platforms",
+          "is_repeatable": true,
           "name": [
             "-a",
             "--dart-entrypoint-args"
@@ -2468,6 +2501,7 @@
             "template": "filepaths"
           },
           "description": "The main entry-point file of the application, as run on the device. If the --target option is omitted, but a file name is provided on the command line, then that is used instead. (defaults to \"lib/main.dart\")",
+          "insert_value": "--target ",
           "name": [
             "-t",
             "--target"
@@ -2658,6 +2692,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -2675,6 +2710,7 @@
             "template": "filepaths"
           },
           "description": "Location to write the screenshot",
+          "insert_value": "--out ",
           "name": [
             "-o",
             "--out"
@@ -2694,6 +2730,7 @@
             "name": "type",
             "suggestions": [
               {
+                "insert_value": "device",
                 "name": "device (default)"
               },
               {
@@ -2757,6 +2794,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -2774,6 +2812,7 @@
             "template": "filepaths"
           },
           "description": "A path to the symbols file generated with \"--split-debug-info\". e.g. /out/android/app.arm64.symbols",
+          "insert_value": "--debug-info ",
           "name": [
             "-d",
             "--debug-info"
@@ -2785,6 +2824,7 @@
             "template": "filepaths"
           },
           "description": "A file path containing a Dart stack trace. e.g. /crashes/stack_trace.err",
+          "insert_value": "--input ",
           "name": [
             "-i",
             "--input"
@@ -2796,6 +2836,7 @@
             "name": "file path",
             "template": "filepaths"
           },
+          "insert_value": "--output ",
           "name": [
             "-o",
             "--output"
@@ -2840,6 +2881,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"
@@ -2969,6 +3011,7 @@
             "name": "jobs"
           },
           "description": "The number of concurrent test processes to run. (defaults to \"6\")",
+          "insert_value": "--concurrency ",
           "name": [
             "--j",
             "--concurrency"
@@ -2997,6 +3040,7 @@
             "name": "reporter",
             "suggestions": [
               {
+                "insert_value": "compact",
                 "name": "compact (default)"
               },
               {
@@ -3064,6 +3108,7 @@
             "name": "device id"
           },
           "description": "Target device id or name (prefixes allowed)",
+          "insert_value": "--device-id '{cursor}'",
           "name": [
             "-d",
             "--device-id"

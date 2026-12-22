@@ -18,6 +18,9 @@
     },
     {
       "description": "Forces ON tty mode, max 16 colors and tty friendly graph symbol",
+      "exclusive_on": [
+        "--tty_off"
+      ],
       "name": [
         "--tty_on",
         "-t"
@@ -25,6 +28,9 @@
     },
     {
       "description": "Forces OFF tty mode",
+      "exclusive_on": [
+        "--tty_on"
+      ],
       "name": [
         "--tty_off",
         "+t"

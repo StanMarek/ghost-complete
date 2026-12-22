@@ -8,6 +8,10 @@
   "options": [
     {
       "description": "Show the last modified date of files and directories",
+      "exclusive_on": [
+        "--no-dates",
+        "-D"
+      ],
       "name": [
         "--dates",
         "-d"
@@ -15,6 +19,10 @@
     },
     {
       "description": "Don't show the last modified date",
+      "exclusive_on": [
+        "--dates",
+        "-d"
+      ],
       "name": [
         "--no-dates",
         "-D"
@@ -22,6 +30,10 @@
     },
     {
       "description": "Only show folders",
+      "exclusive_on": [
+        "--no-only-folders",
+        "-F"
+      ],
       "name": [
         "--only-folders",
         "-f"
@@ -29,6 +41,10 @@
     },
     {
       "description": "Show folders and files alike",
+      "exclusive_on": [
+        "--only-folders",
+        "-f"
+      ],
       "name": [
         "--no-only-folders",
         "-F"
@@ -42,6 +58,10 @@
     },
     {
       "description": "Show git statuses on files and stats of repository",
+      "exclusive_on": [
+        "--no-show-git-info",
+        "-G"
+      ],
       "name": [
         "--show-git-info",
         "-g"
@@ -49,6 +69,10 @@
     },
     {
       "description": "Don't show git statuses on files nor stats",
+      "exclusive_on": [
+        "--show-git-info",
+        "-g"
+      ],
       "name": [
         "--no-show-git-info",
         "-G"
@@ -62,6 +86,10 @@
     },
     {
       "description": "Show hidden files",
+      "exclusive_on": [
+        "--no-hidden",
+        "-H"
+      ],
       "name": [
         "--hidden",
         "-h"
@@ -69,6 +97,10 @@
     },
     {
       "description": "Don't show hidden files",
+      "exclusive_on": [
+        "--hidden",
+        "-h"
+      ],
       "name": [
         "--no-hidden",
         "-H"
@@ -76,6 +108,10 @@
     },
     {
       "description": "Show files which should be ignored according to git",
+      "exclusive_on": [
+        "--no-show-gitignored",
+        "-I"
+      ],
       "name": [
         "--show-gitignored",
         "-i"
@@ -83,6 +119,10 @@
     },
     {
       "description": "Don't show gitignored files",
+      "exclusive_on": [
+        "--show-gitignored",
+        "-i"
+      ],
       "name": [
         "--no-show-gitignored",
         "-I"
@@ -90,6 +130,10 @@
     },
     {
       "description": "Show permissions with owner and group",
+      "exclusive_on": [
+        "--no-permissions",
+        "-P"
+      ],
       "name": [
         "--permissions",
         "-p"
@@ -97,6 +141,10 @@
     },
     {
       "description": "Don't show permissions",
+      "exclusive_on": [
+        "--permissions",
+        "-p"
+      ],
       "name": [
         "--no-permissions",
         "-P"
@@ -104,6 +152,10 @@
     },
     {
       "description": "Show the sizes of files and directories. When this mode is on, children aren't shown so that the biggest entries at the selected level can be sorted first",
+      "exclusive_on": [
+        "--no-sizes",
+        "-S"
+      ],
       "name": [
         "--sizes",
         "-s"
@@ -111,6 +163,10 @@
     },
     {
       "description": "Don't show sizes",
+      "exclusive_on": [
+        "--sizes",
+        "-s"
+      ],
       "name": [
         "--no-sizes",
         "-S"
@@ -118,18 +174,27 @@
     },
     {
       "description": "Sort by count (only show one level of the tree)",
+      "exclusive_on": [
+        "--no-sort"
+      ],
       "name": [
         "--sort-by-count"
       ]
     },
     {
       "description": "Sort by date (only show one level of the tree)",
+      "exclusive_on": [
+        "--no-sort"
+      ],
       "name": [
         "--sort-by-date"
       ]
     },
     {
       "description": "Sort by size (only show one level of the tree)",
+      "exclusive_on": [
+        "--no-sort"
+      ],
       "name": [
         "--sort-by-size"
       ]
@@ -143,12 +208,21 @@
     },
     {
       "description": "Don't sort",
+      "exclusive_on": [
+        "--sort-by-count",
+        "--sort-by-date",
+        "--sort-by-size"
+      ],
       "name": [
         "--no-sort"
       ]
     },
     {
       "description": "Trim the root: remove elements which would exceed the screen size. This removes the scrollbar",
+      "exclusive_on": [
+        "--no-trim-root",
+        "-T"
+      ],
       "name": [
         "--trim-root",
         "-t"
@@ -156,6 +230,10 @@
     },
     {
       "description": "Don't trim the root (still trim the deeper levels). A scrollbar may be used when there are too many elements to show on screen",
+      "exclusive_on": [
+        "--trim-root",
+        "-t"
+      ],
       "name": [
         "--no-trim-root",
         "-T"

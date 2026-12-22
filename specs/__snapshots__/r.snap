@@ -28,16 +28,24 @@
       "description": "Specify encoding to be used for stdin",
       "name": [
         "--encoding"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Save workspace at the end of the session",
+      "exclusive_on": [
+        "--no-save",
+        "--vanilla"
+      ],
       "name": [
         "--save"
       ]
     },
     {
       "description": "Do not save workspace at the end of the session",
+      "exclusive_on": [
+        "--save"
+      ],
       "name": [
         "--no-save"
       ]
@@ -62,12 +70,19 @@
     },
     {
       "description": "Do restore previously saved objects at startup",
+      "exclusive_on": [
+        "--no-restore-data",
+        "--vanilla"
+      ],
       "name": [
         "--restore"
       ]
     },
     {
       "description": "Do not restore previously saved objects",
+      "exclusive_on": [
+        "--restore"
+      ],
       "name": [
         "--no-restore-data"
       ]
@@ -86,6 +101,10 @@
     },
     {
       "description": "Combine --no-save, --no-restore, --no-site-file, --no-init-file and --no-environ",
+      "exclusive_on": [
+        "--save",
+        "--restore"
+      ],
       "name": [
         "--vanilla"
       ]
@@ -104,7 +123,8 @@
       "description": "Set max size of protect stack",
       "name": [
         "--max-ppsize"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -114,7 +134,8 @@
       "description": "Set min number of fixed size obj's ('cons cells')",
       "name": [
         "--min-nsize"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -124,10 +145,14 @@
       "description": "Set vector heap minimum (in bytes or '4M' = 4 MegaB)",
       "name": [
         "--min-vsize"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Do not print startup message",
+      "exclusive_on": [
+        "--verbose"
+      ],
       "name": [
         "--quiet",
         "--silent",
@@ -149,6 +174,13 @@
     },
     {
       "description": "Print more information about progress",
+      "exclusive_on": [
+        "--quiet",
+        "--silent",
+        "-q",
+        "--no-echo",
+        "-s"
+      ],
       "name": [
         "--verbose"
       ]
@@ -162,7 +194,8 @@
       "name": [
         "--debugger",
         "-d"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -172,7 +205,8 @@
       "description": "Pass arguments to the debugger",
       "name": [
         "--debugger-args"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -191,7 +225,8 @@
       "name": [
         "--gui",
         "-g"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -201,7 +236,8 @@
       "description": "Specify a sub-architecture",
       "name": [
         "--arch"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Skip the rest of the command line",
@@ -228,7 +264,8 @@
       "name": [
         "--file",
         "-f"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -238,7 +275,8 @@
       "description": "Execute and R expression and exit",
       "name": [
         "-e"
-      ]
+      ],
+      "requires_separator": "="
     }
   ],
   "subcommands": [
@@ -408,7 +446,8 @@
               "name": [
                 "--output",
                 "-o"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Dry run; shows commands that would be used",
@@ -419,12 +458,18 @@
             },
             {
               "description": "Use Link-Time Optimization",
+              "exclusive_on": [
+                "--no-use-LTO"
+              ],
               "name": [
                 "--use-LTO"
               ]
             },
             {
               "description": "Do not use Link-Time Optimization",
+              "exclusive_on": [
+                "--use-LTO"
+              ],
               "name": [
                 "--no-use-LTO"
               ]
@@ -509,7 +554,8 @@
               "name": [
                 "--library",
                 "-l"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Do not use the package's configure script",
@@ -525,12 +571,18 @@
             },
             {
               "description": "Build HTML help",
+              "exclusive_on": [
+                "--no-html"
+              ],
               "name": [
                 "--html"
               ]
             },
             {
               "description": "Do not build HTML help",
+              "exclusive_on": [
+                "--html"
+              ],
               "name": [
                 "--no-html"
               ]
@@ -555,18 +607,30 @@
             },
             {
               "description": "Install on top of any existing installation without using a lock directory",
+              "exclusive_on": [
+                "--lock",
+                "--pkglock"
+              ],
               "name": [
                 "--no-lock"
               ]
             },
             {
               "description": "Use a per-library lock directory (default)",
+              "exclusive_on": [
+                "--no-lock",
+                "--pkglock"
+              ],
               "name": [
                 "--lock"
               ]
             },
             {
               "description": "Use a per-package lock directory (default for a single package)",
+              "exclusive_on": [
+                "--no-lock",
+                "--lock"
+              ],
               "name": [
                 "--pkglock"
               ]
@@ -659,7 +723,8 @@
               "description": "Compression to be used for lazy-loading of data",
               "name": [
                 "--data-compress"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Re-save data files as compactly as possible",
@@ -675,48 +740,72 @@
             },
             {
               "description": "'keep.source' for R code",
+              "exclusive_on": [
+                "--without-keep.source"
+              ],
               "name": [
                 "--with-keep.source"
               ]
             },
             {
               "description": "Do not use 'keep.source' for R code",
+              "exclusive_on": [
+                "--with-keep.source"
+              ],
               "name": [
                 "--without-keep.source"
               ]
             },
             {
               "description": "Use 'keep.parse.data' for R code",
+              "exclusive_on": [
+                "--without-keep.parse.data"
+              ],
               "name": [
                 "--with-keep.parse.data"
               ]
             },
             {
               "description": "Do not 'keep.parse.data' for R code",
+              "exclusive_on": [
+                "--with-keep.parse.data"
+              ],
               "name": [
                 "--without-keep.parse.data"
               ]
             },
             {
               "description": "Byte-compile R code",
+              "exclusive_on": [
+                "--no-byte-compile"
+              ],
               "name": [
                 "--byte-compile"
               ]
             },
             {
               "description": "Do not byte-compile R code",
+              "exclusive_on": [
+                "--byte-compile"
+              ],
               "name": [
                 "--no-byte-compile"
               ]
             },
             {
               "description": "Install to a temporary directory and then move to the target directory (default)",
+              "exclusive_on": [
+                "--staged-install"
+              ],
               "name": [
                 "--staged-install"
               ]
             },
             {
               "description": "Install directly to the target directory",
+              "exclusive_on": [
+                "--no-staged-install"
+              ],
               "name": [
                 "--no-staged-install"
               ]
@@ -747,12 +836,18 @@
             },
             {
               "description": "Use Link-Time Optimization",
+              "exclusive_on": [
+                "--no-use-LTO"
+              ],
               "name": [
                 "--use-LTO"
               ]
             },
             {
               "description": "Do not use Link-Time Optimization",
+              "exclusive_on": [
+                "--use-LTO"
+              ],
               "name": [
                 "--no-use-LTO"
               ]
@@ -765,7 +860,8 @@
               "description": "Set arguments for the configure scripts",
               "name": [
                 "--configure-args"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -775,7 +871,8 @@
               "description": "Set variables for the configure scripts",
               "name": [
                 "--configure-vars"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Strip shared object(s) (Unix only)",
@@ -803,7 +900,8 @@
               "description": "Set timestamp for 'Built' entry in DESCRIPTION (Unix only)",
               "name": [
                 "--built-timestamp"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Attempt to build both architectures (Windows only)",
@@ -866,7 +964,8 @@
               "name": [
                 "--library",
                 "-l"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -900,6 +999,7 @@
             },
             {
               "description": "Force removal of INDEX file",
+              "is_dangerous": true,
               "name": [
                 "--force"
               ]
@@ -939,12 +1039,19 @@
                 ]
               },
               "description": "Re-save data files as compactly as possible",
+              "exclusive_on": [
+                "--no-resave-data"
+              ],
               "name": [
                 "--resave-data"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Do not save data",
+              "exclusive_on": [
+                "--resave-data"
+              ],
               "name": [
                 "--no-resave-data"
               ]
@@ -974,7 +1081,8 @@
               "description": "Try to compact PDF files under 'inst/doc'",
               "name": [
                 "--compact-vignettes"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -998,7 +1106,8 @@
               "description": "Type of compression to be used on tarball",
               "name": [
                 "--compression"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Add MD5 sums",
@@ -1081,7 +1190,8 @@
               "name": [
                 "--output",
                 "-o"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Do not clean 'outdir' before using it",
@@ -1175,7 +1285,8 @@
               "description": "Command-line args to be passed to INSTALL",
               "name": [
                 "--install-args"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1190,7 +1301,8 @@
               "description": "Look in this subdirectory for test scripts",
               "name": [
                 "--test-dir"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Do not stop running tests after first error",
@@ -1217,7 +1329,8 @@
               "description": "Run checks on the package subdirectories",
               "name": [
                 "--check-subdirs"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Select customizations similar to those used by CRAN",
@@ -1233,18 +1346,27 @@
             },
             {
               "description": "Do runtime tests on all installed sub-archs",
+              "exclusive_on": [
+                "--no-multiarch"
+              ],
               "name": [
                 "--multiarch"
               ]
             },
             {
               "description": "Do runtime tests only on the main sub-architecture",
+              "exclusive_on": [
+                "--multiarch"
+              ],
               "name": [
                 "--no-multiarch"
               ]
             },
             {
               "description": "Run tests on all sub-archs even for packages with no compiled code",
+              "exclusive_on": [
+                "--no-multiarch"
+              ],
               "name": [
                 "--force-multiarch"
               ]
@@ -1346,7 +1468,8 @@
               "description": "Minimum % to print for 'by total'",
               "name": [
                 "--min%total"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1367,7 +1490,8 @@
               "description": "Minimum % to print for 'by self'",
               "name": [
                 "--min%self"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -1426,7 +1550,8 @@
               "name": [
                 "--type",
                 "-t"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1436,7 +1561,8 @@
               "description": "Encoding of the output",
               "name": [
                 "--encoding"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1446,7 +1572,8 @@
               "description": "Package name",
               "name": [
                 "--package"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1465,7 +1592,8 @@
               "name": [
                 "--output",
                 "-o"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1484,7 +1612,8 @@
               "name": [
                 "--os",
                 "--OS"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1494,7 +1623,8 @@
               "description": "Packages from which to get Rd macros",
               "name": [
                 "--RdMacros"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -1551,7 +1681,8 @@
               "description": "Set the default input encoding",
               "name": [
                 "--encoding"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1561,7 +1692,8 @@
               "description": "Set the default output encoding",
               "name": [
                 "--outputEncoding"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1580,7 +1712,8 @@
               "name": [
                 "--os",
                 "--OS"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1591,10 +1724,12 @@
               "name": [
                 "--output",
                 "-o"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Overwrite output file if it exists",
+              "is_dangerous": true,
               "name": [
                 "--force"
               ]
@@ -1607,7 +1742,8 @@
               "description": "Set the title of the document",
               "name": [
                 "--title"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Do not index output",
@@ -1640,7 +1776,8 @@
               "description": "Set the working directory",
               "name": [
                 "--build_dir"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1650,7 +1787,8 @@
               "description": "Packages from which to get Rd macros",
               "name": [
                 "--RdMacros"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -1709,7 +1847,8 @@
               "name": [
                 "--type",
                 "-t"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1719,7 +1858,8 @@
               "description": "Encoding of the output",
               "name": [
                 "--encoding"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1729,7 +1869,8 @@
               "description": "Package name",
               "name": [
                 "--package"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1748,7 +1889,8 @@
               "name": [
                 "--output",
                 "-o"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1767,7 +1909,8 @@
               "name": [
                 "--os",
                 "--OS"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1777,7 +1920,8 @@
               "description": "Packages from which to get Rd macros",
               "name": [
                 "--RdMacros"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -1827,7 +1971,8 @@
               "description": "Use named vignette engine",
               "name": [
                 "--engine"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1837,7 +1982,8 @@
               "description": "Set the encoding for file",
               "name": [
                 "--encoding"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1847,7 +1993,8 @@
               "description": "Comma-separated list of Stangle options",
               "name": [
                 "--options"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -1886,7 +2033,8 @@
               "description": "Use named Sweave driver",
               "name": [
                 "--driver"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1896,7 +2044,8 @@
               "description": "Use named vignette engine",
               "name": [
                 "--engine"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1906,7 +2055,8 @@
               "description": "Default encoding 'enc' for file",
               "name": [
                 "--encoding=enc"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1925,7 +2075,8 @@
               "description": "Remove some of the created files",
               "name": [
                 "--clean"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1935,7 +2086,8 @@
               "description": "Comma-separated list of Sweave/engine options",
               "name": [
                 "--options"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Convert to PDF document",
@@ -1969,7 +2121,8 @@
               "description": "Try to compact PDF document",
               "name": [
                 "--compact"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },

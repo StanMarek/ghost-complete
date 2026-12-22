@@ -45,6 +45,7 @@
                 "name": "replicas"
               },
               "description": "Set replicas for a partition",
+              "is_repeatable": true,
               "name": [
                 "--replicas",
                 "-r"
@@ -68,6 +69,7 @@
                 "name": "config"
               },
               "description": "Configs in format `key=value`",
+              "is_repeatable": true,
               "name": [
                 "--config",
                 "-c"
@@ -232,6 +234,7 @@
             "name": "offset"
           },
           "description": "Offsets in format `partition=offset (for partitions not specified, other parameters apply)`",
+          "is_repeatable": true,
           "name": [
             "--offset"
           ]
@@ -251,6 +254,7 @@
             "name": "partitions"
           },
           "description": "Partitions to consume. The default is to consume from all partitions",
+          "is_repeatable": true,
           "name": [
             "--partitions",
             "-p"
@@ -289,6 +293,7 @@
             "template": "filepaths"
           },
           "description": "Additional protobuf description file for searching message description",
+          "is_repeatable": true,
           "name": [
             "--proto-file"
           ]
@@ -299,6 +304,7 @@
             "template": "folders"
           },
           "description": "Additional path to search files listed in proto 'import' directive",
+          "is_repeatable": true,
           "name": [
             "--proto-import-path"
           ]
@@ -309,6 +315,7 @@
             "template": "filepaths"
           },
           "description": "Additional compiled protobuf description file for searching message description",
+          "is_repeatable": true,
           "name": [
             "--protoset-file"
           ]
@@ -399,6 +406,7 @@
                 "name": "host"
               },
               "description": "Hosts to allow",
+              "is_repeatable": true,
               "name": [
                 "--host"
               ]
@@ -408,6 +416,7 @@
                 "name": "operation"
               },
               "description": "Operations of acl",
+              "is_repeatable": true,
               "name": [
                 "--operation",
                 "-o"
@@ -494,6 +503,7 @@
                 "name": "topic"
               },
               "description": "One or more topics to create group for",
+              "is_repeatable": true,
               "name": [
                 "--topic",
                 "-t"
@@ -510,6 +520,7 @@
                 "name": "config"
               },
               "description": "Configs in format `key=value`",
+              "is_repeatable": true,
               "name": [
                 "--config",
                 "-c"
@@ -926,6 +937,7 @@
             "name": "header"
           },
           "description": "Headers in format `key:value`",
+          "is_repeatable": true,
           "name": [
             "--header",
             "-H"
@@ -1020,6 +1032,7 @@
             "template": "filepaths"
           },
           "description": "Additional protobuf description file for searching message description",
+          "is_repeatable": true,
           "name": [
             "--proto-file"
           ]
@@ -1030,6 +1043,7 @@
             "template": "folders"
           },
           "description": "Additional path to search files listed in proto 'import' directive",
+          "is_repeatable": true,
           "name": [
             "--proto-import-path"
           ]
@@ -1040,6 +1054,7 @@
             "template": "filepaths"
           },
           "description": "Additional compiled protobuf description file for searching message description",
+          "is_repeatable": true,
           "name": [
             "--protoset-file"
           ]
@@ -1191,6 +1206,7 @@
                 "name": "topic"
               },
               "description": "One ore more topics to change offset for",
+              "is_repeatable": true,
               "name": [
                 "--topic",
                 "-t"

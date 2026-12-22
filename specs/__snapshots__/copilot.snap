@@ -36,6 +36,10 @@
             "name": "dockerfile"
           },
           "description": "Path to the Dockerfile",
+          "exclusive_on": [
+            "--image",
+            "-i"
+          ],
           "name": [
             "--dockerfile",
             "-d"
@@ -46,6 +50,10 @@
             "name": "image"
           },
           "description": "The location of an existing Docker image",
+          "exclusive_on": [
+            "--dockerfile",
+            "-d"
+          ],
           "name": [
             "--image",
             "-i"
@@ -673,6 +681,10 @@
                 "name": "dockerfile"
               },
               "description": "Path to the Dockerfile",
+              "exclusive_on": [
+                "--image",
+                "-i"
+              ],
               "name": [
                 "--dockerfile",
                 "-d"
@@ -683,6 +695,10 @@
                 "name": "image"
               },
               "description": "The location of an existing Docker image",
+              "exclusive_on": [
+                "--dockerfile",
+                "-d"
+              ],
               "name": [
                 "--image",
                 "-i"
@@ -718,6 +734,7 @@
                 "name": "subscribe-topics"
               },
               "description": "Optional. SNS Topics to subscribe to from other services in your application. Must be of format '<svcName>:<topicName>'",
+              "is_repeatable": true,
               "name": [
                 "--subscribe-topics"
               ]
@@ -1171,6 +1188,9 @@
                 "name": "end-time"
               },
               "description": "Optional. Only return logs before a specific date (RFC3339). Defaults to all logs",
+              "exclusive_on": [
+                "--follow"
+              ],
               "name": [
                 "--end-time"
               ]
@@ -1187,6 +1207,9 @@
             },
             {
               "description": "Optional. Specifies if the logs should be streamed",
+              "exclusive_on": [
+                "--end-time"
+              ],
               "name": [
                 "--follow"
               ]
@@ -1230,6 +1253,9 @@
                 "name": "since"
               },
               "description": "Optional. Only return logs newer than a relative duration like 5s, 2m, or 3h. Defaults to all logs",
+              "exclusive_on": [
+                "--start-time"
+              ],
               "name": [
                 "--since"
               ]
@@ -1239,6 +1265,9 @@
                 "name": "start-time"
               },
               "description": "Optional. Only return logs after a specific date (RFC3339). Defaults to all logs",
+              "exclusive_on": [
+                "--since"
+              ],
               "name": [
                 "--start-time"
               ]
@@ -1516,6 +1545,10 @@
                 "name": "dockerfile"
               },
               "description": "Path to the Dockerfile",
+              "exclusive_on": [
+                "--image",
+                "-i"
+              ],
               "name": [
                 "--dockerfile",
                 "-d"
@@ -1526,6 +1559,10 @@
                 "name": "image"
               },
               "description": "The location of an existing Docker image",
+              "exclusive_on": [
+                "--dockerfile",
+                "-d"
+              ],
               "name": [
                 "--image",
                 "-i"
@@ -1888,6 +1925,11 @@
                 "name": "app"
               },
               "description": "Optional. Name of the application",
+              "exclusive_on": [
+                "--default",
+                "--subnets",
+                "--security-groups"
+              ],
               "name": [
                 "--app"
               ]
@@ -1897,6 +1939,10 @@
                 "name": "build-context"
               },
               "description": "Path to the Docker build context",
+              "exclusive_on": [
+                "--image",
+                "-i"
+              ],
               "name": [
                 "--build-context"
               ]
@@ -1906,6 +1952,11 @@
                 "name": "cluster"
               },
               "description": "Optional. The short name or full ARN of the cluster to run the task in",
+              "exclusive_on": [
+                "--app",
+                "--env",
+                "--default"
+              ],
               "name": [
                 "--cluster"
               ]
@@ -1939,6 +1990,11 @@
             },
             {
               "description": "Optional. Run tasks in default cluster and default subnets",
+              "exclusive_on": [
+                "--app",
+                "--env",
+                "--subnets"
+              ],
               "name": [
                 "--default"
               ]
@@ -1948,6 +2004,10 @@
                 "name": "dockerfile"
               },
               "description": "Path to the Dockerfile",
+              "exclusive_on": [
+                "--image",
+                "-i"
+              ],
               "name": [
                 "--dockerfile"
               ]
@@ -1966,6 +2026,11 @@
                 "name": "env"
               },
               "description": "Optional. Name of the environment",
+              "exclusive_on": [
+                "--default",
+                "--subnets",
+                "--security-groups"
+              ],
               "name": [
                 "--env"
               ]
@@ -2008,6 +2073,10 @@
                 "name": "image"
               },
               "description": "The location of an existing Docker image",
+              "exclusive_on": [
+                "--dockerfile",
+                "-d"
+              ],
               "name": [
                 "--image",
                 "-i"
@@ -2063,6 +2132,10 @@
                 "name": "security-groups"
               },
               "description": "Optional. The security group IDs for the task to use. Can be specified multiple times",
+              "exclusive_on": [
+                "--app",
+                "--env"
+              ],
               "name": [
                 "--security-groups"
               ]
@@ -2072,6 +2145,11 @@
                 "name": "subnets"
               },
               "description": "Optional. The subnet IDs for the task to use. Can be specified multiple times",
+              "exclusive_on": [
+                "--app",
+                "--env",
+                "--default"
+              ],
               "name": [
                 "--subnets"
               ]
@@ -2152,6 +2230,10 @@
             },
             {
               "description": "Optional. Execute commands in running tasks in default cluster and default subnets",
+              "exclusive_on": [
+                "--app",
+                "--env"
+              ],
               "name": [
                 "--default"
               ]
@@ -2229,6 +2311,10 @@
             },
             {
               "description": "Optional. Delete a task which was launched in the default cluster and subnets",
+              "exclusive_on": [
+                "--app",
+                "--env"
+              ],
               "name": [
                 "--default"
               ]
@@ -2310,6 +2396,7 @@
                 "name": "lsi"
               },
               "description": "Optional. Attribute to use as an alternate sort key. May be specified up to 5 times. Must be of the format '<keyName>:<dataType>'",
+              "is_repeatable": true,
               "name": [
                 "--lsi"
               ]
@@ -2439,6 +2526,11 @@
                 "name": "cli-input-yaml"
               },
               "description": "Optional. A YAML file in which the secret values are specified",
+              "exclusive_on": [
+                "-n",
+                "--name",
+                "--values"
+              ],
               "name": [
                 "--cli-input-yaml"
               ]
@@ -2448,6 +2540,9 @@
                 "name": "name"
               },
               "description": "The name of the secret",
+              "exclusive_on": [
+                "--cli-input-yaml"
+              ],
               "name": [
                 "--name",
                 "-n"
@@ -2464,6 +2559,9 @@
                 "name": "values"
               },
               "description": "Values of the secret in each environment. Specified as <environment>=<value> separated by commas",
+              "exclusive_on": [
+                "--cli-input-yaml"
+              ],
               "name": [
                 "--values"
               ]
@@ -3484,6 +3582,10 @@
                     "name": "dockerfile"
                   },
                   "description": "Path to the Dockerfile",
+                  "exclusive_on": [
+                    "--image",
+                    "-i"
+                  ],
                   "name": [
                     "--dockerfile",
                     "-d"
@@ -3494,6 +3596,10 @@
                     "name": "image"
                   },
                   "description": "The location of an existing Docker image",
+                  "exclusive_on": [
+                    "--dockerfile",
+                    "-d"
+                  ],
                   "name": [
                     "--image",
                     "-i"
@@ -3529,6 +3635,7 @@
                     "name": "subscribe-topics"
                   },
                   "description": "Optional. SNS Topics to subscribe to from other services in your application. Must be of format '<svcName>:<topicName>'",
+                  "is_repeatable": true,
                   "name": [
                     "--subscribe-topics"
                   ]
@@ -3982,6 +4089,9 @@
                     "name": "end-time"
                   },
                   "description": "Optional. Only return logs before a specific date (RFC3339). Defaults to all logs",
+                  "exclusive_on": [
+                    "--follow"
+                  ],
                   "name": [
                     "--end-time"
                   ]
@@ -3998,6 +4108,9 @@
                 },
                 {
                   "description": "Optional. Specifies if the logs should be streamed",
+                  "exclusive_on": [
+                    "--end-time"
+                  ],
                   "name": [
                     "--follow"
                   ]
@@ -4041,6 +4154,9 @@
                     "name": "since"
                   },
                   "description": "Optional. Only return logs newer than a relative duration like 5s, 2m, or 3h. Defaults to all logs",
+                  "exclusive_on": [
+                    "--start-time"
+                  ],
                   "name": [
                     "--since"
                   ]
@@ -4050,6 +4166,9 @@
                     "name": "start-time"
                   },
                   "description": "Optional. Only return logs after a specific date (RFC3339). Defaults to all logs",
+                  "exclusive_on": [
+                    "--since"
+                  ],
                   "name": [
                     "--start-time"
                   ]
@@ -4327,6 +4446,10 @@
                     "name": "dockerfile"
                   },
                   "description": "Path to the Dockerfile",
+                  "exclusive_on": [
+                    "--image",
+                    "-i"
+                  ],
                   "name": [
                     "--dockerfile",
                     "-d"
@@ -4337,6 +4460,10 @@
                     "name": "image"
                   },
                   "description": "The location of an existing Docker image",
+                  "exclusive_on": [
+                    "--dockerfile",
+                    "-d"
+                  ],
                   "name": [
                     "--image",
                     "-i"
@@ -4699,6 +4826,11 @@
                     "name": "app"
                   },
                   "description": "Optional. Name of the application",
+                  "exclusive_on": [
+                    "--default",
+                    "--subnets",
+                    "--security-groups"
+                  ],
                   "name": [
                     "--app"
                   ]
@@ -4708,6 +4840,10 @@
                     "name": "build-context"
                   },
                   "description": "Path to the Docker build context",
+                  "exclusive_on": [
+                    "--image",
+                    "-i"
+                  ],
                   "name": [
                     "--build-context"
                   ]
@@ -4717,6 +4853,11 @@
                     "name": "cluster"
                   },
                   "description": "Optional. The short name or full ARN of the cluster to run the task in",
+                  "exclusive_on": [
+                    "--app",
+                    "--env",
+                    "--default"
+                  ],
                   "name": [
                     "--cluster"
                   ]
@@ -4750,6 +4891,11 @@
                 },
                 {
                   "description": "Optional. Run tasks in default cluster and default subnets",
+                  "exclusive_on": [
+                    "--app",
+                    "--env",
+                    "--subnets"
+                  ],
                   "name": [
                     "--default"
                   ]
@@ -4759,6 +4905,10 @@
                     "name": "dockerfile"
                   },
                   "description": "Path to the Dockerfile",
+                  "exclusive_on": [
+                    "--image",
+                    "-i"
+                  ],
                   "name": [
                     "--dockerfile"
                   ]
@@ -4777,6 +4927,11 @@
                     "name": "env"
                   },
                   "description": "Optional. Name of the environment",
+                  "exclusive_on": [
+                    "--default",
+                    "--subnets",
+                    "--security-groups"
+                  ],
                   "name": [
                     "--env"
                   ]
@@ -4819,6 +4974,10 @@
                     "name": "image"
                   },
                   "description": "The location of an existing Docker image",
+                  "exclusive_on": [
+                    "--dockerfile",
+                    "-d"
+                  ],
                   "name": [
                     "--image",
                     "-i"
@@ -4874,6 +5033,10 @@
                     "name": "security-groups"
                   },
                   "description": "Optional. The security group IDs for the task to use. Can be specified multiple times",
+                  "exclusive_on": [
+                    "--app",
+                    "--env"
+                  ],
                   "name": [
                     "--security-groups"
                   ]
@@ -4883,6 +5046,11 @@
                     "name": "subnets"
                   },
                   "description": "Optional. The subnet IDs for the task to use. Can be specified multiple times",
+                  "exclusive_on": [
+                    "--app",
+                    "--env",
+                    "--default"
+                  ],
                   "name": [
                     "--subnets"
                   ]
@@ -4963,6 +5131,10 @@
                 },
                 {
                   "description": "Optional. Execute commands in running tasks in default cluster and default subnets",
+                  "exclusive_on": [
+                    "--app",
+                    "--env"
+                  ],
                   "name": [
                     "--default"
                   ]
@@ -5040,6 +5212,10 @@
                 },
                 {
                   "description": "Optional. Delete a task which was launched in the default cluster and subnets",
+                  "exclusive_on": [
+                    "--app",
+                    "--env"
+                  ],
                   "name": [
                     "--default"
                   ]
@@ -5121,6 +5297,7 @@
                     "name": "lsi"
                   },
                   "description": "Optional. Attribute to use as an alternate sort key. May be specified up to 5 times. Must be of the format '<keyName>:<dataType>'",
+                  "is_repeatable": true,
                   "name": [
                     "--lsi"
                   ]
@@ -5250,6 +5427,11 @@
                     "name": "cli-input-yaml"
                   },
                   "description": "Optional. A YAML file in which the secret values are specified",
+                  "exclusive_on": [
+                    "-n",
+                    "--name",
+                    "--values"
+                  ],
                   "name": [
                     "--cli-input-yaml"
                   ]
@@ -5259,6 +5441,9 @@
                     "name": "name"
                   },
                   "description": "The name of the secret",
+                  "exclusive_on": [
+                    "--cli-input-yaml"
+                  ],
                   "name": [
                     "--name",
                     "-n"
@@ -5275,6 +5460,9 @@
                     "name": "values"
                   },
                   "description": "Values of the secret in each environment. Specified as <environment>=<value> separated by commas",
+                  "exclusive_on": [
+                    "--cli-input-yaml"
+                  ],
                   "name": [
                     "--values"
                   ]

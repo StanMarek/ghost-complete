@@ -19,20 +19,24 @@
         "name": "name=value"
       },
       "description": "Replace variable names with a literal value, eg. --define:DEBUG=true",
+      "is_repeatable": true,
       "name": [
         "--define"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": ":"
     },
     {
       "args": {
         "name": "module specifier"
       },
       "description": "Exclude modules from the build",
+      "is_repeatable": true,
       "name": [
         "--external"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": ":"
     },
     {
       "args": {
@@ -53,7 +57,8 @@
       "name": [
         "--format"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": "="
     },
     {
       "args": {
@@ -65,10 +70,12 @@
         "name": "loaders"
       },
       "description": "For a given file extension, specify a loader",
+      "is_repeatable": true,
       "name": [
         "--loader"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": ":"
     },
     {
       "description": "Minify the output (sets all the --minify-* options)",
@@ -86,7 +93,8 @@
       "name": [
         "--outdir"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": "="
     },
     {
       "args": {
@@ -97,7 +105,8 @@
       "name": [
         "--outfile"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": "="
     },
     {
       "args": {
@@ -118,7 +127,8 @@
       "name": [
         "--platform"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": "="
     },
     {
       "args": {
@@ -129,7 +139,8 @@
       "name": [
         "--serve"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": "="
     },
     {
       "description": "Enable code splitting",
@@ -151,7 +162,8 @@
       "name": [
         "--target"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": "="
     },
     {
       "args": {
@@ -167,7 +179,8 @@
       "name": [
         "--watch"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": "="
     },
     {
       "description": "Allow output files to overwrite input files",
@@ -188,7 +201,8 @@
       "description": "Print a report about the contents of the bundle",
       "name": [
         "--analyze"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -197,7 +211,8 @@
       "description": "Path template for 'file' loader files",
       "name": [
         "--asset-names"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -209,16 +224,20 @@
         "name": "ext=text[,ext=text...]"
       },
       "description": "Text to be prepended to each output file type",
+      "is_repeatable": true,
       "name": [
         "--banner"
-      ]
+      ],
+      "requires_separator": ":"
     },
     {
       "args": {},
       "description": "Use UTF-8 instead of escaped codepoints in ASCII",
+      "insert_value": "--charset=utf8",
       "name": [
         "--charset"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -227,7 +246,8 @@
       "description": "Path template to use for code splitting chunks",
       "name": [
         "--chunk-names"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -244,7 +264,8 @@
       "description": "Force use of terminal colors",
       "name": [
         "--color"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -258,9 +279,11 @@
         ]
       },
       "description": "Remove certain constructs",
+      "is_repeatable": true,
       "name": [
         "--drop"
-      ]
+      ],
+      "requires_separator": ":"
     },
     {
       "args": {
@@ -269,7 +292,8 @@
       "description": "Path template to use for entry point output paths",
       "name": [
         "--entry-names"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -281,9 +305,11 @@
         "name": "ext=text"
       },
       "description": "Text to be appended to each file type",
+      "is_repeatable": true,
       "name": [
         "--footer"
-      ]
+      ],
+      "requires_separator": ":"
     },
     {
       "args": {
@@ -292,7 +318,8 @@
       "description": "The name of the global if using --format=iife",
       "name": [
         "--global-name"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable this to work with packages that have incorrect tree-shaking annotations",
@@ -306,9 +333,11 @@
         "template": "filepaths"
       },
       "description": "Import the file into all input files, automatically replace matching globals",
+      "is_repeatable": true,
       "name": [
         "--inject"
-      ]
+      ],
+      "requires_separator": ":"
     },
     {
       "args": {
@@ -328,7 +357,8 @@
       "description": "What to use for the JSX factory",
       "name": [
         "--jsx-factory"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -345,7 +375,8 @@
       "description": "What to use for the JS Fragment factory",
       "name": [
         "--jsx-fragment"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -363,7 +394,8 @@
       "description": "Preserve JSX instead of transforming",
       "name": [
         "--jsx"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Toggles development mode for the automatic runtime",
@@ -378,7 +410,8 @@
       "description": "Overrides the root import for runtime functions (default: react)",
       "name": [
         "--jsx-import-source"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Preserve 'name' on functions and classes",
@@ -410,7 +443,8 @@
       "description": "Where to place legal comments",
       "name": [
         "--legal-comments"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -439,7 +473,8 @@
       "description": "Set the log level",
       "name": [
         "--log-level"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -448,7 +483,8 @@
       "description": "Maximum message count, 0 to disable",
       "name": [
         "--log-limit"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -462,7 +498,8 @@
       "description": "For a particular identifier, set the log level",
       "name": [
         "--log-override"
-      ]
+      ],
+      "requires_separator": ":"
     },
     {
       "args": {
@@ -471,7 +508,8 @@
       "description": "Override the main file order in package.json",
       "name": [
         "--main-fields"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -481,7 +519,8 @@
       "description": "Save 'mangle props' decisions to a JSON file",
       "name": [
         "--mangle-cache"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -490,7 +529,8 @@
       "description": "Rename all properties matching a regular expression",
       "name": [
         "--mangle-props"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -507,7 +547,8 @@
       "description": "Enable mangling (renaming) quoted properties",
       "name": [
         "--mangle-quoted"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -517,7 +558,8 @@
       "description": "Write metadata about the build to a JSON file",
       "name": [
         "--metafile"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Remove unnecessary whitespace in output files",
@@ -549,7 +591,8 @@
       "description": "Use a custom output extension for each extension",
       "name": [
         "--out-extension"
-      ]
+      ],
+      "requires_separator": ":"
     },
     {
       "args": {
@@ -559,7 +602,8 @@
       "description": "Base path used to determine entrypoint output paths, for multiple entrypoints",
       "name": [
         "--outbase"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Disable symlink resolution",
@@ -575,7 +619,8 @@
       "description": "Set the base URL for the 'file' loader",
       "name": [
         "--public-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -584,7 +629,8 @@
       "description": "Mark the name as a pure function for tree shaking",
       "name": [
         "--pure"
-      ]
+      ],
+      "requires_separator": ":"
     },
     {
       "args": {
@@ -593,7 +639,8 @@
       "description": "Do not mangle these properties",
       "name": [
         "--reserve-props"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -607,7 +654,8 @@
       "description": "Comma-separated list of implicit extensions",
       "name": [
         "--resolve-extensions"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -617,7 +665,8 @@
       "description": "What to serve in addition to the generated output files",
       "name": [
         "--servedir"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -626,7 +675,8 @@
       "description": "Set the sourceRoot field in generated source maps",
       "name": [
         "--source-root"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -635,7 +685,8 @@
       "description": "Set the source file for the source map if there's no file name to use",
       "name": [
         "--sourcefile"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -656,7 +707,8 @@
       "name": [
         "--sourcemap"
       ],
-      "priority": 51
+      "priority": 51,
+      "requires_separator": "="
     },
     {
       "args": {
@@ -667,9 +719,11 @@
         ]
       },
       "description": "Omit the sourcesContent field in generated source maps",
+      "insert_value": "--sources-content=false",
       "name": [
         "--sources-content"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -683,7 +737,8 @@
       "description": "Consider a given syntax to be supported",
       "name": [
         "--supported"
-      ]
+      ],
+      "requires_separator": ":"
     },
     {
       "args": {
@@ -700,7 +755,8 @@
       "description": "Force tree shaking on or off",
       "name": [
         "--tree-shaking"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -710,7 +766,8 @@
       "description": "Use this TypeScript config instead of the default",
       "name": [
         "--tsconfig"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Print the current version and exit",

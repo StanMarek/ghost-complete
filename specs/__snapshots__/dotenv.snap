@@ -1,5 +1,7 @@
 {
-  "args": {},
+  "args": {
+    "is_command": true
+  },
   "description": "Loads environment variables from .env",
   "name": "dotenv",
   "options": [
@@ -8,12 +10,22 @@
         "template": "filepaths"
       },
       "description": "List of env files to parse",
+      "exclusive_on": [
+        "-h",
+        "-v",
+        "-t"
+      ],
       "name": [
         "-f"
       ]
     },
     {
       "description": "Display help",
+      "exclusive_on": [
+        "-f",
+        "-v",
+        "-t"
+      ],
       "name": [
         "-h",
         "--help"
@@ -21,6 +33,11 @@
     },
     {
       "description": "Show version",
+      "exclusive_on": [
+        "-f",
+        "-h",
+        "-t"
+      ],
       "name": [
         "-v",
         "--version"
@@ -31,6 +48,11 @@
         "template": "filepaths"
       },
       "description": "Create a template env file",
+      "exclusive_on": [
+        "-f",
+        "-h",
+        "-v"
+      ],
       "name": [
         "-t",
         "--template"

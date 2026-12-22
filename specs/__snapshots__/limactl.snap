@@ -258,6 +258,7 @@
         },
         {
           "description": "Forcibly kill the processes",
+          "is_dangerous": true,
           "name": [
             "-f",
             "--force"
@@ -321,6 +322,7 @@
     },
     {
       "description": "Prune garbage objects",
+      "is_dangerous": true,
       "name": "prune",
       "options": [
         {
@@ -360,6 +362,7 @@
         {
           "isOptional": true,
           "isVariadic": true,
+          "is_command": true,
           "name": "COMMAND"
         }
       ],
@@ -524,6 +527,7 @@
         "name": "INSTANCE"
       },
       "description": "Stop an instance",
+      "is_dangerous": true,
       "name": "stop",
       "options": [
         {
@@ -541,6 +545,7 @@
         },
         {
           "description": "Force stop the instance",
+          "is_dangerous": true,
           "name": [
             "-f",
             "--force"

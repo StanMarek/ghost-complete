@@ -4,6 +4,9 @@
   "options": [
     {
       "description": "Show help",
+      "exclusive_on": [
+        "--version"
+      ],
       "name": [
         "-h",
         "--help",
@@ -13,6 +16,9 @@
     },
     {
       "description": "Print the version",
+      "exclusive_on": [
+        "--help"
+      ],
       "name": [
         "-v",
         "--version"
@@ -126,6 +132,9 @@
         },
         {
           "description": "Print full paths (default: false)",
+          "exclusive_on": [
+            "--unique"
+          ],
           "name": [
             "-p",
             "--full-path"
@@ -133,6 +142,9 @@
         },
         {
           "description": "Print unique subpaths (default: false)",
+          "exclusive_on": [
+            "--full-path"
+          ],
           "name": [
             "--unique"
           ]

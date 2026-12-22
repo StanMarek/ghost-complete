@@ -25,6 +25,7 @@
     },
     {
       "description": "Force an operation to complete.  Use with --background to trigger a background scan regardless of \"Automatically check\" pref",
+      "is_dangerous": true,
       "name": [
         "--force"
       ]
@@ -94,6 +95,10 @@
       "options": [
         {
           "description": "All appropriate updates",
+          "exclusive_on": [
+            "-r",
+            "--recommended"
+          ],
           "name": [
             "-a",
             "--all"
@@ -108,6 +113,10 @@
         },
         {
           "description": "Only recommended updates",
+          "exclusive_on": [
+            "-a",
+            "--all"
+          ],
           "name": [
             "-r",
             "--recommended"

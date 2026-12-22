@@ -35,6 +35,9 @@
         "name": "byte_count"
       },
       "description": "Create split files byte_count bytes in length. If k or K is appended to the number, the file is split into byte_count kilobyte pieces. If m or M is appended to the number, the file is split into byte_count megabyte pieces.  If g or G is appended to the number, the file is split into byte_count gigabyte pieces",
+      "exclusive_on": [
+        "-p"
+      ],
       "name": [
         "-b"
       ]
@@ -50,6 +53,9 @@
         "name": "line_count"
       },
       "description": "Create split files line_count lines in length",
+      "exclusive_on": [
+        "-p"
+      ],
       "name": [
         "-l"
       ]
@@ -59,6 +65,10 @@
         "name": "pattern"
       },
       "description": "The file is split whenever an input line matches pattern, which is interpreted as an extended regular expression. The matching line will be the first line of the next output file. This option is incompatible with the -b and -l options",
+      "exclusive_on": [
+        "-b",
+        "-l"
+      ],
       "name": [
         "-p"
       ]

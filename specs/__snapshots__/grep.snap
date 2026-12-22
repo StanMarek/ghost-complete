@@ -43,6 +43,7 @@
         "name": "pattern"
       },
       "description": "Use PATTERN as the pattern. This can be used to specify multiple search patterns, or to protect a pattern beginning with a hyphen (-). (-e is specified by POSIX.)",
+      "is_repeatable": true,
       "name": [
         "-e",
         "--regexp"
@@ -106,6 +107,10 @@
     },
     {
       "description": "Suppress normal output; instead print the name of each input file from which no output would normally have been printed. The scanning will stop on the first match",
+      "exclusive_on": [
+        "-l",
+        "--files-with-matches"
+      ],
       "name": [
         "-L",
         "--files-without-match"
@@ -113,6 +118,10 @@
     },
     {
       "description": "Suppress normal output; instead print the name of each input file from which output would normally have been printed. The scanning will stop on the first match. (-l is specified by POSIX.)",
+      "exclusive_on": [
+        "-L",
+        "--files-without-match"
+      ],
       "name": [
         "-l",
         "--files-with-matches"
@@ -317,6 +326,7 @@
         "name": "GLOB"
       },
       "description": "Note that --exclude patterns take priority over --include patterns, and if no --include pattern is specified, all files are searched that are not excluded. Patterns are matched to the full path specified, not only to the filename component",
+      "is_repeatable": true,
       "name": [
         "--exclude"
       ]
@@ -328,6 +338,7 @@
         "template": "folders"
       },
       "description": "If -R is specified, only directories matching the given filename pattern are searched.  Note that --exclude-dir patterns take priority over --include-dir patterns",
+      "is_repeatable": true,
       "name": [
         "--exclude-dir"
       ]
@@ -344,6 +355,7 @@
         "name": "GLOB"
       },
       "description": "If specified, only files matching the given filename pattern are searched. Note that --exclude patterns take priority over --include patterns. Patterns are matched to the full path specified, not only to the filename component",
+      "is_repeatable": true,
       "name": [
         "--include"
       ]
@@ -407,6 +419,7 @@
         "template": "filepaths"
       },
       "description": "Obtain patterns from FILE, one per line. The empty file contains zero patterns, and therefore matches nothing. (-f is specified by POSIX.)",
+      "is_repeatable": true,
       "name": [
         "-f",
         "--file"

@@ -283,6 +283,9 @@
       ]
     },
     {
+      "depends_on": [
+        "--out-dir"
+      ],
       "description": "Compile into an output directory relative to input directory or file",
       "name": [
         "--relative"
@@ -309,12 +312,18 @@
     },
     {
       "description": "Log everything. This option conflicts with --quiet",
+      "exclusive_on": [
+        "--quiet"
+      ],
       "name": [
         "--verbose"
       ]
     },
     {
       "description": "Don't log anything. This option conflicts with --verbose",
+      "exclusive_on": [
+        "--verbose"
+      ],
       "name": [
         "--quiet"
       ]

@@ -16,12 +16,18 @@
     },
     {
       "description": "Color output",
+      "exclusive_on": [
+        "--no-color"
+      ],
       "name": [
         "--color"
       ]
     },
     {
       "description": "No color output",
+      "exclusive_on": [
+        "--color"
+      ],
       "name": [
         "--no-color"
       ]
@@ -95,6 +101,9 @@
       "options": [
         {
           "description": "Include currently running frame in report",
+          "exclusive_on": [
+            "-C"
+          ],
           "name": [
             "--current",
             "-c"
@@ -102,6 +111,9 @@
         },
         {
           "description": "Don't include currently running frame in report",
+          "exclusive_on": [
+            "--current"
+          ],
           "name": [
             "--no-current",
             "-C"
@@ -177,6 +189,11 @@
         },
         {
           "description": "Format output in JSON instead of plain text",
+          "exclusive_on": [
+            "--csv",
+            "--pager",
+            "--no-pager"
+          ],
           "name": [
             "--json",
             "-j"
@@ -184,6 +201,11 @@
         },
         {
           "description": "Format output in CSV instead of plain text",
+          "exclusive_on": [
+            "--json",
+            "--pager",
+            "--no-pager"
+          ],
           "name": [
             "--csv",
             "-s"
@@ -191,6 +213,11 @@
         },
         {
           "description": "View output through a pager",
+          "exclusive_on": [
+            "--csv",
+            "--json",
+            "--no-pager"
+          ],
           "name": [
             "--pager",
             "-g"
@@ -198,6 +225,11 @@
         },
         {
           "description": "Don't view output through a pager",
+          "exclusive_on": [
+            "--csv",
+            "--pager",
+            "--json"
+          ],
           "name": [
             "--no-pager",
             "-G"
@@ -340,6 +372,9 @@
       "options": [
         {
           "description": "Include currently running frame in report",
+          "exclusive_on": [
+            "--no-current"
+          ],
           "name": [
             "--current",
             "-c"
@@ -347,6 +382,9 @@
         },
         {
           "description": "Don't include currently running frame in report",
+          "exclusive_on": [
+            "--current"
+          ],
           "name": [
             "--no-current",
             "-C"
@@ -354,6 +392,9 @@
         },
         {
           "description": "Reverse the order of the days in output",
+          "exclusive_on": [
+            "--no-reverse"
+          ],
           "name": [
             "--reverse",
             "-r"
@@ -361,6 +402,9 @@
         },
         {
           "description": "Don't Reverse the order of the days in output",
+          "exclusive_on": [
+            "--reverse"
+          ],
           "name": [
             "--no-reverse",
             "-R"
@@ -388,6 +432,13 @@
         },
         {
           "description": "Reports activity for the current year",
+          "exclusive_on": [
+            "--month",
+            "--luna",
+            "--week",
+            "--day",
+            "--all"
+          ],
           "name": [
             "--year",
             "-y"
@@ -395,6 +446,13 @@
         },
         {
           "description": "Reports activity for the current month",
+          "exclusive_on": [
+            "--year",
+            "--luna",
+            "--week",
+            "--day",
+            "--all"
+          ],
           "name": [
             "--month",
             "-m"
@@ -402,6 +460,13 @@
         },
         {
           "description": "Reports activity for the current moon cycle",
+          "exclusive_on": [
+            "--year",
+            "--month",
+            "--week",
+            "--day",
+            "--all"
+          ],
           "name": [
             "--luna",
             "-l"
@@ -409,6 +474,13 @@
         },
         {
           "description": "Reports activity for the current week",
+          "exclusive_on": [
+            "--year",
+            "--month",
+            "--luna",
+            "--day",
+            "--all"
+          ],
           "name": [
             "--week",
             "-w"
@@ -416,6 +488,13 @@
         },
         {
           "description": "Reports activity for the current day",
+          "exclusive_on": [
+            "--year",
+            "--month",
+            "--luna",
+            "--week",
+            "--all"
+          ],
           "name": [
             "--day",
             "-d"
@@ -423,6 +502,13 @@
         },
         {
           "description": "Reports all activities",
+          "exclusive_on": [
+            "--year",
+            "--month",
+            "--luna",
+            "--week",
+            "--day"
+          ],
           "name": [
             "--all",
             "-a"
@@ -524,6 +610,9 @@
         },
         {
           "description": "Format output in JSON instead of plain text",
+          "exclusive_on": [
+            "--csv"
+          ],
           "name": [
             "--json",
             "-j"
@@ -531,6 +620,9 @@
         },
         {
           "description": "Format output in CSV instead of plain text",
+          "exclusive_on": [
+            "--json"
+          ],
           "name": [
             "--csv",
             "-s"
@@ -538,6 +630,9 @@
         },
         {
           "description": "View output through a pager",
+          "exclusive_on": [
+            "--no-pager"
+          ],
           "name": [
             "--pager",
             "-g"
@@ -545,6 +640,9 @@
         },
         {
           "description": "Don't view output through a pager",
+          "exclusive_on": [
+            "--pager"
+          ],
           "name": [
             "--no-pager",
             "-G"
@@ -657,6 +755,9 @@
       "options": [
         {
           "description": "Include currently running frame in report",
+          "exclusive_on": [
+            "--no-current"
+          ],
           "name": [
             "--current",
             "-c"
@@ -664,6 +765,9 @@
         },
         {
           "description": "Don't include currently running frame in report",
+          "exclusive_on": [
+            "--current"
+          ],
           "name": [
             "--no-current",
             "-C"
@@ -691,6 +795,13 @@
         },
         {
           "description": "Reports activity for the current year",
+          "exclusive_on": [
+            "--month",
+            "--luna",
+            "--week",
+            "--day",
+            "--all"
+          ],
           "name": [
             "--year",
             "-y"
@@ -698,6 +809,13 @@
         },
         {
           "description": "Reports activity for the current month",
+          "exclusive_on": [
+            "--year",
+            "--luna",
+            "--week",
+            "--day",
+            "--all"
+          ],
           "name": [
             "--month",
             "-m"
@@ -705,6 +823,13 @@
         },
         {
           "description": "Reports activity for the current moon cycle",
+          "exclusive_on": [
+            "--year",
+            "--month",
+            "--week",
+            "--day",
+            "--all"
+          ],
           "name": [
             "--luna",
             "-l"
@@ -712,6 +837,13 @@
         },
         {
           "description": "Reports activity for the current week",
+          "exclusive_on": [
+            "--year",
+            "--month",
+            "--luna",
+            "--day",
+            "--all"
+          ],
           "name": [
             "--week",
             "-w"
@@ -719,6 +851,13 @@
         },
         {
           "description": "Reports activity for the current day",
+          "exclusive_on": [
+            "--year",
+            "--month",
+            "--luna",
+            "--week",
+            "--all"
+          ],
           "name": [
             "--day",
             "-d"
@@ -816,6 +955,9 @@
         },
         {
           "description": "Format output in JSON instead of plain text",
+          "exclusive_on": [
+            "--csv"
+          ],
           "name": [
             "--json",
             "-j"
@@ -823,6 +965,9 @@
         },
         {
           "description": "Format output in CSV instead of plain text",
+          "exclusive_on": [
+            "--json"
+          ],
           "name": [
             "--csv",
             "-s"
@@ -830,6 +975,9 @@
         },
         {
           "description": "View output through a pager",
+          "exclusive_on": [
+            "--no-pager"
+          ],
           "name": [
             "--pager",
             "-g"
@@ -837,6 +985,9 @@
         },
         {
           "description": "Don't view output through a pager",
+          "exclusive_on": [
+            "--pager"
+          ],
           "name": [
             "--no-pager",
             "-G"
@@ -878,6 +1029,9 @@
         },
         {
           "description": "Stop an already running project",
+          "exclusive_on": [
+            "--no-stop"
+          ],
           "name": [
             "--stop",
             "-s"
@@ -885,6 +1039,9 @@
         },
         {
           "description": "Don't stop an already running project",
+          "exclusive_on": [
+            "--stop"
+          ],
           "name": [
             "--no-stop",
             "-S"
@@ -935,6 +1092,9 @@
         },
         {
           "description": "Leave gap between end time of previous project and start time of the current",
+          "exclusive_on": [
+            "--no-gap"
+          ],
           "name": [
             "--gap",
             "-g"
@@ -942,6 +1102,9 @@
         },
         {
           "description": "Don't leave gap between end time of previous project and start time of the current",
+          "exclusive_on": [
+            "--gap"
+          ],
           "name": [
             "--no-gap",
             "-G"
@@ -969,6 +1132,10 @@
       "options": [
         {
           "description": "Only output project",
+          "exclusive_on": [
+            "--tags",
+            "--elapsed"
+          ],
           "name": [
             "--project",
             "-p"
@@ -976,6 +1143,10 @@
         },
         {
           "description": "Only show tags",
+          "exclusive_on": [
+            "--project",
+            "--elapsed"
+          ],
           "name": [
             "--tags",
             "-t"
@@ -983,6 +1154,10 @@
         },
         {
           "description": "Only show time elapsed",
+          "exclusive_on": [
+            "--project",
+            "--tags"
+          ],
           "name": [
             "--elapsed",
             "-e"

@@ -199,6 +199,9 @@
         "isOptional": true
       },
       "description": "Verbose mode (-vvv for more, -vvvv to enable connection debugging)",
+      "exclusive_on": [
+        "-v"
+      ],
       "name": [
         "--verbose"
       ]
@@ -208,6 +211,10 @@
         "isOptional": true
       },
       "description": "Verbose mode (-vvv for more, -vvvv to enable connection debugging)",
+      "exclusive_on": [
+        "--verbose"
+      ],
+      "is_repeatable": 5,
       "name": [
         "-v"
       ]

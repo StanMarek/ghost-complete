@@ -137,6 +137,7 @@
             ]
           },
           "description": "Dependency types to omit from the installation tree on disk",
+          "is_repeatable": 3,
           "name": [
             "--omit"
           ]
@@ -428,6 +429,7 @@
             ]
           },
           "description": "Dependency types to omit from the installation tree on disk",
+          "is_repeatable": 3,
           "name": [
             "--omit"
           ]
@@ -446,6 +448,7 @@
             },
             {
               "description": "Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -520,6 +523,9 @@
       "options": [
         {
           "description": "Display in command line instead of browser",
+          "exclusive_on": [
+            "--browser"
+          ],
           "name": [
             "--no-browser"
           ]
@@ -529,6 +535,9 @@
             "name": "browser"
           },
           "description": "The browser that is called by the npm bugs command to open websites",
+          "exclusive_on": [
+            "--no-browser"
+          ],
           "name": [
             "--browser"
           ]
@@ -594,12 +603,18 @@
             ]
           },
           "description": "When \"true\" submit audit reports alongside the current npm command to the default registry and all registries configured for scopes",
+          "exclusive_on": [
+            "--no-audit"
+          ],
           "name": [
             "--audit"
           ]
         },
         {
           "description": "Do not submit audit reports alongside the current npm command",
+          "exclusive_on": [
+            "--audit"
+          ],
           "name": [
             "--no-audit"
           ]
@@ -822,6 +837,9 @@
         },
         {
           "description": "Display in command line instead of browser",
+          "exclusive_on": [
+            "--browser"
+          ],
           "name": [
             "--no-browser"
           ]
@@ -831,6 +849,9 @@
             "name": "browser"
           },
           "description": "The browser that is called by the npm docs command to open websites",
+          "exclusive_on": [
+            "--no-browser"
+          ],
           "name": [
             "--browser"
           ]
@@ -1062,6 +1083,7 @@
             ]
           },
           "description": "Dependency types to omit from the installation tree on disk",
+          "is_repeatable": 3,
           "name": [
             "--omit"
           ]
@@ -1566,6 +1588,7 @@
             },
             {
               "description": "Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input. Allow clobbering existing values in npm pkg",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -1612,6 +1635,7 @@
             },
             {
               "description": "Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input. Allow clobbering existing values in npm pkg",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -1842,6 +1866,7 @@
             ]
           },
           "description": "Dependency types to omit from the installation tree on disk",
+          "is_repeatable": 3,
           "name": [
             "--omit"
           ]
@@ -2084,6 +2109,9 @@
         },
         {
           "description": "Display in command line instead of browser",
+          "exclusive_on": [
+            "--browser"
+          ],
           "name": [
             "--no-browser"
           ]
@@ -2093,6 +2121,9 @@
             "name": "browser"
           },
           "description": "The browser that is called by the npm repo command to open websites",
+          "exclusive_on": [
+            "--no-browser"
+          ],
           "name": [
             "--browser"
           ]
@@ -2179,12 +2210,18 @@
             ]
           },
           "description": "Show colors",
+          "exclusive_on": [
+            "--no-color"
+          ],
           "name": [
             "--color"
           ]
         },
         {
           "description": "Do not show colors",
+          "exclusive_on": [
+            "--color"
+          ],
           "name": [
             "--no-color"
           ]
@@ -2231,18 +2268,30 @@
         },
         {
           "description": "If true, staleness checks for cached data will be forced, making the CLI look for updates immediately even for fresh package data",
+          "exclusive_on": [
+            "--prefer-offline",
+            "--offline"
+          ],
           "name": [
             "--prefer-online"
           ]
         },
         {
           "description": "If true, staleness checks for cached data will be bypassed, but missing data will be requested from the server",
+          "exclusive_on": [
+            "--prefer-online",
+            "--offline"
+          ],
           "name": [
             "--prefer-offline"
           ]
         },
         {
           "description": "Force offline mode: no network requests will be done during install",
+          "exclusive_on": [
+            "--prefer-online",
+            "--prefer-offline"
+          ],
           "name": [
             "--offline"
           ]
@@ -2639,6 +2688,7 @@
                 "name": "cidr"
               },
               "description": "This is a list of CIDR address to be used when configuring limited access tokens with the npm token create command",
+              "is_repeatable": true,
               "name": [
                 "--cidr"
               ]
@@ -3052,6 +3102,7 @@
         },
         {
           "description": "Allow unpublishing all versions of a published package. Removes various protections against unfortunate side effects, common mistakes, unnecessary performance degradation, and malicious input",
+          "is_dangerous": true,
           "name": [
             "-f",
             "--force"
@@ -3175,6 +3226,7 @@
             ]
           },
           "description": "Dependency types to omit from the installation tree on disk",
+          "is_repeatable": 3,
           "name": [
             "--omit"
           ]

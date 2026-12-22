@@ -45,6 +45,9 @@
         "name": "NAME"
       },
       "description": "Use an exteral smart card reader. Conflicts with --device and list",
+      "exclusive_on": [
+        "--device"
+      ],
       "name": [
         "-r",
         "--reader"
@@ -219,6 +222,7 @@
             },
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -239,6 +243,7 @@
           "options": [
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -356,6 +361,7 @@
           "options": [
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -376,6 +382,9 @@
                 "name": "HEX"
               },
               "description": "New lock code. Conflicts with --generate",
+              "exclusive_on": [
+                "--generate"
+              ],
               "name": [
                 "-n",
                 "--new-lock-code"
@@ -390,6 +399,9 @@
             },
             {
               "description": "Generate a random lock code. Conflicts with --new-lock-code",
+              "exclusive_on": [
+                "--new-lock-code"
+              ],
               "name": [
                 "-g",
                 "--generate"
@@ -410,6 +422,7 @@
           "options": [
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -585,6 +598,7 @@
           "options": [
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -710,6 +724,7 @@
                 },
                 {
                   "description": "Confirm deletion without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -808,6 +823,7 @@
                 },
                 {
                   "description": "Confirm deletion without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -921,6 +937,7 @@
             },
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -1153,6 +1170,7 @@
                 },
                 {
                   "description": "Confirm the action without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -1239,10 +1257,12 @@
                 "name": "QUERY"
               },
               "description": "Delete an account",
+              "is_dangerous": true,
               "name": "delete",
               "options": [
                 {
                   "description": "Confirm deletion without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -1341,6 +1361,7 @@
               "options": [
                 {
                   "description": "Confirm rename without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -1388,6 +1409,7 @@
                 },
                 {
                   "description": "Confirm the action without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -1451,10 +1473,12 @@
         },
         {
           "description": "Reset all the OpenPGP data",
+          "is_dangerous": true,
           "name": "reset",
           "options": [
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -1509,6 +1533,7 @@
                 },
                 {
                   "description": "Confirm the action without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -1576,6 +1601,7 @@
                   "name": "CERTIFICATE",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -1623,6 +1649,7 @@
                   "name": "CERTIFICATE",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -1677,6 +1704,7 @@
                   "name": "CERTIFICATE",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -1781,6 +1809,7 @@
                 },
                 {
                   "description": "Confirm the action without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -1904,6 +1933,7 @@
             },
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -1931,10 +1961,12 @@
             ]
           },
           "description": "Deletes the configuration stored in a slot",
+          "is_dangerous": true,
           "name": "delete",
           "options": [
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -2016,6 +2048,7 @@
             },
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -2100,6 +2133,7 @@
           "options": [
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -2246,6 +2280,7 @@
             },
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -2266,6 +2301,7 @@
           "options": [
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -2333,6 +2369,9 @@
             },
             {
               "description": "Use YubiKey serial number as public ID. Conflicts with --public-id",
+              "exclusive_on": [
+                "--public-id"
+              ],
               "name": [
                 "-S",
                 "--serial-public-id"
@@ -2340,6 +2379,9 @@
             },
             {
               "description": "Generate a random private ID. Conflicts with --private-id",
+              "exclusive_on": [
+                "--private-id"
+              ],
               "name": [
                 "-g",
                 "--generate-private-id"
@@ -2347,6 +2389,9 @@
             },
             {
               "description": "Generate a random secret key. Conflicts with --key",
+              "exclusive_on": [
+                "--key"
+              ],
               "name": [
                 "-G",
                 "--generate-key"
@@ -2354,6 +2399,9 @@
             },
             {
               "description": "Upload credential to YubiCloud (opens in browser). Conflicts with --force",
+              "exclusive_on": [
+                "--force"
+              ],
               "name": [
                 "-u",
                 "--upload"
@@ -2405,10 +2453,12 @@
         },
         {
           "description": "Reset all PIV data",
+          "is_dangerous": true,
           "name": "reset",
           "options": [
             {
               "description": "Confirm the action without prompting",
+              "is_dangerous": true,
               "name": [
                 "-f",
                 "--force"
@@ -2510,6 +2560,9 @@
                 },
                 {
                   "description": "Generate a random management key. Implied by --protect unless --new-management-key is also given. Conflicts with --new-management-key",
+                  "exclusive_on": [
+                    "--new-management-key"
+                  ],
                   "name": [
                     "-g",
                     "--generate"
@@ -2517,6 +2570,7 @@
                 },
                 {
                   "description": "Confirm the action without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -2631,6 +2685,7 @@
                 },
                 {
                   "description": "Confirm the action without prompting",
+                  "is_dangerous": true,
                   "name": [
                     "-f",
                     "--force"
@@ -2697,6 +2752,7 @@
                 "name": "SLOT"
               },
               "description": "Delete a certificate",
+              "is_dangerous": true,
               "name": "delete",
               "options": [
                 {
@@ -2739,6 +2795,7 @@
                   "name": "CERTIFICATE",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -2930,6 +2987,7 @@
                   "name": "PUBLIC-KEY",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -2940,6 +2998,7 @@
                   "name": "CSR",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -3028,6 +3087,7 @@
                   "name": "CERTIFICATE",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -3075,6 +3135,7 @@
                   "name": "PUBLIC-KEY",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -3139,6 +3200,7 @@
                   "name": "PUBLIC-KEY",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -3276,6 +3338,7 @@
                   "name": "PRIVATE-KEY",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],
@@ -3396,6 +3459,7 @@
                   "name": "OUTPUT",
                   "suggestions": [
                     {
+                      "hidden": true,
                       "name": "-"
                     }
                   ],

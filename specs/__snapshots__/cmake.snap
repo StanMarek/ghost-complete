@@ -136,7 +136,8 @@
       "description": "Enable the type of warnings",
       "name": [
         "-Werror"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -155,7 +156,8 @@
       "description": "Disable the type of warnings",
       "name": [
         "-Wno-error"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable deprecated functionality warnings",
@@ -938,6 +940,7 @@
         },
         {
           "args": {
+            "is_command": true,
             "name": "command"
           },
           "description": "Run command and display elapsed time",

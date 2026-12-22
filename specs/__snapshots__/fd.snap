@@ -146,6 +146,7 @@
         ]
       },
       "description": "Filter by type",
+      "is_repeatable": true,
       "name": [
         "-t",
         "--type"
@@ -156,6 +157,7 @@
         "name": "file extension"
       },
       "description": "Filter by file extension",
+      "is_repeatable": true,
       "name": [
         "-e",
         "--extension"
@@ -163,6 +165,7 @@
     },
     {
       "args": {
+        "is_command": true,
         "name": "cmd"
       },
       "description": "Execute a command for each search result",
@@ -173,6 +176,7 @@
     },
     {
       "args": {
+        "is_command": true,
         "name": "cmd"
       },
       "description": "Execute a command with all search results at once",
@@ -186,6 +190,7 @@
         "name": "pattern"
       },
       "description": "Exclude entries that match the given glob pattern",
+      "is_repeatable": true,
       "name": [
         "-E",
         "--exclude"

@@ -39,6 +39,10 @@
     },
     {
       "description": "Processes the commits starting from the latest tag",
+      "exclusive_on": [
+        "--current",
+        "-u"
+      ],
       "name": [
         "--latest",
         "-l"
@@ -46,12 +50,20 @@
     },
     {
       "description": "Processes the commits that belong to the current tag",
+      "exclusive_on": [
+        "-l",
+        "-u"
+      ],
       "name": [
         "--current"
       ]
     },
     {
       "description": "Processes the commits that do not belong to a tag",
+      "exclusive_on": [
+        "-l",
+        "--current"
+      ],
       "name": [
         "--unreleased",
         "-u"

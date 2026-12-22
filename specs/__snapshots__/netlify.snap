@@ -4,12 +4,18 @@
   "options": [
     {
       "description": "Opt out of sharing usage data",
+      "exclusive_on": [
+        "--telemetry-enable"
+      ],
       "name": [
         "--telemetry-disable"
       ]
     },
     {
       "description": "Allow your usage to help shape development",
+      "exclusive_on": [
+        "--telemetry-disable"
+      ],
       "name": [
         "--telemetry-enable"
       ]
@@ -140,6 +146,7 @@
       "options": [
         {
           "description": "Delete without prompting (useful for CI)",
+          "is_dangerous": true,
           "name": [
             "-f",
             "--force"
@@ -525,6 +532,7 @@
       "options": [
         {
           "args": {
+            "is_command": true,
             "name": "command"
           },
           "description": "Command to run",
@@ -1110,12 +1118,18 @@
         },
         {
           "description": "Simulate Netlify Identity authentication JWT",
+          "exclusive_on": [
+            "--no-identity"
+          ],
           "name": [
             "--identity"
           ]
         },
         {
           "description": "Affirm unauthenticated request",
+          "exclusive_on": [
+            "--identity"
+          ],
           "name": [
             "--no-identity"
           ]
@@ -1659,6 +1673,10 @@
           ]
         },
         {
+          "depends_on": [
+            "-c",
+            "--with-ci"
+          ],
           "description": "Force manual CI setup. Used --with-ci flag",
           "name": [
             "-m",
@@ -1708,6 +1726,7 @@
       "options": [
         {
           "description": "Delete without prompting (useful for CI)",
+          "is_dangerous": true,
           "name": [
             "-f",
             "--force"

@@ -20,6 +20,9 @@
         "isOptional": true
       },
       "description": "Forces nc to use IPv4 addresses only",
+      "exclusive_on": [
+        "-6"
+      ],
       "name": [
         "-4"
       ]
@@ -29,6 +32,9 @@
         "isOptional": true
       },
       "description": "Forces nc to use IPv6 addresses only",
+      "exclusive_on": [
+        "-4"
+      ],
       "name": [
         "-6"
       ]
@@ -155,6 +161,12 @@
         "name": "port"
       },
       "description": "Used to specify that nc should listen for an incoming connection rather than initiate a connection to a remote host",
+      "exclusive_on": [
+        "-p",
+        "-s",
+        "-z",
+        "-w"
+      ],
       "name": [
         "-l"
       ]
@@ -182,6 +194,9 @@
         "name": "source_port"
       },
       "description": "Specifies the source port nc should use, subject to privilege restrictions and availability",
+      "exclusive_on": [
+        "-l"
+      ],
       "name": [
         "-p"
       ]
@@ -200,6 +215,9 @@
         "name": "source_ip_address"
       },
       "description": "Specifies the IP of the interface which is used to send the packets",
+      "exclusive_on": [
+        "-l"
+      ],
       "name": [
         "-s"
       ]
@@ -245,6 +263,9 @@
         "name": "timeout"
       },
       "description": "If a connection and stdin are idle for more than timeout seconds, then the connection is silently closed",
+      "exclusive_on": [
+        "-l"
+      ],
       "name": [
         "-w"
       ]
@@ -272,6 +293,9 @@
         "isOptional": true
       },
       "description": "Specifies that nc should just scan for listening daemons, without sending any data to them",
+      "exclusive_on": [
+        "-l"
+      ],
       "name": [
         "-z"
       ]

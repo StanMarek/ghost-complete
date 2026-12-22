@@ -136,7 +136,8 @@
       "name": [
         "--color-scale",
         "--colour-scale"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -229,6 +230,7 @@
     },
     {
       "description": "Show hidden and 'dot' files",
+      "is_repeatable": 2,
       "name": [
         "-a",
         "--all"
@@ -236,6 +238,7 @@
     },
     {
       "description": "Equivalent to '--all'",
+      "is_repeatable": 2,
       "name": [
         "-A",
         "--almost-all"
@@ -263,6 +266,10 @@
       ]
     },
     {
+      "depends_on": [
+        "--only-dirs",
+        "--only-files"
+      ],
       "description": "Explicitly show symbolic links",
       "name": [
         "--show-symlinks"
@@ -378,6 +385,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List file sizes with binary prefixes",
       "name": [
         "-b",
@@ -385,6 +396,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List file sizes in bytes, without any prefixes",
       "name": [
         "-B",
@@ -392,6 +407,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List each file's group",
       "name": [
         "-g",
@@ -399,12 +418,20 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Only show group if it has a different name from owner",
       "name": [
         "--smart-group"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Add a header row to each column",
       "name": [
         "-h",
@@ -412,6 +439,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List each file's number of hard links",
       "name": [
         "-H",
@@ -419,6 +450,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List each file's inode number",
       "name": [
         "-i",
@@ -426,6 +461,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Show mount details",
       "name": [
         "-M",
@@ -433,6 +472,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List numeric user and group IDs",
       "name": [
         "-n",
@@ -440,6 +483,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List file flags",
       "name": [
         "-O",
@@ -447,6 +494,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Show size of allocated file system blocks",
       "name": [
         "-S",
@@ -471,6 +522,10 @@
           }
         ]
       },
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Which timestamp field to list",
       "name": [
         "-t",
@@ -478,6 +533,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Use the modified timestamp field",
       "name": [
         "-m",
@@ -485,6 +544,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Use the accessed timestamp field",
       "name": [
         "-u",
@@ -492,6 +555,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Use the created timestamp field",
       "name": [
         "-U",
@@ -499,6 +566,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Use the changed timestamp field",
       "name": [
         "--changed"
@@ -525,18 +596,30 @@
           }
         ]
       },
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "How to format timestamps",
       "name": [
         "--time-style"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Show the size of a directory as the size of all files and directories inside",
       "name": [
         "--total-size"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List each file's permission in octal format",
       "name": [
         "-o",
@@ -544,60 +627,100 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Suppress the permissions field",
       "name": [
         "--no-permissions"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Suppress the filesize field",
       "name": [
         "--no-filesize"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Suppress the user field",
       "name": [
         "--no-user"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Suppress the time field",
       "name": [
         "--no-time"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Read file names from stdin, one per line or other separator specified in environment",
       "name": [
         "--stdin"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List each file's Git status, if tracked or ignored",
       "name": [
         "--git"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "Suppress Git status",
       "name": [
         "--no-git"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List root of git-tree status",
       "name": [
         "--git-repos"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List each git-repos branch name (much faster)",
       "name": [
         "--git-repos-no-status"
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List each file's extended attributes and sizes",
       "name": [
         "-@",
@@ -605,6 +728,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-l",
+        "--long"
+      ],
       "description": "List each file's security context",
       "name": [
         "-Z",

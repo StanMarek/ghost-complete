@@ -70,6 +70,10 @@
         ]
       },
       "description": "Display the specified month.  If month is specified as a decimal number, it may be followed by the letter ‘f’ or ‘p’ to indicate the following or preceding month of that number, respectively",
+      "exclusive_on": [
+        "-y",
+        "-p"
+      ],
       "name": [
         "-m"
       ]
@@ -254,6 +258,12 @@
     },
     {
       "description": "Display the previous, current and next month surrounding today",
+      "exclusive_on": [
+        "-y",
+        "-A",
+        "-B",
+        "-p"
+      ],
       "name": [
         "-3"
       ]

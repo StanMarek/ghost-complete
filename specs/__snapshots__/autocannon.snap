@@ -31,6 +31,10 @@
         "name": "SEC"
       },
       "description": "The number of seconds to run the autocannon",
+      "exclusive_on": [
+        "-a",
+        "--amount"
+      ],
       "name": [
         "-d",
         "--duration"
@@ -41,6 +45,10 @@
         "name": "NUM"
       },
       "description": "The number of requests to make before exiting the benchmark",
+      "exclusive_on": [
+        "-d",
+        "--duration"
+      ],
       "name": [
         "-a",
         "--amount"
@@ -159,6 +167,10 @@
       "args": {
         "name": "BODY"
       },
+      "depends_on": [
+        "-H",
+        "--headers"
+      ],
       "description": "The body of the request",
       "name": [
         "-b",
@@ -183,6 +195,10 @@
         ],
         "name": "FILE"
       },
+      "depends_on": [
+        "-H",
+        "--headers"
+      ],
       "description": "The body of the request",
       "name": [
         "-i",
@@ -194,6 +210,7 @@
         "name": "K=V"
       },
       "description": "The request headers",
+      "is_repeatable": true,
       "name": [
         "-H",
         "--headers"

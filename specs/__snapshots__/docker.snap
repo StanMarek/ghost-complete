@@ -46,6 +46,7 @@
             "description": "Add a custom host-to-IP mapping (host:ip)",
             "name": "list"
           },
+          "is_repeatable": true,
           "name": [
             "--add-host"
           ]
@@ -55,6 +56,7 @@
             "description": "Set build-time variables",
             "name": "list"
           },
+          "is_repeatable": true,
           "name": [
             "--build-arg"
           ]
@@ -64,6 +66,7 @@
             "description": "Images to consider as cache sources",
             "name": "strings"
           },
+          "is_repeatable": true,
           "name": [
             "--cache-from"
           ]
@@ -112,6 +115,7 @@
             "name": "list"
           },
           "description": "Set metadata for an image",
+          "is_repeatable": true,
           "name": [
             "--label"
           ]
@@ -121,6 +125,7 @@
             "name": "string"
           },
           "description": "Set the networking mode for the RUN instructions during build (default \"default\")",
+          "is_repeatable": true,
           "name": [
             "--network"
           ]
@@ -136,6 +141,7 @@
             "name": "stringArray"
           },
           "description": "Output destination (format: type=local,dest=path)",
+          "is_repeatable": true,
           "name": [
             "-o",
             "--output"
@@ -188,6 +194,7 @@
             "name": "stringArray"
           },
           "description": "Secret file to expose to the build (only if BuildKit enabled): id=mysecret,src=/local/secret",
+          "is_repeatable": true,
           "name": [
             "--secret"
           ]
@@ -203,12 +210,14 @@
             "name": "stringArray"
           },
           "description": "SSH agent socket or keys to expose to the build (only if BuildKit enabled) (format: default|<id>[=<socket>|<key>[,<key>]])",
+          "is_repeatable": true,
           "name": [
             "--ssh"
           ]
         },
         {
           "description": "Name and optionally a tag in the 'name:tag' format",
+          "is_repeatable": true,
           "name": [
             "-t",
             "--tag"
@@ -267,6 +276,7 @@
             "name": "list"
           },
           "description": "Apply Dockerfile instruction to the created image",
+          "is_repeatable": true,
           "name": [
             "-c",
             "--change"
@@ -325,6 +335,7 @@
           "name": "container"
         },
         {
+          "is_command": true,
           "name": "command"
         }
       ],
@@ -336,6 +347,7 @@
             "name": "list"
           },
           "description": "Add a custom host-to-IP mapping (host:ip)",
+          "is_repeatable": true,
           "name": [
             "--add-host"
           ]
@@ -364,6 +376,7 @@
             "name": "list"
           },
           "description": "Block IO weight (relative device weight) (default [])",
+          "is_repeatable": true,
           "name": [
             "--blkio-weight-device"
           ]
@@ -373,6 +386,7 @@
             "name": "list"
           },
           "description": "Add Linux capabilities",
+          "is_repeatable": true,
           "name": [
             "--cap-add"
           ]
@@ -382,6 +396,7 @@
             "name": "list"
           },
           "description": "Drop Linux capabilities",
+          "is_repeatable": true,
           "name": [
             "--cap-drop"
           ]
@@ -491,6 +506,7 @@
             "name": "list"
           },
           "description": "Add a host device to the container",
+          "is_repeatable": true,
           "name": [
             "--device"
           ]
@@ -551,6 +567,7 @@
             "name": "list"
           },
           "description": "Set custom DNS servers",
+          "is_repeatable": true,
           "name": [
             "--dns"
           ]
@@ -560,6 +577,7 @@
             "name": "list"
           },
           "description": "Set DNS options",
+          "is_repeatable": true,
           "name": [
             "--dns-option"
           ]
@@ -569,6 +587,7 @@
             "name": "list"
           },
           "description": "Set custom DNS search domains",
+          "is_repeatable": true,
           "name": [
             "--dns-search"
           ]
@@ -596,6 +615,7 @@
             "name": "list"
           },
           "description": "Set environment variables",
+          "is_repeatable": true,
           "name": [
             "-e",
             "--env"
@@ -606,6 +626,7 @@
             "name": "list"
           },
           "description": "Read in a file of environment variables",
+          "is_repeatable": true,
           "name": [
             "--env-file"
           ]
@@ -615,6 +636,7 @@
             "name": "list"
           },
           "description": "Expose a port or a range of ports",
+          "is_repeatable": true,
           "name": [
             "--expose"
           ]
@@ -633,6 +655,7 @@
             "name": "list"
           },
           "description": "Add additional groups to join",
+          "is_repeatable": true,
           "name": [
             "--group-add"
           ]
@@ -761,6 +784,7 @@
             "name": "list"
           },
           "description": "Set meta data on a container",
+          "is_repeatable": true,
           "name": [
             "-l",
             "--label"
@@ -771,6 +795,7 @@
             "name": "list"
           },
           "description": "Read in a line delimited file of labels",
+          "is_repeatable": true,
           "name": [
             "--label-file"
           ]
@@ -780,6 +805,7 @@
             "name": "list"
           },
           "description": "Add link to another container",
+          "is_repeatable": true,
           "name": [
             "--link"
           ]
@@ -807,6 +833,7 @@
             "name": "list"
           },
           "description": "Log driver options",
+          "is_repeatable": true,
           "name": [
             "--log-opt"
           ]
@@ -862,6 +889,7 @@
             "name": "mount"
           },
           "description": "Attach a filesystem mount to the container",
+          "is_repeatable": true,
           "name": [
             "--mount"
           ]
@@ -880,6 +908,7 @@
             "name": "network"
           },
           "description": "Connect a container to a network",
+          "is_repeatable": true,
           "name": [
             "--network"
           ]
@@ -889,6 +918,7 @@
             "name": "list"
           },
           "description": "Add network-scoped alias for the container",
+          "is_repeatable": true,
           "name": [
             "--network-alias"
           ]
@@ -952,6 +982,7 @@
             "name": "list"
           },
           "description": "Publish a container's port(s) to the host",
+          "is_repeatable": true,
           "name": [
             "-p",
             "--publish"
@@ -1008,6 +1039,7 @@
             "name": "list"
           },
           "description": "Security Options",
+          "is_repeatable": true,
           "name": [
             "--security-opt"
           ]
@@ -1044,6 +1076,7 @@
             "name": "list"
           },
           "description": "Storage driver options for the container",
+          "is_repeatable": true,
           "name": [
             "--storage-opt"
           ]
@@ -1053,6 +1086,7 @@
             "name": "map"
           },
           "description": "Sysctl options (default map[])",
+          "is_repeatable": true,
           "name": [
             "--sysctl"
           ]
@@ -1062,6 +1096,7 @@
             "name": "list"
           },
           "description": "Mount a tmpfs directory",
+          "is_repeatable": true,
           "name": [
             "--tmpfs"
           ]
@@ -1078,6 +1113,7 @@
             "name": "ulimit"
           },
           "description": "Ulimit options (default [])",
+          "is_repeatable": true,
           "name": [
             "--ulimit"
           ]
@@ -1115,6 +1151,7 @@
             "name": "list"
           },
           "description": "Bind mount a volume",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--volume"
@@ -1134,6 +1171,7 @@
             "name": "list"
           },
           "description": "Mount volumes from the specified container(s)",
+          "is_repeatable": true,
           "name": [
             "--volumes-from"
           ]
@@ -1171,6 +1209,7 @@
             "name": "filter"
           },
           "description": "Filter output based on conditions provided",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filter"
@@ -1216,6 +1255,7 @@
           "name": "container"
         },
         {
+          "is_command": true,
           "name": "command"
         }
       ],
@@ -1249,6 +1289,7 @@
             "name": "list"
           },
           "description": "Set environment variables",
+          "is_repeatable": true,
           "name": [
             "-e",
             "--env"
@@ -1259,6 +1300,7 @@
             "name": "list"
           },
           "description": "Read in a file of environment variables",
+          "is_repeatable": true,
           "name": [
             "--env-file"
           ]
@@ -1322,6 +1364,7 @@
             "name": "string"
           },
           "description": "Write to a file, instead of STDOUT",
+          "is_repeatable": true,
           "name": [
             "-o",
             "--output"
@@ -1397,6 +1440,7 @@
             "name": "filter"
           },
           "description": "Filter output based on conditions provided",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filter"
@@ -1438,6 +1482,7 @@
             "name": "list"
           },
           "description": "Apply Dockerfile instruction to the created image",
+          "is_repeatable": true,
           "name": [
             "-c",
             "--change"
@@ -1722,6 +1767,7 @@
             "name": "filter"
           },
           "description": "Filter output based on conditions provided",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filter"
@@ -1915,6 +1961,7 @@
         },
         {
           "description": "Remove the specified link",
+          "is_repeatable": true,
           "name": [
             "-l",
             "--link"
@@ -1986,6 +2033,7 @@
             "name": "list"
           },
           "description": "Add a custom host-to-IP mapping (host:ip)",
+          "is_repeatable": true,
           "name": [
             "--add-host"
           ]
@@ -2014,6 +2062,7 @@
             "name": "list"
           },
           "description": "Block IO weight (relative device weight) (default [])",
+          "is_repeatable": true,
           "name": [
             "--blkio-weight-device"
           ]
@@ -2023,6 +2072,7 @@
             "name": "list"
           },
           "description": "Add Linux capabilities",
+          "is_repeatable": true,
           "name": [
             "--cap-add"
           ]
@@ -2032,6 +2082,7 @@
             "name": "list"
           },
           "description": "Drop Linux capabilities",
+          "is_repeatable": true,
           "name": [
             "--cap-drop"
           ]
@@ -2157,6 +2208,7 @@
             "name": "list"
           },
           "description": "Add a host device to the container",
+          "is_repeatable": true,
           "name": [
             "--device"
           ]
@@ -2217,6 +2269,7 @@
             "name": "list"
           },
           "description": "Set custom DNS servers",
+          "is_repeatable": true,
           "name": [
             "--dns"
           ]
@@ -2226,6 +2279,7 @@
             "name": "list"
           },
           "description": "Set DNS options",
+          "is_repeatable": true,
           "name": [
             "--dns-option"
           ]
@@ -2235,6 +2289,7 @@
             "name": "list"
           },
           "description": "Set custom DNS search domains",
+          "is_repeatable": true,
           "name": [
             "--dns-search"
           ]
@@ -2262,6 +2317,7 @@
             "name": "list"
           },
           "description": "Set environment variables",
+          "is_repeatable": true,
           "name": [
             "-e",
             "--env"
@@ -2272,6 +2328,7 @@
             "name": "list"
           },
           "description": "Read in a file of environment variables",
+          "is_repeatable": true,
           "name": [
             "--env-file"
           ]
@@ -2281,6 +2338,7 @@
             "name": "list"
           },
           "description": "Expose a port or a range of ports",
+          "is_repeatable": true,
           "name": [
             "--expose"
           ]
@@ -2299,6 +2357,7 @@
             "name": "list"
           },
           "description": "Add additional groups to join",
+          "is_repeatable": true,
           "name": [
             "--group-add"
           ]
@@ -2427,6 +2486,7 @@
             "name": "list"
           },
           "description": "Set meta data on a container",
+          "is_repeatable": true,
           "name": [
             "-l",
             "--label"
@@ -2437,6 +2497,7 @@
             "name": "list"
           },
           "description": "Read in a line delimited file of labels",
+          "is_repeatable": true,
           "name": [
             "--label-file"
           ]
@@ -2446,6 +2507,7 @@
             "name": "list"
           },
           "description": "Add link to another container",
+          "is_repeatable": true,
           "name": [
             "--link"
           ]
@@ -2505,6 +2567,7 @@
             "name": "list"
           },
           "description": "Log driver options",
+          "is_repeatable": true,
           "name": [
             "--log-opt"
           ]
@@ -2560,6 +2623,7 @@
             "name": "mount"
           },
           "description": "Attach a filesystem mount to the container",
+          "is_repeatable": true,
           "name": [
             "--mount"
           ]
@@ -2578,6 +2642,7 @@
             "name": "network"
           },
           "description": "Connect a container to a network",
+          "is_repeatable": true,
           "name": [
             "--network"
           ]
@@ -2587,6 +2652,7 @@
             "name": "list"
           },
           "description": "Add network-scoped alias for the container",
+          "is_repeatable": true,
           "name": [
             "--network-alias"
           ]
@@ -2650,6 +2716,7 @@
             "name": "list"
           },
           "description": "Publish a container's port(s) to the host",
+          "is_repeatable": true,
           "name": [
             "-p",
             "--publish"
@@ -2706,6 +2773,7 @@
             "name": "list"
           },
           "description": "Security Options",
+          "is_repeatable": true,
           "name": [
             "--security-opt"
           ]
@@ -2748,6 +2816,7 @@
             "name": "list"
           },
           "description": "Storage driver options for the container",
+          "is_repeatable": true,
           "name": [
             "--storage-opt"
           ]
@@ -2757,6 +2826,7 @@
             "name": "map"
           },
           "description": "Sysctl options (default map[])",
+          "is_repeatable": true,
           "name": [
             "--sysctl"
           ]
@@ -2766,6 +2836,7 @@
             "name": "list"
           },
           "description": "Mount a tmpfs directory",
+          "is_repeatable": true,
           "name": [
             "--tmpfs"
           ]
@@ -2782,6 +2853,7 @@
             "name": "ulimit"
           },
           "description": "Ulimit options (default [])",
+          "is_repeatable": true,
           "name": [
             "--ulimit"
           ]
@@ -2819,6 +2891,7 @@
             "name": "list"
           },
           "description": "Bind mount a volume",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--volume"
@@ -2838,6 +2911,7 @@
             "name": "list"
           },
           "description": "Mount volumes from the specified container(s)",
+          "is_repeatable": true,
           "name": [
             "--volumes-from"
           ]
@@ -2871,6 +2945,7 @@
             "name": "string"
           },
           "description": "Write to a file, instead of STDOUT",
+          "is_repeatable": true,
           "name": [
             "-o",
             "--output"
@@ -2891,6 +2966,7 @@
             "name": "filter"
           },
           "description": "Filter output based on conditions provided",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filter"
@@ -3010,6 +3086,7 @@
             ]
           },
           "description": "File to write the default report output to (default is STDOUT)",
+          "is_repeatable": true,
           "name": [
             "-o",
             "--output"
@@ -3390,6 +3467,7 @@
                 "description": "Add a custom host-to-IP mapping (host:ip)",
                 "name": "list"
               },
+              "is_repeatable": true,
               "name": [
                 "--add-host"
               ]
@@ -3399,6 +3477,7 @@
                 "description": "Set build-time variables",
                 "name": "list"
               },
+              "is_repeatable": true,
               "name": [
                 "--build-arg"
               ]
@@ -3408,6 +3487,7 @@
                 "description": "Images to consider as cache sources",
                 "name": "strings"
               },
+              "is_repeatable": true,
               "name": [
                 "--cache-from"
               ]
@@ -3456,6 +3536,7 @@
                 "name": "list"
               },
               "description": "Set metadata for an image",
+              "is_repeatable": true,
               "name": [
                 "--label"
               ]
@@ -3465,6 +3546,7 @@
                 "name": "string"
               },
               "description": "Set the networking mode for the RUN instructions during build (default \"default\")",
+              "is_repeatable": true,
               "name": [
                 "--network"
               ]
@@ -3480,6 +3562,7 @@
                 "name": "stringArray"
               },
               "description": "Output destination (format: type=local,dest=path)",
+              "is_repeatable": true,
               "name": [
                 "-o",
                 "--output"
@@ -3532,6 +3615,7 @@
                 "name": "stringArray"
               },
               "description": "Secret file to expose to the build (only if BuildKit enabled): id=mysecret,src=/local/secret",
+              "is_repeatable": true,
               "name": [
                 "--secret"
               ]
@@ -3547,12 +3631,14 @@
                 "name": "stringArray"
               },
               "description": "SSH agent socket or keys to expose to the build (only if BuildKit enabled) (format: default|<id>[=<socket>|<key>[,<key>]])",
+              "is_repeatable": true,
               "name": [
                 "--ssh"
               ]
             },
             {
               "description": "Name and optionally a tag in the 'name:tag' format",
+              "is_repeatable": true,
               "name": [
                 "-t",
                 "--tag"
@@ -3595,6 +3681,7 @@
                 "name": "filter"
               },
               "description": "Provide filter values (e.g. 'until=24h')",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -3782,6 +3869,7 @@
               "name": "container"
             },
             {
+              "is_command": true,
               "name": "command"
             }
           ],
@@ -3793,6 +3881,7 @@
                 "name": "list"
               },
               "description": "Add a custom host-to-IP mapping (host:ip)",
+              "is_repeatable": true,
               "name": [
                 "--add-host"
               ]
@@ -3821,6 +3910,7 @@
                 "name": "list"
               },
               "description": "Block IO weight (relative device weight) (default [])",
+              "is_repeatable": true,
               "name": [
                 "--blkio-weight-device"
               ]
@@ -3830,6 +3920,7 @@
                 "name": "list"
               },
               "description": "Add Linux capabilities",
+              "is_repeatable": true,
               "name": [
                 "--cap-add"
               ]
@@ -3839,6 +3930,7 @@
                 "name": "list"
               },
               "description": "Drop Linux capabilities",
+              "is_repeatable": true,
               "name": [
                 "--cap-drop"
               ]
@@ -3948,6 +4040,7 @@
                 "name": "list"
               },
               "description": "Add a host device to the container",
+              "is_repeatable": true,
               "name": [
                 "--device"
               ]
@@ -4008,6 +4101,7 @@
                 "name": "list"
               },
               "description": "Set custom DNS servers",
+              "is_repeatable": true,
               "name": [
                 "--dns"
               ]
@@ -4017,6 +4111,7 @@
                 "name": "list"
               },
               "description": "Set DNS options",
+              "is_repeatable": true,
               "name": [
                 "--dns-option"
               ]
@@ -4026,6 +4121,7 @@
                 "name": "list"
               },
               "description": "Set custom DNS search domains",
+              "is_repeatable": true,
               "name": [
                 "--dns-search"
               ]
@@ -4053,6 +4149,7 @@
                 "name": "list"
               },
               "description": "Set environment variables",
+              "is_repeatable": true,
               "name": [
                 "-e",
                 "--env"
@@ -4063,6 +4160,7 @@
                 "name": "list"
               },
               "description": "Read in a file of environment variables",
+              "is_repeatable": true,
               "name": [
                 "--env-file"
               ]
@@ -4072,6 +4170,7 @@
                 "name": "list"
               },
               "description": "Expose a port or a range of ports",
+              "is_repeatable": true,
               "name": [
                 "--expose"
               ]
@@ -4090,6 +4189,7 @@
                 "name": "list"
               },
               "description": "Add additional groups to join",
+              "is_repeatable": true,
               "name": [
                 "--group-add"
               ]
@@ -4218,6 +4318,7 @@
                 "name": "list"
               },
               "description": "Set meta data on a container",
+              "is_repeatable": true,
               "name": [
                 "-l",
                 "--label"
@@ -4228,6 +4329,7 @@
                 "name": "list"
               },
               "description": "Read in a line delimited file of labels",
+              "is_repeatable": true,
               "name": [
                 "--label-file"
               ]
@@ -4237,6 +4339,7 @@
                 "name": "list"
               },
               "description": "Add link to another container",
+              "is_repeatable": true,
               "name": [
                 "--link"
               ]
@@ -4264,6 +4367,7 @@
                 "name": "list"
               },
               "description": "Log driver options",
+              "is_repeatable": true,
               "name": [
                 "--log-opt"
               ]
@@ -4319,6 +4423,7 @@
                 "name": "mount"
               },
               "description": "Attach a filesystem mount to the container",
+              "is_repeatable": true,
               "name": [
                 "--mount"
               ]
@@ -4337,6 +4442,7 @@
                 "name": "network"
               },
               "description": "Connect a container to a network",
+              "is_repeatable": true,
               "name": [
                 "--network"
               ]
@@ -4346,6 +4452,7 @@
                 "name": "list"
               },
               "description": "Add network-scoped alias for the container",
+              "is_repeatable": true,
               "name": [
                 "--network-alias"
               ]
@@ -4409,6 +4516,7 @@
                 "name": "list"
               },
               "description": "Publish a container's port(s) to the host",
+              "is_repeatable": true,
               "name": [
                 "-p",
                 "--publish"
@@ -4465,6 +4573,7 @@
                 "name": "list"
               },
               "description": "Security Options",
+              "is_repeatable": true,
               "name": [
                 "--security-opt"
               ]
@@ -4501,6 +4610,7 @@
                 "name": "list"
               },
               "description": "Storage driver options for the container",
+              "is_repeatable": true,
               "name": [
                 "--storage-opt"
               ]
@@ -4510,6 +4620,7 @@
                 "name": "map"
               },
               "description": "Sysctl options (default map[])",
+              "is_repeatable": true,
               "name": [
                 "--sysctl"
               ]
@@ -4519,6 +4630,7 @@
                 "name": "list"
               },
               "description": "Mount a tmpfs directory",
+              "is_repeatable": true,
               "name": [
                 "--tmpfs"
               ]
@@ -4535,6 +4647,7 @@
                 "name": "ulimit"
               },
               "description": "Ulimit options (default [])",
+              "is_repeatable": true,
               "name": [
                 "--ulimit"
               ]
@@ -4572,6 +4685,7 @@
                 "name": "list"
               },
               "description": "Bind mount a volume",
+              "is_repeatable": true,
               "name": [
                 "-v",
                 "--volume"
@@ -4591,6 +4705,7 @@
                 "name": "list"
               },
               "description": "Mount volumes from the specified container(s)",
+              "is_repeatable": true,
               "name": [
                 "--volumes-from"
               ]
@@ -4630,6 +4745,7 @@
               "name": "container"
             },
             {
+              "is_command": true,
               "name": "command"
             }
           ],
@@ -4663,6 +4779,7 @@
                 "name": "list"
               },
               "description": "Set environment variables",
+              "is_repeatable": true,
               "name": [
                 "-e",
                 "--env"
@@ -4673,6 +4790,7 @@
                 "name": "list"
               },
               "description": "Read in a file of environment variables",
+              "is_repeatable": true,
               "name": [
                 "--env-file"
               ]
@@ -4736,6 +4854,7 @@
                 "name": "string"
               },
               "description": "Write to a file, instead of STDOUT",
+              "is_repeatable": true,
               "name": [
                 "-o",
                 "--output"
@@ -4877,6 +4996,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -4968,6 +5088,7 @@
                 "name": "filter"
               },
               "description": "Provide filter values (e.g. 'until=<timestamp>')",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -5044,6 +5165,7 @@
             },
             {
               "description": "Remove the specified link",
+              "is_repeatable": true,
               "name": [
                 "-l",
                 "--link"
@@ -5087,6 +5209,7 @@
                 "name": "list"
               },
               "description": "Add a custom host-to-IP mapping (host:ip)",
+              "is_repeatable": true,
               "name": [
                 "--add-host"
               ]
@@ -5115,6 +5238,7 @@
                 "name": "list"
               },
               "description": "Block IO weight (relative device weight) (default [])",
+              "is_repeatable": true,
               "name": [
                 "--blkio-weight-device"
               ]
@@ -5124,6 +5248,7 @@
                 "name": "list"
               },
               "description": "Add Linux capabilities",
+              "is_repeatable": true,
               "name": [
                 "--cap-add"
               ]
@@ -5133,6 +5258,7 @@
                 "name": "list"
               },
               "description": "Drop Linux capabilities",
+              "is_repeatable": true,
               "name": [
                 "--cap-drop"
               ]
@@ -5258,6 +5384,7 @@
                 "name": "list"
               },
               "description": "Add a host device to the container",
+              "is_repeatable": true,
               "name": [
                 "--device"
               ]
@@ -5318,6 +5445,7 @@
                 "name": "list"
               },
               "description": "Set custom DNS servers",
+              "is_repeatable": true,
               "name": [
                 "--dns"
               ]
@@ -5327,6 +5455,7 @@
                 "name": "list"
               },
               "description": "Set DNS options",
+              "is_repeatable": true,
               "name": [
                 "--dns-option"
               ]
@@ -5336,6 +5465,7 @@
                 "name": "list"
               },
               "description": "Set custom DNS search domains",
+              "is_repeatable": true,
               "name": [
                 "--dns-search"
               ]
@@ -5363,6 +5493,7 @@
                 "name": "list"
               },
               "description": "Set environment variables",
+              "is_repeatable": true,
               "name": [
                 "-e",
                 "--env"
@@ -5373,6 +5504,7 @@
                 "name": "list"
               },
               "description": "Read in a file of environment variables",
+              "is_repeatable": true,
               "name": [
                 "--env-file"
               ]
@@ -5382,6 +5514,7 @@
                 "name": "list"
               },
               "description": "Expose a port or a range of ports",
+              "is_repeatable": true,
               "name": [
                 "--expose"
               ]
@@ -5400,6 +5533,7 @@
                 "name": "list"
               },
               "description": "Add additional groups to join",
+              "is_repeatable": true,
               "name": [
                 "--group-add"
               ]
@@ -5528,6 +5662,7 @@
                 "name": "list"
               },
               "description": "Set meta data on a container",
+              "is_repeatable": true,
               "name": [
                 "-l",
                 "--label"
@@ -5538,6 +5673,7 @@
                 "name": "list"
               },
               "description": "Read in a line delimited file of labels",
+              "is_repeatable": true,
               "name": [
                 "--label-file"
               ]
@@ -5547,6 +5683,7 @@
                 "name": "list"
               },
               "description": "Add link to another container",
+              "is_repeatable": true,
               "name": [
                 "--link"
               ]
@@ -5606,6 +5743,7 @@
                 "name": "list"
               },
               "description": "Log driver options",
+              "is_repeatable": true,
               "name": [
                 "--log-opt"
               ]
@@ -5661,6 +5799,7 @@
                 "name": "mount"
               },
               "description": "Attach a filesystem mount to the container",
+              "is_repeatable": true,
               "name": [
                 "--mount"
               ]
@@ -5679,6 +5818,7 @@
                 "name": "network"
               },
               "description": "Connect a container to a network",
+              "is_repeatable": true,
               "name": [
                 "--network"
               ]
@@ -5688,6 +5828,7 @@
                 "name": "list"
               },
               "description": "Add network-scoped alias for the container",
+              "is_repeatable": true,
               "name": [
                 "--network-alias"
               ]
@@ -5751,6 +5892,7 @@
                 "name": "list"
               },
               "description": "Publish a container's port(s) to the host",
+              "is_repeatable": true,
               "name": [
                 "-p",
                 "--publish"
@@ -5807,6 +5949,7 @@
                 "name": "list"
               },
               "description": "Security Options",
+              "is_repeatable": true,
               "name": [
                 "--security-opt"
               ]
@@ -5849,6 +5992,7 @@
                 "name": "list"
               },
               "description": "Storage driver options for the container",
+              "is_repeatable": true,
               "name": [
                 "--storage-opt"
               ]
@@ -5858,6 +6002,7 @@
                 "name": "map"
               },
               "description": "Sysctl options (default map[])",
+              "is_repeatable": true,
               "name": [
                 "--sysctl"
               ]
@@ -5867,6 +6012,7 @@
                 "name": "list"
               },
               "description": "Mount a tmpfs directory",
+              "is_repeatable": true,
               "name": [
                 "--tmpfs"
               ]
@@ -5883,6 +6029,7 @@
                 "name": "ulimit"
               },
               "description": "Ulimit options (default [])",
+              "is_repeatable": true,
               "name": [
                 "--ulimit"
               ]
@@ -5920,6 +6067,7 @@
                 "name": "list"
               },
               "description": "Bind mount a volume",
+              "is_repeatable": true,
               "name": [
                 "-v",
                 "--volume"
@@ -5939,6 +6087,7 @@
                 "name": "list"
               },
               "description": "Mount volumes from the specified container(s)",
+              "is_repeatable": true,
               "name": [
                 "--volumes-from"
               ]
@@ -6430,6 +6579,7 @@
                     "name": "string"
                   },
                   "description": "Use an existing AWS profile",
+                  "is_repeatable": true,
                   "name": [
                     "--profile"
                   ]
@@ -6775,6 +6925,7 @@
                 "description": "Add a custom host-to-IP mapping (host:ip)",
                 "name": "list"
               },
+              "is_repeatable": true,
               "name": [
                 "--add-host"
               ]
@@ -6784,6 +6935,7 @@
                 "description": "Set build-time variables",
                 "name": "list"
               },
+              "is_repeatable": true,
               "name": [
                 "--build-arg"
               ]
@@ -6793,6 +6945,7 @@
                 "description": "Images to consider as cache sources",
                 "name": "strings"
               },
+              "is_repeatable": true,
               "name": [
                 "--cache-from"
               ]
@@ -6841,6 +6994,7 @@
                 "name": "list"
               },
               "description": "Set metadata for an image",
+              "is_repeatable": true,
               "name": [
                 "--label"
               ]
@@ -6850,6 +7004,7 @@
                 "name": "string"
               },
               "description": "Set the networking mode for the RUN instructions during build (default \"default\")",
+              "is_repeatable": true,
               "name": [
                 "--network"
               ]
@@ -6865,6 +7020,7 @@
                 "name": "stringArray"
               },
               "description": "Output destination (format: type=local,dest=path)",
+              "is_repeatable": true,
               "name": [
                 "-o",
                 "--output"
@@ -6917,6 +7073,7 @@
                 "name": "stringArray"
               },
               "description": "Secret file to expose to the build (only if BuildKit enabled): id=mysecret,src=/local/secret",
+              "is_repeatable": true,
               "name": [
                 "--secret"
               ]
@@ -6932,12 +7089,14 @@
                 "name": "stringArray"
               },
               "description": "SSH agent socket or keys to expose to the build (only if BuildKit enabled) (format: default|<id>[=<socket>|<key>[,<key>]])",
+              "is_repeatable": true,
               "name": [
                 "--ssh"
               ]
             },
             {
               "description": "Name and optionally a tag in the 'name:tag' format",
+              "is_repeatable": true,
               "name": [
                 "-t",
                 "--tag"
@@ -7019,6 +7178,7 @@
                 "name": "list"
               },
               "description": "Apply Dockerfile instruction to the created image",
+              "is_repeatable": true,
               "name": [
                 "-c",
                 "--change"
@@ -7116,6 +7276,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -7161,6 +7322,7 @@
                 "name": "filter"
               },
               "description": "Provide filter values (e.g. 'until=<timestamp>')",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -7296,6 +7458,7 @@
                 "name": "string"
               },
               "description": "Write to a file, instead of STDOUT",
+              "is_repeatable": true,
               "name": [
                 "-o",
                 "--output"
@@ -7379,6 +7542,7 @@
                 "name": "list"
               },
               "description": "Add link to another container",
+              "is_repeatable": true,
               "name": [
                 "--link"
               ]
@@ -7500,6 +7664,7 @@
                 "name": "list"
               },
               "description": "Set metadata on a network",
+              "is_repeatable": true,
               "name": [
                 "--label"
               ]
@@ -7509,6 +7674,7 @@
                 "name": "map"
               },
               "description": "Set driver specific options (default map[])",
+              "is_repeatable": true,
               "name": [
                 "-o",
                 "--opt"
@@ -7606,6 +7772,7 @@
                 "name": "filter"
               },
               "description": "Provide filter values (e.g. 'driver=bridge')",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -7644,6 +7811,7 @@
                 "name": "filter"
               },
               "description": "Provide filter values (e.g. 'until=<timestamp>')",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -7753,6 +7921,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -7831,6 +8000,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -8095,6 +8265,7 @@
                 "name": "string"
               },
               "description": "Add a custom host-to-IP mapping",
+              "is_repeatable": true,
               "name": [
                 "--add-host"
               ]
@@ -8113,6 +8284,7 @@
                 "name": "string"
               },
               "description": "Set build-time variables",
+              "is_repeatable": true,
               "name": [
                 "--build-arg"
               ]
@@ -8122,6 +8294,7 @@
                 "name": "string"
               },
               "description": "Additional build contexts",
+              "is_repeatable": true,
               "name": [
                 "--build-context"
               ]
@@ -8131,6 +8304,7 @@
                 "name": "string"
               },
               "description": "External cache sources",
+              "is_repeatable": true,
               "name": [
                 "--cache-from"
               ]
@@ -8140,6 +8314,7 @@
                 "name": "string"
               },
               "description": "Cache export destinations",
+              "is_repeatable": true,
               "name": [
                 "--cache-to"
               ]
@@ -8259,6 +8434,7 @@
                 "name": "string"
               },
               "description": "Set metadata for an image",
+              "is_repeatable": true,
               "name": [
                 "--label"
               ]
@@ -8305,6 +8481,7 @@
                 "name": "string"
               },
               "description": "Set the networking mode for the RUN instructions during build",
+              "is_repeatable": true,
               "name": [
                 "--network"
               ]
@@ -8332,6 +8509,7 @@
                 "name": "string"
               },
               "description": "Output destination (format: type=local,dest=path)",
+              "is_repeatable": true,
               "name": [
                 "--output",
                 "-o"
@@ -8417,6 +8595,7 @@
                 "name": "string"
               },
               "description": "Secret to expose to the build (format: id=mysecret[,src=/local/secret])",
+              "is_repeatable": true,
               "name": [
                 "--secret"
               ]
@@ -8426,6 +8605,7 @@
                 "name": "string"
               },
               "description": "Security options",
+              "is_repeatable": true,
               "name": [
                 "--security-opt"
               ]
@@ -8453,6 +8633,7 @@
                 "name": "string"
               },
               "description": "SSH agent socket or keys to expose to the build (format: default|&lt;id&gt;[=&lt;socket&gt;|&lt;key&gt;[,&lt;key&gt;]])",
+              "is_repeatable": true,
               "name": [
                 "--ssh"
               ]
@@ -8462,6 +8643,7 @@
                 "name": "string"
               },
               "description": "Name and optionally a tag (format: name:tag)",
+              "is_repeatable": true,
               "name": [
                 "--tag",
                 "-t"
@@ -8481,6 +8663,7 @@
                 "name": "string"
               },
               "description": "Ulimit options",
+              "is_repeatable": true,
               "name": [
                 "--ulimit"
               ]
@@ -8526,6 +8709,7 @@
                 "name": "string"
               },
               "description": "BuildKit config file",
+              "is_repeatable": true,
               "name": [
                 "--config"
               ]
@@ -8604,6 +8788,7 @@
           "options": [
             {
               "description": "Provide filter values",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -8683,6 +8868,7 @@
                     "name": "string"
                   },
                   "description": "Set reference for new image",
+                  "is_repeatable": true,
                   "name": [
                     "--tag",
                     "-t"
@@ -8764,6 +8950,7 @@
                 "name": "string"
               },
               "description": "Provide filter values (e.g., until=24h)",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -9069,6 +9256,7 @@
                 "name": "filter"
               },
               "description": "Provide filter values (e.g. 'enabled=true')",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -9260,6 +9448,7 @@
                 "name": "list"
               },
               "description": "Secret labels",
+              "is_repeatable": true,
               "name": [
                 "-l",
                 "--label"
@@ -9328,6 +9517,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -9394,6 +9584,7 @@
             },
             {
               "isOptional": true,
+              "is_command": true,
               "name": "COMMAND"
             }
           ],
@@ -9405,6 +9596,7 @@
                 "name": "list"
               },
               "description": "Add Linux capabilities",
+              "is_repeatable": true,
               "name": [
                 "--cap-add"
               ]
@@ -9414,6 +9606,7 @@
                 "name": "list"
               },
               "description": "Drop Linux capabilities",
+              "is_repeatable": true,
               "name": [
                 "--cap-drop"
               ]
@@ -9423,6 +9616,7 @@
                 "name": "config"
               },
               "description": "Specify configurations to expose to the service",
+              "is_repeatable": true,
               "name": [
                 "--config"
               ]
@@ -9432,6 +9626,7 @@
                 "name": "list"
               },
               "description": "Placement constraints",
+              "is_repeatable": true,
               "name": [
                 "--constraint"
               ]
@@ -9466,6 +9661,7 @@
                 "name": "list"
               },
               "description": "Set custom DNS servers",
+              "is_repeatable": true,
               "name": [
                 "--dns"
               ]
@@ -9475,6 +9671,7 @@
                 "name": "list"
               },
               "description": "Set DNS options",
+              "is_repeatable": true,
               "name": [
                 "--dns-option"
               ]
@@ -9484,6 +9681,7 @@
                 "name": "list"
               },
               "description": "Set custom DNS search domains",
+              "is_repeatable": true,
               "name": [
                 "--dns-search"
               ]
@@ -9511,6 +9709,7 @@
                 "name": "list"
               },
               "description": "Set environment variables",
+              "is_repeatable": true,
               "name": [
                 "-e",
                 "--env"
@@ -9521,6 +9720,7 @@
                 "name": "list"
               },
               "description": "Read in a file of environment variables",
+              "is_repeatable": true,
               "name": [
                 "--env-file"
               ]
@@ -9530,6 +9730,7 @@
                 "name": "list"
               },
               "description": "User defined resources",
+              "is_repeatable": true,
               "name": [
                 "--generic-resource"
               ]
@@ -9539,6 +9740,7 @@
                 "name": "list"
               },
               "description": "Set one or more supplementary user groups for the container",
+              "is_repeatable": true,
               "name": [
                 "--group"
               ]
@@ -9593,6 +9795,7 @@
                 "name": "list"
               },
               "description": "Set one or more custom host-to-IP mappings (host:ip)",
+              "is_repeatable": true,
               "name": [
                 "--host"
               ]
@@ -9626,6 +9829,7 @@
                 "name": "list"
               },
               "description": "Service labels",
+              "is_repeatable": true,
               "name": [
                 "-l",
                 "--label"
@@ -9672,6 +9876,7 @@
                 "name": "list"
               },
               "description": "Logging driver options",
+              "is_repeatable": true,
               "name": [
                 "--log-opt"
               ]
@@ -9713,6 +9918,7 @@
                 "name": "mount"
               },
               "description": "Attach a filesystem mount to the service",
+              "is_repeatable": true,
               "name": [
                 "--mount"
               ]
@@ -9731,6 +9937,7 @@
                 "name": "network"
               },
               "description": "Network attachments",
+              "is_repeatable": true,
               "name": [
                 "--network"
               ]
@@ -9752,6 +9959,7 @@
                 "name": "pref"
               },
               "description": "Add a placement preference",
+              "is_repeatable": true,
               "name": [
                 "--placement-pref"
               ]
@@ -9761,6 +9969,7 @@
                 "name": "port"
               },
               "description": "Publish a port as a node port",
+              "is_repeatable": true,
               "name": [
                 "-p",
                 "--publish"
@@ -9910,6 +10119,7 @@
                 "name": "secret"
               },
               "description": "Specify secrets to expose to the service",
+              "is_repeatable": true,
               "name": [
                 "--secret"
               ]
@@ -9937,6 +10147,7 @@
                 "name": "list"
               },
               "description": "Sysctl options",
+              "is_repeatable": true,
               "name": [
                 "--sysctl"
               ]
@@ -9953,6 +10164,7 @@
                 "name": "ulimit"
               },
               "description": "Ulimit options (default [])",
+              "is_repeatable": true,
               "name": [
                 "--ulimit"
               ]
@@ -10180,6 +10392,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -10233,6 +10446,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -10405,6 +10619,7 @@
                 "name": "list"
               },
               "description": "Add Linux capabilities",
+              "is_repeatable": true,
               "name": [
                 "--cap-add"
               ]
@@ -10414,6 +10629,7 @@
                 "name": "list"
               },
               "description": "Drop Linux capabilities",
+              "is_repeatable": true,
               "name": [
                 "--cap-drop"
               ]
@@ -10607,6 +10823,7 @@
                 "name": "list"
               },
               "description": "Add an additional supplementary user group to the container",
+              "is_repeatable": true,
               "name": [
                 "--group-add"
               ]
@@ -10775,6 +10992,7 @@
                 "name": "list"
               },
               "description": "Logging driver options",
+              "is_repeatable": true,
               "name": [
                 "--log-opt"
               ]
@@ -11287,6 +11505,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -11396,6 +11615,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -11851,6 +12071,7 @@
                 "name": "filter"
               },
               "description": "Provide filter values (e.g. 'label=<key>=<value')",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -11901,6 +12122,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -12042,6 +12264,7 @@
                 "name": "list"
               },
               "description": "Set metadata for a volume",
+              "is_repeatable": true,
               "name": [
                 "--label"
               ]
@@ -12051,6 +12274,7 @@
                 "name": "map"
               },
               "description": "Set driver specific options (default map[])",
+              "is_repeatable": true,
               "name": [
                 "-o",
                 "--opt"
@@ -12092,6 +12316,7 @@
                 "name": "filter"
               },
               "description": "Provide filter values (e.g. 'dangling=true')",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filter"
@@ -12124,6 +12349,7 @@
                 "name": "filter"
               },
               "description": "Provide filter values (e.g. 'label=<label>')",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -12197,6 +12423,7 @@
             "template": "filepaths"
           },
           "description": "Specify an alternate environment file",
+          "is_repeatable": true,
           "name": [
             "--env-file"
           ]
@@ -12207,6 +12434,7 @@
             "template": "filepaths"
           },
           "description": "Compose configuration files",
+          "is_repeatable": true,
           "name": [
             "--file",
             "-f"
@@ -12214,6 +12442,7 @@
         },
         {
           "description": "Do not print ANSI control characters (DEPRECATED)",
+          "hidden": true,
           "name": [
             "--no-ansi"
           ]
@@ -12233,6 +12462,7 @@
             "name": "profile"
           },
           "description": "Specify a profile to enable",
+          "is_repeatable": true,
           "name": [
             "--profile"
           ]
@@ -12259,6 +12489,7 @@
         },
         {
           "description": "Show more output",
+          "hidden": true,
           "name": [
             "--verbose"
           ]
@@ -12268,6 +12499,7 @@
             "name": "workdir"
           },
           "description": "DEPRECATED! USE --project-directory INSTEAD. Specify an alternate working directory (default: the path of the, first specified, Compose file)",
+          "hidden": true,
           "name": [
             "--workdir"
           ]
@@ -12308,18 +12540,21 @@
                 "name": "key=value"
               },
               "description": "Set build-time variables for services",
+              "is_repeatable": true,
               "name": [
                 "--build-arg"
               ]
             },
             {
               "description": "Compress the build context using gzip. DEPRECATED",
+              "hidden": true,
               "name": [
                 "--compress"
               ]
             },
             {
               "description": "Always remove intermediate containers. DEPRECATED",
+              "hidden": true,
               "name": [
                 "--force-rm"
               ]
@@ -12329,6 +12564,7 @@
                 "name": "memory"
               },
               "description": "Set memory limit for the build container. Not supported on buildkit yet",
+              "hidden": true,
               "name": [
                 "--memory",
                 "-m"
@@ -12342,12 +12578,14 @@
             },
             {
               "description": "Do not remove intermediate containers after a successful build. DEPRECATED",
+              "hidden": true,
               "name": [
                 "--no-rm"
               ]
             },
             {
               "description": "Build images in parallel. DEPRECATED",
+              "hidden": true,
               "name": [
                 "--parallel"
               ]
@@ -12393,6 +12631,7 @@
                 "name": "ssh"
               },
               "description": "Set SSH authentications used when building service images. (use 'default' for using your default SSH Agent)",
+              "is_repeatable": true,
               "name": [
                 "--ssh"
               ]
@@ -12470,6 +12709,7 @@
                 "template": "filepaths"
               },
               "description": "Save to file (default to stdout)",
+              "is_repeatable": true,
               "name": [
                 "--output",
                 "-o"
@@ -12522,6 +12762,7 @@
           "options": [
             {
               "description": "Copy to all the containers of the service",
+              "hidden": true,
               "name": [
                 "--all"
               ]
@@ -12678,6 +12919,7 @@
             },
             {
               "isVariadic": true,
+              "is_command": true,
               "name": "command"
             }
           ],
@@ -12696,6 +12938,7 @@
                 "name": "key=value"
               },
               "description": "Set environment variables",
+              "is_repeatable": true,
               "name": [
                 "--env",
                 "-e"
@@ -12712,6 +12955,7 @@
             },
             {
               "description": "Keep STDIN open even if not attached",
+              "hidden": true,
               "name": [
                 "--interactive",
                 "-i"
@@ -12732,6 +12976,7 @@
             },
             {
               "description": "Allocate a pseudo-TTY",
+              "hidden": true,
               "name": [
                 "--tty",
                 "-t"
@@ -12914,6 +13159,7 @@
                 "name": "filter"
               },
               "description": "Filter output based on conditions provided",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -13044,6 +13290,7 @@
                 "name": "filter"
               },
               "description": "Filter services by a property (supported filters: status)",
+              "is_repeatable": true,
               "name": [
                 "--filter"
               ]
@@ -13106,6 +13353,7 @@
                 ]
               },
               "description": "Filter services by status. Values: [paused | restarting | removing | running | dead | created | exited]",
+              "is_repeatable": true,
               "name": [
                 "--status"
               ]
@@ -13145,12 +13393,14 @@
             },
             {
               "description": "DEPRECATED disable parallel pulling",
+              "hidden": true,
               "name": [
                 "--no-parallel"
               ]
             },
             {
               "description": "DEPRECATED pull multiple images in parallel",
+              "hidden": true,
               "name": [
                 "--parallel"
               ]
@@ -13243,6 +13493,7 @@
           "options": [
             {
               "description": "Deprecated - no effect",
+              "hidden": true,
               "name": [
                 "--all",
                 "-a"
@@ -13287,6 +13538,7 @@
               "name": "service"
             },
             {
+              "is_command": true,
               "name": "command"
             }
           ],
@@ -13314,6 +13566,7 @@
                 "name": "env"
               },
               "description": "Set environment variables",
+              "is_repeatable": true,
               "name": [
                 "--env",
                 "-e"
@@ -13331,6 +13584,7 @@
                 "name": "label"
               },
               "description": "Add or override a label",
+              "is_repeatable": true,
               "name": [
                 "--label",
                 "-l"
@@ -13363,6 +13617,7 @@
                 "name": "publish"
               },
               "description": "Publish a container's port(s) to the host",
+              "is_repeatable": true,
               "name": [
                 "--publish",
                 "-p"
@@ -13388,6 +13643,7 @@
             },
             {
               "description": "Allocate a pseudo-TTY",
+              "hidden": true,
               "name": [
                 "--tty",
                 "-t"
@@ -13414,6 +13670,7 @@
                 "name": "volume"
               },
               "description": "Bind mount a volume",
+              "is_repeatable": true,
               "name": [
                 "--volume",
                 "-v"
@@ -13556,6 +13813,7 @@
                 "name": "attach"
               },
               "description": "Attach to service output",
+              "is_repeatable": true,
               "name": [
                 "--attach"
               ]
@@ -13654,6 +13912,7 @@
                 "name": "scale"
               },
               "description": "Scale SERVICE to NUM instances. Overrides the `scale` setting in the Compose file if present",
+              "is_repeatable": true,
               "name": [
                 "--scale"
               ]

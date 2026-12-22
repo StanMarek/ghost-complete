@@ -21,18 +21,30 @@
   "options": [
     {
       "description": "Do not prompt for confirmation before overwriting the destination path",
+      "exclusive_on": [
+        "-i",
+        "-n"
+      ],
       "name": [
         "-f"
       ]
     },
     {
       "description": "Cause mv to write a prompt to standard error before moving a file that would overwrite an existing file",
+      "exclusive_on": [
+        "-f",
+        "-n"
+      ],
       "name": [
         "-i"
       ]
     },
     {
       "description": "Do not overwrite existing file",
+      "exclusive_on": [
+        "-f",
+        "-i"
+      ],
       "name": [
         "-n"
       ]

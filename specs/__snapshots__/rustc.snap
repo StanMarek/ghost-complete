@@ -21,6 +21,7 @@
         "name": "Spec"
       },
       "description": "Configures compilation settings",
+      "is_repeatable": true,
       "name": [
         "--cfg"
       ]
@@ -34,22 +35,27 @@
           "suggestions": [
             {
               "description": "Only search for transitive dependencies in this directory",
+              "insert_value": "KIND=dependency",
               "name": "dependency"
             },
             {
               "description": "Only search for this crate's direct dependencies in this directory",
+              "insert_value": "KIND=crate",
               "name": "crate"
             },
             {
               "description": "Only search for native libraries in this directory",
+              "insert_value": "KIND=native",
               "name": "native"
             },
             {
               "description": "Only search for macOS frameworks in this directory",
+              "insert_value": "KIND=framework",
               "name": "framework"
             },
             {
               "description": "Search for all library kinds in this directory",
+              "insert_value": "KIND=all",
               "name": "all"
             }
           ]
@@ -61,6 +67,7 @@
         }
       ],
       "description": "Adds a directory to the library search path",
+      "is_repeatable": true,
       "name": [
         "-L"
       ]
@@ -74,14 +81,17 @@
           "suggestions": [
             {
               "description": "A native dynamic library",
+              "insert_value": "KIND=dylib",
               "name": "dylib"
             },
             {
               "description": "A native static library",
+              "insert_value": "KIND=static",
               "name": "static"
             },
             {
               "description": "A macOS framework",
+              "insert_value": "KIND=framework",
               "name": "framework"
             }
           ]
@@ -132,6 +142,7 @@
         ]
       },
       "description": "Specify types of crates for the compiler to emit",
+      "is_repeatable": true,
       "name": [
         "--crate-type"
       ]
@@ -204,6 +215,7 @@
         ]
       },
       "description": "Specify the types of output files to generate",
+      "is_repeatable": true,
       "name": [
         "--emit"
       ]
@@ -266,6 +278,7 @@
         ]
       },
       "description": "Prints compiler info",
+      "is_repeatable": true,
       "name": [
         "--print"
       ]
@@ -378,6 +391,7 @@
         "name": "option"
       },
       "description": "Set a codegen option",
+      "is_repeatable": true,
       "name": [
         "-C",
         "--codegen"
@@ -414,6 +428,7 @@
         "template": "folders"
       },
       "description": "Specify where an external library is located",
+      "is_repeatable": true,
       "name": [
         "--extern"
       ]
@@ -423,6 +438,7 @@
         "name": "directory"
       },
       "description": "Overrides the system root",
+      "is_dangerous": true,
       "name": [
         "--sysroot"
       ]

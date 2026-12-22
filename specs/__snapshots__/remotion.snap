@@ -32,7 +32,9 @@
         {
           "args": {
             "suggestions": [
-              {}
+              {
+                "insert_value": "'{cursor}'"
+              }
             ],
             "template": [
               "filepaths"
@@ -158,18 +160,24 @@
         },
         {
           "description": "Skip confirmation",
+          "hidden": true,
+          "is_dangerous": true,
           "name": [
             "--force"
           ]
         },
         {
           "description": "Skip confirmation",
+          "hidden": true,
+          "is_dangerous": true,
           "name": [
             "-y"
           ]
         },
         {
           "description": "Skip confirmation",
+          "hidden": true,
+          "is_dangerous": true,
           "name": [
             "-f"
           ]
@@ -299,18 +307,24 @@
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "--force"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-y"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-f"
               ]
@@ -422,18 +436,24 @@
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "--force"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-y"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-f"
                   ]
@@ -569,7 +589,9 @@
             {
               "args": {
                 "suggestions": [
-                  {}
+                  {
+                    "insert_value": "'{cursor}'"
+                  }
                 ],
                 "template": [
                   "filepaths"
@@ -847,12 +869,18 @@
             },
             {
               "description": "Customize the output video bitrate. Mutually exclusive with --crf",
+              "exclusive_on": [
+                "--crf"
+              ],
               "name": [
                 "--video-bitrate"
               ]
             },
             {
               "description": "FFMPEG CRF value, controls quality, see docs for info",
+              "exclusive_on": [
+                "--video-bitrate"
+              ],
               "name": [
                 "--crf"
               ]
@@ -1056,18 +1084,24 @@
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "--force"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-y"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-f"
               ]
@@ -1186,18 +1220,24 @@
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "--force"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-y"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-f"
               ]
@@ -1255,7 +1295,9 @@
             {
               "args": {
                 "suggestions": [
-                  {}
+                  {
+                    "insert_value": "'{cursor}'"
+                  }
                 ],
                 "template": [
                   "filepaths"
@@ -1391,7 +1433,9 @@
             {
               "args": {
                 "suggestions": [
-                  {}
+                  {
+                    "insert_value": "'{cursor}'"
+                  }
                 ],
                 "template": [
                   "filepaths"
@@ -1529,18 +1573,24 @@
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "--force"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-y"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-f"
               ]
@@ -1652,18 +1702,24 @@
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "--force"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-y"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-f"
               ]
@@ -1775,18 +1831,24 @@
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "--force"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-y"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-f"
                   ]
@@ -1884,6 +1946,9 @@
                 },
                 {
                   "description": "Disable CloudWatch logging",
+                  "exclusive_on": [
+                    "--retention-period"
+                  ],
                   "name": [
                     "--disable-cloudwatch"
                   ]
@@ -1908,6 +1973,9 @@
                     "name": "retentionPeriodInDays"
                   },
                   "description": "CloudWatch log retention period in days",
+                  "exclusive_on": [
+                    "--disable-cloudwatch"
+                  ],
                   "name": [
                     "--retention-period"
                   ]
@@ -1963,18 +2031,24 @@
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "--force"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-y"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-f"
                   ]
@@ -2033,6 +2107,7 @@
             },
             {
               "description": "Remove all functions in a region",
+              "is_dangerous": true,
               "name": "rmall",
               "options": [
                 {
@@ -2086,18 +2161,24 @@
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "--force"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-y"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-f"
                   ]
@@ -2213,18 +2294,24 @@
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "--force"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-y"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-f"
                   ]
@@ -2337,18 +2424,24 @@
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "--force"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-y"
               ]
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
+              "is_dangerous": true,
               "name": [
                 "-f"
               ]
@@ -2460,18 +2553,24 @@
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "--force"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-y"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-f"
                   ]
@@ -2530,6 +2629,7 @@
             },
             {
               "description": "Remove all sites in a region",
+              "is_dangerous": true,
               "name": "rmall",
               "options": [
                 {
@@ -2583,18 +2683,24 @@
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "--force"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-y"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-f"
                   ]
@@ -2710,18 +2816,24 @@
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "--force"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-y"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-f"
                   ]
@@ -2842,18 +2954,24 @@
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "--force"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-y"
                   ]
                 },
                 {
                   "description": "Skip confirmation",
+                  "hidden": true,
+                  "is_dangerous": true,
                   "name": [
                     "-f"
                   ]
@@ -3267,12 +3385,18 @@
         },
         {
           "description": "Customize the output video bitrate. Mutually exclusive with --crf",
+          "exclusive_on": [
+            "--crf"
+          ],
           "name": [
             "--video-bitrate"
           ]
         },
         {
           "description": "FFMPEG CRF value, controls quality, see docs for info",
+          "exclusive_on": [
+            "--video-bitrate"
+          ],
           "name": [
             "--crf"
           ]
@@ -3524,7 +3648,9 @@
         {
           "args": {
             "suggestions": [
-              {}
+              {
+                "insert_value": "'{cursor}'"
+              }
             ],
             "template": [
               "filepaths"
@@ -3714,7 +3840,9 @@
         {
           "args": {
             "suggestions": [
-              {}
+              {
+                "insert_value": "'{cursor}'"
+              }
             ],
             "template": [
               "filepaths"
@@ -3836,7 +3964,9 @@
         {
           "args": {
             "suggestions": [
-              {}
+              {
+                "insert_value": "'{cursor}'"
+              }
             ],
             "template": [
               "filepaths"
@@ -4160,12 +4290,18 @@
         },
         {
           "description": "Customize the output video bitrate. Mutually exclusive with --crf",
+          "exclusive_on": [
+            "--crf"
+          ],
           "name": [
             "--video-bitrate"
           ]
         },
         {
           "description": "FFMPEG CRF value, controls quality, see docs for info",
+          "exclusive_on": [
+            "--video-bitrate"
+          ],
           "name": [
             "--crf"
           ]
@@ -4405,7 +4541,9 @@
         {
           "args": {
             "suggestions": [
-              {}
+              {
+                "insert_value": "'{cursor}'"
+              }
             ],
             "template": [
               "filepaths"

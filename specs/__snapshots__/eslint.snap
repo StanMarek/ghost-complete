@@ -43,6 +43,7 @@
         ]
       },
       "description": "Specify environments",
+      "is_repeatable": true,
       "name": [
         "--env"
       ]
@@ -52,6 +53,7 @@
         "name": "Extension"
       },
       "description": "Specify JavaScript file extensions",
+      "is_repeatable": true,
       "name": [
         "--ext"
       ]
@@ -61,6 +63,7 @@
         "name": "Variables"
       },
       "description": "Define global variables",
+      "is_repeatable": true,
       "name": [
         "--global"
       ]
@@ -75,6 +78,7 @@
     {
       "args": {},
       "description": "Specify parser options",
+      "is_repeatable": true,
       "name": [
         "--parser-options"
       ]
@@ -97,6 +101,7 @@
         ]
       },
       "description": "Use additional rules from this directory",
+      "is_repeatable": true,
       "name": [
         "--rulesdir"
       ]
@@ -120,6 +125,7 @@
         "name": "Plugin"
       },
       "description": "Specify plugins",
+      "is_repeatable": true,
       "name": [
         "--plugin"
       ]
@@ -127,6 +133,7 @@
     {
       "args": {},
       "description": "Specify rules",
+      "is_repeatable": true,
       "name": [
         "--rule"
       ]
@@ -157,6 +164,10 @@
           }
         ]
       },
+      "depends_on": [
+        "--fix",
+        "--fix-dry-run"
+      ],
       "description": "Specify the types of fixes to apply",
       "name": [
         "--fix-type"
@@ -182,6 +193,7 @@
     {
       "args": {},
       "description": "Pattern of files to ignore (in addition to those in .eslintignore)",
+      "is_repeatable": true,
       "name": [
         "--ignore-pattern"
       ]
@@ -277,12 +289,18 @@
     },
     {
       "description": "Force enabling of color",
+      "exclusive_on": [
+        "--no-color"
+      ],
       "name": [
         "--color"
       ]
     },
     {
       "description": "Force disabling of color",
+      "exclusive_on": [
+        "--color"
+      ],
       "name": [
         "--no-color"
       ]

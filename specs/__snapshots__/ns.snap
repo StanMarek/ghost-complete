@@ -46,6 +46,7 @@
         "name": "version"
       },
       "description": "Updates the project with the latest versions of platform runtimes, cross-platform modules and webpack",
+      "is_dangerous": true,
       "name": "update",
       "options": [
         {
@@ -114,6 +115,7 @@
     },
     {
       "description": "Migrates the app dependencies to a form compatible with NativeScript 6.0",
+      "is_dangerous": true,
       "name": "migrate",
       "options": [
         {
@@ -418,6 +420,7 @@
             },
             {
               "description": "The defined android platform eg. 1.0.0",
+              "insert_value": "android@{cursor}",
               "name": "android@[Version]",
               "options": [
                 {
@@ -450,6 +453,7 @@
             },
             {
               "description": "The defined ios platform eg. 1.0.0",
+              "insert_value": "ios@{cursor}",
               "name": "ios@[Version]",
               "options": [
                 {
@@ -544,6 +548,7 @@
         },
         {
           "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+          "insert_value": "--env.replace={cursor}:",
           "name": [
             "--env.replace=from:to"
           ]
@@ -666,6 +671,7 @@
             },
             {
               "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+              "insert_value": "--env.replace={cursor}:",
               "name": [
                 "--env.replace=from:to"
               ]
@@ -737,12 +743,19 @@
               ]
             },
             {
+              "depends_on": [
+                "--release"
+              ],
               "description": "Creates a V8 Snapshot decreasing the app start time (only for release builds for Android)",
               "name": [
                 "--env.snapshot"
               ]
             },
             {
+              "depends_on": [
+                "--env.snapshot",
+                "--aab"
+              ],
               "description": "Compiles the static assets produced by --env.snapshot into .so files allowing the native build to split them per architecture. This will reduce the app size when using the --aab option",
               "name": [
                 "--env.compileSnapshot"
@@ -759,6 +772,9 @@
                 "name": "path",
                 "template": "filepaths"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Specifies the file path to the keystore file (P12) which you want to use to code sign your APK",
               "name": [
                 "--key-store-path"
@@ -768,6 +784,9 @@
               "args": {
                 "name": "password"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Provides the password for the keystore file specified with --key-store-path",
               "name": [
                 "--key-store-password"
@@ -777,6 +796,9 @@
               "args": {
                 "name": "alias"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Provides the alias for the keystore file specified with --key-store-path",
               "name": [
                 "--key-store-alias"
@@ -786,6 +808,9 @@
               "args": {
                 "name": "alias password"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Provides the password for the alias specified with --key-store-alias-password",
               "name": [
                 "--key-store-alias-password"
@@ -842,6 +867,7 @@
             },
             {
               "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+              "insert_value": "--env.replace={cursor}:",
               "name": [
                 "--env.replace=from:to"
               ]
@@ -982,6 +1008,7 @@
             },
             {
               "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+              "insert_value": "--env.replace={cursor}:",
               "name": [
                 "--env.replace=from:to"
               ]
@@ -1053,12 +1080,19 @@
               ]
             },
             {
+              "depends_on": [
+                "--release"
+              ],
               "description": "Creates a V8 Snapshot decreasing the app start time (only for release builds for Android)",
               "name": [
                 "--env.snapshot"
               ]
             },
             {
+              "depends_on": [
+                "--env.snapshot",
+                "--aab"
+              ],
               "description": "Compiles the static assets produced by --env.snapshot into .so files allowing the native build to split them per architecture. This will reduce the app size when using the --aab option",
               "name": [
                 "--env.compileSnapshot"
@@ -1121,6 +1155,7 @@
             },
             {
               "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+              "insert_value": "--env.replace={cursor}:",
               "name": [
                 "--env.replace=from:to"
               ]
@@ -1292,12 +1327,19 @@
               ]
             },
             {
+              "depends_on": [
+                "--release"
+              ],
               "description": "Creates a V8 Snapshot decreasing the app start time (only for release builds for Android)",
               "name": [
                 "--env.snapshot"
               ]
             },
             {
+              "depends_on": [
+                "--env.snapshot",
+                "--aab"
+              ],
               "description": "Compiles the static assets produced by --env.snapshot into .so files allowing the native build to split them per architecture. This will reduce the app size when using the --aab option",
               "name": [
                 "--env.compileSnapshot"
@@ -1642,6 +1684,7 @@
         },
         {
           "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+          "insert_value": "--env.replace={cursor}:",
           "name": [
             "--env.replace=from:to"
           ]
@@ -1762,6 +1805,7 @@
             },
             {
               "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+              "insert_value": "--env.replace={cursor}:",
               "name": [
                 "--env.replace=from:to"
               ]
@@ -1820,12 +1864,19 @@
               ]
             },
             {
+              "depends_on": [
+                "--release"
+              ],
               "description": "Creates a V8 Snapshot decreasing the app start time (only for release builds for Android)",
               "name": [
                 "--env.snapshot"
               ]
             },
             {
+              "depends_on": [
+                "--env.snapshot",
+                "--aab"
+              ],
               "description": "Compiles the static assets produced by --env.snapshot into .so files allowing the native build to split them per architecture. This will reduce the app size when using the --aab option",
               "name": [
                 "--env.compileSnapshot"
@@ -1851,6 +1902,9 @@
                 "name": "path",
                 "template": "filepaths"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Specifies the file path to the keystore file (P12) which you want to use to code sign your APK",
               "name": [
                 "--key-store-path"
@@ -1860,6 +1914,9 @@
               "args": {
                 "name": "password"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Provides the password for the keystore file specified with --key-store-path",
               "name": [
                 "--key-store-password"
@@ -1869,6 +1926,9 @@
               "args": {
                 "name": "alias"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Provides the alias for the keystore file specified with --key-store-path",
               "name": [
                 "--key-store-alias"
@@ -1878,6 +1938,9 @@
               "args": {
                 "name": "alias password"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Provides the password for the alias specified with --key-store-alias-password",
               "name": [
                 "--key-store-alias-password"
@@ -1933,6 +1996,7 @@
             },
             {
               "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+              "insert_value": "--env.replace={cursor}:",
               "name": [
                 "--env.replace=from:to"
               ]
@@ -1991,6 +2055,9 @@
               ]
             },
             {
+              "depends_on": [
+                "--for-device"
+              ],
               "description": "Adds the passed iCloudContainerEnvironment when exporting an application package with the --for-device option",
               "name": [
                 "--i-cloud-container-environment"
@@ -2109,6 +2176,7 @@
             },
             {
               "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+              "insert_value": "--env.replace={cursor}:",
               "name": [
                 "--env.replace=from:to"
               ]
@@ -2120,12 +2188,19 @@
               ]
             },
             {
+              "depends_on": [
+                "--release"
+              ],
               "description": "Creates a V8 Snapshot decreasing the app start time (only for release builds for Android)",
               "name": [
                 "--env.snapshot"
               ]
             },
             {
+              "depends_on": [
+                "--env.snapshot",
+                "--aab"
+              ],
               "description": "Compiles the static assets produced by --env.snapshot into .so files allowing the native build to split them per architecture. This will reduce the app size when using the --aab option",
               "name": [
                 "--env.compileSnapshot"
@@ -2142,6 +2217,9 @@
                 "name": "path",
                 "template": "filepaths"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Specifies the file path to the keystore file (P12) which you want to use to code sign your APK",
               "name": [
                 "--key-store-path"
@@ -2151,6 +2229,9 @@
               "args": {
                 "name": "password"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Provides the password for the keystore file specified with --key-store-path",
               "name": [
                 "--key-store-password"
@@ -2160,6 +2241,9 @@
               "args": {
                 "name": "alias"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Provides the alias for the keystore file specified with --key-store-path",
               "name": [
                 "--key-store-alias"
@@ -2169,6 +2253,9 @@
               "args": {
                 "name": "alias password"
               },
+              "depends_on": [
+                "--release"
+              ],
               "description": "Provides the password for the alias specified with --key-store-alias-password",
               "name": [
                 "--key-store-alias-password"
@@ -2251,6 +2338,7 @@
             },
             {
               "description": "Add file replacement rules. For source files (.js and .ts) this will add a new alias to the config, for everything else, this will add a new copy rule",
+              "insert_value": "--env.replace={cursor}:",
               "name": [
                 "--env.replace=from:to"
               ]

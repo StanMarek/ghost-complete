@@ -58,6 +58,7 @@
         ]
       },
       "description": "Python versions that should be supported",
+      "is_repeatable": true,
       "name": [
         "--target-version",
         "-t"
@@ -103,6 +104,7 @@
         ]
       },
       "description": "Add the given magic to the list of known python-magics",
+      "is_repeatable": true,
       "name": [
         "--python-cell-magics"
       ]
@@ -140,25 +142,43 @@
       ]
     },
     {
+      "depends_on": [
+        "--diff"
+      ],
       "description": "Show colored diff",
+      "exclusive_on": [
+        "--no-color"
+      ],
       "name": [
         "--color"
       ]
     },
     {
+      "depends_on": [
+        "--diff"
+      ],
       "description": "Show uncolored diff",
+      "exclusive_on": [
+        "--color"
+      ],
       "name": [
         "--no-color"
       ]
     },
     {
       "description": "Skip temporary sanity checks",
+      "exclusive_on": [
+        "--safe"
+      ],
       "name": [
         "--fast"
       ]
     },
     {
       "description": "Run temporary sanity checks",
+      "exclusive_on": [
+        "--fast"
+      ],
       "name": [
         "--safe"
       ]

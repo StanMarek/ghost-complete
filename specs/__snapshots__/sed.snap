@@ -30,6 +30,7 @@
         "name": "command"
       },
       "description": "Appends the editing commands specified by the command argument to the list of commands",
+      "is_repeatable": true,
       "name": [
         "-e"
       ]
@@ -40,6 +41,7 @@
         "template": "filepaths"
       },
       "description": "Appends the editing commands found in the file command_file to the list of commands. The editing commands should each be listed on a separate line",
+      "is_repeatable": true,
       "name": [
         "-f"
       ]
@@ -121,6 +123,7 @@
     {
       "args": {
         "isOptional": true,
+        "is_command": true,
         "name": "command"
       },
       "description": "Executes the command that is found in pattern space and replaces the pattern space with the output; a trailing newline is suppressed",

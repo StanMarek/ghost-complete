@@ -73,6 +73,7 @@
             "name": "timestamp"
           },
           "description": "Delete backups with this timestamp",
+          "is_repeatable": true,
           "name": [
             "-t"
           ]
@@ -249,6 +250,7 @@
             "name": "name"
           },
           "description": "Ignore paths with a path component equal to name during iteration",
+          "is_repeatable": true,
           "name": [
             "-I"
           ]
@@ -385,12 +387,18 @@
           ]
         },
         {
+          "depends_on": [
+            "-d"
+          ],
           "description": "Attempt to mount the backups and list their mounted paths",
           "name": [
             "-m"
           ]
         },
         {
+          "depends_on": [
+            "-m"
+          ],
           "description": "Only show the backup timestampt rather than the full name or path",
           "name": [
             "-t"
@@ -409,12 +417,18 @@
           ]
         },
         {
+          "depends_on": [
+            "-d"
+          ],
           "description": "Attempt to mount the backups and list their mounted paths",
           "name": [
             "-m"
           ]
         },
         {
+          "depends_on": [
+            "-m"
+          ],
           "description": "Only show the backup timestampt rather than the full name or path",
           "name": [
             "-t"

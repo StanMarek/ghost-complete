@@ -247,6 +247,7 @@
             "name": "NAME"
           },
           "description": "Create a new project",
+          "insert_value": "create '{cursor}'",
           "name": "create"
         },
         {
@@ -255,6 +256,8 @@
             "name": "PROJECT_ID(s)"
           },
           "description": "Delete one or more existing projects",
+          "insert_value": "delete '{cursor}'",
+          "is_dangerous": true,
           "name": "delete"
         },
         {
@@ -269,6 +272,7 @@
             }
           ],
           "description": "Change the name of an existing project",
+          "insert_value": "edit --name '{cursor}'",
           "name": "edit"
         },
         {
@@ -277,6 +281,7 @@
             "name": "PROJECT_ID"
           },
           "description": "Retrieve a specific project accessible to this service account",
+          "insert_value": "get '{cursor}'",
           "name": "get"
         },
         {
@@ -319,6 +324,7 @@
           "options": [
             {
               "description": "Optional notes about this secret",
+              "insert_value": "--note '{cursor}'",
               "name": [
                 "--note"
               ]
@@ -331,6 +337,7 @@
             "name": "SECRET_IDS"
           },
           "description": "Delete an existing secret",
+          "is_dangerous": true,
           "name": "delete"
         },
         {
@@ -343,24 +350,28 @@
           "options": [
             {
               "description": "Edit the Secret Key",
+              "insert_value": "--key '{cursor}'",
               "name": [
                 "key"
               ]
             },
             {
               "description": "Edit the Secret Value",
+              "insert_value": "--value '{cursor}'",
               "name": [
                 "value"
               ]
             },
             {
               "description": "Edit the ID of project this secret belongs to",
+              "insert_value": "--project-id '{cursor}'",
               "name": [
                 "project-id"
               ]
             },
             {
               "description": "Edit the optional notes about this secret",
+              "insert_value": "--note '{cursor}'",
               "name": [
                 "note"
               ]

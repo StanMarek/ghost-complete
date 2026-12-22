@@ -105,6 +105,11 @@
         ]
       },
       "description": "Print only the matching metadata attribute value.  Can be used multiple times",
+      "exclusive_on": [
+        "--plist",
+        "-plist"
+      ],
+      "is_repeatable": true,
       "name": [
         "--name",
         "-name"
@@ -112,13 +117,26 @@
     },
     {
       "description": "Print raw attribute data in the order that was requested. Fields will be separated with a ASCII NUL character, suitable for piping to xargs(1) -0",
+      "exclusive_on": [
+        "--plist",
+        "-plist"
+      ],
       "name": [
         "--raw",
         "-raw"
       ]
     },
     {
+      "depends_on": [
+        "--raw",
+        "-raw"
+      ],
       "description": "Sets a marker string to be used when a requested attribute is null. Only used in -raw mode.  Default is '(null)'",
+      "exclusive_on": [
+        "--plist",
+        "-plist"
+      ],
+      "insert_value": "--nullMarker \"{cursor}\"",
       "name": [
         "--nullMarker",
         "-nullMarker"
@@ -144,6 +162,14 @@
         }
       ],
       "description": "Output attributes in XML format to file. Use - to write to stdout option. Incompatible with options -raw, -nullMarker, and -name",
+      "exclusive_on": [
+        "--raw",
+        "-raw",
+        "--nullMarker",
+        "-nullMarker",
+        "--name",
+        "-name"
+      ],
       "name": [
         "--plist",
         "-plist"

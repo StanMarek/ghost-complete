@@ -105,7 +105,8 @@
           "description": "Control colored output to the terminal",
           "name": [
             "--color"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Show the last modification time",
@@ -159,7 +160,8 @@
           "description": "When the current operation syncs to server",
           "name": [
             "--sync"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Copy to the clipboard",
@@ -191,30 +193,75 @@
         },
         {
           "description": "Show all fields",
+          "exclusive_on": [
+            "--username",
+            "--password",
+            "--url",
+            "--notes",
+            "--field",
+            "--id",
+            "--name"
+          ],
           "name": [
             "--all"
           ]
         },
         {
           "description": "Show only the username",
+          "exclusive_on": [
+            "--all",
+            "--password",
+            "--url",
+            "--notes",
+            "--field",
+            "--id",
+            "--name"
+          ],
           "name": [
             "--username"
           ]
         },
         {
           "description": "Show only the password",
+          "exclusive_on": [
+            "--all",
+            "--username",
+            "--url",
+            "--notes",
+            "--field",
+            "--id",
+            "--name"
+          ],
           "name": [
             "--password"
           ]
         },
         {
           "description": "Show only the URL",
+          "exclusive_on": [
+            "--all",
+            "--username",
+            "--password",
+            "--notes",
+            "--field",
+            "--id",
+            "--name"
+          ],
           "name": [
             "--url"
           ]
         },
         {
           "description": "Show only the notes",
+          "exclusive_on": [
+            "--all",
+            "--username",
+            "--password",
+            "--url",
+            "--field",
+            "--id",
+            "--name"
+          ],
           "name": [
             "--notes"
           ]
@@ -225,18 +272,45 @@
             "name": "FIELD"
           },
           "description": "Show only the field",
+          "exclusive_on": [
+            "--all",
+            "--username",
+            "--password",
+            "--url",
+            "--notes",
+            "--id",
+            "--name"
+          ],
           "name": [
             "--field"
           ]
         },
         {
           "description": "Show only the ID",
+          "exclusive_on": [
+            "--all",
+            "--username",
+            "--password",
+            "--url",
+            "--notes",
+            "--field",
+            "--name"
+          ],
           "name": [
             "--id"
           ]
         },
         {
           "description": "Show only the name",
+          "exclusive_on": [
+            "--all",
+            "--username",
+            "--password",
+            "--url",
+            "--notes",
+            "--field",
+            "--id"
+          ],
           "name": [
             "--name"
           ]
@@ -247,12 +321,26 @@
             "name": "ATTACHID"
           },
           "description": "Show only the attachment",
+          "exclusive_on": [
+            "--all",
+            "--username",
+            "--password",
+            "--url",
+            "--notes",
+            "--field",
+            "--id",
+            "--name"
+          ],
           "name": [
             "--attach"
           ]
         },
         {
           "description": "Show sites matching case-insensitive regular expression",
+          "exclusive_on": [
+            "--fixed-strings",
+            "-F"
+          ],
           "name": [
             "--basic-regexp",
             "-G"
@@ -260,6 +348,10 @@
         },
         {
           "description": "Show sites matching this exact substring",
+          "exclusive_on": [
+            "--basic-regexp",
+            "-G"
+          ],
           "name": [
             "--fixed-strings",
             "-F"
@@ -352,7 +444,8 @@
           "description": "When the current operation syncs to server",
           "name": [
             "--sync"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Accept data until EOF or, unless the notes field is being edited, the first new line",
@@ -383,24 +476,52 @@
         },
         {
           "description": "Add only the username",
+          "exclusive_on": [
+            "--password",
+            "--url",
+            "--notes",
+            "--field",
+            "--note-type"
+          ],
           "name": [
             "--username"
           ]
         },
         {
           "description": "Add only the password",
+          "exclusive_on": [
+            "--username",
+            "--url",
+            "--notes",
+            "--field",
+            "--note-type"
+          ],
           "name": [
             "--password"
           ]
         },
         {
           "description": "Add only the URL",
+          "exclusive_on": [
+            "--username",
+            "--password",
+            "--notes",
+            "--field",
+            "--note-type"
+          ],
           "name": [
             "--url"
           ]
         },
         {
           "description": "Add only the notes",
+          "exclusive_on": [
+            "--username",
+            "--password",
+            "--url",
+            "--field",
+            "--note-type"
+          ],
           "name": [
             "--notes"
           ]
@@ -411,6 +532,13 @@
             "name": "FIELD"
           },
           "description": "Add only the field",
+          "exclusive_on": [
+            "--username",
+            "--password",
+            "--url",
+            "--notes",
+            "--note-type"
+          ],
           "name": [
             "--field"
           ]
@@ -474,6 +602,13 @@
             ]
           },
           "description": "Add only the note",
+          "exclusive_on": [
+            "--username",
+            "--password",
+            "--url",
+            "--notes",
+            "--field"
+          ],
           "name": [
             "--note-type"
           ]
@@ -507,7 +642,8 @@
           "description": "When the current operation syncs to server",
           "name": [
             "--sync"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Accept data until EOF or, unless the notes field is being edited, the first new line",
@@ -538,6 +674,13 @@
         },
         {
           "description": "Edit only the name (or username)",
+          "exclusive_on": [
+            "--password",
+            "--url",
+            "--notes",
+            "--field",
+            "--note-type"
+          ],
           "name": [
             "--name",
             "--username"
@@ -545,18 +688,39 @@
         },
         {
           "description": "Edit only the password",
+          "exclusive_on": [
+            "--username",
+            "--url",
+            "--notes",
+            "--field",
+            "--note-type"
+          ],
           "name": [
             "--password"
           ]
         },
         {
           "description": "Edit only the URL",
+          "exclusive_on": [
+            "--username",
+            "--password",
+            "--notes",
+            "--field",
+            "--note-type"
+          ],
           "name": [
             "--url"
           ]
         },
         {
           "description": "Edit only the notes",
+          "exclusive_on": [
+            "--username",
+            "--password",
+            "--url",
+            "--field",
+            "--note-type"
+          ],
           "name": [
             "--notes"
           ]
@@ -567,6 +731,13 @@
             "name": "FIELD"
           },
           "description": "Edit only the field",
+          "exclusive_on": [
+            "--username",
+            "--password",
+            "--url",
+            "--notes",
+            "--note-type"
+          ],
           "name": [
             "--field"
           ]
@@ -606,7 +777,8 @@
           "description": "When the current operation syncs to server",
           "name": [
             "--sync"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -691,7 +863,8 @@
           "description": "When the current operation syncs to server",
           "name": [
             "--sync"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -743,7 +916,8 @@
           "description": "When the current operation syncs to server",
           "name": [
             "--sync"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -863,7 +1037,8 @@
           "description": "When the current operation syncs to server",
           "name": [
             "--sync"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Keeps any duplicate entries",
@@ -900,7 +1075,8 @@
           "description": "When the current operation syncs to server",
           "name": [
             "--sync"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {

@@ -13,6 +13,10 @@
   "options": [
     {
       "description": "Display an entry for each file in a file hierarchy",
+      "exclusive_on": [
+        "-s",
+        "-d"
+      ],
       "name": [
         "-a"
       ]
@@ -25,30 +29,54 @@
     },
     {
       "description": "Symbolic links on the command line are followed, symbolic links in file hierarchies are not followed",
+      "exclusive_on": [
+        "-L",
+        "-P"
+      ],
       "name": [
         "-H"
       ]
     },
     {
       "description": "\"Human-readable\" output.  Use unit suffixes: Byte, Kilobyte, Megabyte, Gigabyte, Terabyte and Petabyte",
+      "exclusive_on": [
+        "-k",
+        "-m",
+        "-g"
+      ],
       "name": [
         "-h"
       ]
     },
     {
       "description": "Display block counts in 1073741824-byte (1-Gbyte) blocks",
+      "exclusive_on": [
+        "-k",
+        "-m",
+        "-h"
+      ],
       "name": [
         "-g"
       ]
     },
     {
       "description": "Display block counts in 1024-byte (1-Kbyte) blocks",
+      "exclusive_on": [
+        "-g",
+        "-m",
+        "-h"
+      ],
       "name": [
         "-k"
       ]
     },
     {
       "description": "Display block counts in 1048576-byte (1-Mbyte) blocks",
+      "exclusive_on": [
+        "-g",
+        "-k",
+        "-h"
+      ],
       "name": [
         "-m"
       ]
@@ -64,6 +92,10 @@
     },
     {
       "description": "Symbolic links on the command line and in file hierarchies are followed",
+      "exclusive_on": [
+        "-H",
+        "-P"
+      ],
       "name": [
         "-L"
       ]
@@ -76,6 +108,10 @@
     },
     {
       "description": "No symbolic links are followed.  This is the default",
+      "exclusive_on": [
+        "-H",
+        "-L"
+      ],
       "name": [
         "-P"
       ]
@@ -96,12 +132,20 @@
         ]
       },
       "description": "Display an entry for all files and directories depth directories deep",
+      "exclusive_on": [
+        "-a",
+        "-s"
+      ],
       "name": [
         "-d"
       ]
     },
     {
       "description": "Display an entry for each specified file.  (Equivalent to -d 0)",
+      "exclusive_on": [
+        "-a",
+        "-d"
+      ],
       "name": [
         "-s"
       ]

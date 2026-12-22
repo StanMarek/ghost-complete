@@ -1,6 +1,7 @@
 {
   "args": {
     "isVariadic": true,
+    "is_command": true,
     "name": "program",
     "template": "filepaths"
   },
@@ -45,36 +46,64 @@
           }
         ]
       },
+      "exclusive_on": [
+        "-i386",
+        "-x86_64",
+        "-x86_64h",
+        "-arm64",
+        "-arm64e"
+      ],
+      "is_repeatable": true,
       "name": [
         "-arch"
       ]
     },
     {
       "description": "32-bit intel",
+      "exclusive_on": [
+        "-arch"
+      ],
+      "is_repeatable": true,
       "name": [
         "-i386"
       ]
     },
     {
       "description": "64-bit intel",
+      "exclusive_on": [
+        "-arch"
+      ],
+      "is_repeatable": true,
       "name": [
         "-x86_64"
       ]
     },
     {
       "description": "64-bit intel (haswell)",
+      "exclusive_on": [
+        "-arch"
+      ],
+      "is_repeatable": true,
       "name": [
         "-x86_64h"
       ]
     },
     {
       "description": "64-bit arm",
+      "exclusive_on": [
+        "-arch"
+      ],
+      "is_repeatable": true,
       "name": [
         "-arm64"
       ]
     },
     {
       "description": "64-bit arm (Apple Silicon)",
+      "exclusive_on": [
+        "-arch"
+      ],
+      "is_repeatable": true,
       "name": [
         "-arm64e"
       ]
@@ -90,6 +119,7 @@
         "name": "envname"
       },
       "description": "Delete the named environment variable from the command's environment",
+      "is_repeatable": true,
       "name": [
         "-d"
       ]
@@ -99,6 +129,7 @@
         "name": "envname=value"
       },
       "description": "Assign the given value to the variable in the command's environment",
+      "is_repeatable": true,
       "name": [
         "-e"
       ]

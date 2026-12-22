@@ -17,6 +17,7 @@
       "name": "NAMESPACE"
     },
     {
+      "is_command": true,
       "name": "CMD"
     }
   ],
@@ -61,6 +62,9 @@
         },
         {
           "description": "Always ask for keychain passphrase",
+          "exclusive_on": [
+            "--no-require-passphrase"
+          ],
           "name": [
             "-p",
             "--require-passphrase"
@@ -68,6 +72,9 @@
         },
         {
           "description": "Do not ask for keychain passphrase",
+          "exclusive_on": [
+            "--require-passphrase"
+          ],
           "name": [
             "-P",
             "--no-require-passphrase"

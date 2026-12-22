@@ -74,6 +74,10 @@
             "name": "source",
             "template": "filepaths"
           },
+          "depends_on": [
+            "--target",
+            "--file"
+          ],
           "description": "Can be a disk image, /dev entry, or volume mountpoint",
           "name": [
             "--source"
@@ -96,6 +100,9 @@
             "name": "source",
             "template": "filepaths"
           },
+          "depends_on": [
+            "--erase"
+          ],
           "description": "When performing a multicast restore, --file can be specified instead of --target",
           "name": [
             "--file"
@@ -212,6 +219,10 @@
             "name": "source",
             "template": "filepaths"
           },
+          "depends_on": [
+            "--target",
+            "--file"
+          ],
           "description": "Can be a disk image, /dev entry, or volume mountpoint",
           "name": [
             "--source"
@@ -234,6 +245,9 @@
             "name": "source",
             "template": "filepaths"
           },
+          "depends_on": [
+            "--erase"
+          ],
           "description": "When performing a multicast restore, --file can be specified instead of --target",
           "name": [
             "--file"

@@ -11,12 +11,19 @@
     },
     {
       "description": "Verbose mode (-vvv for more, -vvvv to enable connection debugging)",
+      "exclusive_on": [
+        "-v"
+      ],
       "name": [
         "--verbose"
       ]
     },
     {
       "description": "Verbose mode (-vvv for more, -vvvv to enable connection debugging)",
+      "exclusive_on": [
+        "--verbose"
+      ],
+      "is_repeatable": 4,
       "name": [
         "-v"
       ]
@@ -1224,12 +1231,18 @@
                 "name": "remove_id"
               },
               "description": "Remove the integration matching the provided ID value. Use --list to see ID values",
+              "exclusive_on": [
+                "--list"
+              ],
               "name": [
                 "--remove"
               ]
             },
             {
               "description": "List all of your integrations",
+              "exclusive_on": [
+                "--remove"
+              ],
               "name": [
                 "--list"
               ]

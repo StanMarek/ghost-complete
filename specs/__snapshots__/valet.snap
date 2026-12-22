@@ -440,7 +440,8 @@
           "description": "The output format (txt, xml, json, or md) [default: 'txt']",
           "name": [
             "--format"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "To output raw command help",
@@ -792,7 +793,8 @@
           "description": "The output format (txt, xml, json, or md) [default: 'txt']",
           "name": [
             "--format"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "To skip describing commands' arguments",
@@ -1764,12 +1766,15 @@
             "name": "listen",
             "suggestions": [
               {
+                "insert_value": "'true'",
                 "name": "true"
               },
               {
+                "insert_value": "'false'",
                 "name": "false"
               },
               {
+                "insert_value": "'both'",
                 "name": "both"
               }
             ]
@@ -1815,12 +1820,15 @@
             "name": "path",
             "suggestions": [
               {
+                "insert_value": "'stdout'",
                 "name": "stdout"
               },
               {
+                "insert_value": "'stderr'",
                 "name": "stderr"
               },
               {
+                "insert_value": "'false'",
                 "name": "false"
               }
             ]
@@ -1835,12 +1843,15 @@
             "name": "format",
             "suggestions": [
               {
+                "insert_value": "'term'",
                 "name": "term"
               },
               {
+                "insert_value": "'logfmt'",
                 "name": "logfmt"
               },
               {
+                "insert_value": "'json'",
                 "name": "json"
               }
             ]
@@ -1855,6 +1866,7 @@
             "name": "level",
             "suggestions": [
               {
+                "insert_value": "'info'",
                 "name": "info"
               }
             ]
@@ -2801,7 +2813,8 @@
           "description": "Name of the website you want to isolate",
           "name": [
             "--site"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Display help for the given command. When no command is given display help for the list command",
@@ -3042,7 +3055,8 @@
           "description": "Specify the site to use to get the PHP version (e.g. if the site isn't linked as its directory name)",
           "name": [
             "--site"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Display help for the given command. When no command is given display help for the list command",
@@ -3128,7 +3142,8 @@
           "description": "Specify the site to use to get the PHP version (e.g. if the site isn't linked as its directory name)",
           "name": [
             "--site"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Display help for the given command. When no command is given display help for the list command",

@@ -132,6 +132,7 @@
         "name": "URL"
       },
       "description": "Use the specified HTTP/HTTPS/SOCKS proxy. Pass in an empty string for direct connection",
+      "insert_value": "--proxy \"{cursor}\"",
       "name": [
         "--proxy"
       ]
@@ -542,6 +543,9 @@
       "args": {
         "name": "ARGS"
       },
+      "depends_on": [
+        "--external-downloader"
+      ],
       "description": "Give these arguments to the external downloader",
       "name": [
         "--external-downloader-args"
@@ -905,6 +909,7 @@
         "name": "FIELD:VALUE"
       },
       "description": "Specify a custom HTTP header and its value, separated by a colon ':'",
+      "is_repeatable": true,
       "name": [
         "--add-header"
       ]
@@ -928,6 +933,9 @@
       "args": {
         "name": "SECONDS"
       },
+      "depends_on": [
+        "--sleep-interval"
+      ],
       "description": "Upper bound of a range for randomized sleep before each download. Must only be used along with --min- sleep-interval",
       "name": [
         "--max-sleep-interval"
@@ -1494,6 +1502,9 @@
           }
         ]
       },
+      "depends_on": [
+        "-x"
+      ],
       "description": "Specify audio format",
       "name": [
         "--audio-format"

@@ -111,10 +111,14 @@
           }
         ]
       },
+      "depends_on": [
+        "-g"
+      ],
       "description": "Specify the debug info format type",
       "name": [
         "-debug-info-format"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Emit the compiler invocation in the debug info",
@@ -214,6 +218,7 @@
         "name": "flag"
       },
       "description": "Marks a conditional compilation flag as true",
+      "is_repeatable": true,
       "name": [
         "-D"
       ]
@@ -290,7 +295,8 @@
       "description": "Enforce law of exclusivity",
       "name": [
         "-enforce-exclusivity"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -652,7 +658,8 @@
       "description": "Control usage of experimental generic signature minimization",
       "name": [
         "-requirement-machine-abstract-signatures"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -676,7 +683,8 @@
       "description": "Control usage of experimental generic signature minimization",
       "name": [
         "-requirement-machine-inferred-signatures"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -700,7 +708,8 @@
       "description": "Control usage of experimental protocol requirement signature minimization",
       "name": [
         "-requirement-machine-protocol-signatures"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Emit a remark and file path of each loaded module",
@@ -716,7 +725,8 @@
       "description": "Report missed transformations by optimization passes whose name matches the given POSIX regular expression",
       "name": [
         "-Rpass-missed"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -726,7 +736,8 @@
       "description": "Report performed transformations by optimization passes whose name matches the given POSIX regular expression",
       "name": [
         "-Rpass"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -766,7 +777,8 @@
       "description": "Generate an optimization record file in a specific format",
       "name": [
         "-save-optimization-record"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Generate a YAML optimization record file",
@@ -825,7 +837,8 @@
       "description": "Specify the how strict concurrency checking will be",
       "name": [
         "-strict-concurrency"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Suppress all warnings",
@@ -933,7 +946,8 @@
       "description": "Specifies the linker to be used",
       "name": [
         "-use-ld"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1007,6 +1021,7 @@
         "name": "arg"
       },
       "description": "Pass <arg> to the C/C++/Objective-C compiler",
+      "is_repeatable": true,
       "name": [
         "-Xcc"
       ]
@@ -1017,6 +1032,7 @@
         "name": "arg"
       },
       "description": "Specifies an option which should be passed to the linker",
+      "is_repeatable": true,
       "name": [
         "-Xlinker"
       ]
@@ -1250,6 +1266,7 @@
             "name": "flag"
           },
           "description": "Pass a flag through to all C compiler invocations",
+          "is_repeatable": true,
           "name": [
             "-Xcc"
           ]
@@ -1260,6 +1277,7 @@
             "name": "flag"
           },
           "description": "Pass a flag through to all Swift compiler invocations",
+          "is_repeatable": true,
           "name": [
             "-Xswiftc"
           ]
@@ -1270,6 +1288,7 @@
             "name": "flag"
           },
           "description": "Pass a flag through to all linker invocations",
+          "is_repeatable": true,
           "name": [
             "-Xlinker"
           ]
@@ -1315,12 +1334,18 @@
         },
         {
           "description": "Enable the use of a shared cache when fetching repositories (default: enabled)",
+          "exclusive_on": [
+            "--disable-repository-cache"
+          ],
           "name": [
             "--enable-repository-cache"
           ]
         },
         {
           "description": "Disable the use of a shared cache when fetching repositories (default: enabled)",
+          "exclusive_on": [
+            "--enable-repository-cache"
+          ],
           "name": [
             "--disable-repository-cache"
           ]
@@ -1356,12 +1381,18 @@
         },
         {
           "description": "Enable prefetching in resolver which will kick off parallel git cloning (default: enabled)",
+          "exclusive_on": [
+            "--disable-prefetching"
+          ],
           "name": [
             "--enable-prefetching"
           ]
         },
         {
           "description": "Disable  prefetching in resolver which will kick off parallel git cloning (default: enabled)",
+          "exclusive_on": [
+            "--enable-prefetching"
+          ],
           "name": [
             "--disable-prefetching"
           ]
@@ -1442,12 +1473,18 @@
         },
         {
           "description": "Link Swift stdlib statically (default: false)",
+          "exclusive_on": [
+            "--no-static-swift-stdlib"
+          ],
           "name": [
             "--static-swift-stdlib"
           ]
         },
         {
           "description": "Don't link Swift stdlib statically (default: false)",
+          "exclusive_on": [
+            "--static-swift-stdlib"
+          ],
           "name": [
             "--no-static-swift-stdlib"
           ]
@@ -1484,12 +1521,18 @@
         },
         {
           "description": "Enable code coverage (default: disabled)",
+          "exclusive_on": [
+            "--disable-code-coverage"
+          ],
           "name": [
             "--enable-code-coverage"
           ]
         },
         {
           "description": "Disable code coverage (default: disabled)",
+          "exclusive_on": [
+            "--enable-code-coverage"
+          ],
           "name": [
             "--disable-code-coverage"
           ]
@@ -1504,18 +1547,30 @@
         },
         {
           "description": "Enable or disable indexing-while-building feature (default: auto)",
+          "exclusive_on": [
+            "--enable-index-store",
+            "--disable-index-store"
+          ],
           "name": [
             "--auto-index-store"
           ]
         },
         {
           "description": "Enable indexing-while-building feature (default: auto)",
+          "exclusive_on": [
+            "--auto-index-store",
+            "--disable-index-store"
+          ],
           "name": [
             "--enable-index-store"
           ]
         },
         {
           "description": "Disable indexing-while-building feature (default: auto)",
+          "exclusive_on": [
+            "--auto-index-store",
+            "--enable-index-store"
+          ],
           "name": [
             "--disable-index-store"
           ]

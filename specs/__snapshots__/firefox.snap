@@ -83,6 +83,9 @@
     },
     {
       "description": "Do not accept or send remote commands; implies --new-instance",
+      "exclusive_on": [
+        "--new-instance"
+      ],
       "name": [
         "--no-remote"
       ]
@@ -142,6 +145,9 @@
       ]
     },
     {
+      "depends_on": [
+        "--jsdebugger"
+      ],
       "description": "Spin event loop until JS debugger connects; enables debugging (some) application startup code paths",
       "name": [
         "--wait-for-jsdebugger"
@@ -179,6 +185,7 @@
         "name": "URL"
       },
       "description": "Open a URL in a new window",
+      "is_repeatable": true,
       "name": [
         "--new-window"
       ]
@@ -189,6 +196,7 @@
         "name": "URL"
       },
       "description": "Open a URL in a new tab",
+      "is_repeatable": true,
       "name": [
         "--new-tab"
       ]
@@ -199,6 +207,7 @@
         "name": "URL"
       },
       "description": "Open a URL in a new private window",
+      "is_repeatable": true,
       "name": [
         "--private-window"
       ]
@@ -232,6 +241,9 @@
           "isOptional": true,
           "name": "height"
         }
+      ],
+      "depends_on": [
+        "--screenshot"
       ],
       "description": "Size of your screenshot",
       "name": [

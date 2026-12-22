@@ -27,36 +27,67 @@
     },
     {
       "description": "If the destination file cannot be opened, remove it and create a new file, without prompting for confirmation",
+      "exclusive_on": [
+        "-n"
+      ],
       "name": [
         "-f"
       ]
     },
     {
+      "depends_on": [
+        "-R"
+      ],
       "description": "If the -R option is specified, symbolic links on the command line are followed",
+      "exclusive_on": [
+        "-L",
+        "-P"
+      ],
       "name": [
         "-H"
       ]
     },
     {
       "description": "Cause cp to write a prompt to the standard error output before copying a file that would overwrite an existing file",
+      "exclusive_on": [
+        "-n"
+      ],
       "name": [
         "-i"
       ]
     },
     {
+      "depends_on": [
+        "-R"
+      ],
       "description": "If the -R option is specified, all symbolic links are followed",
+      "exclusive_on": [
+        "-H",
+        "-P"
+      ],
       "name": [
         "-L"
       ]
     },
     {
       "description": "Do not overwrite an existing file",
+      "exclusive_on": [
+        "-f",
+        "-i"
+      ],
       "name": [
         "-n"
       ]
     },
     {
+      "depends_on": [
+        "-R"
+      ],
       "description": "If the -R option is specified, no symbolic links are followed",
+      "exclusive_on": [
+        "-H",
+        "-L"
+      ],
       "name": [
         "-P"
       ]

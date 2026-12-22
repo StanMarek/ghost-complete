@@ -95,6 +95,7 @@
         "name": "port"
       },
       "description": "Specifies a local 'dynamic' application-level port forwarding",
+      "is_repeatable": true,
       "name": [
         "-D"
       ]
@@ -148,6 +149,7 @@
         "template": "filepaths"
       },
       "description": "Selects a file from which the identity (private key) for public key authentication is read",
+      "is_repeatable": true,
       "name": [
         "-i"
       ]
@@ -170,6 +172,7 @@
         "name": "port:host:hostport"
       },
       "description": "Specifies that the given port on the local (client) host is to be forwarded to the given host and port on the remote side",
+      "is_repeatable": true,
       "name": [
         "-L"
       ]
@@ -186,6 +189,7 @@
     },
     {
       "description": "Places the ssh client into ``master'' mode for connection sharing",
+      "is_repeatable": true,
       "name": [
         "-M"
       ]
@@ -436,6 +440,7 @@
         ]
       },
       "description": "Can be used to give options in the format used in the configuration file",
+      "is_repeatable": true,
       "name": [
         "-o"
       ]
@@ -462,6 +467,7 @@
         "name": "port:host:hostport"
       },
       "description": "Specifies that the given port on the remote (server) host is to be forwarded to the given host and port on the local side",
+      "is_repeatable": true,
       "name": [
         "-R"
       ]
@@ -491,6 +497,7 @@
     },
     {
       "description": "Force pseudo-tty allocation",
+      "is_repeatable": true,
       "name": [
         "-t"
       ]
@@ -503,6 +510,7 @@
     },
     {
       "description": "Verbose mode.  Causes ssh to print debugging messages about its progress",
+      "is_repeatable": 3,
       "name": [
         "-v"
       ]

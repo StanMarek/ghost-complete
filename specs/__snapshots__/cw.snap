@@ -240,6 +240,7 @@
     },
     {
       "description": "Hook commands",
+      "hidden": true,
       "name": "hook",
       "options": [
         {
@@ -566,6 +567,7 @@
                 "isOptional": true,
                 "name": "level"
               },
+              "is_repeatable": true,
               "name": [
                 "--level"
               ]
@@ -811,6 +813,7 @@
                 "isOptional": true,
                 "name": "rate"
               },
+              "is_repeatable": true,
               "name": [
                 "--rate"
               ]
@@ -837,6 +840,7 @@
               "args": {
                 "name": "channel"
               },
+              "is_repeatable": true,
               "name": [
                 "-c",
                 "--channel"
@@ -846,6 +850,7 @@
               "args": {
                 "name": "kind"
               },
+              "is_repeatable": true,
               "name": [
                 "-k",
                 "--kind"
@@ -855,6 +860,7 @@
               "args": {
                 "name": "variant"
               },
+              "is_repeatable": true,
               "name": [
                 "-v",
                 "--variant"
@@ -864,6 +870,7 @@
               "args": {
                 "name": "version"
               },
+              "is_repeatable": true,
               "name": [
                 "-e",
                 "--version"
@@ -873,6 +880,7 @@
               "args": {
                 "name": "architecture"
               },
+              "is_repeatable": true,
               "name": [
                 "-a",
                 "--architecture"
@@ -883,6 +891,7 @@
                 "isOptional": true,
                 "name": "override_threshold"
               },
+              "is_repeatable": true,
               "name": [
                 "-t",
                 "--override-threshold"
@@ -1106,6 +1115,7 @@
             ]
           },
           "description": "Format of the output",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--format"
@@ -1164,6 +1174,7 @@
                 ]
               },
               "description": "Format of the output",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--format"
@@ -1239,6 +1250,7 @@
         },
         {
           "description": "Reset the tips to the default",
+          "hidden": true,
           "name": "reset",
           "options": [
             {
@@ -1252,6 +1264,7 @@
         },
         {
           "description": "Show the tips",
+          "hidden": true,
           "name": "prompt",
           "options": [
             {
@@ -1277,10 +1290,12 @@
             },
             {
               "description": "Reset the tips to the default",
+              "hidden": true,
               "name": "reset"
             },
             {
               "description": "Show the tips",
+              "hidden": true,
               "name": "prompt"
             },
             {
@@ -1342,6 +1357,7 @@
     },
     {
       "description": "Uninstall CodeWhisperer",
+      "hidden": true,
       "name": "uninstall",
       "options": [
         {
@@ -1425,6 +1441,7 @@
             ]
           },
           "description": "The format of the output",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--format"
@@ -1488,6 +1505,7 @@
             "isOptional": true,
             "name": "rcfile"
           },
+          "is_repeatable": true,
           "name": [
             "--rcfile"
           ]
@@ -1523,11 +1541,17 @@
       "name": "theme",
       "options": [
         {
+          "exclusive_on": [
+            "--folder"
+          ],
           "name": [
             "--list"
           ]
         },
         {
+          "exclusive_on": [
+            "--list"
+          ],
           "name": [
             "--folder"
           ]
@@ -1616,6 +1640,7 @@
             ]
           },
           "description": "Output format to use",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--format"
@@ -1693,6 +1718,7 @@
                 ]
               },
               "description": "Output format to use",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--format"
@@ -1780,6 +1806,7 @@
         ]
       },
       "description": "Generate the completion spec for CodeWhisperer",
+      "hidden": true,
       "name": "completion",
       "options": [
         {
@@ -1796,6 +1823,7 @@
         "_"
       ],
       "description": "Internal subcommands used for CodeWhisperer",
+      "hidden": true,
       "name": "internal",
       "options": [
         {
@@ -1816,6 +1844,7 @@
                 "isOptional": true,
                 "name": "alias"
               },
+              "is_repeatable": true,
               "name": [
                 "--alias"
               ]
@@ -1863,6 +1892,7 @@
                 ]
               },
               "description": "Format of the output",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--format"
@@ -1933,6 +1963,7 @@
                       }
                     ]
                   },
+                  "is_repeatable": true,
                   "name": [
                     "-f",
                     "--format"
@@ -2134,6 +2165,7 @@
                 "name": "name"
               },
               "description": "Name of the event",
+              "is_repeatable": true,
               "name": [
                 "--name"
               ]
@@ -2144,6 +2176,7 @@
                 "name": "payload"
               },
               "description": "Payload of the event as a JSON string",
+              "is_repeatable": true,
               "name": [
                 "--payload"
               ]
@@ -2154,6 +2187,7 @@
                 "name": "apps"
               },
               "description": "Apps to send the event to",
+              "is_repeatable": true,
               "name": [
                 "--apps"
               ]
@@ -2214,6 +2248,7 @@
                 "isOptional": true,
                 "name": "figterm"
               },
+              "is_repeatable": true,
               "name": [
                 "--figterm"
               ]
@@ -2222,6 +2257,7 @@
               "args": {
                 "name": "json"
               },
+              "is_repeatable": true,
               "name": [
                 "--json"
               ]
@@ -2407,6 +2443,7 @@
           "args": {
             "name": "remote_username"
           },
+          "hidden": true,
           "name": "check-ssh",
           "options": [
             {
@@ -2458,6 +2495,7 @@
               "args": {
                 "name": "buffer"
               },
+              "is_repeatable": true,
               "name": [
                 "--buffer"
               ]
@@ -2478,6 +2516,7 @@
               "args": {
                 "name": "buffer"
               },
+              "is_repeatable": true,
               "name": [
                 "--buffer"
               ]
@@ -2486,6 +2525,7 @@
               "args": {
                 "name": "suggestion"
               },
+              "is_repeatable": true,
               "name": [
                 "--suggestion"
               ]
@@ -2593,6 +2633,7 @@
               "name": "swap-files"
             },
             {
+              "hidden": true,
               "name": "check-ssh"
             },
             {
@@ -2671,6 +2712,7 @@
     },
     {
       "description": "Run the CodeWhisperer tutorial",
+      "hidden": true,
       "name": "onboarding",
       "options": [
         {
@@ -3457,6 +3499,8 @@
             "name": "n"
           },
           "description": "Number of completions to generate (must be <=5)",
+          "hidden": true,
+          "is_repeatable": true,
           "name": [
             "-n",
             "--n"
@@ -3473,6 +3517,7 @@
     },
     {
       "description": "Enable/disable telemetry",
+      "hidden": true,
       "name": "telemetry",
       "options": [
         {
@@ -3628,6 +3673,7 @@
         },
         {
           "description": "Hook commands",
+          "hidden": true,
           "name": "hook",
           "subcommands": [
             {
@@ -3771,10 +3817,12 @@
             },
             {
               "description": "Reset the tips to the default",
+              "hidden": true,
               "name": "reset"
             },
             {
               "description": "Show the tips",
+              "hidden": true,
               "name": "prompt"
             }
           ]
@@ -3785,6 +3833,7 @@
         },
         {
           "description": "Uninstall fig",
+          "hidden": true,
           "name": "uninstall"
         },
         {
@@ -3843,10 +3892,12 @@
         },
         {
           "description": "Generate the completion spec for CodeWhisperer",
+          "hidden": true,
           "name": "completion"
         },
         {
           "description": "Internal subcommands used for CodeWhisperer",
+          "hidden": true,
           "name": "internal",
           "subcommands": [
             {
@@ -3939,6 +3990,7 @@
               "name": "swap-files"
             },
             {
+              "hidden": true,
               "name": "check-ssh"
             },
             {
@@ -3970,6 +4022,7 @@
         },
         {
           "description": "Run the CodeWhisperer tutorial",
+          "hidden": true,
           "name": "onboarding"
         },
         {
@@ -4088,6 +4141,7 @@
         },
         {
           "description": "Enable/disable telemetry",
+          "hidden": true,
           "name": "telemetry",
           "subcommands": [
             {

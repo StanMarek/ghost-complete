@@ -16,6 +16,7 @@
         ]
       },
       "description": "Set log level",
+      "hidden": true,
       "name": [
         "-L",
         "--log-level"
@@ -105,7 +106,8 @@
           "description": "Skip type-checking modules",
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -119,9 +121,13 @@
             ]
           },
           "description": "Type-check modules",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -134,7 +140,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -168,7 +175,8 @@
           "description": "Allow file system read access",
           "name": [
             "--allow-read"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -180,7 +188,8 @@
           "description": "Allow file system write access",
           "name": [
             "--allow-write"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -191,7 +200,8 @@
           "description": "Allow network access",
           "name": [
             "--allow-net"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -203,7 +213,8 @@
           "description": "DANGER: Disables verification of TLS certificates",
           "name": [
             "--unsafely-ignore-certificate-errors"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -214,7 +225,8 @@
           "description": "Allow environment access",
           "name": [
             "--allow-env"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -225,7 +237,8 @@
           "description": "Allow running subprocesses",
           "name": [
             "--allow-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -237,7 +250,8 @@
           "description": "Allow loading dynamic libraries",
           "name": [
             "--allow-ffi"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -257,7 +271,8 @@
           "description": "Set V8 command line options",
           "name": [
             "--v8-flags"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -275,9 +290,11 @@
             "name": "ignore"
           },
           "description": "Ignore files",
+          "is_repeatable": true,
           "name": [
             "--ignore"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -303,6 +320,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -316,6 +334,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -455,7 +477,8 @@
           "description": "Skip type-checking modules",
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -469,9 +492,13 @@
             ]
           },
           "description": "Type-check modules",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -484,7 +511,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -522,6 +550,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -535,6 +564,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -625,7 +658,8 @@
           "description": "Skip type-checking modules",
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -639,9 +673,13 @@
             ]
           },
           "description": "Type-check modules",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -654,7 +692,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -692,6 +731,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -705,6 +745,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -780,7 +824,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -818,6 +863,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -831,6 +877,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -929,7 +979,8 @@
           "description": "Skip type-checking modules",
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -943,9 +994,13 @@
             ]
           },
           "description": "Type-check modules",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -958,7 +1013,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -992,7 +1048,8 @@
           "description": "Allow file system read access",
           "name": [
             "--allow-read"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1004,7 +1061,8 @@
           "description": "Allow file system write access",
           "name": [
             "--allow-write"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1015,7 +1073,8 @@
           "description": "Allow network access",
           "name": [
             "--allow-net"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1027,7 +1086,8 @@
           "description": "DANGER: Disables verification of TLS certificates",
           "name": [
             "--unsafely-ignore-certificate-errors"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1038,7 +1098,8 @@
           "description": "Allow environment access",
           "name": [
             "--allow-env"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1049,7 +1110,8 @@
           "description": "Allow running subprocesses",
           "name": [
             "--allow-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1061,7 +1123,8 @@
           "description": "Allow loading dynamic libraries",
           "name": [
             "--allow-ffi"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1081,7 +1144,8 @@
           "description": "Set V8 command line options",
           "name": [
             "--v8-flags"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1143,6 +1207,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -1156,6 +1221,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -1269,6 +1338,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -1312,9 +1382,11 @@
             "template": "filepaths"
           },
           "description": "Ignore coverage files",
+          "is_repeatable": true,
           "name": [
             "--ignore"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1323,9 +1395,11 @@
             "name": "include"
           },
           "description": "Include source files in the report",
+          "is_repeatable": true,
           "name": [
             "--include"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1334,9 +1408,11 @@
             "name": "exclude"
           },
           "description": "Exclude source files from the report",
+          "is_repeatable": true,
           "name": [
             "--exclude"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1347,7 +1423,8 @@
           "description": "Output file (defaults to stdout) for lcov",
           "name": [
             "--output"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1363,6 +1440,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -1463,7 +1541,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1479,6 +1558,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -1524,6 +1604,7 @@
         "name": "code_arg"
       },
       "description": "Eval script",
+      "insert_value": "eval '{cursor}'",
       "name": "eval",
       "options": [
         {
@@ -1563,7 +1644,8 @@
           "description": "Skip type-checking modules",
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1577,9 +1659,13 @@
             ]
           },
           "description": "Type-check modules",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1592,7 +1678,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1625,7 +1712,8 @@
           "description": "Activate inspector on host:port (default: 127.0.0.1:9229)",
           "name": [
             "--inspect"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1636,7 +1724,8 @@
           "description": "Activate inspector on host:port and break at start of user script",
           "name": [
             "--inspect-brk"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1656,7 +1745,8 @@
           "description": "Set V8 command line options",
           "name": [
             "--v8-flags"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1688,6 +1778,7 @@
             ]
           },
           "description": "Set standard input (stdin) content type",
+          "is_repeatable": true,
           "name": [
             "--ext"
           ]
@@ -1706,6 +1797,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -1719,6 +1811,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -1791,6 +1887,7 @@
         "suggestions": [
           {
             "description": "Read from standard input",
+            "hidden": true,
             "name": "-"
           }
         ],
@@ -1840,6 +1937,7 @@
             ]
           },
           "description": "Set standard input (stdin) content type",
+          "is_repeatable": true,
           "name": [
             "--ext"
           ]
@@ -1851,9 +1949,11 @@
             "template": "filepaths"
           },
           "description": "Ignore formatting particular source files",
+          "is_repeatable": true,
           "name": [
             "--ignore"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1910,6 +2010,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -1917,6 +2018,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -1996,6 +2101,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -2043,7 +2149,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2078,9 +2185,11 @@
             ]
           },
           "description": "Skip type-checking modules",
+          "hidden": true,
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2119,6 +2228,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -2126,6 +2236,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -2218,7 +2332,8 @@
           "description": "Skip type-checking modules",
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2232,9 +2347,13 @@
             ]
           },
           "description": "Type-check modules",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2247,7 +2366,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2281,7 +2401,8 @@
           "description": "Allow file system read access",
           "name": [
             "--allow-read"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2293,7 +2414,8 @@
           "description": "Allow file system write access",
           "name": [
             "--allow-write"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2304,7 +2426,8 @@
           "description": "Allow network access",
           "name": [
             "--allow-net"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2316,7 +2439,8 @@
           "description": "DANGER: Disables verification of TLS certificates",
           "name": [
             "--unsafely-ignore-certificate-errors"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2327,7 +2451,8 @@
           "description": "Allow environment access",
           "name": [
             "--allow-env"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2338,7 +2463,8 @@
           "description": "Allow running subprocesses",
           "name": [
             "--allow-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2350,7 +2476,8 @@
           "description": "Allow loading dynamic libraries",
           "name": [
             "--allow-ffi"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2361,7 +2488,8 @@
           "description": "Activate inspector on host:port (default: 127.0.0.1:9229)",
           "name": [
             "--inspect"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2372,7 +2500,8 @@
           "description": "Activate inspector on host:port and break at start of user script",
           "name": [
             "--inspect-brk"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2392,7 +2521,8 @@
           "description": "Set V8 command line options",
           "name": [
             "--v8-flags"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2440,6 +2570,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -2453,6 +2584,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -2581,6 +2716,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -2626,6 +2762,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -2674,9 +2811,13 @@
             "name": "rules-tags"
           },
           "description": "Use set of rules with a tag",
+          "exclusive_on": [
+            "--rules"
+          ],
           "name": [
             "--rules-tags"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2689,9 +2830,13 @@
             "name": "rules-include"
           },
           "description": "Include lint rules",
+          "exclusive_on": [
+            "--rules"
+          ],
           "name": [
             "--rules-include"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2704,9 +2849,13 @@
             "name": "rules-exclude"
           },
           "description": "Exclude lint rules",
+          "exclusive_on": [
+            "--rules"
+          ],
           "name": [
             "--rules-exclude"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2727,9 +2876,11 @@
             "template": "filepaths"
           },
           "description": "Ignore linting particular source files",
+          "is_repeatable": true,
           "name": [
             "--ignore"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2745,6 +2896,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -2758,6 +2910,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -2843,7 +2999,8 @@
           "description": "Skip type-checking modules",
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2857,9 +3014,13 @@
             ]
           },
           "description": "Type-check modules",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2872,7 +3033,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2905,7 +3067,8 @@
           "description": "Activate inspector on host:port (default: 127.0.0.1:9229)",
           "name": [
             "--inspect"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2916,7 +3079,8 @@
           "description": "Activate inspector on host:port and break at start of user script",
           "name": [
             "--inspect-brk"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2936,7 +3100,8 @@
           "description": "Set V8 command line options",
           "name": [
             "--v8-flags"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2958,7 +3123,8 @@
           "description": "Evaluates the provided file(s) as scripts when the REPL starts. Accepts file paths and URLs",
           "name": [
             "--eval-file"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2980,7 +3146,8 @@
           "description": "DANGER: Disables verification of TLS certificates",
           "name": [
             "--unsafely-ignore-certificate-errors"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2996,6 +3163,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -3009,6 +3177,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -3081,6 +3253,7 @@
         "suggestions": [
           {
             "description": "Read from standard input",
+            "hidden": true,
             "name": "-"
           }
         ]
@@ -3125,7 +3298,8 @@
           "description": "Skip type-checking modules",
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3139,9 +3313,13 @@
             ]
           },
           "description": "Type-check modules",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3154,7 +3332,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3188,7 +3367,8 @@
           "description": "Allow file system read access",
           "name": [
             "--allow-read"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3200,7 +3380,8 @@
           "description": "Allow file system write access",
           "name": [
             "--allow-write"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3211,7 +3392,8 @@
           "description": "Allow network access",
           "name": [
             "--allow-net"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3223,7 +3405,8 @@
           "description": "DANGER: Disables verification of TLS certificates",
           "name": [
             "--unsafely-ignore-certificate-errors"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3234,7 +3417,8 @@
           "description": "Allow environment access",
           "name": [
             "--allow-env"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3245,7 +3429,8 @@
           "description": "Allow running subprocesses",
           "name": [
             "--allow-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3257,7 +3442,8 @@
           "description": "Allow loading dynamic libraries",
           "name": [
             "--allow-ffi"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3268,7 +3454,8 @@
           "description": "Activate inspector on host:port (default: 127.0.0.1:9229)",
           "name": [
             "--inspect"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3279,7 +3466,8 @@
           "description": "Activate inspector on host:port and break at start of user script",
           "name": [
             "--inspect-brk"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3299,7 +3487,8 @@
           "description": "Set V8 command line options",
           "name": [
             "--v8-flags"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3324,9 +3513,14 @@
             "template": "filepaths"
           },
           "description": "Watch for file changes and restart automatically",
+          "exclusive_on": [
+            "--inspect",
+            "--inspect-brk"
+          ],
           "name": [
             "--watch"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3342,6 +3536,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -3355,6 +3550,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -3492,6 +3691,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -3574,7 +3774,8 @@
           "description": "Skip type-checking modules",
           "name": [
             "--no-check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3588,9 +3789,13 @@
             ]
           },
           "description": "Type-check modules",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3603,7 +3808,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3637,7 +3843,8 @@
           "description": "Allow file system read access",
           "name": [
             "--allow-read"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3649,7 +3856,8 @@
           "description": "Allow file system write access",
           "name": [
             "--allow-write"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3660,7 +3868,8 @@
           "description": "Allow network access",
           "name": [
             "--allow-net"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3672,7 +3881,8 @@
           "description": "DANGER: Disables verification of TLS certificates",
           "name": [
             "--unsafely-ignore-certificate-errors"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3683,7 +3893,8 @@
           "description": "Allow environment access",
           "name": [
             "--allow-env"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3694,7 +3905,8 @@
           "description": "Allow running subprocesses",
           "name": [
             "--allow-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3706,7 +3918,8 @@
           "description": "Allow loading dynamic libraries",
           "name": [
             "--allow-ffi"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3717,7 +3930,8 @@
           "description": "Activate inspector on host:port (default: 127.0.0.1:9229)",
           "name": [
             "--inspect"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3728,7 +3942,8 @@
           "description": "Activate inspector on host:port and break at start of user script",
           "name": [
             "--inspect-brk"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3748,7 +3963,8 @@
           "description": "Set V8 command line options",
           "name": [
             "--v8-flags"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3767,9 +3983,11 @@
             "template": "filepaths"
           },
           "description": "Ignore files",
+          "is_repeatable": true,
           "name": [
             "--ignore"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3780,7 +3998,8 @@
           "description": "Stop after N errors. Defaults to stopping after first failure",
           "name": [
             "--fail-fast"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3801,7 +4020,8 @@
           "description": "(UNSTABLE): Shuffle the order in which the tests are run",
           "name": [
             "--shuffle"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3809,9 +4029,14 @@
             "name": "coverage"
           },
           "description": "UNSTABLE: Collect coverage profile data into DIR",
+          "exclusive_on": [
+            "--inspect",
+            "--inspect-brk"
+          ],
           "name": [
             "--coverage"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -3820,6 +4045,7 @@
             "name": "jobs"
           },
           "description": "Deprecated: Number of parallel workers, defaults to number of available CPUs when no value is provided. Defaults to 1 when the option is not present",
+          "hidden": true,
           "name": [
             "-j",
             "--jobs"
@@ -3839,6 +4065,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -3852,6 +4079,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -3931,12 +4162,20 @@
         },
         {
           "description": "Run test modules in parallel. Parallelism defaults to the number of available CPUs or the value in the DENO_JOBS environment variable",
+          "exclusive_on": [
+            "-j",
+            "--jobs"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Watch for file changes and restart automatically",
+          "exclusive_on": [
+            "--no-run",
+            "--coverage"
+          ],
           "name": [
             "--watch"
           ]
@@ -3987,6 +4226,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -4081,6 +4321,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -4192,7 +4433,8 @@
           "name": [
             "-r",
             "--reload"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -4219,6 +4461,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"
@@ -4233,6 +4476,10 @@
         },
         {
           "description": "Disable automatic loading of the configuration file",
+          "exclusive_on": [
+            "-c",
+            "--config"
+          ],
           "name": [
             "--no-config"
           ]
@@ -4282,6 +4529,7 @@
             ]
           },
           "description": "Set log level",
+          "hidden": true,
           "name": [
             "-L",
             "--log-level"

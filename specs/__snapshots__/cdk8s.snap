@@ -79,12 +79,18 @@
         },
         {
           "description": "A prefix to add to all generated class names",
+          "exclusive_on": [
+            "--no-class-prefix"
+          ],
           "name": [
             "--class-prefix"
           ]
         },
         {
           "description": "Does not add a prefix to generated class names",
+          "exclusive_on": [
+            "--class-prefix"
+          ],
           "name": [
             "--no-class-prefix"
           ]
@@ -146,12 +152,18 @@
         },
         {
           "description": "Apply validation plugins on the resulting manifests",
+          "exclusive_on": [
+            "--no-validate"
+          ],
           "name": [
             "--validate"
           ]
         },
         {
           "description": "Disable validation",
+          "exclusive_on": [
+            "--validate"
+          ],
           "name": [
             "--no-validate"
           ]

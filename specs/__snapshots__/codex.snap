@@ -12,6 +12,7 @@
         "name": "key=value"
       },
       "description": "Override config value from config.toml (key=value)",
+      "is_repeatable": true,
       "name": [
         "-c",
         "--config"
@@ -22,6 +23,7 @@
         "name": "feature"
       },
       "description": "Enable a feature flag",
+      "is_repeatable": true,
       "name": [
         "--enable"
       ]
@@ -31,6 +33,7 @@
         "name": "feature"
       },
       "description": "Disable a feature flag",
+      "is_repeatable": true,
       "name": [
         "--disable"
       ]
@@ -41,6 +44,7 @@
         "template": "filepaths"
       },
       "description": "Image(s) to attach to initial prompt",
+      "is_repeatable": true,
       "name": [
         "-i",
         "--image"
@@ -166,6 +170,7 @@
         "template": "folders"
       },
       "description": "Additional writable directories",
+      "is_repeatable": true,
       "name": [
         "--add-dir"
       ]
@@ -271,6 +276,7 @@
             "name": "key=value"
           },
           "description": "Override config value (key=value)",
+          "is_repeatable": true,
           "name": [
             "-c",
             "--config"
@@ -282,6 +288,7 @@
             "template": "filepaths"
           },
           "description": "Image(s) to attach to initial prompt",
+          "is_repeatable": true,
           "name": [
             "-i",
             "--image"
@@ -347,6 +354,7 @@
             "template": "folders"
           },
           "description": "Additional writable directories",
+          "is_repeatable": true,
           "name": [
             "--add-dir"
           ]
@@ -387,6 +395,7 @@
                 "template": "filepaths"
               },
               "description": "Image(s) to attach",
+              "is_repeatable": true,
               "name": [
                 "-i",
                 "--image"
@@ -593,6 +602,7 @@
             "name": "key=value"
           },
           "description": "Override config value (key=value)",
+          "is_repeatable": true,
           "name": [
             "-c",
             "--config"
@@ -673,6 +683,7 @@
                 "name": "KEY=VALUE"
               },
               "description": "Environment variables for stdio servers (KEY=VALUE)",
+              "is_repeatable": true,
               "name": [
                 "--env"
               ]
@@ -899,6 +910,7 @@
             "template": "filepaths"
           },
           "description": "Image(s) to attach",
+          "is_repeatable": true,
           "name": [
             "-i",
             "--image"
@@ -1016,6 +1028,7 @@
             "template": "filepaths"
           },
           "description": "Image(s) to attach",
+          "is_repeatable": true,
           "name": [
             "-i",
             "--image"
@@ -1140,6 +1153,7 @@
                 "name": "env_id"
               },
               "description": "Target environment identifier",
+              "is_repeatable": true,
               "name": [
                 "--env"
               ]
@@ -1186,6 +1200,7 @@
                 "name": "env_id"
               },
               "description": "Filter by environment",
+              "is_repeatable": true,
               "name": [
                 "--env"
               ]

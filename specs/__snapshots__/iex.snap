@@ -27,6 +27,7 @@
         "name": "EXPRESSION"
       },
       "description": "Evaluates the given command",
+      "is_repeatable": true,
       "name": [
         "-e",
         "--eval"
@@ -64,6 +65,7 @@
         "template": "filepaths"
       },
       "description": "Requires the given files/patterns in parallel",
+      "is_repeatable": true,
       "name": [
         "-pr"
       ]
@@ -74,6 +76,7 @@
         "template": "filepaths"
       },
       "description": "Prepends the given path to Erlang code path",
+      "is_repeatable": true,
       "name": [
         "-pa"
       ]
@@ -84,6 +87,7 @@
         "template": "filepaths"
       },
       "description": "Appends the given path to Erlang code path",
+      "is_repeatable": true,
       "name": [
         "-pz"
       ]
@@ -100,6 +104,7 @@
         "name": "APP"
       },
       "description": "Starts the given app and its dependencies",
+      "is_repeatable": true,
       "name": [
         "--app"
       ]
@@ -109,6 +114,7 @@
         "name": "SWITCHES"
       },
       "description": "Switches to be passed down to Erlang",
+      "is_repeatable": true,
       "name": [
         "--erl"
       ]
@@ -177,6 +183,7 @@
         }
       ],
       "description": "Evaluates the given command on the given remote node",
+      "is_repeatable": true,
       "name": [
         "--rpc-eval"
       ]
@@ -210,6 +217,7 @@
         }
       ],
       "description": "Makes $VAR available as VALUE to FILE.boot",
+      "is_repeatable": true,
       "name": [
         "--boot-var"
       ]
@@ -219,6 +227,7 @@
         "name": "FILE"
       },
       "description": "Loads configuration in FILE.config written in Erlang",
+      "is_repeatable": true,
       "name": [
         "--erl-config"
       ]

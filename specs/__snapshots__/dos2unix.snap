@@ -158,6 +158,10 @@
         "name": "value"
       },
       "description": "Display file information. No conversion is done",
+      "exclusive_on": [
+        "--info"
+      ],
+      "insert_value": "-i{cursor}",
       "name": [
         "-i"
       ]
@@ -167,9 +171,13 @@
         "name": "value"
       },
       "description": "Display file information. No conversion is done",
+      "exclusive_on": [
+        "-i"
+      ],
       "name": [
         "--info"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "name": [

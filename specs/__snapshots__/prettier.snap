@@ -35,6 +35,7 @@
     },
     {
       "description": "Edit files in-place",
+      "is_dangerous": true,
       "name": [
         "-w",
         "--write"
@@ -316,12 +317,18 @@
         "template": "filepaths"
       },
       "description": "Path to a Prettier configuration file (.prettierrc, package.json, prettier.config.js)",
+      "exclusive_on": [
+        "--no-config"
+      ],
       "name": [
         "--config"
       ]
     },
     {
       "description": "Do not look for a configuration file",
+      "exclusive_on": [
+        "--config"
+      ],
       "name": [
         "--no-config"
       ]
@@ -404,6 +411,10 @@
         "name": "int"
       },
       "description": "Print (to stderr) where a cursor at the given position would move to after formatting",
+      "exclusive_on": [
+        "--range-start",
+        "--range-end"
+      ],
       "name": [
         "--cursor-offset"
       ]
@@ -413,6 +424,9 @@
         "name": "int"
       },
       "description": "Format code ending at a given character offset (exclusive)",
+      "exclusive_on": [
+        "--cursor-offset"
+      ],
       "name": [
         "--range-end"
       ]

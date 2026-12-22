@@ -59,7 +59,8 @@
           "description": "Specify package to act as entry point for pruned monorepo",
           "name": [
             "--scope"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Output pruned workspace into 'fill' and 'json' directories optimized for Docker layer caching",
@@ -102,7 +103,8 @@
           "description": "Specify packages to act as entry points for task execution",
           "name": [
             "--scope"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -112,7 +114,8 @@
           "description": "Specify local filesystem cache directory",
           "name": [
             "--cache-dir"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -121,7 +124,8 @@
           "description": "Limit the concurrency of task execution (use `1` for serial)",
           "name": [
             "--concurrency"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Continue execution even if a task exits with an error",
@@ -146,9 +150,12 @@
             "name": "glob"
           },
           "description": "Specify glob of global filesystem dependencies to be hashed (useful for .env and files in the root directory)",
+          "insert_value": "--global-deps='{cursor}'",
+          "is_repeatable": true,
           "name": [
             "--global-deps"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -162,7 +169,8 @@
           "description": "Limit/set scope to changed packages since a mergebase",
           "name": [
             "--since"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -171,7 +179,8 @@
           "description": "The slug of a turborepo.com team",
           "name": [
             "--team"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -180,7 +189,8 @@
           "description": "A turborepo.com access token",
           "name": [
             "--token"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -189,7 +199,8 @@
           "description": "Files to ignore when calculating changed files (supports globs)",
           "name": [
             "--ignore"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -199,7 +210,8 @@
           "description": "File to write turbo's performance profile into",
           "name": [
             "--profile"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Execute all tasks in parallel",
@@ -249,7 +261,8 @@
           },
           "name": [
             "--output-logs"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -265,7 +278,8 @@
           "name": [
             "--dry",
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     }

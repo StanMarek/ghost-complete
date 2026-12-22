@@ -14,6 +14,7 @@
     },
     {
       "description": "Sets the level of logging verbosity: -v = warning & error, -vv = info, -vvv = debug, -vvvv = trace",
+      "is_repeatable": 4,
       "name": [
         "-v",
         "--verbosity"
@@ -80,6 +81,7 @@
             "template": "filepaths"
           },
           "description": "Adds additional directories to search for fonts",
+          "is_repeatable": true,
           "name": [
             "--font-path"
           ]
@@ -208,6 +210,7 @@
             "template": "filepaths"
           },
           "description": "Adds additional directories to search for fonts",
+          "is_repeatable": true,
           "name": [
             "--font-path"
           ]
@@ -331,6 +334,7 @@
             "template": "filepaths"
           },
           "description": "Adds additional directories to search for fonts",
+          "is_repeatable": true,
           "name": [
             "--font-path"
           ]
@@ -403,6 +407,7 @@
             "template": "filepaths"
           },
           "description": "Adds additional directories to search for fonts",
+          "is_repeatable": true,
           "name": [
             "--font-path"
           ]
@@ -433,12 +438,18 @@
       "options": [
         {
           "description": "Forces a downgrade to an older version (required for downgrading)",
+          "exclusive_on": [
+            "--revert"
+          ],
           "name": [
             "--force"
           ]
         },
         {
           "description": "Reverts to the version from before the last update (only possible if `typst update` has previously ran)",
+          "exclusive_on": [
+            "--force"
+          ],
           "name": [
             "--revert"
           ]

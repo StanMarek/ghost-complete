@@ -7,6 +7,7 @@
         "name": "URL"
       },
       "description": "Target website URL. Example: https://ddosify.com",
+      "insert_value": "-t https://{cursor}",
       "name": [
         "-t"
       ],
@@ -90,6 +91,7 @@
         "name": "Body"
       },
       "description": "Body for the request",
+      "insert_value": "-b '{cursor}'",
       "name": [
         "-b"
       ]
@@ -121,6 +123,8 @@
         ]
       },
       "description": "Headers of the request. You can provide multiple headers",
+      "insert_value": "-h '{cursor}'",
+      "is_repeatable": true,
       "name": [
         "-h"
       ]

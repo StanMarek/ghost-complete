@@ -61,6 +61,7 @@
     },
     {
       "description": "Set a documentation of the top level suite",
+      "insert_value": "-D '{cursor}'",
       "name": [
         "-D",
         "--doc"
@@ -71,6 +72,7 @@
         "name": "name:value"
       },
       "description": "Set metadata of the top level suite",
+      "insert_value": "-M {cursor}:",
       "name": [
         "-M",
         "--metadata"
@@ -649,9 +651,11 @@
         "name": "pattern",
         "suggestions": [
           {
+            "insert_value": "name:{cursor}",
             "name": "name:<pattern>"
           },
           {
+            "insert_value": "tag:{cursor}",
             "name": "tag:<pattern>"
           }
         ]
@@ -686,9 +690,11 @@
             "name": "wuks"
           },
           {
+            "insert_value": "name:{cursor}",
             "name": "name:<pattern>"
           },
           {
+            "insert_value": "tag:{cursor}",
             "name": "tag:<pattern>"
           }
         ]
@@ -715,9 +721,11 @@
             "name": "iteration"
           },
           {
+            "insert_value": "name:{cursor}",
             "name": "name:<pattern>"
           },
           {
+            "insert_value": "tag:{cursor}",
             "name": "tag:<pattern>"
           }
         ]

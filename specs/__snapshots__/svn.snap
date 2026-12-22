@@ -9,12 +9,18 @@
       ]
     },
     {
+      "depends_on": [
+        "--version"
+      ],
       "description": "Show help for svn",
       "name": [
         "--verbose"
       ]
     },
     {
+      "depends_on": [
+        "--version"
+      ],
       "description": "Show help for svn",
       "name": [
         "--quiet"
@@ -181,6 +187,7 @@
             "name": "message"
           },
           "description": "Use the given message as the commit message",
+          "insert_value": "-m '{cursor}'",
           "name": [
             "-m",
             "--message"
@@ -192,6 +199,7 @@
             "name": "username"
           },
           "description": "Specify a username ARG",
+          "insert_value": "--username '{cursor}'",
           "name": [
             "--username"
           ],
@@ -202,6 +210,7 @@
             "name": "password"
           },
           "description": "Specify a password ARG",
+          "insert_value": "--password '{cursor}'",
           "name": [
             "--password"
           ],
@@ -209,6 +218,7 @@
         },
         {
           "description": "Read password from stdin",
+          "insert_value": "--password-from-stdin '{cursor}'",
           "name": [
             "--password-from-stdin"
           ]
@@ -236,6 +246,7 @@
             "name": "message"
           },
           "description": "Specify a password ARG",
+          "insert_value": "--password '{cursor}'",
           "name": [
             "--trust-server-cert"
           ]
@@ -245,6 +256,7 @@
             "name": "message"
           },
           "description": "Specify a password ARG",
+          "insert_value": "--password '{cursor}'",
           "name": [
             "--trust-server-cert-failures"
           ]
@@ -254,6 +266,7 @@
             "name": "message"
           },
           "description": "Read user configuration files from directory ARG",
+          "insert_value": "--config-dir '{cursor}'",
           "name": [
             "--config-dir"
           ]
@@ -263,6 +276,7 @@
             "name": "message"
           },
           "description": "Specify a password ARG",
+          "insert_value": "--config-option '{cursor}'",
           "name": [
             "--config-option"
           ]
