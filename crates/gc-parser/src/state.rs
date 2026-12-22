@@ -3,6 +3,7 @@ use std::fmt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+use crate::row::Row;
 use crate::ColorQueries;
 
 /// Origin of a pending terminal query, in the first place a CPR (Cursor
@@ -91,6 +92,8 @@ pub struct TerminalState {
     prompt_row: Option<u16>,
     autowrap: bool,
     pending_wrap: bool,
+    /// The row the cursor is in.
+    row: Row,
     display_dirty: bool,
     viewport_scroll_count: u16,
     cwd: Option<PathBuf>,
@@ -179,6 +182,7 @@ impl TerminalState {
             prompt_row: None,
             autowrap: true,
             pending_wrap: false,
+            row: Row::blank(cols.max(1)),
             display_dirty: false,
             viewport_scroll_count: 0,
             cwd: None,
@@ -239,7 +243,10 @@ impl TerminalState {
 
     pub fn update_dimensions(&mut self, rows: u16, cols: u16) {
         self.screen_rows = rows.max(1);
-        self.screen_cols = cols.max(1);
+        if self.screen_cols != cols.max(1) {
+            self.screen_cols = cols.max(1);
+            self.row = Row::unknown(self.screen_cols);
+        }
         self.pending_wrap = false;
         self.clamp_cursor();
     }
@@ -462,14 +469,74 @@ impl TerminalState {
         self.command_buffer = Some(buffer);
     }
 
+    /// Blank cells from the cursor to the right, up to a right prompt or the
+    /// edge. 0 when what is there isn't known.
+    pub fn free_cells_after_cursor(&self) -> u16 {
+        if self.pending_wrap {
+            return 0;
+        }
+        self.row.free_from(self.cursor_col)
+    }
+
     // -- mutation helpers used by Perform impl --
+
+    /// The cursor moved to another row, which may have anything on it.
+    fn moved_to_row(&mut self, before: u16) {
+        if self.cursor_row != before {
+            self.row = Row::unknown(self.screen_cols);
+        }
+    }
+
+    pub(crate) fn print_cells(&mut self, width: u16, is_blank: bool) {
+        self.advance_col(width);
+        let end = if self.pending_wrap {
+            self.screen_cols
+        } else {
+            self.cursor_col
+        };
+        self.row.fill(end.saturating_sub(width), width, !is_blank);
+    }
+
+    /// EL, or ED for the cursor's row.
+    pub(crate) fn erase_line(&mut self, mode: u16) {
+        self.mark_display_dirty();
+        match mode {
+            0 => self.row.clear_from(self.cursor_col),
+            1 => self.row.fill(0, self.cursor_col.saturating_add(1), false),
+            2 | 3 => self.row = Row::blank(self.screen_cols),
+            _ => {}
+        }
+    }
+
+    pub(crate) fn erase_cells(&mut self, n: u16) {
+        self.mark_display_dirty();
+        self.row.fill(self.cursor_col, n, false);
+    }
+
+    pub(crate) fn insert_cells(&mut self, n: u16) {
+        self.mark_display_dirty();
+        self.row.insert(self.cursor_col, n);
+    }
+
+    pub(crate) fn delete_cells(&mut self, n: u16) {
+        self.mark_display_dirty();
+        self.row.delete(self.cursor_col, n);
+    }
+
+    /// IL and DL.
+    pub(crate) fn shift_lines(&mut self) {
+        self.mark_display_dirty();
+        self.row = Row::unknown(self.screen_cols);
+    }
 
     pub(crate) fn set_cursor(&mut self, row: u16, col: u16) {
         self.mark_display_dirty();
         self.pending_wrap = false;
+        let before = self.cursor_row;
         self.cursor_row = row;
         self.cursor_col = col;
         self.clamp_cursor();
+        self.moved_to_row(before);
     }
 
     pub(crate) fn advance_col(&mut self, n: u16) {
@@ -517,14 +584,18 @@ impl TerminalState {
     pub(crate) fn move_up(&mut self, n: u16) {
         self.mark_display_dirty();
         self.pending_wrap = false;
-        self.cursor_row = self.cursor_row.saturating_sub(n);
+        let before = self.cursor_row;
+        self.cursor_row = before.saturating_sub(n);
+        self.moved_to_row(before);
     }
 
     pub(crate) fn move_down(&mut self, n: u16) {
         self.mark_display_dirty();
         self.pending_wrap = false;
-        self.cursor_row = self.cursor_row.saturating_add(n);
+        let before = self.cursor_row;
+        self.cursor_row = before.saturating_add(n);
         self.clamp_cursor_row();
+        self.moved_to_row(before);
     }
 
     pub(crate) fn move_forward(&mut self, n: u16) {
@@ -550,19 +621,18 @@ impl TerminalState {
     pub(crate) fn set_row(&mut self, row: u16) {
         self.mark_display_dirty();
         self.pending_wrap = false;
+        let before = self.cursor_row;
         self.cursor_row = row;
         self.clamp_cursor_row();
+        self.moved_to_row(before);
     }
 
     pub(crate) fn erase_display(&mut self, mode: u16) {
-        self.mark_display_dirty();
+        self.erase_line(mode);
         if mode == 2 || mode == 3 {
             self.set_cursor(0, 0);
+            self.row = Row::blank(self.screen_cols);
         }
-    }
-
-    pub(crate) fn mark_display_changed(&mut self) {
-        self.mark_display_dirty();
     }
 
     pub(crate) fn carriage_return(&mut self) {
@@ -574,6 +644,8 @@ impl TerminalState {
     pub(crate) fn line_feed(&mut self) {
         self.mark_display_dirty();
         self.pending_wrap = false;
+        // Usually blank: output goes down, and comes back up by other means.
+        self.row = Row::blank(self.screen_cols);
         if self.cursor_row + 1 >= self.screen_rows {
             self.record_viewport_scroll(1);
             self.cursor_row = self.screen_rows.saturating_sub(1);
@@ -615,10 +687,12 @@ impl TerminalState {
     pub(crate) fn restore_cursor(&mut self) {
         self.mark_display_dirty();
         if let Some(snapshot) = self.saved_cursor {
+            let before = self.cursor_row;
             self.cursor_row = snapshot.row;
             self.cursor_col = snapshot.col;
             self.autowrap = snapshot.autowrap;
             self.clamp_cursor();
+            self.moved_to_row(before);
             self.pending_wrap = snapshot.pending_wrap
                 && snapshot.autowrap
                 && snapshot.screen_cols == self.screen_cols
@@ -630,6 +704,7 @@ impl TerminalState {
         self.mark_display_dirty();
         self.pending_wrap = false;
         self.cursor_row = self.cursor_row.saturating_sub(1);
+        self.row = Row::unknown(self.screen_cols);
     }
 
     pub(crate) fn set_prompt_row(&mut self, row: u16) {
@@ -688,12 +763,14 @@ impl TerminalState {
     pub(crate) fn scroll_up(&mut self, rows: u16) {
         self.mark_display_dirty();
         self.pending_wrap = false;
+        self.row = Row::unknown(self.screen_cols);
         self.record_viewport_scroll(rows);
     }
 
     pub(crate) fn scroll_down(&mut self, rows: u16) {
         self.mark_display_dirty();
         self.pending_wrap = false;
+        self.row = Row::unknown(self.screen_cols);
         if let Some(row) = self.prompt_row {
             let next = row.saturating_add(rows);
             self.prompt_row = (next < self.screen_rows).then_some(next);
@@ -734,6 +811,7 @@ impl TerminalState {
 
     fn wrap_to_next_line(&mut self) {
         self.cursor_col = 0;
+        self.row = Row::blank(self.screen_cols);
         if self.cursor_row + 1 >= self.screen_rows {
             self.record_viewport_scroll(1);
             self.cursor_row = self.screen_rows.saturating_sub(1);

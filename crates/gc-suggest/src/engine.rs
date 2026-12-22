@@ -2090,6 +2090,17 @@ impl SuggestionEngine {
         run(&self.learned.scorer(position, cwd, &self.alias_map))
     }
 
+    /// What follows `line` in the command that the user most likely means.
+    pub fn continue_line(&self, line: &str, cwd: &Path) -> Option<String> {
+        if self.max_history_results == 0 || line.trim().is_empty() {
+            return None;
+        }
+        let history = self.history_provider.continuing(line);
+        let ctx = gc_buffer::parse_command_context(line, line.chars().count());
+        let best = self.with_learned(&ctx, cwd, |scorer| scorer.best_line(line, &history))?;
+        Some(best[line.len()..].to_owned())
+    }
+
     /// Why the suggestions for `buffer` are in this order, best first.
     /// Without the results of generators.
     pub fn explain(&self, buffer: &str, cwd: &Path) -> Result<Vec<Explained>> {

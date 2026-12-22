@@ -68,7 +68,7 @@ The workspace contains 9 crates under `crates/`:
 | [`gc-parser`](../crates/gc-parser/) | VT escape sequence parsing — cursor position, screen dimensions, prompt boundaries (OSC 133 + OSC 7771), CWD (OSC 7), exported env (OSC 7773), and who asked the terminal for the cursor position or its colors | vte |
 | [`gc-buffer`](../crates/gc-buffer/) | Command line reconstruction — current command, argument position, pipes, redirects, quotes | |
 | [`gc-suggest`](../crates/gc-suggest/) | Suggestion engine — dispatches to providers, fuzzy-ranks with nucleo, async generators with transform pipelines and TTL caching | nucleo, serde_json |
-| [`gc-overlay`](../crates/gc-overlay/) | ANSI popup rendering — cursor save/restore, synchronized output, scroll-to-make-room, scrollbar, fuzzy match highlighting | |
+| [`gc-overlay`](../crates/gc-overlay/) | ANSI popup rendering — cursor save/restore, synchronized output, scroll-to-make-room, scrollbar, fuzzy match highlighting, ghost text | |
 | [`gc-config`](../crates/gc-config/) | TOML config, keybindings, themes (presets + custom styles), generator timeouts | serde, toml |
 | [`gc-terminal`](../crates/gc-terminal/) | Terminal detection and capability profiling — `TerminalProfile` with `RenderStrategy` and `PromptDetection` enums | |
 | [`gc-jsrt`](../crates/gc-jsrt/) | Bounded QuickJS evaluator for `requires_js` specs. Active and wired into `gc-suggest` for all four `js_runtime.kind` variants (`post_process`, `script_function`, `custom`, `token_only`). See [`docs/JS_RUNTIME.md`](JS_RUNTIME.md). | rquickjs |
@@ -298,6 +298,8 @@ The popup is rendered entirely via ANSI escape sequences — no alternate screen
 All of this is wrapped in DECSET 2026 begin/end markers (or pre-rendered into a single buffer for terminals without synchronized output).
 
 **Scrollback protection**: The popup area is cleared by overwriting with spaces, never by using ED (Erase Display) or EL (Erase Line) — those would push popup text into scrollback history.
+
+**Ghost text** (`gc-overlay/src/ghost.rs`, `gc-pty/src/ghost.rs`) is drawn after the cursor, relative to it. The shell doesn't know about it and overwrites only the cells it writes to. So it is erased with ECH right before any output that changes the display, in the same write, and drawn anew after it. That way it can't stay behind when a command starts or the screen scrolls. `gc-parser` keeps track of which cells of the cursor's row are blank (`row.rs`), so that the text ends before a right prompt.
 
 ## Performance
 

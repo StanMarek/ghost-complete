@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Ghost text.** `[popup] ghost_text = "with_popup"` shows the rest of the line
+  after the cursor, from your history or the popup, and → inserts it. With
+  `"only"` the popup opens just with the trigger key. `accept_ghost_text` in
+  `[keybindings]` and `ghost_text` in `[theme]` change key and color, and
+  `doctor` warns when zsh-autosuggestions is loaded, too (#195).
 - **`ghost-complete spec new <command>`** drafts a completion spec from
   `--help` of a command and its subcommands, and says what to check by hand
   (#203).

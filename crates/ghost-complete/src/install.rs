@@ -62,6 +62,7 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # tab_accepts_top = false  # Set true to make Tab accept the top suggestion when nothing is navigated (Fig/Kiro-style); Enter still runs the line
 # wrap_navigation = false  # Set true to wrap from the last suggestion to the first and back
 # icons = \"nerd\"  # \"nerd\", \"ascii\" (needs no Nerd Font), \"none\"
+# ghost_text = \"off\"  # Show the rest of the line after the cursor: \"with_popup\", or \"only\" to open the popup just with the trigger key
 
 # [suggest]
 # max_results = 50
@@ -104,7 +105,8 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # accept = \"tab\"
 # accept_and_enter = \"enter\"
 # accept_common_prefix = []  # Insert the longest prefix the matching suggestions share
-# accept_word = []  # Insert the next word of the selected (or top) suggestion
+# accept_word = []  # Insert the next word of the selected (or top) suggestion, or of the ghost text
+# accept_ghost_text = \"arrow_right\"  # Insert the ghost text
 # dismiss = \"escape\"
 # navigate_up = \"arrow_up\"
 # navigate_down = \"arrow_down\"
@@ -133,6 +135,7 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # git_untracked = \"fg:6\"
 # git_conflicted = \"fg:1 bold\"
 # danger = \"bold fg:#f38ba8\"
+# ghost_text = \"dim\"
 
 # [theme.icons]  # Replace single icons; at most 2 columns wide, \"\" leaves the icon out
 # command = \">\"

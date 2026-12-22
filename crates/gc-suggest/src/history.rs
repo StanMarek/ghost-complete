@@ -96,6 +96,17 @@ impl HistoryProvider {
         }
     }
 
+    /// The commands that start with `line` and go on, latest first.
+    pub(crate) fn continuing(&self, line: &str) -> Vec<String> {
+        self.refresh_if_stale();
+        let state = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let entries = state.entries.iter();
+        entries
+            .filter(|entry| entry.len() > line.len() && entry.starts_with(line))
+            .cloned()
+            .collect()
+    }
+
     /// Re-read the history file if its `(mtime, len)` fingerprint has
     /// changed. Pairing with length catches rapid edits that land on the
     /// same mtime second but change content. Does nothing if the provider

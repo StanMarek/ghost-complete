@@ -5,6 +5,7 @@
 
 mod colors;
 mod performer;
+mod row;
 mod state;
 
 pub use colors::{ColorQueries, SchemeReportFor};

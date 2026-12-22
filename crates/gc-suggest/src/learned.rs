@@ -5,6 +5,7 @@
 //! they were used, so `feature-x` in `git checkout feature-x` counts for
 //! `git checkout` only.
 
+use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -190,21 +191,27 @@ pub(crate) struct Scorer<'a> {
 
 impl Scorer<'_> {
     pub(crate) fn bonus(&self, suggestion: &Suggestion) -> Bonus {
-        let (uses, sequence) = if suggestion.kind == SuggestionKind::History {
-            let line = self.model.lines.get(&suggestion.text);
-            let mut uses = Uses::default();
-            for (root, entry) in line.iter().flat_map(|line| &line.uses) {
-                self.model
-                    .count(&mut uses, *root, self.root, entry, self.now);
-            }
-            (uses, self.line_sequence(&suggestion.text))
-        } else {
-            let word = normalize(&suggestion.text);
-            (
-                self.words.uses.get(word).copied().unwrap_or_default(),
-                self.words.sequence.get(word).copied().unwrap_or_default(),
-            )
-        };
+        if suggestion.kind == SuggestionKind::History {
+            return self.line_bonus(&suggestion.text);
+        }
+        let word = normalize(&suggestion.text);
+        self.points(
+            self.words.uses.get(word).copied().unwrap_or_default(),
+            self.words.sequence.get(word).copied().unwrap_or_default(),
+        )
+    }
+
+    fn line_bonus(&self, line: &str) -> Bonus {
+        let mut uses = Uses::default();
+        let line_uses = self.model.lines.get(line);
+        for (root, entry) in line_uses.iter().flat_map(|line| &line.uses) {
+            self.model
+                .count(&mut uses, *root, self.root, entry, self.now);
+        }
+        self.points(uses, self.line_sequence(line))
+    }
+
+    fn points(&self, uses: Uses, sequence: f64) -> Bonus {
         // The first uses matter most, and a habit can't drown a much better
         // match.
         let points = |uses: f64, weight: u16| ((1.0 + uses).log2() * f64::from(weight)) as u32;
@@ -218,11 +225,38 @@ impl Scorer<'_> {
 
     /// Whether a history line keeps failing.
     pub(crate) fn is_failing(&self, suggestion: &Suggestion) -> bool {
-        suggestion.kind == SuggestionKind::History
-            && self.model.lines.get(&suggestion.text).is_some_and(|line| {
-                line.failures_in_a_row >= FAILURES_TO_DEMOTE
-                    || (line.failures_in_a_row > 0 && !line.succeeded)
+        suggestion.kind == SuggestionKind::History && self.is_failing_line(&suggestion.text)
+    }
+
+    fn is_failing_line(&self, line: &str) -> bool {
+        self.model.lines.get(line).is_some_and(|line| {
+            line.failures_in_a_row >= FAILURES_TO_DEMOTE
+                || (line.failures_in_a_row > 0 && !line.succeeded)
+        })
+    }
+
+    /// The command the user most likely means by `typed`: one that was run
+    /// before, or is in `history` (latest first), and starts with it.
+    pub(crate) fn best_line(&self, typed: &str, history: &[String]) -> Option<String> {
+        let recorded = self.model.lines.iter().map(|(line, record)| {
+            let last_use = record.uses.iter().map(|(_, entry)| entry.reference_secs);
+            (line, last_use.max().unwrap_or(0), 0)
+        });
+        let history = history.iter().enumerate();
+        history
+            .map(|(age, line)| (line, 0, age))
+            .chain(recorded)
+            .filter(|(line, ..)| {
+                line.strip_prefix(typed)
+                    .is_some_and(|rest| !rest.trim().is_empty())
+                    && !line.contains(char::is_control)
+                    && !self.model.not_found.contains(*line)
+                    && !self.is_failing_line(line)
             })
+            .max_by_key(|(line, last_use, age)| {
+                (self.line_bonus(line).total(), *last_use, Reverse(*age))
+            })
+            .map(|(line, ..)| line.clone())
     }
 
     /// Splits at spaces only: there can be thousands of history lines, and a

@@ -49,6 +49,7 @@ Controls the popup appearance.
 | `tab_accepts_top` | bool | `false` | When `true`, the accept key (Tab) accepts the top-ranked suggestion even when you haven't navigated yet, instead of forwarding a literal tab to the shell. Restores the Fig/Kiro "type, glance, Tab" flow without the extra arrow-key press. Only the `accept` action is affected: with the default bindings the `accept_and_enter` action (Enter) is a separate binding and still runs the command line, so a stray Enter never silently accepts the top suggestion. (If you rebind the `accept` action itself onto Enter, Enter becomes the accept key and will accept the top item.) |
 | `wrap_navigation` | bool | `false` | When `true`, moving up from the first suggestion (or with nothing selected) selects the last one, and moving down from the last selects the first. When `false`, up on the first suggestion clears the selection and down on the last does nothing. Page movement never wraps. |
 | `icons` | string | `"nerd"` | Icons in front of the suggestions. `"nerd"` needs a [Nerd Font](https://www.nerdfonts.com/); `"ascii"` uses plain characters that every font has; `"none"` removes the icon column. Destructive suggestions show `!` instead of an icon in every mode. Replace single icons with [`[theme.icons]`](#themeicons). |
+| `ghost_text` | string | `"off"` | Show the rest of the line after the cursor, see [Ghost text](#ghost-text). `"with_popup"` shows it along with the popup, `"only"` opens the popup just with the `trigger` key. |
 
 ```toml
 [popup]
@@ -72,9 +73,27 @@ preview_branches = true
 tab_accepts_top = false
 wrap_navigation = false
 icons = "nerd"
+ghost_text = "off"
 ```
 
 Popup width is content-driven (sized to the longest visible suggestion) and clamped to `[min_width, max_width]`. Descriptions that don't fit are truncated with a single-column ellipsis (`…`). Set `description_box = "side"` to surface a wrapped description when the inline description would be hidden or truncated. The box is capped by `description_box_lines` and available rows without permanently widening the main popup.
+
+#### Ghost text
+
+```toml
+[popup]
+ghost_text = "with_popup"
+```
+
+shows in dim letters after the cursor what the line most likely becomes. Press → to insert it, or bind `accept_word` to insert it word by word. The text is
+
+1. the selected suggestion of the popup. → accepts it like Tab, with a space after it;
+2. otherwise the command from your history that starts with the line. What you usually run in this repository, and after the previous command, comes first, as in [`[suggest.ranking]`](#suggestranking);
+3. otherwise the top suggestion of the popup, or in the mode `only` the word if nothing else fits: `git cherry-` becomes `git cherry-pick`.
+
+It appears only at the end of a line, stops before a right prompt, and is cut off with `…` at the edge of the terminal; → still inserts all of it. `max_history_results = 0` leaves the history out here, too. The color is the `ghost_text` field of `[theme]`.
+
+zsh-autosuggestions does the same in the same place, so use one of them. `ghost-complete doctor` warns when both are on.
 
 #### Previews
 
@@ -278,7 +297,8 @@ Customize keyboard shortcuts. Each value is a key name, or an array of key names
 | `accept` | string or string[] | `"tab"` | Accept the selected suggestion |
 | `accept_and_enter` | string or string[] | `"enter"` | Accept and execute. A destructive suggestion (marked `!`), or one that inserts more than the popup shows, such as `-m '…'`, is only inserted |
 | `accept_common_prefix` | string or string[] | `[]` | Insert the longest prefix shared by the listed suggestions that start with the typed word, like zsh's own completion. Fuzzy matches that don't start with the word, and history entries, are ignored. Does nothing when there is no more to insert. |
-| `accept_word` | string or string[] | `[]` | Insert only the next word of the selected suggestion, or of the top one when nothing is selected. A path advances one directory at a time (`src/`, then `src/bin/`), a history entry one argument at a time. Press it again to continue with the same suggestion; once all of it is typed, the key accepts it like `accept`. |
+| `accept_word` | string or string[] | `[]` | Insert only the next word of the selected suggestion, or of the top one when nothing is selected. A path advances one directory at a time (`src/`, then `src/bin/`), a history entry one argument at a time. Press it again to continue with the same suggestion; once all of it is typed, the key accepts it like `accept`. With [ghost text](#ghost-text) and nothing selected, it inserts the next word of that, even while the popup is closed. |
+| `accept_ghost_text` | string or string[] | `"arrow_right"` | Insert the [ghost text](#ghost-text). Without any, the key does what it does otherwise |
 | `dismiss` | string or string[] | `"escape"` | Dismiss the popup |
 | `navigate_up` | string or string[] | `"arrow_up"` | Move selection up |
 | `navigate_down` | string or string[] | `"arrow_down"` | Move selection down |
@@ -295,6 +315,7 @@ accept = ["tab", "ctrl+y"]
 accept_and_enter = "enter"
 accept_common_prefix = "f2"
 accept_word = "ctrl+arrow_right"
+accept_ghost_text = "arrow_right"
 dismiss = "escape"
 navigate_up = ["arrow_up", "shift+tab"]
 navigate_down = "arrow_down"
@@ -306,7 +327,7 @@ toggle_detail = "f1"
 trigger = "ctrl+/"
 ```
 
-Only `trigger` is active while the popup is closed; every other key goes to the shell untouched. While the popup is open, a key bound to several actions runs the first one in this order: `navigate_up`, `navigate_down`, `accept`, `accept_and_enter`, `dismiss`, `accept_common_prefix`, `accept_word`, `toggle_detail`, `page_up`, `page_down`, `first`, `last`. A key bound to none of them goes to the shell.
+Only `trigger` is active while the popup is closed, and `accept_ghost_text` and `accept_word` while there is ghost text, where they come before all others. Every other key goes to the shell untouched. While the popup is open, a key bound to several actions runs the first one in this order: `navigate_up`, `navigate_down`, `accept`, `accept_and_enter`, `dismiss`, `accept_common_prefix`, `accept_word`, `toggle_detail`, `page_up`, `page_down`, `first`, `last`. A key bound to none of them goes to the shell.
 
 `ghost-complete doctor` warns about keys you bind that zsh uses too (shift+tab is commonly `reverse-menu-complete`, alt+. is `insert-last-word`), and about a key bound to two actions. The warnings are informational: zsh still gets the key whenever the popup doesn't take it.
 
@@ -347,6 +368,7 @@ Customize popup colors and styles. Values are space-separated SGR token strings.
 | `git_untracked` | string | (from preset) | Style for the description of an untracked file |
 | `git_conflicted` | string | (from preset) | Style for the description of a file with merge conflicts |
 | `danger` | string | (from preset) | Style for the `!` that marks destructive suggestions such as `git push --force` |
+| `ghost_text` | string | (from preset) | Style for the [ghost text](#ghost-text) after the cursor |
 
 ```toml
 [theme]
@@ -810,7 +832,7 @@ If the proxy can't start (a `config.toml` that doesn't parse, an invalid key nam
 | `[trigger]` | `auto_chars` | Yes |
 | `[trigger]` | `delay_ms` | No |
 | `[trigger]` | `auto_trigger` | Yes |
-| `[popup]` | `max_visible`, `borders`, `feedback_dismiss_ms`, `spinner`, `show_provider_errors`, `render_block_ms`, `min_width`, `max_width`, `description_box`, `description_box_max_width`, `description_box_lines`, `description_box_debounce_ms`, `preview`, `preview_lines`, `preview_files`, `preview_directories`, `preview_branches`, `tab_accepts_top`, `wrap_navigation`, `icons` | Yes |
+| `[popup]` | `max_visible`, `borders`, `feedback_dismiss_ms`, `spinner`, `show_provider_errors`, `render_block_ms`, `min_width`, `max_width`, `description_box`, `description_box_max_width`, `description_box_lines`, `description_box_debounce_ms`, `preview`, `preview_lines`, `preview_files`, `preview_directories`, `preview_branches`, `tab_accepts_top`, `wrap_navigation`, `icons`, `ghost_text` | Yes |
 | `[suggest]` | All fields | No |
 | `[suggest.providers]` | All fields | No |
 | `[suggest.ranking]` | All fields | No |

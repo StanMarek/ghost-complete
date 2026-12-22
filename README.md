@@ -97,6 +97,7 @@ After installation, restart your terminal. Ghost Complete activates automaticall
 - **Arrow keys** to navigate the popup
 - **Escape** to dismiss
 - **Ctrl+/** to manually trigger completions
+- **→** to insert the [ghost text](docs/CONFIGURATION.md#ghost-text), the dim rest of the line after the cursor, once you turn it on with `ghost_text = "with_popup"` under `[popup]`
 
 Run `ghost-complete status` to see loaded specs and generator diagnostics.
 

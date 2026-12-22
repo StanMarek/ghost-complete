@@ -24,7 +24,7 @@ fn csi_param(params: &vte::Params, index: usize, default: u16) -> u16 {
 impl Perform for TerminalState {
     fn print(&mut self, c: char) {
         let width = UnicodeWidthChar::width(c).unwrap_or(1) as u16;
-        self.advance_col(width);
+        self.print_cells(width, c == ' ');
     }
 
     fn execute(&mut self, byte: u8) {
@@ -133,17 +133,17 @@ impl Perform for TerminalState {
                 self.erase_display(mode);
             }
             // EL — erase in line
-            'K' => self.mark_display_changed(),
+            'K' => self.erase_line(csi_param(params, 0, 0)),
             // ICH — insert character
-            '@' => self.mark_display_changed(),
+            '@' => self.insert_cells(csi_param(params, 0, 1)),
             // IL — insert line
-            'L' => self.mark_display_changed(),
+            'L' => self.shift_lines(),
             // DL — delete line
-            'M' => self.mark_display_changed(),
+            'M' => self.shift_lines(),
             // DCH — delete character
-            'P' => self.mark_display_changed(),
+            'P' => self.delete_cells(csi_param(params, 0, 1)),
             // ECH — erase character
-            'X' => self.mark_display_changed(),
+            'X' => self.erase_cells(csi_param(params, 0, 1)),
             // SU — scroll up: content scrolls, cursor does NOT move
             'S' => self.scroll_up(csi_param(params, 0, 1)),
             // SD — scroll down: content scrolls, cursor does NOT move

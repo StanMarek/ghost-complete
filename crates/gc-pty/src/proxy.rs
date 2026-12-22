@@ -259,6 +259,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
             config.experimental.aws_sdk_fallback_to_cli,
         );
     handler.set_wrap_navigation(config.popup.wrap_navigation);
+    handler.set_ghost_text(config.popup.ghost_text);
     handler.configure_previews(&config.popup);
     handler.set_command_recorder(command_recorder);
     handler.set_auto_themes(auto_themes);
@@ -1111,6 +1112,7 @@ impl OutputRelay {
                         return Flow::Degrade;
                     }
                 };
+                h.line_reported();
                 let had_pending_trigger = h.has_pending_trigger();
                 let action = buffer_dirty_action(
                     had_pending_trigger,
@@ -1249,6 +1251,7 @@ impl OutputRelay {
                     }
                 };
                 h.try_merge_dynamic(&self.parser, &mut render_buf);
+                h.output_written(&self.parser, &mut render_buf);
                 h.overlay_write_ticket()
             };
             if !render_buf.is_empty() {
@@ -1773,6 +1776,7 @@ async fn debounce_loop(
                 continue;
             }
             let prepared = h.prepare_trigger_with_block(&parser, &mut render_buf);
+            h.update_ghost_text(&parser, &mut render_buf);
             (prepared, h.overlay_write_ticket())
         };
         if !render_buf.is_empty() {
@@ -1856,6 +1860,7 @@ async fn debounce_loop(
                     fingerprint,
                     &current_word,
                 );
+                h.update_ghost_text(&parser, &mut render_buf2);
                 h.overlay_write_ticket()
             };
             if !render_buf2.is_empty() {
@@ -1888,6 +1893,7 @@ async fn dynamic_merge_loop(
                 }
             };
             h.try_merge_dynamic(&parser, &mut render_buf);
+            h.update_ghost_text(&parser, &mut render_buf);
             h.overlay_write_ticket()
         };
         if !render_buf.is_empty() {

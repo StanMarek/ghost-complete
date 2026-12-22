@@ -11,6 +11,7 @@ pub mod crash;
 mod cwd_sync;
 pub mod dynamic_result;
 pub mod feedback;
+mod ghost;
 pub mod handler;
 pub mod input;
 mod passthrough;

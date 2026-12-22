@@ -230,6 +230,26 @@ fn weights_of_zero_and_forgetting_turn_it_off() {
 }
 
 #[test]
+fn continues_the_line_with_the_likeliest_command() {
+    let (_tmp, a, b) = repos();
+    let rest = |engine: &SuggestionEngine, line, dir: &Path| engine.continue_line(line, dir);
+
+    // Without records the latest one wins.
+    let engine = engine(&["git push", "git pull", "git  ", "git p\nrm x"]);
+    assert_eq!(rest(&engine, "git p", &a).as_deref(), Some("ush"));
+    assert_eq!(rest(&engine, "git push", &a), None);
+    assert_eq!(rest(&engine, "Git p", &a), None);
+    assert_eq!(rest(&engine, "  ", &a), None);
+
+    run(&engine, &a, "git pull");
+    assert_eq!(rest(&engine, "git p", &a).as_deref(), Some("ull"));
+    // It is not in the history file yet.
+    run(&engine, &b, "git pack-refs");
+    assert_eq!(rest(&engine, "git p", &b).as_deref(), Some("ack-refs"));
+    assert_eq!(rest(&engine, "git p", &a).as_deref(), Some("ull"));
+}
+
+#[test]
 fn explains_the_order() {
     let (_tmp, a, _) = repos();
     let engine = engine(&[]);

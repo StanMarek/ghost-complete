@@ -140,6 +140,8 @@ pub struct KeybindingsConfig {
     /// Insert the next word of the selected (or top) suggestion. Unbound by
     /// default.
     pub accept_word: KeyList,
+    /// Insert the ghost text (see [`GhostTextMode`]) while there is some.
+    pub accept_ghost_text: KeyList,
     pub dismiss: KeyList,
     pub navigate_up: KeyList,
     pub navigate_down: KeyList,
@@ -159,6 +161,7 @@ impl Default for KeybindingsConfig {
             accept_and_enter: "enter".into(),
             accept_common_prefix: KeyList::default(),
             accept_word: KeyList::default(),
+            accept_ghost_text: "arrow_right".into(),
             dismiss: "escape".into(),
             navigate_up: "arrow_up".into(),
             navigate_down: "arrow_down".into(),
@@ -176,7 +179,7 @@ impl KeybindingsConfig {
     /// Every action with its keys. While the popup is open, a key bound to
     /// several actions runs the first of them in this order. `trigger` is the
     /// exception: it works only while the popup is closed.
-    pub fn actions(&self) -> [(&'static str, &KeyList); 13] {
+    pub fn actions(&self) -> [(&'static str, &KeyList); 14] {
         [
             ("navigate_up", &self.navigate_up),
             ("navigate_down", &self.navigate_down),
@@ -185,6 +188,7 @@ impl KeybindingsConfig {
             ("dismiss", &self.dismiss),
             ("accept_common_prefix", &self.accept_common_prefix),
             ("accept_word", &self.accept_word),
+            ("accept_ghost_text", &self.accept_ghost_text),
             ("toggle_detail", &self.toggle_detail),
             ("page_up", &self.page_up),
             ("page_down", &self.page_down),
@@ -315,6 +319,8 @@ pub struct PopupConfig {
     /// Icons in front of the suggestions. Default `"nerd"`; `[theme.icons]`
     /// replaces single ones.
     pub icons: IconMode,
+    /// Show the rest of the line after the cursor.
+    pub ghost_text: GhostTextMode,
 }
 
 impl Default for PopupConfig {
@@ -340,8 +346,20 @@ impl Default for PopupConfig {
             tab_accepts_top: false,
             wrap_navigation: false,
             icons: IconMode::Nerd,
+            ghost_text: GhostTextMode::Off,
         }
     }
+}
+
+/// Ghost text shows what the line most likely becomes after the cursor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum GhostTextMode {
+    #[default]
+    Off,
+    WithPopup,
+    /// The popup opens only with the `trigger` key.
+    Only,
 }
 
 /// How the typed query filters and ranks candidates.
@@ -685,6 +703,9 @@ pub struct ThemeConfig {
     /// Marker of destructive suggestions.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub danger: Option<String>,
+    /// The rest of the line after the cursor, see [`GhostTextMode`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ghost_text: Option<String>,
     pub icons: IconOverrides,
 }
 
@@ -712,6 +733,7 @@ pub struct ResolvedTheme {
     pub git_untracked: String,
     pub git_conflicted: String,
     pub danger: String,
+    pub ghost_text: String,
 }
 
 impl ThemeConfig {
@@ -767,6 +789,7 @@ impl ThemeConfig {
         validate_opt_style("theme.git_untracked", self.git_untracked.as_deref())?;
         validate_opt_style("theme.git_conflicted", self.git_conflicted.as_deref())?;
         validate_opt_style("theme.danger", self.danger.as_deref())?;
+        validate_opt_style("theme.ghost_text", self.ghost_text.as_deref())?;
         self.icons.validate()
     }
 
@@ -811,6 +834,7 @@ impl ThemeConfig {
             git_untracked: self.git_untracked.clone().unwrap_or(base.git_untracked),
             git_conflicted: self.git_conflicted.clone().unwrap_or(base.git_conflicted),
             danger: self.danger.clone().unwrap_or(base.danger),
+            ghost_text: self.ghost_text.clone().unwrap_or(base.ghost_text),
         })
     }
 }
@@ -905,6 +929,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:6".into(),
             git_conflicted: "fg:1 bold".into(),
             danger: "bold fg:#f38ba8".into(),
+            ghost_text: "dim".into(),
         },
         "light" => ResolvedTheme {
             selected: "fg:#1e1e2e bg:#dce0e8 bold".into(),
@@ -921,6 +946,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#179299".into(),
             git_conflicted: "fg:#d20f39 bold".into(),
             danger: "bold fg:#d20f39".into(),
+            ghost_text: "fg:#6c6f85".into(),
         },
         "catppuccin" => ResolvedTheme {
             selected: "fg:#cdd6f4 bg:#585b70 bold".into(),
@@ -937,6 +963,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#94e2d5".into(),
             git_conflicted: "fg:#f38ba8 bold".into(),
             danger: "bold fg:#f38ba8".into(),
+            ghost_text: "fg:#6c7086".into(),
         },
         "material-darker" => ResolvedTheme {
             selected: "fg:#eeffff bg:#424242 bold".into(),
@@ -953,6 +980,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#89ddff".into(),
             git_conflicted: "fg:#ff5370 bold".into(),
             danger: "bold fg:#ff5370".into(),
+            ghost_text: "fg:#616161".into(),
         },
         // The "night" variant
         "tokyonight" => ResolvedTheme {
@@ -970,6 +998,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#7dcfff".into(),
             git_conflicted: "fg:#f7768e bold".into(),
             danger: "bold fg:#f7768e".into(),
+            ghost_text: "fg:#565f89".into(),
         },
         // Dark mode
         "gruvbox" => ResolvedTheme {
@@ -987,6 +1016,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#83a598".into(),
             git_conflicted: "fg:#fb4934 bold".into(),
             danger: "bold fg:#fb4934".into(),
+            ghost_text: "fg:#928374".into(),
         },
         // 616e88 is nord-vim's comment colour; nord3 is too dark to read
         "nord" => ResolvedTheme {
@@ -1004,6 +1034,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#88c0d0".into(),
             git_conflicted: "fg:#bf616a bold".into(),
             danger: "bold fg:#bf616a".into(),
+            ghost_text: "fg:#616e88".into(),
         },
         // The main variant
         "rose-pine" => ResolvedTheme {
@@ -1021,6 +1052,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#c4a7e7".into(),
             git_conflicted: "fg:#eb6f92 bold".into(),
             danger: "bold fg:#eb6f92".into(),
+            ghost_text: "fg:#6e6a86".into(),
         },
         // The classic palette
         "dracula" => ResolvedTheme {
@@ -1038,6 +1070,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#8be9fd".into(),
             git_conflicted: "fg:#ff5555 bold".into(),
             danger: "bold fg:#ff5555".into(),
+            ghost_text: "fg:#6272a4".into(),
         },
         // The dark variant
         "solarized" => ResolvedTheme {
@@ -1055,6 +1088,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#2aa198".into(),
             git_conflicted: "fg:#dc322f bold".into(),
             danger: "bold fg:#dc322f".into(),
+            ghost_text: "fg:#586e75".into(),
         },
         _ => bail!(
             "unknown theme preset: {:?} (valid: {})",
@@ -1141,6 +1175,7 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "popup.tab_accepts_top",
         "popup.wrap_navigation",
         "popup.icons",
+        "popup.ghost_text",
         // [suggest]
         "suggest.max_results",
         "suggest.max_history_results",
@@ -1176,6 +1211,7 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "keybindings.accept_and_enter",
         "keybindings.accept_common_prefix",
         "keybindings.accept_word",
+        "keybindings.accept_ghost_text",
         "keybindings.dismiss",
         "keybindings.navigate_up",
         "keybindings.navigate_down",
@@ -1203,6 +1239,7 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "theme.git_untracked",
         "theme.git_conflicted",
         "theme.danger",
+        "theme.ghost_text",
         // [theme.icons]
         "theme.icons.command",
         "theme.icons.subcommand",

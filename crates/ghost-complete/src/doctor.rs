@@ -217,14 +217,14 @@ fn check_keybinding_conflicts(config: &gc_config::GhostConfig) -> Option<CheckRe
             let is_default = default.0.contains(name);
             let name = name.trim().to_lowercase();
             if let Some(widget) = zsh_widget(&name).filter(|_| !is_default) {
-                let when = if *action == "trigger" {
-                    "while the popup is closed"
-                } else {
-                    "while the popup is open"
+                let when = match *action {
+                    "trigger" => "while the popup is closed",
+                    "accept_ghost_text" => "while there is ghost text",
+                    _ => "while the popup is open",
                 };
                 conflicts.push(format!("{action} takes {name} from zsh's {widget} {when}"));
             }
-            if *action == "trigger" {
+            if matches!(*action, "trigger" | "accept_ghost_text") {
                 continue;
             }
             match taken.iter().find(|(k, _)| k.is_same_key(&key)) {
@@ -241,13 +241,32 @@ fn check_keybinding_conflicts(config: &gc_config::GhostConfig) -> Option<CheckRe
         .then(|| CheckResult::warn(format!("Keybinding conflicts: {}", conflicts.join("; "))))
 }
 
-/// Check 3: Theme style strings valid
+/// Only reports a problem: zsh-autosuggestions shows its own text at the same
+/// place. `home` is where the shell's files are.
+fn check_autosuggestions(config: &gc_config::GhostConfig, home: &Path) -> Option<CheckResult> {
+    if config.popup.ghost_text == gc_config::GhostTextMode::Off {
+        return None;
+    }
+    // Where oh-my-zsh, zinit, antidote, zim and prezto list plugins.
+    let files = [".zshrc", ".zsh_plugins.txt", ".zimrc", ".zpreztorc"];
+    let file = files.iter().find(|file| {
+        let text = std::fs::read_to_string(home.join(file)).unwrap_or_default();
+        let mut lines = text.lines().map(str::trim_start);
+        lines.any(|line| !line.starts_with('#') && line.contains("autosuggestions"))
+    })?;
+    Some(CheckResult::warn(format!(
+        "Ghost text: ~/{file} loads zsh-autosuggestions, which shows its own text after the \
+         cursor. Remove the plugin, or set [popup] ghost_text = \"off\""
+    )))
+}
+
 /// Only reports a problem.
 fn check_history(config: &gc_config::GhostConfig) -> Option<CheckResult> {
     let error = gc_pty::parse_ignore_pattern(&config.history.ignore).err()?;
     Some(CheckResult::fail(format!("{error:#}")))
 }
 
+/// Check 3: Theme style strings valid
 fn check_theme(config: &gc_config::GhostConfig) -> CheckResult {
     let resolved = match config.theme.resolve(gc_config::Background::Dark) {
         Ok(t) => t,
@@ -269,6 +288,7 @@ fn check_theme(config: &gc_config::GhostConfig) -> CheckResult {
         ("git_untracked", &resolved.git_untracked),
         ("git_conflicted", &resolved.git_conflicted),
         ("danger", &resolved.danger),
+        ("ghost_text", &resolved.ghost_text),
     ];
 
     let mut errors = Vec::new();
@@ -1663,6 +1683,7 @@ pub fn run_doctor(config_path: Option<&Path>) -> Result<()> {
             results.extend(check_keybinding_conflicts(cfg));
             results.push(check_theme(cfg));
             results.extend(check_history(cfg));
+            results.extend(dirs::home_dir().and_then(|home| check_autosuggestions(cfg, &home)));
         }
         None => {
             results.push(CheckResult::skip("Keybindings — config invalid"));
@@ -1762,6 +1783,22 @@ pub fn run_doctor(config_path: Option<&Path>) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn warns_about_two_ghost_texts() {
+        let home = tempfile::tempdir().unwrap();
+        let mut config = gc_config::GhostConfig::default();
+        let check = |config: &_| check_autosuggestions(config, home.path()).map(|r| r.message);
+        config.popup.ghost_text = gc_config::GhostTextMode::Only;
+        assert_eq!(check(&config), None);
+        let zshrc = home.path().join(".zshrc");
+        std::fs::write(&zshrc, "# plugins=(zsh-autosuggestions)\n").unwrap();
+        assert_eq!(check(&config), None);
+        std::fs::write(&zshrc, "plugins=(git zsh-autosuggestions)\n").unwrap();
+        assert!(check(&config).unwrap().contains(".zshrc"));
+        config.popup.ghost_text = gc_config::GhostTextMode::Off;
+        assert_eq!(check(&config), None);
+    }
 
     fn keybinding_conflicts(toml: &str) -> Option<String> {
         let config = toml::from_str(&format!("[keybindings]\n{toml}")).unwrap();

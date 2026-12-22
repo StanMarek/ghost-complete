@@ -287,6 +287,14 @@ pub fn all_fields() -> Vec<FieldMeta> {
             reload: ReloadBehavior::Live,
             help: "Icons before suggestions; ascii needs no Nerd Font",
         },
+        FieldMeta {
+            section: "popup",
+            key: "ghost_text",
+            field_type: FieldType::Enum(&["off", "with_popup", "only"]),
+            default: "off",
+            reload: ReloadBehavior::Live,
+            help: "Show the rest of the line after the cursor; only = open the popup just with the trigger key",
+        },
         // suggest
         FieldMeta {
             section: "suggest",
@@ -511,6 +519,14 @@ pub fn all_fields() -> Vec<FieldMeta> {
         },
         FieldMeta {
             section: "keybindings",
+            key: "accept_ghost_text",
+            field_type: FieldType::Keys,
+            default: "arrow_right",
+            reload: ReloadBehavior::Live,
+            help: "Key(s) to insert the ghost text after the cursor",
+        },
+        FieldMeta {
+            section: "keybindings",
             key: "dismiss",
             field_type: FieldType::Keys,
             default: "escape",
@@ -717,6 +733,14 @@ pub fn all_fields() -> Vec<FieldMeta> {
             default: "",
             reload: ReloadBehavior::Live,
             help: "Style for the destructive-suggestion marker",
+        },
+        FieldMeta {
+            section: "theme",
+            key: "ghost_text",
+            field_type: FieldType::StyleString,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Style for the ghost text after the cursor",
         },
         // theme.icons
         FieldMeta {

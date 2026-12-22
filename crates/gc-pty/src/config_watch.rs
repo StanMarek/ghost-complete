@@ -204,6 +204,7 @@ fn apply_config_reload(handler: &Arc<Mutex<InputHandler>>, config: &GhostConfig)
             config.popup.tab_accepts_top,
         );
         h.set_wrap_navigation(config.popup.wrap_navigation);
+        h.set_ghost_text(config.popup.ghost_text);
         h.configure_previews(&config.popup);
         h.set_command_recorder(recorder);
         h.set_auto_themes(auto_themes);
@@ -279,6 +280,8 @@ pub(crate) fn build_popup_theme(
             .map_err(|e| anyhow::anyhow!("invalid theme.feedback_error: {e}"))?,
         danger_on: parse_style(&resolved.danger)
             .map_err(|e| anyhow::anyhow!("invalid theme.danger: {e}"))?,
+        ghost_text_on: parse_style(&resolved.ghost_text)
+            .map_err(|e| anyhow::anyhow!("invalid theme.ghost_text: {e}"))?,
         match_highlight_on: parse_style(&resolved.match_highlight)
             .map_err(|e| anyhow::anyhow!("invalid theme.match_highlight: {e}"))?,
         item_text_on: parse_style(&resolved.item_text)

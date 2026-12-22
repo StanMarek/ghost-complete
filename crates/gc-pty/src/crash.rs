@@ -173,9 +173,9 @@ pub(crate) struct Area {
     pub(crate) height: u16,
 }
 
-/// What the popup and its description box cover on screen, packed so the
+/// What the popup, its description box and the ghost text cover on screen, packed so the
 /// hook reads each without a lock. 0 means nothing.
-static OVERLAY: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
+static OVERLAY: [AtomicU64; 3] = [const { AtomicU64::new(0) }; 3];
 
 fn pack(area: Option<Area>) -> u64 {
     match area {
@@ -198,9 +198,10 @@ fn unpack(packed: u64) -> Option<Area> {
     })
 }
 
-pub(crate) fn set_overlay_areas(popup: Option<Area>, detail: Option<Area>) {
-    OVERLAY[0].store(pack(popup), Ordering::Release);
-    OVERLAY[1].store(pack(detail), Ordering::Release);
+pub(crate) fn set_overlay_areas(areas: [Option<Area>; 3]) {
+    for (slot, area) in OVERLAY.iter().zip(areas) {
+        slot.store(pack(area), Ordering::Release);
+    }
 }
 
 /// The proxy turned color-scheme reports on (see `background`).

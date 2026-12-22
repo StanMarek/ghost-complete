@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use gc_buffer::{byte_to_char_offset, char_to_byte_offset, parse_command_context, CommandContext};
-use gc_config::{Background, DescriptionBoxMode};
+use gc_config::{Background, DescriptionBoxMode, GhostTextMode};
 use gc_overlay::types::{
     OverlayState, PopupLayout, DEFAULT_MAX_POPUP_WIDTH, DEFAULT_MAX_VISIBLE,
     DEFAULT_MIN_POPUP_WIDTH,
@@ -26,6 +26,7 @@ use crate::commands::{CommandRecorder, Recorded};
 use crate::crash;
 use crate::dynamic_result::{DynamicResult, ProviderTag};
 use crate::feedback::AsyncFeedback;
+use crate::ghost::{typed_line, GhostText};
 use crate::input::{ArrowDir, Chord, KeyEvent, ALT_AMBIGUOUS};
 use crate::preview::{Preview, Previews};
 
@@ -54,6 +55,7 @@ pub struct Keybindings {
     pub accept_and_enter: KeySet,
     pub accept_common_prefix: KeySet,
     pub accept_word: KeySet,
+    pub accept_ghost_text: KeySet,
     pub dismiss: KeySet,
     pub navigate_up: KeySet,
     pub navigate_down: KeySet,
@@ -83,6 +85,7 @@ impl Keybindings {
             accept_and_enter: keys(&config.accept_and_enter)?,
             accept_common_prefix: keys(&config.accept_common_prefix)?,
             accept_word: keys(&config.accept_word)?,
+            accept_ghost_text: keys(&config.accept_ghost_text)?,
             dismiss: keys(&config.dismiss)?,
             navigate_up: keys(&config.navigate_up)?,
             navigate_down: keys(&config.navigate_down)?,
@@ -636,6 +639,7 @@ pub struct InputHandler {
     /// trigger rebuilds it; this puts the selection back, so that repeated
     /// presses keep walking the same suggestion. Any other key clears it.
     word_accept_target: Option<String>,
+    ghost: GhostText,
 }
 
 impl InputHandler {
@@ -705,6 +709,7 @@ impl InputHandler {
             commands: CommandRecorder::default(),
             suggest_cwd: PathBuf::from("."),
             word_accept_target: None,
+            ghost: GhostText::default(),
         })
     }
 
@@ -1257,14 +1262,19 @@ impl InputHandler {
 
     /// Tell the panic hook what to clear off the screen.
     fn publish_overlay_areas(&self) {
-        crash::set_overlay_areas(
-            self.last_layout
-                .as_ref()
-                .map(|layout| OverlayRect::from_popup(layout).crash_area()),
-            self.last_detail_layout
-                .as_ref()
-                .map(|layout| OverlayRect::from_detail(layout).crash_area()),
-        );
+        let popup = self.last_layout.as_ref().map(OverlayRect::from_popup);
+        let detail = self.last_detail_layout.as_ref();
+        let ghost_text = self.ghost.area.map(|area| crash::Area {
+            row: area.row.saturating_sub(self.overlay_scroll_deficit),
+            ..area
+        });
+        crash::set_overlay_areas([
+            popup.map(OverlayRect::crash_area),
+            detail
+                .map(OverlayRect::from_detail)
+                .map(OverlayRect::crash_area),
+            ghost_text,
+        ]);
     }
 
     /// Drop all popup state without drawing, for good. The caller clears the
@@ -1299,6 +1309,7 @@ impl InputHandler {
         &mut self,
         ticket: OverlayWriteTicket,
     ) {
+        self.ghost.drawn = None;
         if let Some(token) = ticket.cleanup_token {
             if self
                 .pending_overlay_cleanup
@@ -1364,6 +1375,12 @@ impl InputHandler {
     }
 
     #[cfg(test)]
+    pub(crate) fn test_with_engine(mut self, engine: SuggestionEngine) -> Self {
+        self.engine = Arc::new(engine);
+        self
+    }
+
+    #[cfg(test)]
     pub(crate) fn test_with_visible_suggestions(
         mut self,
         suggestions: Vec<Suggestion>,
@@ -1422,6 +1439,208 @@ impl InputHandler {
 
     /// Read the last trigger fingerprint so tests can assert `apply_block_result`
     /// stamped it on success / left it untouched on stale.
+    /// `config.popup.ghost_text`; also applied on config reload.
+    pub fn set_ghost_text(&mut self, mode: GhostTextMode) {
+        self.ghost.mode = mode;
+        self.ghost.popup_wanted = false;
+    }
+
+    /// The shell reported the line anew.
+    pub(crate) fn line_reported(&mut self) {
+        self.ghost.awaits_report = false;
+    }
+
+    /// The output that [`Self::handle_terminal_output`] was called for is on
+    /// the screen.
+    pub(crate) fn output_written(
+        &mut self,
+        parser: &Arc<Mutex<TerminalParser>>,
+        stdout: &mut dyn Write,
+    ) {
+        self.ghost.output_pending = false;
+        self.update_ghost_text(parser, stdout);
+    }
+
+    /// Show what the line most likely becomes, after the cursor. Writes
+    /// nothing if that is on the screen already.
+    pub(crate) fn update_ghost_text(
+        &mut self,
+        parser: &Arc<Mutex<TerminalParser>>,
+        stdout: &mut dyn Write,
+    ) {
+        // Before the shell reports what a key did, the line is out of date: it
+        // may have started the command.
+        let is_unsettled = self.ghost.output_pending || self.ghost.awaits_report;
+        if self.ghost.is_idle() || is_unsettled || self.retired {
+            return;
+        }
+        let (line, cwd, free_cells, cursor) = match parser.lock() {
+            Ok(p) => {
+                let state = p.state();
+                if state.command_buffer().is_none_or(str::is_empty) {
+                    self.ghost.popup_wanted = false;
+                    self.ghost.from_history = None;
+                }
+                if state.buffer_pending_display() {
+                    // What is there goes with the output that is due.
+                    return;
+                }
+                (
+                    typed_line(state).map(str::to_owned),
+                    state.cwd().cloned().unwrap_or_else(|| PathBuf::from(".")),
+                    state.free_cells_after_cursor(),
+                    state.cursor_position(),
+                )
+            }
+            Err(e) => {
+                tracing::warn!("parser mutex poisoned in update_ghost_text: {e}");
+                return;
+            }
+        };
+        // What the text itself covers is free too: the parser doesn't see it.
+        let offer = line.and_then(|line| {
+            let rest = self.rest_of_line(&line, &cwd)?;
+            let (shown, width) = gc_overlay::fit_ghost_text(&rest, free_cells)?;
+            Some((line, rest, shown, width))
+        });
+        let (offer, shown, width) = match offer {
+            Some((line, rest, shown, width)) => (Some((line, rest)), shown, width),
+            None => (None, String::new(), 0),
+        };
+        self.ghost.offer = offer;
+        if self.ghost.drawn.as_ref() == Some(&shown) || (width == 0 && self.ghost.width() == 0) {
+            return;
+        }
+        let old_width = self.ghost.width();
+        let mut buf = Vec::new();
+        gc_overlay::with_overlay_update_frame(&mut buf, &self.terminal_profile, |buf| {
+            gc_overlay::draw_ghost_text(buf, &shown, width, &self.theme.ghost_text_on, old_width);
+        });
+        let _ = stdout.write_all(&buf);
+        // This may never get written (see `write_overlay_if_current`), so
+        // remember all that can be on the screen until the shell's next
+        // output, which erases it in any case.
+        self.ghost.drawn = Some(shown);
+        self.ghost.area = Some(crash::Area {
+            row: cursor.0,
+            col: cursor.1,
+            width: width.max(old_width),
+            height: 1,
+        });
+        self.publish_overlay_areas();
+    }
+
+    /// What follows `line`: the suggestion the user selected, else the command
+    /// of the history that fits best, else the suggestion at the top.
+    fn rest_of_line(&mut self, line: &str, cwd: &Path) -> Option<String> {
+        if self.ghost.mode == GhostTextMode::Off || self.debounce_suppressed {
+            return None;
+        }
+        if let Some(selected) = self.overlay.selected.filter(|_| self.visible) {
+            return continuation(self.suggestions.get(selected)?, line);
+        }
+        let known = (self.ghost.from_history.take()).filter(|(known, _)| known == line);
+        let (_, rest) = self.ghost.from_history.insert(
+            known.unwrap_or_else(|| (line.to_owned(), self.engine.continue_line(line, cwd))),
+        );
+        if let Some(rest) = rest {
+            return Some(rest.clone());
+        }
+        if self.visible {
+            return continuation(self.suggestions.first()?, line);
+        }
+        let only_match = self.ghost.only_match.as_ref();
+        let (_, rest) = only_match.filter(|(typed, _)| typed == line)?;
+        Some(rest.clone())
+    }
+
+    /// Erase the ghost text. The cursor has to be where it was then.
+    fn erase_ghost_text(&mut self, stdout: &mut dyn Write) {
+        self.ghost.offer = None;
+        self.ghost.drawn = None;
+        if self.ghost.width() > 0 {
+            let mut buf = Vec::new();
+            gc_overlay::draw_ghost_text(&mut buf, "", 0, b"", self.ghost.width());
+            let _ = stdout.write_all(&buf);
+            self.ghost.area = None;
+            self.publish_overlay_areas();
+        }
+    }
+
+    /// Whether the popup stays closed until the user asks for it.
+    fn shows_only_ghost_text(&self) -> bool {
+        self.ghost.mode == GhostTextMode::Only && !self.visible && !self.ghost.popup_wanted
+    }
+
+    /// In place of opening the popup, see if the word can only become one
+    /// thing.
+    fn find_only_match(&mut self, parser: &Arc<Mutex<TerminalParser>>) {
+        let (line, cwd, env) = match parser.lock() {
+            Ok(p) => {
+                let state = p.state();
+                let Some(line) = typed_line(state) else {
+                    return;
+                };
+                let cwd = state.cwd().cloned().unwrap_or_else(|| PathBuf::from("."));
+                (line.to_owned(), cwd, state.shell_env().cloned())
+            }
+            Err(e) => {
+                tracing::warn!("parser mutex poisoned in find_only_match: {e}");
+                return;
+            }
+        };
+        let ctx = parse_command_context(&line, line.chars().count());
+        if ctx.current_word.is_empty() {
+            return;
+        }
+        let found = self
+            .engine
+            .suggest_sync_with_env(&ctx, &cwd, &line, env.as_ref());
+        let suggestions = found.map(|found| found.suggestions).unwrap_or_default();
+        let mut rests = suggestions
+            .iter()
+            .filter(|s| s.kind != gc_suggest::SuggestionKind::History)
+            .filter(|s| s.text.starts_with(&ctx.current_word))
+            .map(|s| continuation(s, &line));
+        let only = rests.next().filter(|_| rests.next().is_none()).flatten();
+        self.ghost.only_match = only.map(|rest| (line, rest));
+    }
+
+    /// The bytes that insert the ghost text, or the next word of it, if `key`
+    /// does that.
+    fn accept_ghost_text(
+        &mut self,
+        key: &KeyEvent,
+        parser: &Arc<Mutex<TerminalParser>>,
+        stdout: &mut dyn Write,
+    ) -> Option<Vec<u8>> {
+        let is_whole = self.keybindings.accept_ghost_text.matches(key);
+        let has_selection = self.visible && self.overlay.selected.is_some();
+        // `accept_word` of the popup does it for a selected suggestion.
+        if !is_whole && (has_selection || !self.keybindings.accept_word.matches(key)) {
+            return None;
+        }
+        let rest = match parser.lock() {
+            Ok(p) => self.ghost.acceptable(p.state())?.to_owned(),
+            Err(e) => {
+                tracing::warn!("parser mutex poisoned in accept_ghost_text: {e}");
+                return None;
+            }
+        };
+        if has_selection {
+            return Some(self.accept_with_chaining(parser, stdout));
+        }
+        if self.visible {
+            self.close_for_partial_insert(stdout);
+        }
+        let end = if is_whole {
+            rest.len()
+        } else {
+            next_word_len(&rest)
+        };
+        Some(rest.as_bytes()[..end].to_vec())
+    }
+
     #[doc(hidden)]
     pub fn last_trigger_fingerprint(&self) -> Option<TriggerFingerprint> {
         self.last_trigger_fingerprint
@@ -1436,11 +1655,19 @@ impl InputHandler {
         stdout: &mut dyn Write,
     ) -> Vec<u8> {
         self.word_accept_target = None;
-        if self.visible {
+        let forward = if let Some(bytes) = self.accept_ghost_text(key, parser, stdout) {
+            bytes
+        } else if self.visible {
             self.process_key_visible(key, parser, stdout)
         } else {
             self.process_key_hidden(key, parser, stdout)
+        };
+        if forward.is_empty() {
+            self.update_ghost_text(parser, stdout);
+        } else {
+            self.ghost.awaits_report = true;
         }
+        forward
     }
 
     fn process_key_visible(
@@ -1825,6 +2052,7 @@ impl InputHandler {
         if self.keybindings.trigger.matches(key) {
             // Manual trigger — fire immediately (no PTY roundtrip needed)
             self.debounce_suppressed = false;
+            self.ghost.popup_wanted = true;
             self.trigger(parser, stdout);
             return Vec::new();
         }
@@ -1853,6 +2081,10 @@ impl InputHandler {
     }
 
     pub fn trigger(&mut self, parser: &Arc<Mutex<TerminalParser>>, stdout: &mut dyn Write) {
+        if self.shows_only_ghost_text() {
+            self.find_only_match(parser);
+            return;
+        }
         // Poison handling mirrors render/accept_suggestion: trigger() is the
         // main entry point of the suggestion pipeline (debounce loop, Task B
         // buffer_dirty/cwd_dirty, SIGWINCH). If the parser mutex is poisoned
@@ -2007,6 +2239,10 @@ impl InputHandler {
         parser: &Arc<Mutex<TerminalParser>>,
         stdout: &mut Vec<u8>,
     ) -> TriggerPrepared {
+        if self.shows_only_ghost_text() {
+            self.find_only_match(parser);
+            return TriggerPrepared::Painted;
+        }
         let block_ms = self.render_block_ms;
 
         // Extract parser state.
@@ -3336,6 +3572,9 @@ impl InputHandler {
     ) {
         if display_dirty || viewport_scrolls > 0 {
             self.bump_output_epoch();
+            // Before the output moves the cursor.
+            self.erase_ghost_text(stdout);
+            self.ghost.output_pending = true;
         }
 
         if viewport_scrolls > 0 {
@@ -3415,6 +3654,7 @@ impl InputHandler {
         self.reset_detail_debounce_state();
         if !preserve_trigger_request {
             self.trigger_requested = false;
+            self.ghost.popup_wanted = false;
         }
         self.debounce_suppressed = false;
         if let Some(handle) = self.dynamic_task.take() {
@@ -3583,6 +3823,7 @@ impl InputHandler {
     /// Dismisses popup instead of re-rendering — after a resize, screen dimensions
     /// change and prior scroll deficit is stale. Popup recomputes on next trigger.
     pub fn handle_resize(&mut self, _parser: &Arc<Mutex<TerminalParser>>, stdout: &mut dyn Write) {
+        self.erase_ghost_text(stdout);
         if self.visible {
             self.dismiss(stdout);
         }
@@ -4051,6 +4292,23 @@ fn common_prefix_insertion(
         ctx.quote_state,
         &insertion,
     ))
+}
+
+/// What accepting `suggestion` adds to `line`, if it only adds something.
+fn continuation(suggestion: &Suggestion, line: &str) -> Option<String> {
+    let rest = if suggestion.kind == gc_suggest::SuggestionKind::History {
+        suggestion.text.strip_prefix(line)?.to_owned()
+    } else if suggestion.insert_value.is_some() {
+        // It may move the cursor, and doesn't look like the suggestion.
+        return None;
+    } else {
+        let quote = parse_command_context(line, line.chars().count()).quote_state;
+        let start = current_word_raw_start(line, line.len());
+        let start = current_word_delete_start(line, start, line.len(), quote);
+        let text = insertion_text(suggestion, &suggestion.text, quote)?;
+        text.strip_prefix(&line[start..])?.to_owned()
+    };
+    (!rest.trim().is_empty() && !rest.contains(char::is_control)).then_some(rest)
 }
 
 /// Bytes that type the next word of `suggestion`, replacing what is typed when
@@ -5075,6 +5333,7 @@ mod tests {
             commands: CommandRecorder::default(),
             suggest_cwd: PathBuf::from("."),
             word_accept_target: None,
+            ghost: GhostText::default(),
         }
     }
 

@@ -28,6 +28,8 @@ pub struct PopupTheme {
     pub git_untracked_on: Vec<u8>,
     pub git_conflicted_on: Vec<u8>,
     pub danger_on: Vec<u8>,
+    /// The rest of the line after the cursor.
+    pub ghost_text_on: Vec<u8>,
     pub borders: bool,
     pub spinner: bool,
     pub show_provider_errors: bool,
@@ -53,6 +55,7 @@ impl Default for PopupTheme {
             git_untracked_on: b"\x1b[38;5;6m".to_vec(),
             git_conflicted_on: b"\x1b[38;5;1m\x1b[1m".to_vec(),
             danger_on: b"\x1b[1;38;2;243;139;168m".to_vec(),
+            ghost_text_on: b"\x1b[2m".to_vec(),
             borders: false,
             spinner: true,
             show_provider_errors: false,
