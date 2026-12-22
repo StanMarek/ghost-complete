@@ -93,12 +93,13 @@ describe('convertSingleSpec', () => {
     assert.equal(result.spec.name, 'cat');
   });
 
-  it('keeps cd on the native folders template', async () => {
+  it('gives cd the native folders template and zoxide', async () => {
     const result = await convertSingleSpec('cd');
     assert.ok(result);
     assert.deepStrictEqual(result.spec.args, {
       name: 'directory',
       template: 'folders',
+      generators: [{ type: 'zoxide_dirs' }],
     });
   });
 

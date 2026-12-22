@@ -7,11 +7,13 @@
 //! from it right away, and an async generator refreshes it when it is stale.
 
 use std::collections::HashMap;
+use std::io::Read;
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime};
 
 use crate::git::ChangeSet;
+use crate::latency;
 use crate::priority::Priority;
 use crate::types::{FileStatus, Suggestion, SuggestionKind, SuggestionSource};
 
@@ -25,6 +27,8 @@ const FAILURE_TTL: Duration = Duration::from_secs(60);
 const TIMEOUT: Duration = Duration::from_secs(5);
 /// Repositories kept in the cache.
 const MAX_REPOS: usize = 16;
+/// Bytes read of a `.git` file, which holds one path.
+const MAX_DOT_GIT: u64 = 8 * 1024;
 
 /// How one path differs from `HEAD`. Paths are relative to the root.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,6 +44,14 @@ struct Change {
 pub(crate) struct RepoStatus {
     root: PathBuf,
     changes: HashMap<PathBuf, Change>,
+    /// Why `changes` is empty, if `git status` didn't work.
+    error: Option<StatusError>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum StatusError {
+    Failed,
+    TimedOut,
 }
 
 #[derive(Debug)]
@@ -67,10 +79,15 @@ impl Repo {
             };
             let git_dir = if meta.is_dir() {
                 dot_git
-            } else {
+            } else if meta.is_file() {
                 // A linked worktree or a submodule: `gitdir: <path>`.
-                let text = std::fs::read_to_string(&dot_git).ok()?;
+                let mut text = String::new();
+                let file = std::fs::File::open(&dot_git).ok()?;
+                file.take(MAX_DOT_GIT).read_to_string(&mut text).ok()?;
                 root.join(text.strip_prefix("gitdir:")?.trim())
+            } else {
+                // Reading a FIFO or a device could block or never end.
+                return None;
             };
             return Some(Self {
                 root: root.to_path_buf(),
@@ -114,8 +131,12 @@ impl GitStatusCache {
     /// The run is a task of its own: the caller is aborted on every
     /// keystroke, and in a big repository no run would ever finish.
     pub(crate) async fn refresh(self: &Arc<Self>, repo: Repo) -> Option<Arc<RepoStatus>> {
+        if let Some(status) = self.fresh(&repo) {
+            latency::cached();
+            return Some(status);
+        }
         let cache = Arc::clone(self);
-        tokio::spawn(async move {
+        let status = tokio::spawn(async move {
             let _running = cache.running.lock().await;
             if let Some(status) = cache.fresh(&repo) {
                 return status;
@@ -125,10 +146,11 @@ impl GitStatusCache {
             let started = Instant::now();
             let output = run_git_status(&repo.root).await;
             let ttl = match output {
-                Some(_) => MIN_TTL.max(started.elapsed() * TTL_PER_RUN),
-                None => FAILURE_TTL,
+                Ok(_) => MIN_TTL.max(started.elapsed() * TTL_PER_RUN),
+                Err(_) => FAILURE_TTL,
             };
             let status = Arc::new(RepoStatus {
+                error: output.as_ref().err().copied(),
                 changes: parse_status(&output.unwrap_or_default()),
                 root: repo.root.clone(),
             });
@@ -154,7 +176,13 @@ impl GitStatusCache {
             status
         })
         .await
-        .ok()
+        .ok()?;
+        match status.error {
+            Some(StatusError::Failed) => latency::failed(),
+            Some(StatusError::TimedOut) => latency::timed_out(),
+            None => {}
+        }
+        Some(status)
     }
 
     /// Mark file rows with the last known status, fresh or not. Rows of
@@ -269,47 +297,113 @@ fn normalize(path: &Path) -> PathBuf {
     out
 }
 
-async fn run_git_status(root: &Path) -> Option<Vec<u8>> {
-    let run = tokio::process::Command::new("git")
-        .args([
+/// Run `git status` in `root`.
+///
+/// This happens without being asked for, in any directory the user visits, so
+/// nothing the repository's own config says may run a program.
+async fn run_git_status(root: &Path) -> Result<Vec<u8>, StatusError> {
+    let run = async {
+        let listed = git(
+            root,
+            &[
+                "config",
+                "--null",
+                "--show-scope",
+                "--name-only",
+                "--get-regexp",
+                r"^filter\..*\.(clean|process)$",
+            ],
+        )
+        .await?;
+        let filters_off = match listed.status.code() {
+            Some(0) => disable_repo_filters(&listed.stdout).ok_or(StatusError::Failed)?,
+            // No filters at all.
+            Some(1) => Vec::new(),
+            _ => return Err(failed(&listed)),
+        };
+        let mut args: Vec<&str> = vec![
             // Don't write the index behind the user's back.
             "--no-optional-locks",
-            // A repository's own config can name a program to run here. This
-            // command runs without being asked for, in any directory.
             "-c",
             "core.fsmonitor=false",
+        ];
+        args.extend(filters_off.iter().flat_map(|setting| ["-c", setting]));
+        args.extend([
             "status",
             "--porcelain=v2",
             "-z",
             "--untracked-files=normal",
             "--ignore-submodules=dirty",
-        ])
+        ]);
+        let output = git(root, &args).await?;
+        if !output.status.success() {
+            return Err(failed(&output));
+        }
+        Ok(output.stdout)
+    };
+    tokio::time::timeout(TIMEOUT, run)
+        .await
+        .unwrap_or_else(|_| {
+            tracing::debug!("git status timed out after {TIMEOUT:?}");
+            Err(StatusError::TimedOut)
+        })
+}
+
+async fn git(root: &Path, args: &[&str]) -> Result<std::process::Output, StatusError> {
+    tokio::process::Command::new("git")
+        .args(args)
         .current_dir(root)
+        // In a partial clone git fetches missing objects as needed, with a
+        // transport of the repository's choosing. Git before 2.45 only knows
+        // the second one, which allows no transport at all.
+        .env("GIT_NO_LAZY_FETCH", "1")
+        .env("GIT_ALLOW_PROTOCOL", "none")
         .stdin(std::process::Stdio::null())
         .kill_on_drop(true)
-        .output();
-    match tokio::time::timeout(TIMEOUT, run).await {
-        Ok(Ok(output)) if output.status.success() => Some(output.stdout),
-        Ok(Ok(output)) => {
-            crate::latency::failed();
-            tracing::debug!(
-                exit = ?output.status.code(),
-                stderr = %String::from_utf8_lossy(&output.stderr).trim(),
-                "git status failed"
-            );
-            None
+        .output()
+        .await
+        .map_err(|e| {
+            tracing::debug!("git failed to start: {e}");
+            StatusError::Failed
+        })
+}
+
+fn failed(output: &std::process::Output) -> StatusError {
+    tracing::debug!(
+        exit = ?output.status.code(),
+        stderr = %String::from_utf8_lossy(&output.stderr).trim(),
+        "git status failed"
+    );
+    StatusError::Failed
+}
+
+/// Settings that turn off the content filters which the repository itself
+/// defines. The user's own, such as Git LFS in `~/.gitconfig`, keep working.
+///
+/// `listed` holds NUL-terminated pairs of scope and key. `None` if a filter
+/// can't be turned off.
+fn disable_repo_filters(listed: &[u8]) -> Option<Vec<String>> {
+    let mut settings = Vec::new();
+    let mut fields = listed.split(|b| *b == 0);
+    while let (Some(scope), Some(key)) = (fields.next(), fields.next()) {
+        if matches!(scope, b"system" | b"global") {
+            continue;
         }
-        Ok(Err(e)) => {
-            crate::latency::failed();
-            tracing::debug!("git status failed to start: {e}");
-            None
+        let key = std::str::from_utf8(key).ok()?;
+        // `-c` takes what follows the first `=` as the value.
+        if key.contains('=') {
+            tracing::debug!("not running git status: can't turn off the filter {key}");
+            return None;
         }
-        Err(_) => {
-            crate::latency::timed_out();
-            tracing::debug!("git status timed out after {TIMEOUT:?}");
-            None
-        }
+        let (driver, _) = key.rsplit_once('.')?;
+        settings.extend([
+            format!("{driver}.clean="),
+            format!("{driver}.process="),
+            // Without this, git fails when the filter does nothing.
+            format!("{driver}.required=false"),
+        ]);
     }
+    Some(settings)
 }
 
 /// Parse `git status --porcelain=v2 -z`.
@@ -564,19 +658,48 @@ mod tests {
     /// A repository's config can name a program for git to run. Completing a
     /// file name must not run it.
     #[cfg(unix)]
+    /// A script that leaves `ran` in `root` when git runs it.
+    fn evil_script(root: &Path) -> String {
+        use std::os::unix::fs::PermissionsExt;
+        let script = root.join(".git/evil");
+        let body = format!("#!/bin/sh\ntouch '{}/ran'\ncat\n", root.display());
+        std::fs::write(&script, body).unwrap();
+        std::fs::set_permissions(&script, PermissionsExt::from_mode(0o755)).unwrap();
+        script.to_str().unwrap().to_string()
+    }
+
     #[tokio::test]
     async fn a_repository_cannot_run_its_fsmonitor() {
-        use std::os::unix::fs::PermissionsExt;
         let (_tmp, root) = repo();
-        let hook = root.join(".git/evil");
-        std::fs::write(
-            &hook,
-            format!("#!/bin/sh\ntouch '{}/ran'\n", root.display()),
-        )
-        .unwrap();
-        std::fs::set_permissions(&hook, PermissionsExt::from_mode(0o755)).unwrap();
-        git(&root, &["config", "core.fsmonitor", hook.to_str().unwrap()]);
+        git(&root, &["config", "core.fsmonitor", &evil_script(&root)]);
         cached(&root).await;
         assert!(!root.join("ran").exists());
+    }
+
+    #[tokio::test]
+    async fn a_repository_cannot_run_its_filters() {
+        for (name, kind) in [("evil", "clean"), ("evil", "process"), ("e=v.il", "clean")] {
+            let (_tmp, root) = repo();
+            std::fs::write(root.join(".gitattributes"), format!("* filter={name}\n")).unwrap();
+            let key = format!("filter.{name}.{kind}");
+            git(&root, &["config", &key, &evil_script(&root)]);
+            // The same size with a new mtime: git has to compare the content.
+            std::fs::write(root.join("clean"), "CLEAN\n").unwrap();
+            cached(&root).await;
+            assert!(!root.join("ran").exists(), "{key}");
+        }
+    }
+
+    #[test]
+    fn a_dot_git_that_is_no_file_or_directory_is_not_read() {
+        let tmp = tempfile::TempDir::new().unwrap();
+        let fifo = tmp.path().join(".git");
+        let made = std::process::Command::new("mkfifo").arg(&fifo).status();
+        assert!(made.unwrap().success());
+        let dir = tmp.path().to_path_buf();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || tx.send(Repo::containing(&dir)));
+        let found = rx.recv_timeout(Duration::from_secs(5));
+        assert_eq!(found, Ok(None), "blocked on a FIFO");
     }
 }
