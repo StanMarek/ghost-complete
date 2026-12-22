@@ -666,3 +666,37 @@ fn osc7773_silent_when_inactive() {
         "no 7773 frame should be emitted when GHOST_COMPLETE_ACTIVE is unset; stdout = {stdout:02X?}"
     );
 }
+
+#[test]
+fn tracing_the_shell_does_not_print_the_secret() {
+    if !zsh_available() {
+        assert!(std::env::var_os("CI").is_none(), "zsh not found on CI");
+        return;
+    }
+    let shell = repo_root().join("shell");
+    for file in ["ghost-complete.zsh", "init.zsh"] {
+        // init.zsh sees that this isn't behind the proxy and clears ACTIVE.
+        let script = format!(
+            "source {}; export GHOST_COMPLETE_ACTIVE=1
+             source {}
+             _gc_precmd; _gc_preexec 'ls' ls ls; _gc_precmd",
+            shell_quote(shell.join(file).to_str().unwrap()),
+            shell_quote(shell.join("ghost-complete.zsh").to_str().unwrap()),
+        );
+        let output = Command::new("zsh")
+            .args(["--no-rcs", "-x", "-c", &script])
+            .env("GHOST_COMPLETE_NONCE", "s3cret")
+            .env("HISTFILE", "/dev/null")
+            .env("SAVEHIST", "10")
+            .output()
+            .unwrap();
+        let reports = String::from_utf8_lossy(&output.stdout);
+        for report in ["7773;s3cret;", "7775;s3cret;start", "7775;s3cret;end"] {
+            assert!(reports.contains(report), "{file}: no {report}");
+        }
+        assert!(
+            !String::from_utf8_lossy(&output.stderr).contains("s3cret"),
+            "{file} prints the secret"
+        );
+    }
+}

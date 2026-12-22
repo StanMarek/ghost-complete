@@ -73,6 +73,8 @@ typeset -gi _GC_ENV_TOTAL_BUDGET=524288
 typeset -gi _GC_ENV_PER_VALUE_CAP=16384
 
 _gc_report_env() {
+    # Before anything that expands the secret: `set -x` would print it.
+    setopt localoptions noxtrace
     # The proxy ignores reports without the secret (ADR 0010).
     [[ -n "$GHOST_COMPLETE_ACTIVE" && -n ${_GC_NONCE-} ]] || return
 
@@ -178,11 +180,13 @@ _gc_terminal_marks_prompts() {
 }
 
 # init.zsh has done this already, unless .zshrc sources only this file.
-if [[ -n ${GHOST_COMPLETE_NONCE-} ]]; then
+() {
+    setopt localoptions noxtrace
+    [[ -n ${GHOST_COMPLETE_NONCE-} ]] || return 0
     typeset -g _GC_NONCE=$GHOST_COMPLETE_NONCE
     typeset -g +x _GC_NONCE
     unset GHOST_COMPLETE_NONCE
-fi
+}
 
 # Longer lines, typically pasted scripts, are not reported.
 typeset -gi _GC_COMMAND_MAX=4096
@@ -191,8 +195,8 @@ typeset -gi _GC_COMMAND_MAX=4096
 # its history. $1 is the line as typed, empty if zsh keeps no history; $2 has
 # aliases expanded. See ADR 0010.
 _gc_report_command_start() {
-    [[ -n ${_GC_NONCE-} ]] || return
     setopt localoptions noxtrace extendedglob
+    [[ -n ${_GC_NONCE-} ]] || return
     # `exec zsh` replaces this shell, and the new one needs the secret.
     # _gc_report_command_end takes it back if this shell is still there.
     [[ $2 == [[:space:]]#exec[[:space:]]* ]] && export GHOST_COMPLETE_NONCE=$_GC_NONCE
@@ -210,8 +214,8 @@ _gc_report_command_start() {
 
 # $1 is the exit status.
 _gc_report_command_end() {
-    [[ -n ${_GC_NONCE-} ]] || return
     setopt localoptions noxtrace
+    [[ -n ${_GC_NONCE-} ]] || return
     unset GHOST_COMPLETE_NONCE
     [[ -n ${_GC_COMMAND_REPORTED-} ]] || return
     unset _GC_COMMAND_REPORTED

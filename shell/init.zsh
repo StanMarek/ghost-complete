@@ -4,11 +4,14 @@
 # The proxy only trusts reports that carry this secret (ADR
 # 0010). Keep it to this shell: what it runs must not find it in the
 # environment. With ALL_EXPORT the assignment exports it, so +x comes after.
-if [[ -n ${GHOST_COMPLETE_NONCE-} ]]; then
+# `set -x` must not print it.
+() {
+  setopt localoptions noxtrace
+  [[ -n ${GHOST_COMPLETE_NONCE-} ]] || return 0
   typeset -g _GC_NONCE=$GHOST_COMPLETE_NONCE
   typeset -g +x _GC_NONCE
   unset GHOST_COMPLETE_NONCE
-fi
+}
 
 # True if a `ps -o comm` value, which on macOS is argv0, names the proxy: by
 # name or by path, with or without the leading dash of a login-style launch
