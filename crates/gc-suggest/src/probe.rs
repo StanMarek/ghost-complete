@@ -41,6 +41,12 @@ pub fn find_program(name: &str, path: &str) -> Option<PathBuf> {
         })
 }
 
+/// Without relative directories, for programs that start others.
+fn absolute_dirs(path: &str) -> std::ffi::OsString {
+    let dirs = std::env::split_paths(path).filter(|dir| dir.is_absolute());
+    std::env::join_paths(dirs).unwrap_or_default()
+}
+
 /// Whether `program` is a compiled binary that contains cobra with its
 /// `__complete` command. Doesn't run it. Reads the whole file the first time.
 pub fn is_cobra(program: &Path) -> bool {
@@ -219,6 +225,14 @@ impl Drop for Group {
 
 /// The output of `command`, which gets no input and can't reach the terminal.
 pub async fn run(mut command: Command, timeout: Duration) -> Result<String> {
+    let path = command
+        .as_std()
+        .get_envs()
+        .find(|(name, _)| *name == "PATH")
+        .and_then(|(_, path)| Some(absolute_dirs(path?.to_str()?)));
+    if let Some(path) = path {
+        command.env("PATH", path);
+    }
     command
         .env_remove("GHOST_COMPLETE_ACTIVE")
         .env_remove(SHELL_FPATH)
@@ -341,20 +355,23 @@ mod tests {
     #[tokio::test]
     async fn asks_the_program_in_its_own_session() {
         let dir = tempfile::tempdir().unwrap();
-        let env = HashMap::from([("PATH".into(), "/usr/bin:/bin".into())]);
-        // Only a session leader has its own process id as the session's.
+        let env = HashMap::from([("PATH".into(), ".::bin:/usr/bin:/bin".into())]);
         let foo = program(
             dir.path(),
             "foo",
             "for a; do echo \"[$a]\"; done
              (exec 3</dev/tty) 2>/dev/null && echo has-terminal
              read input || echo no-input
+             echo \"$PATH\"
              echo :0",
         );
         let args = ["a b".to_string()];
         let found = cobra(&foo, &args, "", dir.path(), &env, Duration::from_secs(5)).await;
         let found: Vec<_> = found.unwrap().into_iter().map(|(value, _)| value).collect();
-        assert_eq!(found, ["[__complete]", "[a b]", "[]", "no-input"]);
+        assert_eq!(
+            found,
+            ["[__complete]", "[a b]", "[]", "no-input", "/usr/bin:/bin"]
+        );
     }
 
     #[tokio::test]

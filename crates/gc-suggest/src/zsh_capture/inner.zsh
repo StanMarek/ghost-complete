@@ -17,15 +17,19 @@ _gc_end() {
 autoload -Uz compinit
 # With -C, compinit doesn't look for directories that others can write to. The
 # fpath of the user's shell has been through that, zsh's own hasn't.
-if [[ -n $_gc_fpath_checked || -s $_gc_dump ]]; then
+if [[ -n $_gc_fpath_checked ]]; then
   compinit -C -d "$_gc_dump"
 else
   compinit -i -d "$_gc_dump"
 fi
-if (( ! ${+_comps[$_gc_command]} )); then
-  print -n -- $'\1begin\1'
-  _gc_end
-fi
+case ${_comps[$_gc_command]-} in
+  # Not known. Or it has the program evaluate files of the current directory,
+  # which may be a repository that somebody else wrote. That's fine on Tab, but
+  # not while the user is still typing.
+  ''|_make|_scons|_rake|_django|_ansible|_vagrant|_quilt|_composer)
+    print -n -- $'\1begin\1'
+    _gc_end ;;
+esac
 
 zstyle ':completion:*' matcher-list ''
 zstyle ':completion:*' completer _complete

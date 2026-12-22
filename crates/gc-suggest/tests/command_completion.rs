@@ -73,6 +73,8 @@ async fn zsh_completes_what_has_no_spec() {
     std::fs::write(home.join("functions/_foo"), FUNCTION).unwrap();
     std::fs::write(home.join(".zshrc"), "touch ~/sourced").unwrap();
 
+    std::fs::write(home.join("Makefile"), "X != touch ran\nall:\n").unwrap();
+
     let specs = home.join("specs");
     std::fs::create_dir(&specs).unwrap();
     std::fs::write(specs.join("bar.json"), r#"{"name":"bar"}"#).unwrap();
@@ -90,8 +92,14 @@ async fn zsh_completes_what_has_no_spec() {
     let found = complete(&engine, &home, "foo --color=al").await;
     assert_eq!(texts(&found), [("always", None)]);
 
-    // Nobody knows it, it has a spec, or it could run something.
-    for line in ["unknown ", "bar ", "foo $(touch ran) ", "foo `touch ran` "] {
+    // `gmake` would evaluate the makefile. Nobody knows `unknown`, it has a spec, or it could run something.
+    for line in [
+        "gmake ",
+        "unknown ",
+        "bar ",
+        "foo $(touch ran) ",
+        "foo `touch ran` ",
+    ] {
         assert!(complete(&engine, &home, line).await.is_empty(), "{line}");
     }
     let off = engine.with_fallback(Sources {
