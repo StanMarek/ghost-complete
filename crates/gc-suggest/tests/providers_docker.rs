@@ -2,6 +2,11 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 use std::sync::Arc;
 
+pub mod latency {
+    #[allow(unused_imports)]
+    pub use gc_suggest::latency::{failed, timed_out};
+}
+
 pub mod types {
     pub use gc_suggest::types::*;
 }

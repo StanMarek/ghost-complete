@@ -46,10 +46,12 @@ pub(crate) async fn run_defaults_domains_with_binary(cwd: &Path, binary: &str) -
     {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::warn!("defaults domains command failed: {e}");
             return None;
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::warn!("defaults domains timed out after {DEFAULTS_DOMAINS_TIMEOUT_MS}ms");
             return None;
         }
@@ -57,6 +59,7 @@ pub(crate) async fn run_defaults_domains_with_binary(cwd: &Path, binary: &str) -
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
+        crate::latency::failed();
         tracing::warn!(
             exit = ?output.status.code(),
             stderr = %stderr.trim(),
@@ -221,10 +224,12 @@ pub(crate) async fn run_defaults_read_with_binary(
     {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::warn!(domain, "defaults read command failed: {e}");
             return None;
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::warn!(
                 domain,
                 "defaults read timed out after {DEFAULTS_DOMAINS_TIMEOUT_MS}ms"

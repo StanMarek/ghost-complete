@@ -239,6 +239,7 @@ async fn run_kubectl_with_args(
             None
         }
         Err(error) => {
+            crate::latency::failed();
             tracing::warn!(binary, error = %error, "kubectl provider command failed");
             None
         }

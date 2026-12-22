@@ -385,6 +385,11 @@ fn build_token_only_program(source: &str) -> String {
 fn log_diagnostics(generator_id: &str, output: &JsRuntimeOutput) {
     for diag in &output.diagnostics {
         match diag.code {
+            JsDiagnosticCode::EmptyOutput => {}
+            JsDiagnosticCode::Timeout => crate::latency::timed_out(),
+            _ => crate::latency::failed(),
+        }
+        match diag.code {
             JsDiagnosticCode::Timeout => {
                 tracing::warn!(
                     generator_id = %generator_id,

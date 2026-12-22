@@ -31,6 +31,7 @@ pub(crate) async fn run_dscl_list_with_binary(
             None
         }
         Err(error) => {
+            crate::latency::failed();
             tracing::warn!(binary, error = %error, "dscl list command failed");
             None
         }

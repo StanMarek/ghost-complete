@@ -103,6 +103,7 @@ pub(crate) async fn run_brew_with_binary(
             None
         }
         Err(error) => {
+            crate::latency::failed();
             tracing::warn!(binary, error = %error, "brew command failed");
             None
         }

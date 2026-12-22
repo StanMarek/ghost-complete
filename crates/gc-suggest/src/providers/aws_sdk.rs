@@ -81,6 +81,7 @@ impl AwsSdk {
         let response = match timeout(call_timeout, runtime.call(service, operation, ctx)).await {
             Ok(Ok(response)) => response,
             Ok(Err(error)) => {
+                crate::latency::failed();
                 tracing::warn!(
                     service,
                     operation,
@@ -105,6 +106,7 @@ impl AwsSdk {
                 };
             }
             Err(_) => {
+                crate::latency::timed_out();
                 tracing::warn!(service, operation, "aws sdk provider call timed out");
                 return Ok(Vec::new());
             }
@@ -179,6 +181,7 @@ pub fn suggestions_from_response_json(
     let field_path = match JsonPath::parse(field) {
         Ok(path) => path,
         Err(error) => {
+            crate::latency::failed();
             tracing::warn!(field, error, "aws sdk provider field path is invalid");
             return Ok(Vec::new());
         }
@@ -189,6 +192,7 @@ pub fn suggestions_from_response_json(
             .and_then(|field| match JsonPath::parse(field) {
                 Ok(path) => Some(path),
                 Err(error) => {
+                    crate::latency::failed();
                     tracing::warn!(field, error, "aws sdk provider description path is invalid");
                     None
                 }

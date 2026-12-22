@@ -640,6 +640,24 @@ fn lazy_load_benchmarks(c: &mut Criterion) {
     group.finish();
 }
 
+fn latency_benchmarks(c: &mut Criterion) {
+    use gc_suggest::latency;
+    let mut group = c.benchmark_group("latency_record");
+    // Everything one keystroke that shows a popup records on its own path.
+    group.bench_function("keystroke_to_paint", |b| {
+        b.iter(|| {
+            latency::keystroke(std::time::Instant::now());
+            latency::triggered();
+            latency::sync_suggest(|| std::hint::black_box(()));
+            latency::rendered(std::hint::black_box(4096));
+        });
+    });
+    group.bench_function("one_event", |b| {
+        b.iter(|| latency::rendered(std::hint::black_box(4096)));
+    });
+    group.finish();
+}
+
 criterion_group!(
     benches,
     fuzzy_benchmarks,
@@ -652,5 +670,6 @@ criterion_group!(
     priority_sort_benchmarks,
     memory_benchmarks,
     lazy_load_benchmarks,
+    latency_benchmarks,
 );
 criterion_main!(benches);

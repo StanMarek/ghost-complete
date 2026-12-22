@@ -22,6 +22,7 @@ pub mod history;
 mod js_arity;
 pub mod js_runtime;
 pub mod json_path;
+pub mod latency;
 pub mod mirror;
 pub mod path_filter;
 pub mod pipeline;

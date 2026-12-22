@@ -291,6 +291,7 @@ async fn run_git_status(root: &Path) -> Option<Vec<u8>> {
     match tokio::time::timeout(TIMEOUT, run).await {
         Ok(Ok(output)) if output.status.success() => Some(output.stdout),
         Ok(Ok(output)) => {
+            crate::latency::failed();
             tracing::debug!(
                 exit = ?output.status.code(),
                 stderr = %String::from_utf8_lossy(&output.stderr).trim(),
@@ -299,10 +300,12 @@ async fn run_git_status(root: &Path) -> Option<Vec<u8>> {
             None
         }
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::debug!("git status failed to start: {e}");
             None
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::debug!("git status timed out after {TIMEOUT:?}");
             None
         }

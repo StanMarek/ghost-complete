@@ -176,6 +176,7 @@ async fn run_systemctl_stdout(cwd: &Path, binary: &str, args: &[&str]) -> Option
             None
         }
         Err(error) => {
+            crate::latency::failed();
             tracing::warn!(binary, error = %error, "systemctl provider command failed");
             None
         }

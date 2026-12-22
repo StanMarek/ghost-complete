@@ -91,6 +91,7 @@ async fn run_tmux_with_binary(cwd: &Path, binary: &str, query: TmuxQuery) -> Opt
             None
         }
         Err(error) => {
+            crate::latency::failed();
             tracing::warn!(binary, error = %error, "tmux provider command failed");
             None
         }

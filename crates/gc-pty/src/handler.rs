@@ -16,6 +16,7 @@ use gc_overlay::{
     FeedbackKind, PopupTheme,
 };
 use gc_parser::TerminalParser;
+use gc_suggest::latency;
 use gc_suggest::{SpecCacheSweep, Suggestion, SuggestionEngine};
 use gc_terminal::TerminalProfile;
 use tokio::sync::{mpsc, Notify};
@@ -1074,6 +1075,10 @@ impl InputHandler {
         self.bump_output_epoch();
     }
 
+    pub(crate) fn is_visible(&self) -> bool {
+        self.visible
+    }
+
     pub(crate) fn is_retired(&self) -> bool {
         self.retired
     }
@@ -1621,9 +1626,11 @@ impl InputHandler {
 
         self.buffer_generation = self.buffer_generation.wrapping_add(1);
 
-        let sync_result =
+        latency::triggered();
+        let sync_result = latency::sync_suggest(|| {
             self.engine
-                .suggest_sync_with_env(&ctx, &cwd, &buffer, shell_env.as_ref());
+                .suggest_sync_with_env(&ctx, &cwd, &buffer, shell_env.as_ref())
+        });
 
         match sync_result {
             Ok(result) if !result.suggestions.is_empty() => {
@@ -1753,20 +1760,20 @@ impl InputHandler {
         self.pending_empty_count = 0;
         self.buffer_generation = self.buffer_generation.wrapping_add(1);
 
-        let result =
-            match self
-                .engine
+        latency::triggered();
+        let result = match latency::sync_suggest(|| {
+            self.engine
                 .suggest_sync_with_env(&ctx, &cwd, &buffer, shell_env.as_ref())
-            {
-                Ok(r) => r,
-                Err(e) => {
-                    tracing::debug!("suggest_sync failed in prepare_trigger_with_block: {e}");
-                    if self.visible {
-                        self.dismiss(stdout);
-                    }
-                    return TriggerPrepared::Painted;
+        }) {
+            Ok(r) => r,
+            Err(e) => {
+                tracing::debug!("suggest_sync failed in prepare_trigger_with_block: {e}");
+                if self.visible {
+                    self.dismiss(stdout);
                 }
-            };
+                return TriggerPrepared::Painted;
+            }
+        };
 
         let has_async = !result.script_generators.is_empty()
             || !result.git_generators.is_empty()

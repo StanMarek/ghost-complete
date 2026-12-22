@@ -47,6 +47,19 @@ impl ChangeSet {
     }
 }
 
+impl GitQueryKind {
+    /// The generator's `type` in a spec, as [`generator_to_query_kind`] reads
+    /// it. Both file kinds, which no spec names, run `git status`.
+    pub const fn type_str(self) -> &'static str {
+        match self {
+            Self::Branches => "git_branches",
+            Self::Tags => "git_tags",
+            Self::Remotes => "git_remotes",
+            Self::ChangedFiles(_) | Self::FileMarks => "git_status",
+        }
+    }
+}
+
 pub fn generator_to_query_kind(type_str: &str) -> Option<GitQueryKind> {
     match type_str {
         "git_branches" => Some(GitQueryKind::Branches),
@@ -148,10 +161,12 @@ async fn run_git(cwd: &Path, args: &[&str]) -> Vec<String> {
     {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::warn!("git command failed: {e}");
             return Vec::new();
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::warn!(args = ?args, "git command timed out after {GIT_TIMEOUT_MS}ms");
             return Vec::new();
         }
@@ -171,6 +186,7 @@ async fn run_git(cwd: &Path, args: &[&str]) -> Vec<String> {
                 "git command failed (not a repo)"
             );
         } else {
+            crate::latency::failed();
             tracing::warn!(
                 args = ?args,
                 exit = ?exit_code,

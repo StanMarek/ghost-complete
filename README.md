@@ -258,6 +258,10 @@ If Ghost Complete crashes, your shell keeps running, without completions until y
 
 See [docs/CONFIGURATION.md](docs/CONFIGURATION.md#logging) for the full reference.
 
+## Is it fast enough?
+
+`ghost-complete status --latency` shows how long popups took in your recent sessions (p50/p95/p99 from keystroke to popup, and by stage), and which generators are slow or time out. The numbers come from counters kept on your machine only, without commands, paths or arguments; [docs/CONFIGURATION.md](docs/CONFIGURATION.md#latency-statistics) lists what is stored.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

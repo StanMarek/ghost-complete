@@ -96,10 +96,12 @@ pub(crate) async fn run_board_list_with_binary(
     {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::warn!("arduino-cli command failed: {e}");
             return None;
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::warn!("arduino-cli board list timed out after {ARDUINO_CLI_TIMEOUT_MS}ms");
             return None;
         }
@@ -107,6 +109,7 @@ pub(crate) async fn run_board_list_with_binary(
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
+        crate::latency::failed();
         tracing::warn!(
             exit = ?output.status.code(),
             stderr = %stderr.trim(),
@@ -125,6 +128,7 @@ fn parse_board_list_raw(json: &str) -> Option<ArduinoBoardListOutput> {
     match serde_json::from_str::<ArduinoBoardListOutput>(json) {
         Ok(v) => Some(v),
         Err(e) => {
+            crate::latency::failed();
             tracing::warn!("arduino-cli board list JSON parse failed: {e}");
             None
         }

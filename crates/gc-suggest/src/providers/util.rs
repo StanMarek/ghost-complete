@@ -26,10 +26,11 @@ where
 
     let output = match tokio::time::timeout(timeout, command.output()).await {
         Err(_) => {
+            crate::latency::timed_out();
             return Err(anyhow!(
                 "{binary} timed out after {}ms",
                 timeout.as_millis()
-            ))
+            ));
         }
         Ok(Ok(output)) => output,
         Ok(Err(io_err)) => {

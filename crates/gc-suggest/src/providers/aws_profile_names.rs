@@ -103,6 +103,7 @@ fn read_aws_ini(path: &Path) -> Option<String> {
         Ok(contents) => Some(contents),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
         Err(error) => {
+            crate::latency::failed();
             tracing::warn!(
                 path = %path.display(),
                 error = %error,

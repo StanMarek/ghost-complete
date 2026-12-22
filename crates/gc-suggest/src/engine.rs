@@ -22,6 +22,7 @@ use crate::git;
 use crate::git_status::{GitStatusCache, Repo};
 use crate::history::{HistoryProvider, DEFAULT_MAX_HISTORY_ENTRIES};
 use crate::js_runtime::{JsExecContext, JsRuntimeAdapter};
+use crate::latency;
 use crate::priority;
 use crate::provider::Provider;
 use crate::providers::{self, ProviderCtx, ProviderKind, ProviderResolution};
@@ -31,6 +32,11 @@ use crate::specs::{self, GeneratorSpec, JsRuntimeKind, JsRuntimeSpec, SpecStore}
 use crate::ssh::SshHostCache;
 use crate::transform::execute_pipeline;
 use crate::types::{Suggestion, SuggestionKind, SuggestionSource};
+
+/// Names in the latency statistics. Script generators are not told apart by
+/// command, which would record what is being typed.
+const SCRIPT_GENERATOR: &str = "script";
+const JS_GENERATOR: &str = "js";
 
 /// Maximum number of concurrent script generators.
 const MAX_CONCURRENT_GENERATORS: usize = 3;
@@ -720,7 +726,7 @@ impl SuggestionEngine {
                 let cache_store = Arc::clone(&self.generator_cache);
                 let env = shell_env.clone();
                 let permit = Arc::clone(&semaphore);
-                handles.push(tokio::spawn(async move {
+                handles.push(tokio::spawn(latency::generator(JS_GENERATOR, async move {
                     let _permit = permit
                         .acquire()
                         .await
@@ -740,7 +746,7 @@ impl SuggestionEngine {
                         env_hash,
                     )
                     .await
-                }));
+                })));
                 continue;
             }
 
@@ -766,7 +772,7 @@ impl SuggestionEngine {
                 let cache_store = Arc::clone(&self.generator_cache);
                 let env = shell_env.clone();
                 let permit = Arc::clone(&semaphore);
-                handles.push(tokio::spawn(async move {
+                handles.push(tokio::spawn(latency::generator(JS_GENERATOR, async move {
                     let _permit = permit
                         .acquire()
                         .await
@@ -785,7 +791,7 @@ impl SuggestionEngine {
                         env_hash,
                     )
                     .await
-                }));
+                })));
                 continue;
             }
 
@@ -820,7 +826,7 @@ impl SuggestionEngine {
                 let cache_store = Arc::clone(&self.generator_cache);
                 let demotion_state = Arc::clone(&self.token_only_demotion_state);
                 let permit = Arc::clone(&semaphore);
-                handles.push(tokio::spawn(async move {
+                handles.push(tokio::spawn(latency::generator(JS_GENERATOR, async move {
                     let _permit = permit
                         .acquire()
                         .await
@@ -838,7 +844,7 @@ impl SuggestionEngine {
                         generator_id,
                     )
                     .await
-                }));
+                })));
                 continue;
             }
 
@@ -898,7 +904,12 @@ impl SuggestionEngine {
             let generator_index = idx;
             let env = shell_env.clone();
 
-            handles.push(tokio::spawn(async move {
+            let kind = if js_dispatch.is_some() {
+                JS_GENERATOR
+            } else {
+                SCRIPT_GENERATOR
+            };
+            handles.push(tokio::spawn(latency::generator(kind, async move {
                 let _permit = permit
                     .acquire()
                     .await
@@ -923,6 +934,9 @@ impl SuggestionEngine {
                 );
                 let output: String = if let Some(cached) = cache_store.get_stdout(&stdout_key) {
                     tracing::debug!("script stdout cache hit for {:?}", argv);
+                    if js_dispatch.is_none() {
+                        latency::cached();
+                    }
                     cached
                 } else {
                     let fresh =
@@ -972,6 +986,7 @@ impl SuggestionEngine {
                             None => Vec::new(),
                         },
                         Err(e) => {
+                            latency::failed();
                             tracing::warn!(
                                 spec = %cmd_name,
                                 generator_index,
@@ -1028,7 +1043,7 @@ impl SuggestionEngine {
                 }
 
                 Ok(suggestions)
-            }));
+            })));
         }
 
         origins.resize(handles.len(), generators.len() - 1);
@@ -1233,7 +1248,7 @@ impl SuggestionEngine {
         cwd: &Path,
         query: &str,
     ) -> Result<Vec<Suggestion>> {
-        let suggestions = self.git_query(kind, cwd).await?;
+        let suggestions = latency::generator(kind.type_str(), self.git_query(kind, cwd)).await?;
         if query.is_empty() {
             return Ok(suggestions);
         }
@@ -1265,7 +1280,8 @@ impl SuggestionEngine {
                 ctx.cwd.display()
             ));
         }
-        let suggestions = providers::resolve(kind, ctx).await?;
+        let suggestions =
+            latency::generator(kind.type_str(), providers::resolve(kind, ctx)).await?;
         if query.is_empty() {
             return Ok(suggestions);
         }
@@ -2315,6 +2331,7 @@ async fn run_script_function_dispatch(
     {
         Ok(out) => out,
         Err(e) => {
+            latency::failed();
             tracing::warn!(
                 spec = %cmd_name,
                 generator_index,
@@ -2350,6 +2367,7 @@ async fn run_script_function_dispatch(
     );
     if let Some(cached) = cache_store.get(&suggestions_key) {
         tracing::debug!("script_function cache hit for {:?}", argv);
+        latency::cached();
         return Ok(cached);
     }
     let stdout_key =
@@ -2449,6 +2467,7 @@ async fn run_custom_dispatch(
     );
     if let Some(cached) = cache_store.get(&cache_key) {
         tracing::debug!("custom cache hit for spec {}", cmd_name);
+        latency::cached();
         return Ok(cached);
     }
 
@@ -2469,6 +2488,7 @@ async fn run_custom_dispatch(
     {
         Ok(out) => out,
         Err(e) => {
+            latency::failed();
             tracing::warn!(
                 spec = %cmd_name,
                 generator_index,
@@ -2544,6 +2564,7 @@ async fn run_token_only_dispatch(
     );
     if let Some(cached) = cache_store.get(&cache_key) {
         tracing::debug!("token_only cache hit for spec {}", cmd_name);
+        latency::cached();
         return Ok(cached);
     }
 
@@ -2553,6 +2574,7 @@ async fn run_token_only_dispatch(
     {
         Ok(out) => out,
         Err(e) => {
+            latency::failed();
             tracing::warn!(
                 spec = %cmd_name,
                 generator_index,

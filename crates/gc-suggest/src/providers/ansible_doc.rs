@@ -61,10 +61,12 @@ pub(crate) async fn run_ansible_doc_list_with_binary(
     {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::warn!("ansible-doc --list --json command failed: {e}");
             return None;
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::warn!(
                 "ansible-doc --list --json timed out after {ANSIBLE_DOC_LIST_TIMEOUT_MS}ms"
             );
@@ -74,6 +76,7 @@ pub(crate) async fn run_ansible_doc_list_with_binary(
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
+        crate::latency::failed();
         tracing::warn!(
             exit = ?output.status.code(),
             stderr = %stderr.trim(),
@@ -85,6 +88,7 @@ pub(crate) async fn run_ansible_doc_list_with_binary(
     match serde_json::from_slice::<AnsibleDocModuleMap>(&output.stdout) {
         Ok(v) => Some(v),
         Err(e) => {
+            crate::latency::failed();
             tracing::warn!("ansible-doc --list --json parse failed: {e}");
             None
         }

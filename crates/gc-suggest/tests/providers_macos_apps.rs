@@ -13,6 +13,11 @@ use gc_suggest::providers::macos_apps::{
 
 // `crate::types` inside the included source module resolves against this
 // crate root, so re-export the real types here.
+pub mod latency {
+    #[allow(unused_imports)]
+    pub use gc_suggest::latency::{failed, timed_out};
+}
+
 pub mod types {
     pub use gc_suggest::types::*;
 }

@@ -161,6 +161,10 @@ A panic must never cost the user their shell. Three layers, all in `gc-pty` (`cr
 
 The panic hook runs on the panicking thread, which may hold the handler, parser or stdout lock. It therefore takes none of them: the popup's area and the original terminal mode are published in atomics and `OnceLock`s, and it writes with write(2). It clears the popup first, then writes the crash report (contents in [CONFIGURATION.md](CONFIGURATION.md#crash-reports)).
 
+### Latency Statistics
+
+`gc-suggest/src/latency.rs` counts events for `status --latency` in fixed-size histograms of atomics: 8 buckets per power of two, so recording never allocates or blocks on the keystroke path. Task A notes the time of each key, the trigger takes it over, and the first popup written through `write_overlay_if_current` completes it. Generator runs are timed where the engine starts them; since generators turn most errors into "no suggestions", the code that swallows a timeout or an error marks it through a task-local (`latency::timed_out`, `latency::failed`). A task in the proxy saves the session every 5 minutes, and once more at shutdown. What is stored is listed in [CONFIGURATION.md](CONFIGURATION.md#latency-statistics).
+
 ## Completion Spec Architecture
 
 Ghost Complete ships 711 Fig-compatible JSON specs embedded in the binary. Specs are zstd-compressed (level 19) into a single archive and lazily decompressed on first lookup; results are cached as `&'static str`. The cache is guarded by a `Mutex<HashMap<&'static str, &'static str>>`, so the second lookup of any spec is a hash hit with no decompression. This compresses the 47 MB JSON corpus into a 3,881,220-byte (3.70 MB) archive and dropped the ux-12b benchmarked macOS arm64 release binary from 103.41 MB to 11.81 MB; the current CI size baseline is 21,383,696 bytes. See `docs/plans/ux-12b-zstd-spec-compression/SPEC.md` for the archive layout. At startup, specs are **registered but not parsed** — see "Lazy Spec Loading" below for the rationale and contract. Command aliases are indexed at registration time so lookup can find a lazy candidate chain without parsing the full spec body.

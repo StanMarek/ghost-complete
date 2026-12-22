@@ -55,10 +55,12 @@ pub(crate) async fn run_pandoc_formats_with_binary(
     {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::warn!("pandoc {flag} command failed: {e}");
             return None;
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::warn!("pandoc {flag} timed out after {PANDOC_LIST_TIMEOUT_MS}ms");
             return None;
         }
@@ -66,6 +68,7 @@ pub(crate) async fn run_pandoc_formats_with_binary(
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
+        crate::latency::failed();
         tracing::warn!(
             exit = ?output.status.code(),
             stderr = %stderr.trim(),

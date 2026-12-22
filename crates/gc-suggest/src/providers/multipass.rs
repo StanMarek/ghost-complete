@@ -96,10 +96,12 @@ pub(crate) async fn run_multipass_list_with_binary(
     {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::warn!("multipass list command failed: {e}");
             return None;
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::warn!("multipass list timed out after {MULTIPASS_LIST_TIMEOUT_MS}ms");
             return None;
         }
@@ -107,6 +109,7 @@ pub(crate) async fn run_multipass_list_with_binary(
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
+        crate::latency::failed();
         tracing::warn!(
             exit = ?output.status.code(),
             stderr = %stderr.trim(),
@@ -118,6 +121,7 @@ pub(crate) async fn run_multipass_list_with_binary(
     match serde_json::from_slice::<MultipassListOutput>(&output.stdout) {
         Ok(v) => Some(v),
         Err(e) => {
+            crate::latency::failed();
             tracing::warn!("multipass list JSON parse failed: {e}");
             None
         }

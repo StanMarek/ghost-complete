@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`cd` also offers directories from zoxide**, below the local ones, when
   zoxide is installed. Turn it off with `[suggest.providers] zoxide_cd = false`
   (#199).
+- **`ghost-complete status --latency`** shows p50/p95/p99 from keystroke to
+  popup and for each stage, and which generators are slow, time out or fail,
+  over your recent sessions. `--json` works too. The statistics stay on your
+  machine and hold only counts, no commands, paths or arguments (#202).
 - **Crash reports.** When Ghost Complete crashes, it writes a report to
   `~/.local/state/ghost-complete/crash-<time>-<pid>.log` (or under
   `$XDG_STATE_HOME`). `ghost-complete crash-log` prints the latest one, and

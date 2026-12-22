@@ -1,5 +1,10 @@
 pub use gc_suggest::providers::{Provider, ProviderCtx};
 
+mod latency {
+    #[allow(unused_imports)]
+    pub use gc_suggest::latency::{failed, timed_out};
+}
+
 mod types {
     pub use gc_suggest::types::*;
 }

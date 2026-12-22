@@ -61,6 +61,7 @@ fn parse_cargo_metadata(bytes: &[u8]) -> Option<CargoMetadataOutput> {
     match serde_json::from_slice(bytes) {
         Ok(metadata) => Some(metadata),
         Err(e) => {
+            crate::latency::failed();
             tracing::warn!(error = %e, "cargo metadata JSON parse failed");
             None
         }
@@ -243,10 +244,12 @@ async fn run_cargo_metadata_with_binary(cwd: &Path, binary: &str) -> Option<Stri
     {
         Ok(Ok(output)) => output,
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::warn!(binary, error = %e, "cargo metadata command failed to start");
             return None;
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::warn!(
                 binary,
                 timeout_ms = CARGO_METADATA_TIMEOUT.as_millis(),
@@ -257,6 +260,7 @@ async fn run_cargo_metadata_with_binary(cwd: &Path, binary: &str) -> Option<Stri
     };
 
     if !output.status.success() {
+        crate::latency::failed();
         tracing::warn!(
             binary,
             exit = ?output.status.code(),
@@ -269,6 +273,7 @@ async fn run_cargo_metadata_with_binary(cwd: &Path, binary: &str) -> Option<Stri
     match String::from_utf8(output.stdout) {
         Ok(stdout) => Some(stdout),
         Err(e) => {
+            crate::latency::failed();
             tracing::warn!(binary, error = %e, "cargo metadata stdout was not UTF-8");
             None
         }

@@ -202,4 +202,4 @@ The `NO_OP_DRIVER_FLAGS` set in `native-map.js` strips driver flags (e.g., `git 
 
 ## Error handling
 
-Provider failures must never propagate. Every error path (spawn failure, timeout, non-zero exit, parse error) logs via `tracing::warn!` with structured fields and returns `Ok(Vec::new())`. See [`crates/gc-suggest/src/git.rs`](../crates/gc-suggest/src/git.rs) for the canonical pattern the Phase 3A providers mirror. The suggest engine depends on this contract — a provider that bubbles an `anyhow::Error` will tank the completion pipeline.
+Provider failures must never propagate. Every error path (spawn failure, timeout, non-zero exit, parse error) logs via `tracing::warn!` with structured fields and returns `Ok(Vec::new())`. Next to the log line, call `crate::latency::timed_out()` or `crate::latency::failed()` so that `status --latency` counts it (`spawn_with_timeout` does the former itself). See [`crates/gc-suggest/src/git.rs`](../crates/gc-suggest/src/git.rs) for the canonical pattern the Phase 3A providers mirror. The suggest engine depends on this contract — a provider that bubbles an `anyhow::Error` will tank the completion pipeline.

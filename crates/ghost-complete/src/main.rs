@@ -1,6 +1,7 @@
 mod config_cmd;
 mod doctor;
 mod install;
+mod latency;
 mod sanitize;
 mod status;
 mod tui;
@@ -112,6 +113,9 @@ enum Command {
         /// Show the full per-command JS-only list (plain output is summary-only)
         #[arg(long)]
         verbose: bool,
+        /// Show how fast recent sessions responded instead (local statistics)
+        #[arg(long, conflicts_with_all = ["strict", "baseline", "verbose"])]
+        latency: bool,
     },
     /// Show or edit resolved configuration
     Config {
@@ -314,8 +318,12 @@ fn main() -> Result<()> {
             json,
             baseline,
             verbose,
+            latency,
         }) => {
             init_tracing(log_level, log_file.as_deref())?;
+            if latency {
+                return latency::run(json);
+            }
             status::run_status_with_opts(
                 config_path.as_deref(),
                 strict,

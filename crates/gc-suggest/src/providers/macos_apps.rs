@@ -126,6 +126,7 @@ async fn run_mdfind(cwd: &Path, binary: &str) -> Option<String> {
             None
         }
         Err(e) => {
+            crate::latency::failed();
             tracing::warn!(binary, error = %e, "mdfind for applications failed");
             None
         }
@@ -259,6 +260,7 @@ impl MacosBundleIdentifiers {
         let resolved = raw_outputs.iter().filter(|r| r.is_some()).count();
         let out = assemble_bundle_identifiers(&paths, &raw_outputs);
         if out.is_empty() && attempted > 0 && resolved < attempted {
+            crate::latency::failed();
             tracing::warn!(
                 attempted,
                 "mdls resolved zero bundle identifiers from application paths"

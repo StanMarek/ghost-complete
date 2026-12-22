@@ -44,7 +44,10 @@ fn shell_run_error_to_anyhow(e: &ShellRunError, argv: &[&str]) -> anyhow::Error 
         ShellRunError::Spawn(msg) => {
             anyhow::anyhow!("script execution failed for {:?}: {msg}", argv)
         }
-        ShellRunError::Timeout => anyhow::anyhow!("script timed out: {:?}", argv),
+        ShellRunError::Timeout => {
+            crate::latency::timed_out();
+            anyhow::anyhow!("script timed out: {:?}", argv)
+        }
         ShellRunError::NonZeroExit { exit_code, .. } => {
             let code = exit_code.unwrap_or(-1);
             anyhow::anyhow!("script {:?} exited with status {code}", argv)

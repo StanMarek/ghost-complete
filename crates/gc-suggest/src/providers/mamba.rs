@@ -46,10 +46,12 @@ pub(crate) async fn run_env_list_with_binary(cwd: &Path, binary: &str) -> Option
     {
         Ok(Ok(o)) => o,
         Ok(Err(e)) => {
+            crate::latency::failed();
             tracing::warn!("conda env list command failed: {e}");
             return None;
         }
         Err(_) => {
+            crate::latency::timed_out();
             tracing::warn!("conda env list timed out after {CONDA_ENV_LIST_TIMEOUT_MS}ms");
             return None;
         }
@@ -57,6 +59,7 @@ pub(crate) async fn run_env_list_with_binary(cwd: &Path, binary: &str) -> Option
 
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
+        crate::latency::failed();
         tracing::warn!(
             exit = ?output.status.code(),
             stderr = %stderr.trim(),

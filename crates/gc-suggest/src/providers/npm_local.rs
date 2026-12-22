@@ -65,6 +65,7 @@ pub(crate) fn parse_npm_dependencies(bytes: &[u8], mode: NpmDependencyMode) -> V
     let root: Value = match serde_json::from_slice(bytes) {
         Ok(value) => value,
         Err(e) => {
+            crate::latency::failed();
             tracing::warn!(error = %e, "package.json parse failed");
             return Vec::new();
         }
@@ -91,6 +92,7 @@ fn append_dependency_field(
         return;
     };
     let Some(dependencies) = value.as_object() else {
+        crate::latency::failed();
         tracing::warn!(field, "package.json dependency field is not an object");
         return;
     };
@@ -125,6 +127,7 @@ fn cached_dependencies(path: &Path, mode: NpmDependencyMode) -> Option<Vec<Sugge
     let metadata = match std::fs::metadata(path) {
         Ok(metadata) => metadata,
         Err(e) => {
+            crate::latency::failed();
             tracing::warn!(path = %path.display(), error = %e, "package.json metadata read failed");
             return None;
         }
@@ -161,6 +164,7 @@ fn cached_dependencies(path: &Path, mode: NpmDependencyMode) -> Option<Vec<Sugge
     let bytes = match std::fs::read(path) {
         Ok(bytes) => bytes,
         Err(e) => {
+            crate::latency::failed();
             tracing::warn!(path = %path.display(), error = %e, "package.json read failed");
             return None;
         }

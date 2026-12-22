@@ -217,6 +217,7 @@ async fn run_docker_json_lines_with_binary(
             None
         }
         Err(error) => {
+            crate::latency::failed();
             tracing::warn!(binary, error = %error, "docker provider command failed");
             None
         }

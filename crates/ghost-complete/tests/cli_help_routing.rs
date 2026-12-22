@@ -66,7 +66,10 @@ fn real_subcommand_help_exits_zero_and_lists_flags() {
     let cases: &[(&[&str], &[&str])] = &[
         (&["install"], &["--dry-run"]),
         (&["uninstall"], &[]),
-        (&["status"], &["--strict", "--json", "--baseline"]),
+        (
+            &["status"],
+            &["--strict", "--json", "--baseline", "--latency"],
+        ),
         (&["validate-specs"], &["--strict", "--json"]),
         (&["config"], &["edit"]),
         (&["config", "edit"], &[]),

@@ -403,6 +403,22 @@ Each crash writes a report next to the log file, `$XDG_STATE_HOME/ghost-complete
 
 A report contains the version and commit, macOS and CPU architecture names, the terminal profile, the source location of the crash with a backtrace, and the time, level and source location of the last 32 log events. It leaves out the text of those events, and any crash message that could quote your command line. Nothing is sent anywhere.
 
+## Latency Statistics
+
+`ghost-complete status --latency` reports how fast Ghost Complete responded in recent sessions; add `--json` for scripts. It is shown instead of the spec status.
+
+| Row | Measures |
+|-----|----------|
+| Keystroke to trigger | From reading the latest key to starting on suggestions. Includes `trigger.delay_ms` when the popup waited for a typing pause. |
+| Suggest (sync) | Computing the suggestions that need no generator. |
+| Keystroke to popup | From reading the latest key to writing the first popup for it. A popup overtaken by the next key isn't counted. |
+| Written per render | Bytes sent to the terminal each time the popup is drawn. |
+| Generators | Each run, slowest first by p95, with the number of timeouts and failures. Results from Ghost Complete's cache and runs cancelled by the next key aren't counted. All script generators share the row `script`, and those that run JavaScript share `js`. |
+
+Percentiles come from histogram buckets and are accurate to about 6%.
+
+Each session keeps its counts in memory and saves them every 5 minutes and when it ends, to a file of its own: `$XDG_STATE_HOME/ghost-complete/latency/<start time>-<pid>.json` (or under `~/.local/state`), readable only by you. The 20 most recently saved sessions are kept. The files hold how many events fell into each bucket and the generator names from the table above. They contain no commands, arguments or paths, and nothing is sent anywhere. Delete the directory to start over.
+
 ## Full Example
 
 ```toml

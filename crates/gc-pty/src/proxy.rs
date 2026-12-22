@@ -3,7 +3,7 @@ use std::ffi::{OsStr, OsString};
 use std::future::Future;
 use std::io::{Read, Write};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use gc_parser::{CprOwner, CprToken, TerminalParser};
@@ -12,6 +12,7 @@ use tokio::sync::{mpsc, Notify};
 
 use gc_config::GhostConfig;
 
+use gc_suggest::latency;
 use gc_suggest::spec_dirs::{resolve_spec_dirs_with_provenance, SpecDirResolution};
 use gc_terminal::TerminalProfile;
 use portable_pty::PtySize;
@@ -316,6 +317,15 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
         detail_redraw_loop(detail_notify, handler_for_detail, parser_for_detail),
     );
 
+    let latency_handle = tokio::spawn(async {
+        let mut ticks = tokio::time::interval(LATENCY_SAVE_INTERVAL);
+        ticks.tick().await; // the first one is immediate
+        loop {
+            ticks.tick().await;
+            let _ = tokio::task::spawn_blocking(save_latency).await;
+        }
+    });
+
     // Channel to signal that one of the I/O tasks has finished, and why
     let (shutdown_tx, mut shutdown_rx) = mpsc::channel::<ShutdownCause>(1);
 
@@ -324,6 +334,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
         pty_writer: writer,
         key_parser: KeyParser::new(),
         keys: VecDeque::new(),
+        read_at: Instant::now(),
         parser: Arc::clone(&parser),
         handler: Arc::clone(&handler),
         passthrough: Arc::clone(&passthrough),
@@ -428,6 +439,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     merge_handle.abort();
     feedback_handle.abort();
     detail_handle.abort();
+    latency_handle.abort();
     if let Some(h) = debounce_handle {
         h.abort();
     }
@@ -453,10 +465,23 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     // nobody stares at a broken prompt while we wait for the shell.
     drop(raw_guard);
 
+    // The user already has their terminal back.
+    let _ = crash::contain("shutdown", save_latency);
+
     // Reap the shell. Never a plain `wait()`: we still hold the PTY master,
     // so a shell that hasn't exited on its own never sees a hangup and would
     // block us forever (#185).
     Ok(shell.reap(cause))
+}
+
+/// How often a running session saves its latency statistics, in case it never
+/// gets to shut down.
+const LATENCY_SAVE_INTERVAL: Duration = Duration::from_secs(5 * 60);
+
+fn save_latency() {
+    if let Err(e) = latency::save_session() {
+        tracing::warn!("failed to save latency statistics: {e}");
+    }
 }
 
 /// Run one of the suggestion path's loops as a task. If it panics, the proxy
@@ -547,6 +572,8 @@ struct InputRelay {
     /// Keys of the current chunk that haven't been dealt with yet. They
     /// survive a panic, so none is lost.
     keys: VecDeque<KeyEvent>,
+    /// When the current chunk was read.
+    read_at: Instant,
     parser: Arc<Mutex<TerminalParser>>,
     handler: Arc<Mutex<InputHandler>>,
     passthrough: Arc<Passthrough>,
@@ -557,6 +584,7 @@ impl InputRelay {
         if self.passthrough.is_engaged() {
             return self.relay_untouched(chunk);
         }
+        self.read_at = Instant::now();
         let Ok(keys) = crash::contain("stdin task", || self.key_parser.parse(chunk)) else {
             self.passthrough.engage("stdin task");
             return self.relay_untouched(chunk);
@@ -769,6 +797,8 @@ impl InputRelay {
             }
             return Flow::Done;
         }
+
+        latency::keystroke(self.read_at);
 
         // Handler writes popup rendering into a buffer instead of
         // locking stdout for the entire loop (which would deadlock
@@ -1602,6 +1632,10 @@ fn write_overlay_if_current_using(
     match write_render_buf(render_buf) {
         Ok(()) => {
             h.commit_overlay_write(ticket);
+            // Otherwise this took the popup down.
+            if h.is_visible() {
+                latency::rendered(render_buf.len());
+            }
             drop(h);
             Ok(OverlayWriteOutcome::Written)
         }
@@ -2610,6 +2644,7 @@ mod tests {
             pty_writer: Box::new(shell.clone()),
             key_parser: KeyParser::new(),
             keys: VecDeque::new(),
+            read_at: Instant::now(),
             parser,
             handler,
             passthrough: Arc::clone(&passthrough),

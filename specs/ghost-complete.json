@@ -24,7 +24,43 @@
     },
     {
       "name": "status",
-      "description": "Show loaded specs and JS compatibility"
+      "description": "Show loaded specs and JS compatibility",
+      "options": [
+        {
+          "name": [
+            "--strict"
+          ],
+          "description": "Exit nonzero if any spec failed to parse"
+        },
+        {
+          "name": [
+            "--json"
+          ],
+          "description": "Emit JSON output"
+        },
+        {
+          "name": [
+            "--baseline"
+          ],
+          "description": "Override the embedded coverage baseline",
+          "args": {
+            "name": "path",
+            "template": "filepaths"
+          }
+        },
+        {
+          "name": [
+            "--verbose"
+          ],
+          "description": "Show the full per-command JS-only list"
+        },
+        {
+          "name": [
+            "--latency"
+          ],
+          "description": "Show how fast recent sessions responded"
+        }
+      ]
     },
     {
       "name": "config",
