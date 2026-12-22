@@ -177,6 +177,7 @@ Beyond specs, built-in providers offer:
 - **Environment variables** — `echo $HOM` → `$HOME`
 - **SSH hosts** — parsed from `~/.ssh/config` with mtime caching
 - **Shell alias resolution** — `alias g=git` → `g push` uses the git spec
+- **Tool aliases** — aliases from git, cargo and gh config complete like the real command: `git co ` lists branches
 - **Wrapper commands** — `sudo git checkout`, `time cargo b`, `FOO=1 npm run` complete the command that really runs
 - **Option-aware** — options you already used, or that conflict with them, are left out; destructive ones are marked `!` and never run on accept
 - **Frecency-ranked history** — frequently/recently used commands score higher

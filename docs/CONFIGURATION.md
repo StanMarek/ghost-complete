@@ -160,7 +160,7 @@ Enable or disable individual suggestion providers.
 | `commands` | bool | `true` | `$PATH` command completions |
 | `filesystem` | bool | `true` | File and directory completions |
 | `specs` | bool | `true` | Fig-compatible JSON spec completions |
-| `git` | bool | `true` | Git context completions (branches, tags, remotes, changed files) and [git status markers](#file-rows) on files |
+| `git` | bool | `true` | Git context completions (branches, tags, remotes, changed files), [git status markers](#file-rows) on files, and aliases from git config |
 | `js_runtime` | bool | `true` | QuickJS evaluator for `requires_js` spec generators. Set `false` to disable JS-backed `post_process`, `script_function`, `custom`, and `token_only` generators while keeping static spec completions. |
 | `zoxide_cd` | bool | `true` | Offer the directories [zoxide](https://github.com/ajeetdsouza/zoxide) knows to `cd`, below the local ones. Does nothing when `zoxide` isn't installed. |
 

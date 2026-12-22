@@ -214,6 +214,23 @@ Registration-time alias metadata is collected before a `SpecEntry` is stored. Fo
 
 The runtime no longer materialises the embedded corpus to `~/.cache/ghost-complete/embedded-specs/`. `ghost-complete install` and `uninstall` purge that legacy path if an earlier binary left it behind.
 
+### Which Command a Line Runs
+
+`SuggestionEngine::resolve_line` turns the typed line into the one whose spec
+applies, in three steps: shell aliases are expanded (`alias.rs`), wrappers such
+as `sudo` are peeled off (`wrapper.rs`), and an alias from the tool's own config
+is expanded (`tool_alias.rs`). Ranking, history and frecency use the line as
+typed.
+
+Tool aliases come from `git config --get-regexp '^alias\.'`, the `[alias]` tables
+of cargo's config files, and `gh alias list`. A lookup never waits for them. It
+returns what is cached for the directory and starts a background refresh at most
+once a second, so an alias defined just now works from the next keystroke on.
+The refresh reads the aliases again when a config file changed (size or mtime),
+or after 30 seconds, because git config can include files that aren't watched.
+Aliases that run a shell command (`!cmd`) or take placeholders (`$1`) are listed,
+but not expanded; nothing an alias defines is ever executed.
+
 ### Spec Cache Eviction
 
 The lazy-loading layer above parses each spec on first access and keeps it

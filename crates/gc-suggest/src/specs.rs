@@ -2695,7 +2695,7 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &'a [String]) -> SpecWalk<'a> {
             // here would make later option values look like subcommands.
             if let Some(opt) = find_option(current_options, arg) {
                 flags.push(arg.as_str());
-                arg_idx += 1 + completed_option_value_count(args, arg_idx, opt);
+                arg_idx += 1 + flag_value_words(args, arg_idx, opt);
                 continue;
             }
             // A few subcommands have a flag-like alias (`pnpm -r`).
@@ -2751,6 +2751,28 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &'a [String]) -> SpecWalk<'a> {
         at_command: inner_command.is_none() && command_at == Some(positionals),
         inner_command,
     }
+}
+
+/// Index in `args` of the first word that is no flag of `spec`'s command nor
+/// a flag's value, which is where a subcommand goes.
+pub(crate) fn first_word_index(spec: &CompletionSpec, args: &[String]) -> Option<usize> {
+    let mut idx = 0;
+    while args.get(idx)?.starts_with('-') {
+        idx += 1 + find_option(&spec.options, &args[idx])
+            .map_or(0, |opt| flag_value_words(args, idx, opt));
+    }
+    Some(idx)
+}
+
+/// How many words after the flag at `flag_idx` are its values.
+fn flag_value_words(args: &[String], flag_idx: usize, opt: &OptionSpec) -> usize {
+    completed_option_value_count(args, flag_idx, opt)
+        .saturating_sub(usize::from(has_inline_option_value(opt, &args[flag_idx])))
+}
+
+/// Whether `token` names a subcommand of `spec`'s command.
+pub(crate) fn has_subcommand(spec: &CompletionSpec, token: &str) -> bool {
+    find_subcommand(&spec.subcommands, token).is_some()
 }
 
 /// Index in `args` of the command that `spec`'s command runs, if it is a

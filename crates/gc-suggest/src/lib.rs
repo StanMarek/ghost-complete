@@ -35,6 +35,7 @@ pub mod shell_runner;
 pub mod spec_dirs;
 pub mod specs;
 pub mod ssh;
+mod tool_alias;
 pub mod transform;
 pub mod types;
 mod wrapper;

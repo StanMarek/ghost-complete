@@ -185,3 +185,8 @@ fn fields_that_cannot_work_are_reported() {
     // A trailing newline would run the line.
     assert_eq!(spec.subcommands[0].insert_value.as_deref(), Some("run"));
 }
+
+#[test]
+fn an_attached_value_does_not_swallow_the_subcommand() {
+    assert!(offers("git --git-dir=x commit --amen", "--amend"));
+}

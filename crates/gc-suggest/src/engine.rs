@@ -31,6 +31,7 @@ use crate::script::{run_script_with_env, substitute_template};
 use crate::shell_runner::EngineShellRunner;
 use crate::specs::{self, GeneratorSpec, JsRuntimeKind, JsRuntimeSpec, SpecStore};
 use crate::ssh::SshHostCache;
+use crate::tool_alias::{self, Tool, ToolAliases, UserConfig};
 use crate::transform::execute_pipeline;
 use crate::types::{Suggestion, SuggestionKind, SuggestionSource};
 use crate::wrapper::{self, MAX_WRAPPER_DEPTH};
@@ -365,6 +366,9 @@ pub struct SuggestionEngine {
     env_provider: EnvProvider,
     ssh_host_cache: Option<SshHostCache>,
     alias_map: AliasStore,
+    /// `None` in engines built for tests, which must not depend on the
+    /// machine's git, cargo and gh config.
+    tool_aliases: Option<ToolAliases>,
     generator_cache: Arc<GeneratorCache>,
     /// Lazily-spawned QuickJS worker. Only paid for when a `requires_js`
     /// generator (`post_process`, `script_function`, `custom`, or
@@ -403,6 +407,9 @@ pub struct SuggestionEngine {
 struct ResolvedLine<'a> {
     ctx: Cow<'a, CommandContext>,
     spec: Option<Arc<specs::CompletionSpec>>,
+    /// Aliases from the command's own config, to list with its subcommands.
+    /// Empty once the subcommand is typed.
+    tool_aliases: Vec<Suggestion>,
 }
 
 impl SuggestionEngine {
@@ -435,6 +442,7 @@ impl SuggestionEngine {
             env_provider: EnvProvider::new(),
             ssh_host_cache: SshHostCache::default_path(),
             alias_map: AliasStore::load_async(),
+            tool_aliases: Some(ToolAliases::new(UserConfig::from_env())),
             generator_cache: Arc::new(GeneratorCache::new()),
             js_runtime: Arc::new(JsRuntimeAdapter::new()),
             token_only_demotion_state: Arc::new(TokenOnlyDemotionState::default()),
@@ -521,6 +529,7 @@ impl SuggestionEngine {
             env_provider: EnvProvider::new(),
             ssh_host_cache: SshHostCache::default_path(),
             alias_map: AliasStore::empty(),
+            tool_aliases: None,
             generator_cache: Arc::new(GeneratorCache::new()),
             js_runtime: Arc::new(JsRuntimeAdapter::new()),
             token_only_demotion_state: Arc::new(TokenOnlyDemotionState::default()),
@@ -544,6 +553,13 @@ impl SuggestionEngine {
     #[doc(hidden)]
     pub fn with_aliases(self, map: std::collections::HashMap<String, Vec<String>>) -> Self {
         self.alias_map.install(map);
+        self
+    }
+
+    /// Resolve aliases from git's, cargo's and gh's own config.
+    /// [`Self::new`] does already.
+    pub fn with_tool_aliases(mut self) -> Self {
+        self.tool_aliases = Some(ToolAliases::new(UserConfig::from_env()));
         self
     }
 
@@ -629,7 +645,7 @@ impl SuggestionEngine {
 
         // Generators run for the command the line resolves to: their tokens
         // must not include a wrapper, an assignment or a shell alias.
-        let line = self.resolve_line(ctx);
+        let line = self.resolve_line(ctx, cwd);
         let ctx = line.ctx.as_ref();
         let command = match &ctx.command {
             Some(c) => c,
@@ -1320,7 +1336,7 @@ impl SuggestionEngine {
         if ctx.command.is_none() {
             return Ok(Vec::new());
         }
-        let line = self.resolve_line(ctx);
+        let line = self.resolve_line(ctx, cwd);
         let Some(spec) = line.spec.as_deref() else {
             return Ok(Vec::new());
         };
@@ -1353,7 +1369,7 @@ impl SuggestionEngine {
     ) -> Result<SyncResult> {
         use crate::context::{classify, ClassifyInput, Context};
 
-        let line = self.resolve_line(ctx);
+        let line = self.resolve_line(ctx, cwd);
         let context = classify(ClassifyInput {
             current_word: &ctx.current_word,
             in_redirect: ctx.in_redirect,
@@ -1382,11 +1398,7 @@ impl SuggestionEngine {
                 let mut candidates = Vec::new();
                 self.extend_with_env_vars(ctx, cwd, shell_env, &mut candidates);
                 self.extend_with_ssh_hosts(&line.ctx, &mut candidates);
-                let spec = line
-                    .spec
-                    .as_deref()
-                    .expect("SpecArg is only classified with a spec");
-                Ok(self.suggest_from_spec(ctx, &line.ctx, spec, cwd, buffer, candidates))
+                Ok(self.suggest_from_spec(ctx, line, cwd, buffer, candidates))
             }
             Context::UnspeccedArg => {
                 // No spec at all — fall back to the historical behavior:
@@ -1496,8 +1508,8 @@ impl SuggestionEngine {
     }
 
     /// Inject SSH host candidates when completing an argument to `ssh`.
-    /// `ctx` is the resolved line, so `alias dev=ssh` and `sudo ssh` count. Skips the command position and flag
-    /// words so hosts don't appear for `ssh -p<TAB>` or unrelated commands.
+    /// `ctx` is the resolved line, so `alias dev=ssh` and `sudo ssh` count.
+    /// Skips the command position and flag words so hosts don't appear for `ssh -p<TAB>` or unrelated commands.
     fn extend_with_ssh_hosts(&self, ctx: &CommandContext, candidates: &mut Vec<Suggestion>) {
         let Some(cache) = self.ssh_host_cache.as_ref() else {
             return;
@@ -1523,10 +1535,11 @@ impl SuggestionEngine {
         );
     }
 
-    /// The command the line really runs: shell aliases expanded, and wrappers
-    /// (`sudo`, `time`, `nohup`) peeled off. Ranking, history and frecency
-    /// stay on the literal line.
-    fn resolve_line<'a>(&self, ctx: &'a CommandContext) -> ResolvedLine<'a> {
+    /// The command the line really runs: shell aliases expanded, wrappers
+    /// (`sudo`, `time`, `nohup`) peeled off, and aliases from the command's
+    /// own config (`git co`) expanded. Ranking, history and frecency stay on
+    /// the literal line.
+    fn resolve_line<'a>(&self, ctx: &'a CommandContext, cwd: &Path) -> ResolvedLine<'a> {
         let mut line = self.expand_line(Cow::Borrowed(ctx));
         for _ in 0..MAX_WRAPPER_DEPTH {
             let Some(inner) = wrapper::inner_context(&line.ctx, line.spec.as_deref()) else {
@@ -1534,7 +1547,37 @@ impl SuggestionEngine {
             };
             line = self.expand_line(Cow::Owned(inner));
         }
+        self.expand_tool_alias(&mut line, cwd);
         line
+    }
+
+    /// Expand an alias that git, cargo or gh defines in its own config.
+    fn expand_tool_alias(&self, line: &mut ResolvedLine<'_>, cwd: &Path) {
+        let Some(store) = &self.tool_aliases else {
+            return;
+        };
+        let at_command = line.ctx.word_index == 0;
+        let command = if at_command {
+            // `git` is typed, a space comes next: have its aliases ready.
+            Some(line.ctx.current_word.as_str())
+        } else {
+            line.ctx.command.as_deref()
+        };
+        let tool = command
+            .and_then(Tool::from_command)
+            .filter(|tool| self.providers_specs && (*tool != Tool::Git || self.providers_git));
+        let Some(tool) = tool else {
+            return;
+        };
+        let aliases = store.get(tool, cwd);
+        let Some(spec) = line.spec.as_deref().filter(|_| !at_command) else {
+            return;
+        };
+        if let Some(args) = tool_alias::expand(&line.ctx, spec, &aliases) {
+            line.ctx.to_mut().args = args;
+        } else if specs::first_word_index(spec, &line.ctx.args).is_none() {
+            line.tool_aliases = tool_alias::suggestions(spec, &aliases).collect();
+        }
     }
 
     /// Expand a shell alias at the head of `ctx` and look up its spec.
@@ -1558,22 +1601,34 @@ impl SuggestionEngine {
             .as_deref()
             .filter(|_| self.providers_specs && ctx.word_index > 0)
             .and_then(|command| self.spec_store.get(command));
-        ResolvedLine { ctx, spec }
+        ResolvedLine {
+            ctx,
+            spec,
+            tool_aliases: Vec::new(),
+        }
     }
 
-    /// Append `spec`'s synchronous completions (subcommands, options,
-    /// templates, wrapped commands) to the candidate set. `line` is the
-    /// resolved command line the spec belongs to; `ctx` the literal one,
-    /// which ranking and history use.
+    /// Append the synchronous completions of `line`'s spec (subcommands,
+    /// options, templates, wrapped commands) to the candidate set. `line` is
+    /// the resolved command line; `ctx` the literal one, which ranking and
+    /// history use.
     fn suggest_from_spec(
         &self,
         ctx: &CommandContext,
-        line: &CommandContext,
-        spec: &specs::CompletionSpec,
+        line: ResolvedLine<'_>,
         cwd: &Path,
         buffer: &str,
         mut candidates: Vec<Suggestion>,
     ) -> SyncResult {
+        let ResolvedLine {
+            ctx: line,
+            spec,
+            tool_aliases,
+        } = line;
+        let line = line.as_ref();
+        let spec = spec
+            .as_deref()
+            .expect("SpecArg is only classified with a spec");
         let specs::SpecResolution {
             subcommands,
             options,
@@ -1605,6 +1660,7 @@ impl SuggestionEngine {
         let suppress_commands = preceding_flag_has_args || past_double_dash;
 
         if !suppress_commands {
+            candidates.extend(tool_aliases);
             candidates.extend(subcommands);
             candidates.extend(options);
         }

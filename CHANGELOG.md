@@ -75,6 +75,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `accept_and_enter` only inserts it and never runs the line. The same goes
   for a suggestion that inserts more than the popup shows (#191).
 
+- **Aliases from git, cargo and gh config complete.** With
+  `git config alias.co checkout`, `git co ` lists branches like `git checkout `.
+  The same goes for cargo's `[alias]` tables (project, parent directories and
+  `$CARGO_HOME`) and `gh alias set`. Aliases are listed among the subcommands,
+  described as `alias → checkout`. Those that run a shell command (`!cmd`) are
+  listed too, but never expanded. They load in the background, so typing never
+  waits for them (#192).
+
 ### Changed
 
 - **`install` writes one block to `.zshrc` instead of two.** The block at the
@@ -100,6 +108,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A subcommand after `--flag=value` resolves again: `git --git-dir=x checkout `
+  skipped `checkout` as if it were a second value (#192).
 - JS generators behind a shell alias receive the expanded command line as
   their tokens, not the alias (#190).
 - **Subcommand aliases resolve: `npm i`, `pnpm i`, `cargo b`, `npm list` and
