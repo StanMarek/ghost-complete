@@ -39,6 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { spawn } from 'node:child_process';
 import { convertSpec } from './static-converter.js';
+import { replaceFilepathsGenerators } from './filepaths-helper.js';
 import { matchPostProcess, unrecognizedSingleLetterHelper } from './post-process-matcher.js';
 import { matchNativeFromJsSource, matchNativeGenerator } from './native-map.js';
 import { mapAwsSdkGenerator } from './aws-mapper.js';
@@ -129,7 +130,9 @@ async function loadFigSpecWithError(specName) {
   const specPath = join(BUILD_DIR, `${specName}.js`);
   try {
     const mod = await import(specPath);
-    return { spec: mod.default ?? null, error: null };
+    const spec = mod.default ?? null;
+    await replaceFilepathsGenerators(spec);
+    return { spec, error: null };
   } catch (err) {
     return { spec: null, error: err && err.message ? err.message : String(err) };
   }
@@ -906,7 +909,9 @@ export function processGenerator(gen, specName) {
 
   // Case: template-only generator
   if (gen.template) {
-    return { template: gen.template };
+    const result = { template: gen.template };
+    if (gen.path_filter) result.path_filter = gen.path_filter;
+    return result;
   }
 
   // Unknown shape — pass through, stripping internal markers

@@ -3,7 +3,13 @@
     "description": "Playbook(s)",
     "generators": [
       {
-        "requires_js": true
+        "path_filter": {
+          "extensions": [
+            "yaml",
+            "yml"
+          ]
+        },
+        "template": "filepaths"
       }
     ],
     "isVariadic": true,

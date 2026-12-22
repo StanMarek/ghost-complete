@@ -304,6 +304,7 @@ mod sync_result_tests {
             js_runtime: None,
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         })
     }
@@ -1492,6 +1493,7 @@ impl SuggestionEngine {
             mut provider_generators,
             mut script_generators,
             wants_filepaths,
+            path_filters,
             wants_folders_only,
             preceding_flag_has_args,
             past_double_dash,
@@ -1523,12 +1525,23 @@ impl SuggestionEngine {
         // has args, or past `--`). Keep this extend OUTSIDE the suppression guard.
         candidates.extend(static_suggestions);
 
-        if wants_folders_only && self.providers_filesystem {
-            self.extend_with_folders(ctx, cwd, &mut candidates);
-        } else if wants_filepaths && self.providers_filesystem {
-            match self.filesystem_provider.provide(ctx, cwd) {
-                Ok(fs) => candidates.extend(fs),
-                Err(e) => tracing::warn!("filesystem provider error: {e}"),
+        if self.providers_filesystem {
+            if wants_folders_only {
+                self.extend_with_folders(ctx, cwd, &mut candidates);
+            }
+            // Next to a folders template, a filter adds its files; a plain
+            // filepaths template yields to it, as it always has.
+            let wants_files = wants_filepaths && !wants_folders_only;
+            if wants_files || !path_filters.is_empty() {
+                match self.filesystem_provider.provide(ctx, cwd) {
+                    Ok(fs) => candidates.extend(fs.into_iter().filter(|s| {
+                        let already_listed =
+                            wants_folders_only && s.kind == SuggestionKind::Directory;
+                        !already_listed
+                            && (wants_files || path_filters.iter().any(|filter| filter.accepts(s)))
+                    })),
+                    Err(e) => tracing::warn!("filesystem provider error: {e}"),
+                }
             }
         }
 
@@ -3937,6 +3950,7 @@ mod tests {
             js_runtime: None,
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         };
         let ctx = make_ctx(Some("test"), vec![], "", 1);
@@ -3959,6 +3973,7 @@ mod tests {
             js_runtime: None,
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         };
         let ctx = make_ctx(Some("test"), vec!["arg1"], "", 2);
@@ -3991,6 +4006,7 @@ mod tests {
             js_runtime: Some(Arc::clone(&runtime)),
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         };
         let empty_template = crate::specs::GeneratorSpec {
@@ -4537,6 +4553,7 @@ mod tests {
             })),
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         });
 
@@ -4596,6 +4613,7 @@ mod tests {
             js_runtime: None,
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         });
 

@@ -207,6 +207,8 @@ function convertSingleGenerator(figGen) {
   // Template-only generator
   if (figGen.template) {
     result.template = normalizeTemplate(figGen.template);
+    // Set by filepaths-helper.js, not by Fig.
+    if (figGen.path_filter) result.path_filter = figGen.path_filter;
   }
 
   // Script: can be string[], string, or function

@@ -68,7 +68,12 @@
           "description": "The elm.json file to upgrade [default: elm.json]",
           "generators": [
             {
-              "requires_js": true
+              "path_filter": {
+                "extensions": [
+                  "json"
+                ]
+              },
+              "template": "filepaths"
             }
           ],
           "isOptional": true,
@@ -155,7 +160,12 @@
           "description": "The elm.json file to solve [default: elm.json]",
           "generators": [
             {
-              "requires_js": true
+              "path_filter": {
+                "extensions": [
+                  "json"
+                ]
+              },
+              "template": "filepaths"
             }
           ],
           "isOptional": true,
@@ -216,7 +226,12 @@
           "description": "The elm.json file to upgrade [default: elm.json]",
           "generators": [
             {
-              "requires_js": true
+              "path_filter": {
+                "extensions": [
+                  "json"
+                ]
+              },
+              "template": "filepaths"
             }
           ],
           "isOptional": true,
@@ -253,7 +268,12 @@
         "description": "The elm.json file to upgrade [default: elm.json]",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "json"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,

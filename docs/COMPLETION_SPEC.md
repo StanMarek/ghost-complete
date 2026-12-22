@@ -262,6 +262,24 @@ When a skipped Fig `custom` or function-valued `script` is only a single literal
 | `filepaths` | Complete with files and directories |
 | `folders` | Complete with directories only |
 
+A generator with `"template": "filepaths"` can limit which files it offers with `path_filter`:
+
+```json
+{
+  "template": "filepaths",
+  "path_filter": { "extensions": ["cjs", "js", "mjs"] }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `extensions` | string[] | File extensions without the leading dot; may contain dots (`"tar.gz"`) |
+| `equals` | string[] | Exact file names |
+| `matches` | string | Regex (Rust `regex` syntax) searched for in the file name |
+| `folders` | boolean | Whether folders are offered. Default `true` |
+
+A file is offered when any of `extensions`, `equals` or `matches` accepts it, or when none of them is set. The converter emits this for specs that use Fig's `filepaths({ ... })` helper.
+
 ### Transforms
 
 Transforms process the raw stdout of a script generator into individual suggestion strings. They are specified as an ordered array in the `transforms` field and are applied left-to-right.

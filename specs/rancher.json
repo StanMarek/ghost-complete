@@ -104,7 +104,13 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "json",
+                        "yaml"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "answers-file-path"

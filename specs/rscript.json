@@ -4,7 +4,12 @@
       "description": "R script to run",
       "generators": [
         {
-          "requires_js": true
+          "path_filter": {
+            "extensions": [
+              "R"
+            ]
+          },
+          "template": "filepaths"
         }
       ],
       "name": "file"

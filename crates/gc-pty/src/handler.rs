@@ -7075,6 +7075,7 @@ mod tests {
             }),
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         }
     }
@@ -7156,6 +7157,7 @@ mod tests {
             js_runtime: None,
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         };
         assert!(
@@ -7181,6 +7183,7 @@ mod tests {
             js_runtime: None,
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         };
         assert!(
@@ -7212,6 +7215,7 @@ mod tests {
             js_runtime: None,
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         };
 

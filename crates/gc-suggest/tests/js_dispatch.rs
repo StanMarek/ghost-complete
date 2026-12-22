@@ -133,6 +133,7 @@ fn script_function_generator(source: &str) -> Arc<GeneratorSpec> {
         corrected_in: None,
         template: None,
         params: std::collections::BTreeMap::new(),
+        path_filter: None,
     })
 }
 
@@ -158,6 +159,7 @@ fn custom_generator(source: &str) -> Arc<GeneratorSpec> {
         corrected_in: None,
         template: None,
         params: std::collections::BTreeMap::new(),
+        path_filter: None,
     })
 }
 
@@ -183,6 +185,7 @@ fn token_only_generator(source: &str, self_contained: bool) -> Arc<GeneratorSpec
         corrected_in: None,
         template: None,
         params: std::collections::BTreeMap::new(),
+        path_filter: None,
     })
 }
 
@@ -208,6 +211,7 @@ fn token_only_generator_with_timeout(source: &str, timeout_ms: u64) -> Arc<Gener
         corrected_in: None,
         template: None,
         params: std::collections::BTreeMap::new(),
+        path_filter: None,
     })
 }
 
@@ -233,6 +237,7 @@ fn custom_generator_with_shell_string(source: &str) -> Arc<GeneratorSpec> {
         corrected_in: None,
         template: None,
         params: std::collections::BTreeMap::new(),
+        path_filter: None,
     })
 }
 
@@ -261,6 +266,7 @@ fn cached_custom_generator(source: &str) -> Arc<GeneratorSpec> {
         corrected_in: None,
         template: None,
         params: std::collections::BTreeMap::new(),
+        path_filter: None,
     })
 }
 
@@ -289,6 +295,7 @@ fn cached_token_only_generator(source: &str) -> Arc<GeneratorSpec> {
         corrected_in: None,
         template: None,
         params: std::collections::BTreeMap::new(),
+        path_filter: None,
     })
 }
 
@@ -317,6 +324,7 @@ fn cached_token_only_generator_by_directory(source: &str) -> Arc<GeneratorSpec> 
         corrected_in: None,
         template: None,
         params: std::collections::BTreeMap::new(),
+        path_filter: None,
     })
 }
 
@@ -1160,6 +1168,7 @@ async fn supported_count_lifts_to_full_corpus() {
             })),
             corrected_in: None,
             template: None,
+            path_filter: None,
             params: std::collections::BTreeMap::new(),
         }),
         script_function_generator("(t) => ['sh', '-c', 'printf \"sf\\\\n\"']"),

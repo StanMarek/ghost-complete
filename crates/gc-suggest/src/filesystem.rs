@@ -102,7 +102,11 @@ fn list_entries(dir: &Path, prefix: &str, current_word: &str) -> Result<Vec<Sugg
             continue;
         }
 
-        let is_dir = entry.file_type().map(|ft| ft.is_dir()).unwrap_or(false);
+        // A symlink counts as what it points to, so a linked directory can be
+        // descended into.
+        let is_dir = entry
+            .file_type()
+            .is_ok_and(|ft| ft.is_dir() || (ft.is_symlink() && entry.path().is_dir()));
 
         let display = if is_dir {
             format!("{prefix}{name_str}/")
@@ -171,6 +175,20 @@ mod tests {
         assert!(results.iter().any(|s| s.text == "file1.txt"));
         assert!(results.iter().any(|s| s.text == "file2.rs"));
         assert!(results.iter().any(|s| s.text == "mydir/"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_symlinked_directory_is_a_directory() {
+        let tmp = setup_dir();
+        std::os::unix::fs::symlink(tmp.path().join("mydir"), tmp.path().join("link")).unwrap();
+        std::os::unix::fs::symlink(tmp.path().join("gone"), tmp.path().join("dangling")).unwrap();
+        let results = FilesystemProvider::new()
+            .provide(&ctx_with_word(""), tmp.path())
+            .unwrap();
+        let kind = |text: &str| results.iter().find(|s| s.text == text).map(|s| s.kind);
+        assert_eq!(kind("link/"), Some(SuggestionKind::Directory));
+        assert_eq!(kind("dangling"), Some(SuggestionKind::FilePath));
     }
 
     #[test]

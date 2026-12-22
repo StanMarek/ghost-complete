@@ -7,6 +7,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use anyhow::{Context, Result};
 use serde::Deserialize;
 
+use crate::path_filter::PathFilter;
 use crate::priority::Priority;
 use crate::providers::{self, ProviderResolution};
 use crate::transform::Transform;
@@ -245,6 +246,14 @@ where
             Arc::new(runtime)
         }),
     )
+}
+
+fn deserialize_arc<'de, D, T>(deserializer: D) -> std::result::Result<Option<Arc<T>>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    Ok(Option::<T>::deserialize(deserializer)?.map(Arc::new))
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -559,6 +568,9 @@ pub struct GeneratorSpec {
     /// or ["filepaths", "folders"]). Treated the same as `ArgSpec.template`.
     #[serde(default, deserialize_with = "deserialize_template")]
     pub template: Option<String>,
+    /// Limits a `"filepaths"` template to matching files.
+    #[serde(default, deserialize_with = "deserialize_arc")]
+    pub path_filter: Option<Arc<PathFilter>>,
     /// Generator-spec parameters surfaced to spec-driven providers via
     /// [`crate::providers::ProviderCtx::params`]. Empty for generators
     /// that don't declare any (the overwhelming majority today).
@@ -2383,6 +2395,9 @@ pub struct SpecResolution {
     /// `Vec<String>` argv, and `Option<CacheConfig>`.
     pub script_generators: Vec<Arc<GeneratorSpec>>,
     pub wants_filepaths: bool,
+    /// Filters of the `"filepaths"` templates that have one. A file is
+    /// offered when any of them accepts it, or `wants_filepaths` is set.
+    pub path_filters: Vec<Arc<PathFilter>>,
     pub wants_folders_only: bool,
     /// True when the preceding flag's own `args` spec contributed generators
     /// or templates. Used by `engine.rs` to suppress subcommands/options when
@@ -2586,6 +2601,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
     let mut provider_generators = Vec::new();
     let mut script_generators = Vec::new();
     let mut wants_filepaths = false;
+    let mut path_filters = Vec::new();
     let mut wants_folders_only = false;
     let mut static_suggestions = Vec::new();
 
@@ -2608,6 +2624,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
             &mut provider_generators,
             &mut script_generators,
             &mut wants_filepaths,
+            &mut path_filters,
             &mut wants_folders_only,
         );
         collect_static_suggestions(&arg_spec.suggestions, &mut static_suggestions);
@@ -2631,6 +2648,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
                 &mut provider_generators,
                 &mut script_generators,
                 &mut wants_filepaths,
+                &mut path_filters,
                 &mut wants_folders_only,
             );
             collect_static_suggestions(&arg_spec.suggestions, &mut static_suggestions);
@@ -2650,6 +2668,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
         provider_generators,
         script_generators,
         wants_filepaths,
+        path_filters,
         wants_folders_only,
         preceding_flag_has_args,
         past_double_dash: past_positional && ctx.args.iter().any(|a| a == "--"),
@@ -2744,6 +2763,7 @@ fn collect_generators(
     provider: &mut Vec<ProviderResolution>,
     script: &mut Vec<Arc<GeneratorSpec>>,
     wants_filepaths: &mut bool,
+    path_filters: &mut Vec<Arc<PathFilter>>,
     wants_folders_only: &mut bool,
 ) {
     for gen in generators {
@@ -2852,7 +2872,10 @@ fn collect_generators(
         // Fig specs put template on generators too (e.g., git checkout's
         // `{"template": ["filepaths", "folders"]}`).
         match gen.template.as_deref() {
-            Some("filepaths") => *wants_filepaths = true,
+            Some("filepaths") => match &gen.path_filter {
+                Some(filter) => path_filters.push(Arc::clone(filter)),
+                None => *wants_filepaths = true,
+            },
             Some("folders") => *wants_folders_only = true,
             _ => {}
         }
@@ -2924,6 +2947,15 @@ fn validate_arg_generators(arg_spec: &mut ArgSpec, spec_name: &str, warnings: &m
 
     let original_len = arg_spec.generators.len();
     arg_spec.generators.retain(|gen| {
+        if let Some(pattern) = gen.path_filter.as_ref().and_then(|f| f.matches.as_ref()) {
+            if !pattern.is_valid() {
+                warnings.push(format!(
+                    "generator in {spec_name} has an invalid `path_filter.matches` regex: {}",
+                    pattern.source
+                ));
+                return false;
+            }
+        }
         if gen.transforms.is_empty() {
             return true;
         }
@@ -2944,7 +2976,7 @@ fn validate_arg_generators(arg_spec: &mut ArgSpec, spec_name: &str, warnings: &m
         // CLI (remotion-style specs nest hundreds of arg specs and fire this
         // path repeatedly).  Opt back in with `RUST_LOG=gc_suggest=debug`.
         tracing::debug!(
-            "{spec_name}: removed {} generator(s) with invalid transform pipelines",
+            "{spec_name}: removed {} invalid generator(s)",
             original_len - arg_spec.generators.len()
         );
     }
@@ -3953,7 +3985,7 @@ mod tests {
         // (now static suggestions), and codesign `--resource-rules`
         // (now `template: "filepaths"` + `_lowered_from_requires_js`).
         // Previous baseline was 295.
-        const EXPECTED_UNSUPPORTED_WITHOUT_RUNTIME: usize = 292;
+        const EXPECTED_UNSUPPORTED_WITHOUT_RUNTIME: usize = 102;
 
         fn count(v: &serde_json::Value) -> (usize, usize, usize, usize, usize) {
             // (requires_js_total, with_js_runtime, lowered, lowered_requires_js, aws_sdk)

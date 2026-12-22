@@ -79,7 +79,12 @@
         "description": "The Python script to run",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "py"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "file"

@@ -32,6 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`node`, `python`, `tsx`, `cargo --manifest-path` and about 50 other
+  commands complete files again.** Their Fig specs list files by extension or
+  name through a helper that the spec converter could not read, so those
+  arguments offered nothing. The converter now recovers the helper's options,
+  and specs can limit file completions with `path_filter` (#217).
+- A symlink to a directory is completed as a directory.
+
 - **Ghostty's and Kitty's own shell integration now works in the shell you
   type into.** Both terminals inject their zsh integration through
   `ZDOTDIR`, and it only finishes loading at the first prompt. `init.zsh`

@@ -3,7 +3,10 @@
     {
       "generators": [
         {
-          "requires_js": true
+          "path_filter": {
+            "matches": "\\.[mc]?[jt]sx?$"
+          },
+          "template": "filepaths"
         },
         {
           "cache": {
@@ -230,7 +233,17 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "cjs",
+                "js",
+                "jsx",
+                "mjs",
+                "ts",
+                "tsx"
+              ]
+            },
+            "template": "filepaths"
           },
           {
             "cache": {
@@ -838,7 +851,17 @@
         "description": "Entrypoint to bundle. If multiple entrypoints provided, must specify --outdir",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "cjs",
+                "js",
+                "jsx",
+                "mjs",
+                "ts",
+                "tsx"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isVariadic": true,
