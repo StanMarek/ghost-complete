@@ -119,7 +119,7 @@ underlying `Runtime` is reused for warm GC.
 ## Wall-clock timeout caveats
 
 The runtime installs an interrupt handler via
-[`Runtime::set_interrupt_handler`](https://docs.rs/rquickjs/0.10.0/rquickjs/struct.Runtime.html#method.set_interrupt_handler).
+[`Runtime::set_interrupt_handler`](https://docs.rs/rquickjs/0.15.0/rquickjs/struct.Runtime.html#method.set_interrupt_handler).
 It is called periodically by the QuickJS bytecode dispatch loop and
 returns `true` once the wall-clock deadline has passed.
 

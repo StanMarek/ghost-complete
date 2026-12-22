@@ -160,7 +160,7 @@ Specs support multiple generator types:
 | Type | Execution | Latency |
 |------|-----------|---------|
 | **Rust-native** (`git_branches`, `git_tags`, etc.) | Sync, in-process | Instant |
-| **Templates** (`filepaths`, `folders`) | Sync, filesystem | Instant |
+| **Templates** (`filepaths`, optionally limited by `path_filter`, and `folders`) | Sync, filesystem | Instant |
 | **Script generators** (shell commands) | Async, spawned process | Variable (cached with TTL) |
 | **Script templates** (commands with `{current_token}`) | Async, spawned process | Variable |
 | **`requires_js` generators** (Fig postProcess / script-fn / custom) | Async via `gc-jsrt` (bounded QuickJS); see [`docs/JS_RUNTIME.md`](JS_RUNTIME.md) | Variable (cached separately under `CacheKey::JsProcessed`) |
