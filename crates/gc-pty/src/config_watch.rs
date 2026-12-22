@@ -231,6 +231,14 @@ pub(crate) fn build_popup_theme(
             .map_err(|e| anyhow::anyhow!("invalid theme.scrollbar: {e}"))?,
         border_on: parse_style(&resolved.border)
             .map_err(|e| anyhow::anyhow!("invalid theme.border: {e}"))?,
+        git_modified_on: parse_style(&resolved.git_modified)
+            .map_err(|e| anyhow::anyhow!("invalid theme.git_modified: {e}"))?,
+        git_staged_on: parse_style(&resolved.git_staged)
+            .map_err(|e| anyhow::anyhow!("invalid theme.git_staged: {e}"))?,
+        git_untracked_on: parse_style(&resolved.git_untracked)
+            .map_err(|e| anyhow::anyhow!("invalid theme.git_untracked: {e}"))?,
+        git_conflicted_on: parse_style(&resolved.git_conflicted)
+            .map_err(|e| anyhow::anyhow!("invalid theme.git_conflicted: {e}"))?,
         borders,
         spinner,
         show_provider_errors,
@@ -253,6 +261,10 @@ mod tests {
             feedback_loading: "dim".into(),
             feedback_empty: "dim".into(),
             feedback_error: "dim fg:#f38ba8".into(),
+            git_modified: "fg:3".into(),
+            git_staged: "fg:2".into(),
+            git_untracked: "fg:6".into(),
+            git_conflicted: "fg:1 bold".into(),
         };
         let result = build_popup_theme(&resolved, true, true, false);
         assert!(result.is_ok());

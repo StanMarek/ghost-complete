@@ -40,6 +40,7 @@ fn git_kind_name(kind: GitQueryKind) -> &'static str {
         GitQueryKind::Branches => "branches",
         GitQueryKind::Tags => "tags",
         GitQueryKind::Remotes => "remotes",
+        GitQueryKind::ChangedFiles(_) | GitQueryKind::FileMarks => "status",
     }
 }
 

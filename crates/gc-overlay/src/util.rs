@@ -1,4 +1,4 @@
-use gc_suggest::{Suggestion, SuggestionKind};
+use gc_suggest::{Suggestion, SuggestionKind, SuggestionSource};
 use unicode_width::UnicodeWidthChar;
 
 /// Single-column ellipsis glyph appended when a description is truncated.
@@ -49,7 +49,13 @@ pub(crate) fn truncate_with_ellipsis(s: &str, max_cols: usize) -> (String, usize
 /// path component (basename) because the user already typed the directory
 /// prefix. This function centralises that logic so both `layout.rs` (width
 /// calculation) and `render.rs` (rendering) stay in sync.
+///
+/// Changed files from git and directories from zoxide can be anywhere, so
+/// they are shown in full.
 pub(crate) fn display_text(s: &Suggestion) -> (&str, usize) {
+    if matches!(s.source, SuggestionSource::Git | SuggestionSource::Zoxide) {
+        return (&s.text[..], 0);
+    }
     match s.kind {
         SuggestionKind::FilePath | SuggestionKind::Directory => {
             let trimmed = s.text.trim_end_matches('/');
@@ -74,6 +80,17 @@ mod tests {
             text: text.to_string(),
             kind,
             ..Default::default()
+        }
+    }
+
+    #[test]
+    fn paths_from_elsewhere_are_shown_in_full() {
+        for source in [SuggestionSource::Git, SuggestionSource::Zoxide] {
+            let s = Suggestion {
+                source,
+                ..suggestion("a/b/mod.rs", SuggestionKind::FilePath)
+            };
+            assert_eq!(display_text(&s), ("a/b/mod.rs", 0));
         }
     }
 

@@ -21,6 +21,14 @@ impl Provider for FilesystemProvider {
     }
 }
 
+/// The path a typed word stands for: `~/` expanded, relative to `cwd`.
+pub(crate) fn absolute(word: &str, cwd: &Path) -> PathBuf {
+    match (word.strip_prefix("~/"), dirs::home_dir()) {
+        (Some(rest), Some(home)) => home.join(rest),
+        _ => cwd.join(word),
+    }
+}
+
 /// Resolve the current_word into a directory to list and a display prefix.
 ///
 /// - Empty word → (cwd, "")
@@ -33,22 +41,7 @@ fn resolve_path(current_word: &str, cwd: &Path) -> (PathBuf, String) {
         return (cwd.to_path_buf(), String::new());
     }
 
-    let expanded = if let Some(rest) = current_word.strip_prefix("~/") {
-        if let Some(home) = dirs::home_dir() {
-            home.join(rest).to_string_lossy().to_string()
-        } else {
-            current_word.to_string()
-        }
-    } else {
-        current_word.to_string()
-    };
-
-    let path = Path::new(&expanded);
-    let abs_path = if path.is_absolute() {
-        path.to_path_buf()
-    } else {
-        cwd.join(path)
-    };
+    let abs_path = absolute(current_word, cwd);
 
     // If current_word ends with '/', list that directory with full prefix
     if current_word.ends_with('/') {

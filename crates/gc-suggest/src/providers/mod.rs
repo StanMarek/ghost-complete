@@ -62,6 +62,7 @@ pub mod systemd_units;
 pub mod tmux_state;
 pub mod util;
 pub mod version_probe;
+pub mod zoxide;
 
 /// Context passed to every provider's `generate` call. Owned by the
 /// engine; providers receive it by reference so the shared env map is
@@ -380,6 +381,8 @@ pub enum ProviderKind {
     /// `brew search <query>`. Used when the install/search position is
     /// ambiguous between formula and cask names.
     BrewPackagesSearchable,
+    /// Frequently used directories from `zoxide query --list`, for `cd`.
+    ZoxideDirs,
     /// Test-only provider that echoes `ProviderCtx::params` into
     /// suggestions so engine-boundary tests can prove per-resolution
     /// params reached dispatch.
@@ -445,6 +448,7 @@ impl ProviderKind {
         ProviderKind::SystemdUserUnits,
         ProviderKind::TmuxClients,
         ProviderKind::TmuxPanes,
+        ProviderKind::ZoxideDirs,
         ProviderKind::TmuxSessions,
         ProviderKind::TmuxWindows,
     ];
@@ -506,6 +510,7 @@ impl ProviderKind {
             Self::SystemdUserUnits => "systemd_user_units",
             Self::TmuxClients => "tmux_clients",
             Self::TmuxPanes => "tmux_panes",
+            Self::ZoxideDirs => "zoxide_dirs",
             Self::TmuxSessions => "tmux_sessions",
             Self::TmuxWindows => "tmux_windows",
             #[cfg(test)]
@@ -696,6 +701,7 @@ pub async fn resolve(kind: ProviderKind, ctx: &ProviderCtx) -> Result<Vec<Sugges
         ProviderKind::SystemdUserUnits => systemd_units::SystemdUserUnits.generate(ctx).await,
         ProviderKind::TmuxClients => tmux_state::TmuxClients.generate(ctx).await,
         ProviderKind::TmuxPanes => tmux_state::TmuxPanes.generate(ctx).await,
+        ProviderKind::ZoxideDirs => zoxide::ZoxideDirs.generate(ctx).await,
         ProviderKind::TmuxSessions => tmux_state::TmuxSessions.generate(ctx).await,
         ProviderKind::TmuxWindows => tmux_state::TmuxWindows.generate(ctx).await,
         #[cfg(test)]

@@ -574,6 +574,20 @@ describe('processGenerator js_runtime emission', () => {
     assert.equal(out.js_source, undefined);
   });
 
+  it('git status columns are cut from the file names of `git diff`', async () => {
+    const { spec } = await convertSingleSpec('git');
+    const diff = spec.subcommands.find((s) => s.name === 'diff');
+    const gen = diff.args.generators.find((g) => g.js_runtime?.source.includes('status --short'));
+    const [split, extract] = gen.transforms;
+    assert.equal(split, 'split_lines');
+    assert.equal(' M src/a b.rs'.match(new RegExp(extract.pattern))[extract.name], 'src/a b.rs');
+  });
+
+  it('cd offers the directories zoxide knows', async () => {
+    const { spec } = await convertSingleSpec('cd');
+    assert.deepStrictEqual(spec.args.generators, [{ type: 'zoxide_dirs' }]);
+  });
+
   it('_custom with closure-dependent helpers emits token_only', () => {
     const gen = {
       _custom: true,

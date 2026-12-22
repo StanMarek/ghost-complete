@@ -129,7 +129,7 @@ A subset of providers do not shell out at all — they parse a project file in t
 ### ux-14 tool providers
 
 Phase 5 adds typed providers for CLI state that was previously fetched through
-Fig JS generators. The current corpus contains 582 provider-dispatched
+Fig JS generators. The current corpus contains 583 provider-dispatched
 generator entries. `ghost-complete status --json` reports this total as
 `counters.native_provider_dispatched` and groups it under
 `counters.native_provider_counts`.
@@ -164,6 +164,7 @@ generator entries. `ghost-complete status --json` reports this total as
 | `brew_formulae_searchable` | `brew.rs` | `brew search` | Searchable formulae, capped in provider code. |
 | `dscl_users` | `dscl_principals.rs` | `dscl . list /Users` | Filters system users unless opted in. |
 | `dscl_groups` | `dscl_principals.rs` | `dscl . list /Groups` | Filters system groups unless opted in. |
+| `zoxide_dirs` | `zoxide.rs` | `zoxide query --list --score` | Used by `cd`. Always ranks below local directories. Off with `[suggest.providers] zoxide_cd = false`. |
 
 ### When to add a new local-project provider
 

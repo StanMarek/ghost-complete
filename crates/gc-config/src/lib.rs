@@ -317,6 +317,9 @@ pub struct ProvidersConfig {
     /// (`post_process`, `script_function`, or `custom`). Static spec
     /// completions remain available.
     pub js_runtime: bool,
+    /// Offer the directories zoxide knows about to `cd`, below the local
+    /// ones. Does nothing when zoxide isn't installed.
+    pub zoxide_cd: bool,
 }
 
 impl Default for ProvidersConfig {
@@ -327,6 +330,7 @@ impl Default for ProvidersConfig {
             specs: true,
             git: true,
             js_runtime: true,
+            zoxide_cd: true,
         }
     }
 }
@@ -420,6 +424,14 @@ pub struct ThemeConfig {
     pub feedback_empty: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feedback_error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub git_modified: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub git_staged: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub git_untracked: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub git_conflicted: Option<String>,
 }
 
 /// Fully resolved theme — every field is a concrete style string (possibly
@@ -439,6 +451,12 @@ pub struct ResolvedTheme {
     pub feedback_loading: String,
     pub feedback_empty: String,
     pub feedback_error: String,
+    /// Styles the description of a file that git reports as modified or
+    /// deleted; the next three do the same for the other states.
+    pub git_modified: String,
+    pub git_staged: String,
+    pub git_untracked: String,
+    pub git_conflicted: String,
 }
 
 impl ThemeConfig {
@@ -483,6 +501,10 @@ impl ThemeConfig {
         validate_opt_style("theme.feedback_loading", self.feedback_loading.as_deref())?;
         validate_opt_style("theme.feedback_empty", self.feedback_empty.as_deref())?;
         validate_opt_style("theme.feedback_error", self.feedback_error.as_deref())?;
+        validate_opt_style("theme.git_modified", self.git_modified.as_deref())?;
+        validate_opt_style("theme.git_staged", self.git_staged.as_deref())?;
+        validate_opt_style("theme.git_untracked", self.git_untracked.as_deref())?;
+        validate_opt_style("theme.git_conflicted", self.git_conflicted.as_deref())?;
         Ok(())
     }
 
@@ -511,6 +533,10 @@ impl ThemeConfig {
                 .unwrap_or(base.feedback_loading),
             feedback_empty: self.feedback_empty.clone().unwrap_or(base.feedback_empty),
             feedback_error: self.feedback_error.clone().unwrap_or(base.feedback_error),
+            git_modified: self.git_modified.clone().unwrap_or(base.git_modified),
+            git_staged: self.git_staged.clone().unwrap_or(base.git_staged),
+            git_untracked: self.git_untracked.clone().unwrap_or(base.git_untracked),
+            git_conflicted: self.git_conflicted.clone().unwrap_or(base.git_conflicted),
         })
     }
 }
@@ -581,6 +607,10 @@ fn preset_values(name: &str) -> Result<ResolvedTheme> {
             feedback_loading: "dim".into(),
             feedback_empty: "dim".into(),
             feedback_error: "dim fg:#f38ba8".into(),
+            git_modified: "fg:3".into(),
+            git_staged: "fg:2".into(),
+            git_untracked: "fg:6".into(),
+            git_conflicted: "fg:1 bold".into(),
         },
         "light" => ResolvedTheme {
             selected: "fg:#1e1e2e bg:#dce0e8 bold".into(),
@@ -592,6 +622,10 @@ fn preset_values(name: &str) -> Result<ResolvedTheme> {
             feedback_loading: "fg:#6c6f85".into(),
             feedback_empty: "fg:#6c6f85".into(),
             feedback_error: "dim fg:#d20f39".into(),
+            git_modified: "fg:#df8e1d".into(),
+            git_staged: "fg:#40a02b".into(),
+            git_untracked: "fg:#179299".into(),
+            git_conflicted: "fg:#d20f39 bold".into(),
         },
         "catppuccin" => ResolvedTheme {
             selected: "fg:#cdd6f4 bg:#585b70 bold".into(),
@@ -603,6 +637,10 @@ fn preset_values(name: &str) -> Result<ResolvedTheme> {
             feedback_loading: "fg:#6c7086".into(),
             feedback_empty: "fg:#6c7086".into(),
             feedback_error: "dim fg:#f38ba8".into(),
+            git_modified: "fg:#f9e2af".into(),
+            git_staged: "fg:#a6e3a1".into(),
+            git_untracked: "fg:#94e2d5".into(),
+            git_conflicted: "fg:#f38ba8 bold".into(),
         },
         "material-darker" => ResolvedTheme {
             selected: "fg:#eeffff bg:#424242 bold".into(),
@@ -614,6 +652,10 @@ fn preset_values(name: &str) -> Result<ResolvedTheme> {
             feedback_loading: "fg:#616161".into(),
             feedback_empty: "fg:#616161".into(),
             feedback_error: "dim fg:#ff5370".into(),
+            git_modified: "fg:#ffcb6b".into(),
+            git_staged: "fg:#c3e88d".into(),
+            git_untracked: "fg:#89ddff".into(),
+            git_conflicted: "fg:#ff5370 bold".into(),
         },
         _ => bail!(
             "unknown theme preset: {:?} (valid: dark, light, catppuccin, material-darker)",
@@ -681,6 +723,7 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "suggest.providers.specs",
         "suggest.providers.git",
         "suggest.providers.js_runtime",
+        "suggest.providers.zoxide_cd",
         // [suggest.spec_cache]
         "suggest.spec_cache.idle_ttl_secs",
         "suggest.spec_cache.sweep_interval_secs",
@@ -695,7 +738,7 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "keybindings.navigate_up",
         "keybindings.navigate_down",
         "keybindings.trigger",
-        // [theme] — 10 fields
+        // [theme] — 14 fields
         "theme.preset",
         "theme.selected",
         "theme.description",
@@ -706,6 +749,10 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "theme.feedback_loading",
         "theme.feedback_empty",
         "theme.feedback_error",
+        "theme.git_modified",
+        "theme.git_staged",
+        "theme.git_untracked",
+        "theme.git_conflicted",
         // [experimental]
         "experimental.multi_terminal",
         "experimental.aws_sdk_provider",

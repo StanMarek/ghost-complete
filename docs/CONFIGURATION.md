@@ -126,8 +126,9 @@ Enable or disable individual suggestion providers.
 | `commands` | bool | `true` | `$PATH` command completions |
 | `filesystem` | bool | `true` | File and directory completions |
 | `specs` | bool | `true` | Fig-compatible JSON spec completions |
-| `git` | bool | `true` | Git context completions (branches, tags, remotes) |
+| `git` | bool | `true` | Git context completions (branches, tags, remotes, changed files) and [git status markers](#file-rows) on files |
 | `js_runtime` | bool | `true` | QuickJS evaluator for `requires_js` spec generators. Set `false` to disable JS-backed `post_process`, `script_function`, `custom`, and `token_only` generators while keeping static spec completions. |
+| `zoxide_cd` | bool | `true` | Offer the directories [zoxide](https://github.com/ajeetdsouza/zoxide) knows to `cd`, below the local ones. Does nothing when `zoxide` isn't installed. |
 
 ```toml
 [suggest.providers]
@@ -136,7 +137,23 @@ filesystem = true
 specs = true
 git = true
 js_runtime = true
+zoxide_cd = true
 ```
+
+#### File rows
+
+Files are described by type (`Rust`, `video`, `executable`), and symlinks by
+their target. Inside a git repository, the description starts with the file's
+status: `modified`, `deleted`, `staged`, `untracked` or `conflicted`. The
+`git_*` [theme fields](#theme) set its color.
+
+`git add`, `git diff`, `git restore` and `git checkout --` list the files they
+can work on first, from anywhere in the repository.
+
+Status comes from `git status`, which runs in the background and never delays
+the popup; its result is reused for a few seconds, longer in repositories where
+it is slow. It doesn't write to the index and doesn't run a repository's
+`core.fsmonitor` program.
 
 ### `[paths]`
 
@@ -197,6 +214,10 @@ Customize popup colors and styles. Values are space-separated SGR token strings.
 | `feedback_loading` | string | (from preset) | Style for Loading feedback |
 | `feedback_empty` | string | (from preset) | Style for Empty feedback |
 | `feedback_error` | string | (from preset) | Style for provider Error feedback |
+| `git_modified` | string | (from preset) | Style for the description of a modified or deleted file |
+| `git_staged` | string | (from preset) | Style for the description of a staged file |
+| `git_untracked` | string | (from preset) | Style for the description of an untracked file |
+| `git_conflicted` | string | (from preset) | Style for the description of a file with merge conflicts |
 
 ```toml
 [theme]
@@ -214,6 +235,13 @@ feedback_error = "dim fg:#d20f39"
 | `light` | `fg:#1e1e2e bg:#dce0e8 bold` | `fg:#6c6f85` | `fg:#d20f39 bold` | *(none)* | `fg:#9ca0b0` | `fg:#9ca0b0` | `dim fg:#d20f39` |
 | `catppuccin` | `fg:#cdd6f4 bg:#585b70 bold` | `fg:#6c7086` | `fg:#f9e2af bold` | *(none)* | `fg:#585b70` | `fg:#585b70` | `dim fg:#f38ba8` |
 | `material-darker` | `fg:#eeffff bg:#424242 bold` | `fg:#616161` | `fg:#ffcb6b bold` | *(none)* | `fg:#424242` | `fg:#424242` | `dim fg:#ff5370` |
+
+| Preset | Git Modified | Git Staged | Git Untracked | Git Conflicted |
+|--------|--------------|------------|---------------|----------------|
+| `dark` | `fg:3` | `fg:2` | `fg:6` | `fg:1 bold` |
+| `light` | `fg:#df8e1d` | `fg:#40a02b` | `fg:#179299` | `fg:#d20f39 bold` |
+| `catppuccin` | `fg:#f9e2af` | `fg:#a6e3a1` | `fg:#94e2d5` | `fg:#f38ba8 bold` |
+| `material-darker` | `fg:#ffcb6b` | `fg:#c3e88d` | `fg:#89ddff` | `fg:#ff5370 bold` |
 
 All presets leave `item_text` unstyled (default terminal foreground). `feedback_loading` and `feedback_empty` inherit `description` by default. Override `item_text` to colorize non-selected items.
 

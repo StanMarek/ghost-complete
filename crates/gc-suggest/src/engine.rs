@@ -19,6 +19,7 @@ use crate::filesystem::FilesystemProvider;
 use crate::frecency::FrecencyDb;
 use crate::fuzzy;
 use crate::git;
+use crate::git_status::{GitStatusCache, Repo};
 use crate::history::{HistoryProvider, DEFAULT_MAX_HISTORY_ENTRIES};
 use crate::js_runtime::{JsExecContext, JsRuntimeAdapter};
 use crate::priority;
@@ -208,7 +209,13 @@ impl SyncResult {
         // Script and provider generators produce ProviderValue — base priority 70.
         let provider_base = crate::types::SuggestionKind::ProviderValue.base_priority();
 
-        (!self.git_generators.is_empty() && git_base > top_sync)
+        // Refreshing file markers adds no rows worth waiting for.
+        let git_pending = self
+            .git_generators
+            .iter()
+            .any(|kind| *kind != git::GitQueryKind::FileMarks);
+
+        (git_pending && git_base > top_sync)
             || (!self.script_generators.is_empty() && provider_base > top_sync)
             || (!self.provider_generators.is_empty() && provider_base > top_sync)
     }
@@ -369,6 +376,8 @@ pub struct SuggestionEngine {
     providers_filesystem: bool,
     providers_specs: bool,
     providers_git: bool,
+    git_status: Arc<GitStatusCache>,
+    providers_zoxide_cd: bool,
     providers_aws_sdk: bool,
     aws_sdk_fallback_to_cli: bool,
     /// Kill switch for the JS evaluator. When `false`, every JS dispatch
@@ -419,6 +428,8 @@ impl SuggestionEngine {
             providers_filesystem: true,
             providers_specs: true,
             providers_git: true,
+            git_status: Arc::default(),
+            providers_zoxide_cd: true,
             providers_aws_sdk: false,
             aws_sdk_fallback_to_cli: true,
             providers_js_runtime: true,
@@ -449,6 +460,12 @@ impl SuggestionEngine {
         } else {
             self.history_provider = HistoryProvider::from_entries(vec![]);
         }
+        self
+    }
+
+    /// Offer zoxide's directories to `cd`.
+    pub fn with_zoxide_cd(mut self, enabled: bool) -> Self {
+        self.providers_zoxide_cd = enabled;
         self
     }
 
@@ -496,6 +513,8 @@ impl SuggestionEngine {
             providers_filesystem: true,
             providers_specs: true,
             providers_git: true,
+            git_status: Arc::default(),
+            providers_zoxide_cd: true,
             providers_aws_sdk: false,
             aws_sdk_fallback_to_cli: true,
             providers_js_runtime: true,
@@ -1064,7 +1083,7 @@ impl SuggestionEngine {
     ) -> Result<Vec<Suggestion>> {
         let mut all = Vec::new();
         for &kind in kinds {
-            match git::git_suggestions(cwd, kind).await {
+            match self.git_query(kind, cwd).await {
                 Ok(suggestions) => all.extend(suggestions),
                 Err(e) => tracing::debug!("git provider error ({kind:?}): {e}"),
             }
@@ -1176,7 +1195,7 @@ impl SuggestionEngine {
         cwd: &Path,
         query: &str,
     ) -> Result<Vec<Suggestion>> {
-        let suggestions = git::git_suggestions(cwd, kind).await?;
+        let suggestions = self.git_query(kind, cwd).await?;
         if query.is_empty() {
             return Ok(suggestions);
         }
@@ -1508,7 +1527,7 @@ impl SuggestionEngine {
                 apply_aws_cli_globals_to_script_generators(script_generators, &globals);
         }
 
-        let git_generators = self.git_generators_from(&native_generators);
+        let mut git_generators = self.git_generators_from(&native_generators);
 
         // Suppress subcommands/options when:
         // 1. The preceding flag takes an argument (e.g. `curl -o <TAB>`)
@@ -1553,6 +1572,11 @@ impl SuggestionEngine {
         let provider_generators = self.filter_provider_generators_for_config(provider_generators);
 
         let suggestions = self.rank_with_history(ctx, cwd, buffer, candidates, true);
+        git_generators.extend(self.git_status_generator(
+            (!preceding_flag_has_args).then_some(resolve_ctx.as_ref()),
+            &suggestions,
+            cwd,
+        ));
 
         Ok(SyncResult {
             suggestions,
@@ -1568,7 +1592,11 @@ impl SuggestionEngine {
     ) -> Vec<ProviderResolution> {
         generators
             .into_iter()
-            .filter(|resolution| resolution.kind != ProviderKind::AwsSdk || self.providers_aws_sdk)
+            .filter(|resolution| match resolution.kind {
+                ProviderKind::AwsSdk => self.providers_aws_sdk,
+                ProviderKind::ZoxideDirs => self.providers_zoxide_cd,
+                _ => true,
+            })
             .collect()
     }
 
@@ -1695,10 +1723,17 @@ impl SuggestionEngine {
                 Err(e) => tracing::warn!("filesystem provider error ({label}): {e}"),
             }
         }
+        let suggestions = self.rank_with_history(ctx, cwd, buffer, candidates, true);
+        // A path typed out (`git add ./src/`) lists that directory, so the
+        // rows are marked but no other changed files are added.
+        let git_generators = self
+            .git_status_generator(None, &suggestions, cwd)
+            .into_iter()
+            .collect();
         SyncResult {
-            suggestions: self.rank_with_history(ctx, cwd, buffer, candidates, true),
+            suggestions,
             script_generators: Vec::new(),
-            git_generators: Vec::new(),
+            git_generators,
             provider_generators: Vec::new(),
         }
     }
@@ -1792,7 +1827,7 @@ impl SuggestionEngine {
         // Apply frecency boost to ALL suggestions, then re-sort by
         // (history-partition, score-desc, priority-desc, alpha).
         //
-        // The explicit `a_hist` / `b_hist` partition is retained on purpose
+        // The explicit `priority::lane` partition is retained on purpose
         // even though `priority::effective(History) == 10` would normally
         // sink history to the bottom. Frecency can boost a heavily-used
         // history entry's `score` well above non-history items, and
@@ -1803,16 +1838,66 @@ impl SuggestionEngine {
         self.frecency_db
             .boost_scores(&mut results, ctx.command.as_deref());
         results.sort_by(|a, b| {
-            let a_hist = a.source == SuggestionSource::History;
-            let b_hist = b.source == SuggestionSource::History;
-            a_hist
-                .cmp(&b_hist)
+            priority::lane(a)
+                .cmp(&priority::lane(b))
                 .then_with(|| b.score.cmp(&a.score))
                 .then_with(|| priority::effective(b).cmp(&priority::effective(a)))
                 .then_with(|| a.text.cmp(&b.text))
         });
 
+        crate::file_label::describe_files(&mut results, cwd);
+        self.mark_file_status(&mut results, cwd);
         results
+    }
+
+    /// Mark file rows with the last known git status of `cwd`'s repository.
+    pub fn mark_file_status(&self, suggestions: &mut [Suggestion], cwd: &Path) {
+        if self.providers_git {
+            self.git_status.mark(suggestions, cwd);
+        }
+    }
+
+    /// The generators behind git status: one that offers the changed files
+    /// when `ctx` is a git command that works on them, else one that
+    /// refreshes stale markers when there are file rows to mark.
+    fn git_status_generator(
+        &self,
+        ctx: Option<&CommandContext>,
+        rows: &[Suggestion],
+        cwd: &Path,
+    ) -> Option<git::GitQueryKind> {
+        if !self.providers_git {
+            return None;
+        }
+        if let Some(ctx) = ctx.filter(|c| c.command.as_deref() == Some("git") && !c.is_flag) {
+            if let Some(set) = git::ChangeSet::for_git_command(&ctx.args) {
+                return Some(git::GitQueryKind::ChangedFiles(set));
+            }
+        }
+        if !rows
+            .iter()
+            .any(|s| s.source == SuggestionSource::Filesystem)
+        {
+            return None;
+        }
+        let repo = Repo::containing(cwd)?;
+        (!self.git_status.is_fresh(&repo)).then_some(git::GitQueryKind::FileMarks)
+    }
+
+    async fn git_query(&self, kind: git::GitQueryKind, cwd: &Path) -> Result<Vec<Suggestion>> {
+        let set = match kind {
+            git::GitQueryKind::ChangedFiles(set) => Some(set),
+            git::GitQueryKind::FileMarks => None,
+            _ => return git::git_suggestions(cwd, kind).await,
+        };
+        let Some(repo) = Repo::containing(cwd) else {
+            return Ok(Vec::new());
+        };
+        let status = self.git_status.refresh(repo).await;
+        Ok(match (status, set) {
+            (Some(status), Some(set)) => status.changed_files(set, cwd),
+            _ => Vec::new(),
+        })
     }
 }
 
@@ -2538,6 +2623,113 @@ mod tests {
             quote_state: QuoteState::None,
             is_first_segment: true,
         }
+    }
+
+    /// A repository with a modified `src/a.rs`, an unchanged `src/b.rs` and
+    /// an untracked `new.txt`.
+    fn changed_repo() -> (tempfile::TempDir, PathBuf) {
+        let tmp = tempfile::TempDir::new().unwrap();
+        let root = tmp.path().canonicalize().unwrap();
+        let git = |args: &[&str]| {
+            let output = std::process::Command::new("git")
+                .args(["-c", "user.email=t@example.com", "-c", "user.name=t"])
+                .args(args)
+                .current_dir(&root)
+                .output()
+                .unwrap();
+            assert!(output.status.success(), "git {args:?}: {output:?}");
+        };
+        git(&["init", "-b", "main"]);
+        std::fs::create_dir(root.join("src")).unwrap();
+        std::fs::write(root.join("src/a.rs"), "").unwrap();
+        std::fs::write(root.join("src/b.rs"), "").unwrap();
+        git(&["add", "."]);
+        git(&["commit", "-m", "init"]);
+        std::fs::write(root.join("src/a.rs"), "changed").unwrap();
+        std::fs::write(root.join("new.txt"), "").unwrap();
+        (tmp, root)
+    }
+
+    #[tokio::test]
+    async fn file_rows_are_marked_once_git_status_is_known() {
+        let (_tmp, root) = changed_repo();
+        let engine = make_engine();
+        let ctx = make_ctx(Some("cat"), vec![], "src/", 1);
+        let description = |result: &SyncResult, text: &str| {
+            let row = result.suggestions.iter().find(|s| s.text == text);
+            row.unwrap().description.clone().unwrap()
+        };
+
+        let first = engine.suggest_sync(&ctx, &root, "cat src/").unwrap();
+        assert_eq!(description(&first, "src/a.rs"), "Rust");
+        assert_eq!(first.git_generators, [git::GitQueryKind::FileMarks]);
+        assert!(!first.has_pending_high_priority());
+
+        let refreshed = engine
+            .resolve_git_kind(git::GitQueryKind::FileMarks, &root, "")
+            .await
+            .unwrap();
+        assert!(refreshed.is_empty());
+
+        let second = engine.suggest_sync(&ctx, &root, "cat src/").unwrap();
+        assert_eq!(description(&second, "src/a.rs"), "modified · Rust");
+        assert_eq!(description(&second, "src/b.rs"), "Rust");
+        assert!(second.git_generators.is_empty());
+    }
+
+    #[tokio::test]
+    async fn git_commands_ask_for_the_files_they_work_on() {
+        let (_tmp, root) = changed_repo();
+        let engine = make_engine();
+        let kinds = |engine: &SuggestionEngine, line: &str| {
+            let ctx = gc_buffer::parse_command_context(line, line.chars().count());
+            engine
+                .suggest_sync(&ctx, &root, line)
+                .unwrap()
+                .git_generators
+        };
+        use git::ChangeSet::*;
+        let files = |set| Some(git::GitQueryKind::ChangedFiles(set));
+        for (line, expected) in [
+            ("git add ", files(UnstagedOrUntracked)),
+            ("git add --verbose ", files(UnstagedOrUntracked)),
+            ("git add a", files(UnstagedOrUntracked)),
+            ("git diff ", files(Unstaged)),
+            ("git diff --cached ", files(Staged)),
+            ("git restore --staged ", files(Staged)),
+            ("git checkout -- ", files(Unstaged)),
+            ("git checkout ", None),
+            ("git add --al", None),
+            // The value of an option.
+            ("git add --chmod ", None),
+            ("git log ", None),
+        ] {
+            let found = kinds(&engine, line)
+                .into_iter()
+                .find(|kind| matches!(kind, git::GitQueryKind::ChangedFiles(_)));
+            assert_eq!(found, expected, "{line:?}");
+        }
+
+        let add = git::GitQueryKind::ChangedFiles(UnstagedOrUntracked);
+        let files = engine.resolve_git_kind(add, &root, "a").await.unwrap();
+        assert_eq!(files[0].text, "src/a.rs");
+
+        let engine = engine.with_suggest_config(50, true, 5, true, true, false, true);
+        assert!(kinds(&engine, "git add ").is_empty());
+    }
+
+    #[test]
+    fn cd_asks_zoxide_unless_turned_off() {
+        let asks = |engine: &SuggestionEngine| {
+            engine
+                .suggest_sync(&make_ctx(Some("cd"), vec![], "", 1), Path::new("/"), "cd ")
+                .unwrap()
+                .provider_generators
+                .iter()
+                .any(|p| p.kind == ProviderKind::ZoxideDirs)
+        };
+        assert!(asks(&make_engine()));
+        assert!(!asks(&make_engine().with_zoxide_cd(false)));
     }
 
     #[test]

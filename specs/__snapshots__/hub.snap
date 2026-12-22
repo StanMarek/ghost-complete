@@ -5769,7 +5769,15 @@
               "self_contained": true,
               "source": "function(e){return e.includes(\"--staged\")||e.includes(\"--cached\")?[\"bash\",\"-c\",\"git --no-optional-locks status --short | sed -ne '/^M /p' -e '/A /p'\"]:[\"bash\",\"-c\",\"git --no-optional-locks status --short | sed -ne '/M /p' -e '/A /p'\"]}"
             },
-            "requires_js": true
+            "requires_js": true,
+            "transforms": [
+              "split_lines",
+              {
+                "name": 1,
+                "pattern": "^.. (.+)$",
+                "type": "regex_extract"
+              }
+            ]
           }
         ],
         "isOptional": true,
@@ -6262,6 +6270,9 @@
           ]
         },
         {
+          "aliases": [
+            "remove"
+          ],
           "args": {
             "generators": [
               {
@@ -8060,6 +8071,9 @@
           "name": "reset"
         },
         {
+          "aliases": [
+            "view"
+          ],
           "description": "See the currently remaining suspects in gitk",
           "name": "visualize"
         },

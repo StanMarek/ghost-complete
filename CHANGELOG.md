@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **File rows say what a file is and how git sees it.** Files are described by
+  type and symlinks by their target. In a git repository the description starts
+  with `modified`, `staged`, `untracked`, `deleted` or `conflicted`, in colors
+  set by the new `git_modified`, `git_staged`, `git_untracked` and
+  `git_conflicted` theme fields (#199).
+- **`git add`, `git diff`, `git restore` and `git checkout --` list the changed
+  files first**, from anywhere in the repository (#199).
+- **`cd` also offers directories from zoxide**, below the local ones, when
+  zoxide is installed. Turn it off with `[suggest.providers] zoxide_cd = false`
+  (#199).
+
 ### Changed
 
 - **`install` writes one block to `.zshrc` instead of two.** The block at the

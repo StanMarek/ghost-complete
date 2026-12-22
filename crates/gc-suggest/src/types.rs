@@ -82,6 +82,33 @@ pub enum SuggestionSource {
     /// `Spec`/`Script` so providers are identifiable in telemetry and
     /// downstream filtering without overlapping the legacy paths.
     Provider,
+    /// Directories zoxide knows about, offered to `cd`. They rank below
+    /// everything but history, whatever the query.
+    Zoxide,
+}
+
+/// Git status of a file row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+pub enum FileStatus {
+    /// Changed in the working tree, whether or not it is staged as well.
+    Modified,
+    Deleted,
+    /// Staged, with no further change.
+    Staged,
+    Untracked,
+    Conflicted,
+}
+
+impl FileStatus {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Modified => "modified",
+            Self::Deleted => "deleted",
+            Self::Staged => "staged",
+            Self::Untracked => "untracked",
+            Self::Conflicted => "conflicted",
+        }
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -100,6 +127,34 @@ pub struct Suggestion {
     /// the kind's base priority (see `SuggestionKind::base_priority`).
     /// Higher values rank earlier in the popup.
     pub priority: Option<Priority>,
+    /// Set through [`Suggestion::set_file_status`], which keeps the
+    /// description in step.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file_status: Option<FileStatus>,
+}
+
+impl Suggestion {
+    /// Set or clear the git status, which leads the description:
+    /// `modified · Rust`.
+    pub fn set_file_status(&mut self, status: Option<FileStatus>) {
+        const SEPARATOR: &str = " · ";
+        if self.file_status == status {
+            return;
+        }
+        let mut description = self.description.take();
+        if let Some(old) = self.file_status {
+            description = description
+                .as_deref()
+                .and_then(|text| text.strip_prefix(old.label())?.strip_prefix(SEPARATOR))
+                .map(str::to_string);
+        }
+        self.description = match (status, description) {
+            (Some(status), Some(text)) => Some(format!("{}{SEPARATOR}{text}", status.label())),
+            (Some(status), None) => Some(status.label().to_string()),
+            (None, text) => text,
+        };
+        self.file_status = status;
+    }
 }
 
 impl Default for Suggestion {
@@ -121,6 +176,7 @@ impl Default for Suggestion {
             score: 0,
             match_indices: Vec::new(),
             priority: None,
+            file_status: None,
         }
     }
 }

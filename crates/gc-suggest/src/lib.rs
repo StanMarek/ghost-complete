@@ -12,10 +12,12 @@ pub mod context;
 pub mod embedded;
 mod engine;
 mod env;
+mod file_label;
 mod filesystem;
 pub mod frecency;
 pub mod fuzzy;
 pub mod git;
+mod git_status;
 pub mod history;
 mod js_arity;
 pub mod js_runtime;
@@ -48,4 +50,4 @@ pub use specs::{
     SpecCacheSweep, SpecEntry, SpecEntryLoadError, SpecLoadResult, SpecLocation, SpecLookupError,
     SpecResolutionCounters, SpecStore, SweepReport, MAX_SPEC_JSON_DEPTH,
 };
-pub use types::{Suggestion, SuggestionKind, SuggestionSource};
+pub use types::{FileStatus, Suggestion, SuggestionKind, SuggestionSource};

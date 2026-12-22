@@ -1,7 +1,7 @@
 use std::io::Write;
 
 use anyhow::{bail, Result};
-use gc_suggest::{Suggestion, SuggestionKind};
+use gc_suggest::{FileStatus, Suggestion, SuggestionKind};
 use gc_terminal::TerminalProfile;
 
 use crate::ansi;
@@ -21,6 +21,10 @@ pub struct PopupTheme {
     pub item_text_on: Vec<u8>,
     pub scrollbar_on: Vec<u8>,
     pub border_on: Vec<u8>,
+    pub git_modified_on: Vec<u8>,
+    pub git_staged_on: Vec<u8>,
+    pub git_untracked_on: Vec<u8>,
+    pub git_conflicted_on: Vec<u8>,
     pub borders: bool,
     pub spinner: bool,
     pub show_provider_errors: bool,
@@ -40,9 +44,26 @@ impl Default for PopupTheme {
             item_text_on: vec![],
             scrollbar_on: b"\x1b[2m".to_vec(),
             border_on: b"\x1b[2m".to_vec(),
+            git_modified_on: b"\x1b[38;5;3m".to_vec(),
+            git_staged_on: b"\x1b[38;5;2m".to_vec(),
+            git_untracked_on: b"\x1b[38;5;6m".to_vec(),
+            git_conflicted_on: b"\x1b[38;5;1m\x1b[1m".to_vec(),
             borders: false,
             spinner: true,
             show_provider_errors: false,
+        }
+    }
+}
+
+impl PopupTheme {
+    /// The style of a row's description: the git status colors it.
+    fn description_style(&self, status: Option<FileStatus>) -> &[u8] {
+        match status {
+            None => &self.description_on,
+            Some(FileStatus::Modified | FileStatus::Deleted) => &self.git_modified_on,
+            Some(FileStatus::Staged) => &self.git_staged_on,
+            Some(FileStatus::Untracked) => &self.git_untracked_on,
+            Some(FileStatus::Conflicted) => &self.git_conflicted_on,
         }
     }
 }
@@ -1007,14 +1028,18 @@ fn write_highlighted_text(
 /// description and its trailing padding.
 fn write_description(
     buf: &mut Vec<u8>,
-    desc: Option<&str>,
+    s: &Suggestion,
     total_width: usize,
     gutter_text_len: usize,
     is_selected: bool,
     theme: &PopupTheme,
 ) {
     // Sanitize to prevent ANSI injection via malicious descriptions.
-    let desc = desc.map(sanitize_display_text).unwrap_or_default();
+    let desc = s
+        .description
+        .as_deref()
+        .map(sanitize_display_text)
+        .unwrap_or_default();
     let max_desc_cols = total_width.saturating_sub(
         gutter_text_len + crate::layout::DESC_GAP_COLS + crate::layout::TRAILING_PAD_COLS,
     );
@@ -1027,7 +1052,7 @@ fn write_description(
     write_padding(buf, crate::layout::DESC_GAP_COLS);
     if !is_selected {
         ansi::reset(buf);
-        buf.extend_from_slice(&theme.description_on);
+        buf.extend_from_slice(theme.description_style(s.file_status));
     }
     // Truncate description by display columns, not char count. Appends a
     // single-column ellipsis (`…`) when the description didn't fit so users
@@ -1087,14 +1112,7 @@ fn format_item(
     );
 
     let gutter_text_len = crate::layout::GUTTER_COLS + cols_written;
-    write_description(
-        buf,
-        s.description.as_deref(),
-        total_width,
-        gutter_text_len,
-        is_selected,
-        theme,
-    );
+    write_description(buf, s, total_width, gutter_text_len, is_selected, theme);
 }
 
 #[cfg(test)]
@@ -1473,6 +1491,23 @@ mod tests {
             printable_width <= width as usize,
             "printable width ({printable_width}) must not exceed row width ({width}): {printable}"
         );
+    }
+
+    #[test]
+    fn test_git_status_colors_the_description() {
+        let theme = PopupTheme::default();
+        let render = |status, selected| {
+            let mut s = make("a.rs", Some("Rust"), SuggestionKind::FilePath);
+            s.set_file_status(status);
+            let mut buf = Vec::new();
+            format_item(&mut buf, &s, 40, selected, &theme);
+            String::from_utf8(buf).unwrap()
+        };
+        assert!(render(Some(FileStatus::Staged), false).contains("\x1b[38;5;2mstaged · Rust"));
+        assert!(render(Some(FileStatus::Deleted), false).contains("\x1b[38;5;3mdeleted · Rust"));
+        assert!(render(None, false).contains("\x1b[2mRust"));
+        // The selected row keeps its own style.
+        assert!(!render(Some(FileStatus::Staged), true).contains("\x1b[38;5;2m"));
     }
 
     #[test]

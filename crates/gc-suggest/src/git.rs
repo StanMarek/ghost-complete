@@ -11,6 +11,40 @@ pub enum GitQueryKind {
     Branches,
     Tags,
     Remotes,
+    /// The changed files a git command works on.
+    ChangedFiles(ChangeSet),
+    /// Refreshes the status that file rows are marked from. Yields no
+    /// suggestions of its own.
+    FileMarks,
+}
+
+/// Which changed files to offer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChangeSet {
+    /// Tracked files whose working tree copy differs from the index.
+    Unstaged,
+    /// The same, plus untracked files and directories.
+    UnstagedOrUntracked,
+    Staged,
+}
+
+impl ChangeSet {
+    /// The files `git <args>` takes, or `None` for a command that doesn't
+    /// work on changed files.
+    pub(crate) fn for_git_command(args: &[String]) -> Option<Self> {
+        let has = |flag: &str| args.iter().any(|arg| arg == flag);
+        // Global options come before the subcommand. Those that take a value
+        // (`-C dir`) are not looked through: they can point git elsewhere.
+        match args.first()?.as_str() {
+            "add" | "stage" => Some(Self::UnstagedOrUntracked),
+            "diff" if has("--staged") || has("--cached") => Some(Self::Staged),
+            "diff" => Some(Self::Unstaged),
+            "restore" if has("--staged") || has("-S") => Some(Self::Staged),
+            "restore" => Some(Self::Unstaged),
+            "checkout" if has("--") => Some(Self::Unstaged),
+            _ => None,
+        }
+    }
 }
 
 pub fn generator_to_query_kind(type_str: &str) -> Option<GitQueryKind> {
@@ -22,22 +56,25 @@ pub fn generator_to_query_kind(type_str: &str) -> Option<GitQueryKind> {
     }
 }
 
+/// Branches, tags or remotes. File kinds need the engine's status cache and
+/// are resolved there.
 pub async fn git_suggestions(cwd: &Path, kind: GitQueryKind) -> Result<Vec<Suggestion>> {
     let current_branch = match kind {
         GitQueryKind::Branches => current_git_branch(cwd).await,
-        GitQueryKind::Tags | GitQueryKind::Remotes => None,
+        _ => None,
     };
     let mut lines = match kind {
         GitQueryKind::Branches => git_branches(cwd).await,
         GitQueryKind::Tags => git_tags(cwd).await,
         GitQueryKind::Remotes => git_remotes(cwd).await,
+        GitQueryKind::ChangedFiles(_) | GitQueryKind::FileMarks => return Ok(Vec::new()),
     };
     move_current_branch_first(&mut lines, current_branch.as_deref());
 
     let (suggestion_kind, description) = match kind {
         GitQueryKind::Branches => (SuggestionKind::GitBranch, "branch"),
         GitQueryKind::Tags => (SuggestionKind::GitTag, "tag"),
-        GitQueryKind::Remotes => (SuggestionKind::GitRemote, "remote"),
+        _ => (SuggestionKind::GitRemote, "remote"),
     };
 
     Ok(lines
@@ -171,6 +208,25 @@ mod tests {
             Some(GitQueryKind::Remotes)
         );
         assert_eq!(generator_to_query_kind("unknown"), None);
+    }
+
+    #[test]
+    fn test_change_set_for_git_command() {
+        let set = |line: &str| {
+            let args: Vec<String> = line.split(' ').map(String::from).collect();
+            ChangeSet::for_git_command(&args)
+        };
+        use ChangeSet::*;
+        assert_eq!(set("add"), Some(UnstagedOrUntracked));
+        assert_eq!(set("diff"), Some(Unstaged));
+        assert_eq!(set("diff --cached"), Some(Staged));
+        assert_eq!(set("restore"), Some(Unstaged));
+        assert_eq!(set("restore --staged"), Some(Staged));
+        assert_eq!(set("checkout --"), Some(Unstaged));
+        assert_eq!(set("checkout"), None);
+        assert_eq!(set("-C elsewhere add"), None);
+        assert_eq!(set("log"), None);
+        assert_eq!(ChangeSet::for_git_command(&[]), None);
     }
 
     #[tokio::test]

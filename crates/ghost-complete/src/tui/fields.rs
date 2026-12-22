@@ -260,7 +260,7 @@ pub fn all_fields() -> Vec<FieldMeta> {
             field_type: FieldType::Bool,
             default: "true",
             reload: ReloadBehavior::RequiresRestart,
-            help: "Enable git branch/tag/remote completions",
+            help: "Enable git branch/tag/remote completions and file status",
         },
         FieldMeta {
             section: "suggest.providers",
@@ -269,6 +269,14 @@ pub fn all_fields() -> Vec<FieldMeta> {
             default: "true",
             reload: ReloadBehavior::RequiresRestart,
             help: "Global kill switch for QuickJS evaluation of requires_js generators. Disable to skip all JS-backed completions.",
+        },
+        FieldMeta {
+            section: "suggest.providers",
+            key: "zoxide_cd",
+            field_type: FieldType::Bool,
+            default: "true",
+            reload: ReloadBehavior::RequiresRestart,
+            help: "Offer zoxide's directories to cd",
         },
         // suggest.spec_cache
         FieldMeta {
@@ -432,6 +440,38 @@ pub fn all_fields() -> Vec<FieldMeta> {
             default: "",
             reload: ReloadBehavior::Live,
             help: "Style for provider Error feedback",
+        },
+        FieldMeta {
+            section: "theme",
+            key: "git_modified",
+            field_type: FieldType::StyleString,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Style for the description of modified or deleted files",
+        },
+        FieldMeta {
+            section: "theme",
+            key: "git_staged",
+            field_type: FieldType::StyleString,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Style for the description of staged files",
+        },
+        FieldMeta {
+            section: "theme",
+            key: "git_untracked",
+            field_type: FieldType::StyleString,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Style for the description of untracked files",
+        },
+        FieldMeta {
+            section: "theme",
+            key: "git_conflicted",
+            field_type: FieldType::StyleString,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Style for the description of conflicted files",
         },
         // paths
         FieldMeta {

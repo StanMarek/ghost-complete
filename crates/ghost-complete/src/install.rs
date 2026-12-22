@@ -68,6 +68,7 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # specs = true
 # git = true
 # js_runtime = true  # Master kill switch for the QuickJS evaluator backing requires_js generators; restart required
+# zoxide_cd = true  # Offer zoxide's directories to cd; restart required
 
 # [suggest.spec_cache]
 # idle_ttl_secs = 0  # Seconds idle before a parsed spec is evicted; 0 disables eviction
@@ -97,6 +98,10 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # feedback_loading = \"dim\"
 # feedback_empty = \"dim\"
 # feedback_error = \"dim fg:#f38ba8\"
+# git_modified = \"fg:3\"
+# git_staged = \"fg:2\"
+# git_untracked = \"fg:6\"
+# git_conflicted = \"fg:1 bold\"
 
 # [experimental]
 # multi_terminal = false  # Set to true to enable unsupported/unknown terminals

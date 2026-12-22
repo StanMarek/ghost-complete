@@ -422,6 +422,9 @@ pub struct InputHandler {
     /// characters still lets results merge and re-rank.
     /// See `DynamicCtxSnapshot::capture` and `is_stale_against`.
     dynamic_ctx: Option<DynamicCtxSnapshot>,
+    /// Directory the last generators were spawned for. File rows are
+    /// relative to it.
+    dynamic_cwd: Option<PathBuf>,
     terminal_profile: TerminalProfile,
     /// Accumulated viewport scroll caused by popup rendering. Persists across
     /// dismiss/re-trigger cycles because overlay-owned viewport scroll is permanent.
@@ -547,6 +550,7 @@ impl InputHandler {
             pending_failed: Vec::new(),
             pending_empty_count: 0,
             dynamic_ctx: None,
+            dynamic_cwd: None,
             terminal_profile,
             overlay_scroll_deficit: 0,
             last_trigger_fingerprint: None,
@@ -762,6 +766,20 @@ impl InputHandler {
                 panic!("internal invariant: engine Arc was captured by shared reference")
             })
             .with_aws_sdk_config(enabled, fallback_to_cli);
+        Self {
+            engine: Arc::new(engine),
+            ..self
+        }
+    }
+
+    /// Offer zoxide's directories to `cd`. Builder-time only, like
+    /// [`Self::with_suggest_config`].
+    pub fn with_zoxide_cd(self, enabled: bool) -> Self {
+        let engine = Arc::try_unwrap(self.engine)
+            .unwrap_or_else(|_| {
+                panic!("internal invariant: engine Arc was captured by shared reference")
+            })
+            .with_zoxide_cd(enabled);
         Self {
             engine: Arc::new(engine),
             ..self
@@ -1890,12 +1908,14 @@ impl InputHandler {
         };
 
         let mut all = sync_suggestions;
+        let async_results = adopt_changed_files(&mut all, async_results);
         let extras = merge_dedup_against(&all, async_results);
         all.extend(extras);
         // Mirror try_merge_dynamic: rank against the LIVE query so a
         // user keystroke during the bounded wait re-filters the pool
         // instead of ranking against the stale spawn-time word.
-        let all = self.rerank_live(&live_word, all);
+        let mut all = self.rerank_live(&live_word, all);
+        self.mark_file_status(&mut all);
 
         self.replace_suggestions_and_reset_overlay(all);
         self.visible = true;
@@ -1957,9 +1977,21 @@ impl InputHandler {
         self.spawned_generation = self.buffer_generation;
         let (tx, rx) = mpsc::channel::<DynamicResult>(8);
         self.dynamic_rx = Some(rx);
-        self.feedback = AsyncFeedback::Loading {
-            spawned_at: std::time::Instant::now(),
+        // Refreshing file markers adds no rows: don't announce it.
+        let adds_rows = !script_generators.is_empty()
+            || !aws_sdk_fallback_generators.is_empty()
+            || !provider_generators.is_empty()
+            || git_generators
+                .iter()
+                .any(|kind| *kind != gc_suggest::git::GitQueryKind::FileMarks);
+        self.feedback = if adds_rows {
+            AsyncFeedback::Loading {
+                spawned_at: std::time::Instant::now(),
+            }
+        } else {
+            AsyncFeedback::Idle
         };
+        self.dynamic_cwd = Some(cwd.to_path_buf());
         self.pending_failed.clear();
         self.pending_empty_count = 0;
         self.feedback_tick_notify.notify_one();
@@ -1995,13 +2027,32 @@ impl InputHandler {
             let git_cwd = cwd.clone();
             let git_query = ctx.current_word.clone();
             let git_kinds = git_generators.clone();
+            let git_args = ctx.args.clone();
             let git_fut = async move {
                 let mut out = Vec::with_capacity(git_kinds.len());
                 for kind in git_kinds {
-                    let res = git_engine
+                    let mut res = git_engine
                         .resolve_git_kind(kind, &git_cwd, &git_query)
                         .await;
+                    if let Ok(files) = &mut res {
+                        // Files already on the line (`git add a b `).
+                        files.retain(|s| s.file_status.is_none() || !git_args.contains(&s.text));
+                    }
                     out.push((kind, res));
+                }
+                // `git diff` takes files and branches. The files come first,
+                // even before the current branch.
+                if out
+                    .iter()
+                    .any(|(kind, _)| matches!(kind, gc_suggest::git::GitQueryKind::ChangedFiles(_)))
+                {
+                    for (_, res) in &mut out {
+                        for s in res.iter_mut().flatten() {
+                            if s.kind == gc_suggest::SuggestionKind::GitBranch {
+                                s.priority = None;
+                            }
+                        }
+                    }
                 }
                 out
             };
@@ -2293,6 +2344,10 @@ impl InputHandler {
                 self.pending_empty_count = 0;
             }
             self.feedback_tick_notify.notify_one();
+            // The generator may have been there only to refresh the markers.
+            let mut rows = std::mem::take(&mut self.suggestions);
+            self.mark_file_status(&mut rows);
+            self.suggestions = rows;
             self.render(parser, stdout);
             return !matches!(self.feedback, AsyncFeedback::Idle);
         }
@@ -2350,10 +2405,13 @@ impl InputHandler {
                 self.reset_detail_debounce_state();
             }
 
+            let dynamic_results = adopt_changed_files(&mut self.suggestions, dynamic_results);
             let extras = merge_dedup_against(&self.suggestions, dynamic_results);
             self.suggestions.extend(extras);
             let merged = std::mem::take(&mut self.suggestions);
-            self.suggestions = self.rerank_live(&current_word, merged);
+            let mut merged = self.rerank_live(&current_word, merged);
+            self.mark_file_status(&mut merged);
+            self.suggestions = merged;
             // The rerank above reorders self.suggestions in place, so any
             // displayed_detail_idx captured pre-rerank now points at a
             // different suggestion. Clear the debounce state so a stale
@@ -2371,6 +2429,14 @@ impl InputHandler {
 
             self.render(parser, stdout);
             true
+        }
+    }
+
+    /// Mark file rows with the git status an async generator may have just
+    /// refreshed.
+    fn mark_file_status(&self, suggestions: &mut [Suggestion]) {
+        if let Some(cwd) = &self.dynamic_cwd {
+            self.engine.mark_file_status(suggestions, cwd);
         }
     }
 
@@ -3524,6 +3590,30 @@ fn is_aws_sdk_fallback_generator(gen: &gc_suggest::specs::GeneratorSpec) -> bool
                 .is_some_and(|template| !template.is_empty()))
 }
 
+/// Let changed files reported by git take the place of plain rows with the
+/// same text, from the file listing or another generator: they carry the
+/// status and rank first. Returns the results that are left to add.
+fn adopt_changed_files(existing: &mut [Suggestion], incoming: Vec<Suggestion>) -> Vec<Suggestion> {
+    let (changed, mut rest): (Vec<_>, Vec<_>) = incoming
+        .into_iter()
+        .partition(|s| s.source == gc_suggest::SuggestionSource::Git && s.file_status.is_some());
+    if changed.is_empty() {
+        return rest;
+    }
+    let mut changed: std::collections::BTreeMap<String, Suggestion> =
+        changed.into_iter().map(|s| (s.text.clone(), s)).collect();
+    for row in existing.iter_mut().chain(rest.iter_mut()) {
+        if row.source == gc_suggest::SuggestionSource::History {
+            continue;
+        }
+        if let Some(file) = changed.remove(&row.text) {
+            *row = file;
+        }
+    }
+    rest.extend(changed.into_values());
+    rest
+}
+
 /// Two borrowed `HashSet<&str>`s (existing + per-batch) — keeping references
 /// rather than owned `String` keys avoids the `s.text.clone()` per dupe check
 /// that the previous owned-HashSet version paid on every dynamic merge.
@@ -4319,6 +4409,7 @@ mod tests {
             pending_failed: Vec::new(),
             pending_empty_count: 0,
             dynamic_ctx: None,
+            dynamic_cwd: None,
             terminal_profile: TerminalProfile::for_ghostty(),
             overlay_scroll_deficit: 0,
             last_trigger_fingerprint: None,
@@ -5509,6 +5600,10 @@ mod tests {
             item_text_on: vec![],
             scrollbar_on: vec![0x1B, b'[', b'2', b'm'],
             border_on: vec![0x1B, b'[', b'2', b'm'],
+            git_modified_on: vec![],
+            git_staged_on: vec![],
+            git_untracked_on: vec![],
+            git_conflicted_on: vec![],
             borders: true,
             spinner: true,
             show_provider_errors: false,
@@ -7467,6 +7562,34 @@ mod tests {
             text: text.to_string(),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn changed_files_take_the_place_of_plain_rows() {
+        let row = |text: &str, source| Suggestion {
+            text: text.into(),
+            source,
+            ..Default::default()
+        };
+        let changed = |text: &str| {
+            let mut s = row(text, gc_suggest::SuggestionSource::Git);
+            s.set_file_status(Some(gc_suggest::FileStatus::Modified));
+            s
+        };
+        use gc_suggest::SuggestionSource as S;
+        let mut existing = vec![row("a", S::Filesystem), row("b", S::Filesystem)];
+        let incoming = vec![
+            row("c", S::Script),
+            changed("a"),
+            changed("c"),
+            changed("d"),
+        ];
+        let left = adopt_changed_files(&mut existing, incoming);
+        let texts: Vec<_> = left.iter().map(|s| s.text.as_str()).collect();
+        assert_eq!(texts, ["c", "d"]);
+        assert!(left.iter().all(|s| s.file_status.is_some()));
+        assert!(existing[0].file_status.is_some());
+        assert!(existing[1].file_status.is_none());
     }
 
     #[test]

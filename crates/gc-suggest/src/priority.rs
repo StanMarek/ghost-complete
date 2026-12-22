@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Deserializer, Serialize};
 
-use crate::types::Suggestion;
+use crate::types::{Suggestion, SuggestionSource};
 
 /// Validated rank value in the documented range 0..=100. Constructed via
 /// the clamping `Priority::new`; values above 100 are clamped down so the
@@ -42,6 +42,17 @@ impl<'de> Deserialize<'de> for Priority {
 /// the kind base.
 pub fn effective(s: &Suggestion) -> Priority {
     s.priority.unwrap_or_else(|| s.kind.base_priority())
+}
+
+/// Coarse order that no score overrides, lower first: history can't outrank
+/// domain content however well it matches, and zoxide's directories stay
+/// below the local ones.
+pub(crate) fn lane(s: &Suggestion) -> u8 {
+    match s.source {
+        SuggestionSource::History => 2,
+        SuggestionSource::Zoxide => 1,
+        _ => 0,
+    }
 }
 
 #[cfg(test)]

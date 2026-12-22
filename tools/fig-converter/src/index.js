@@ -298,6 +298,7 @@ function applySpecFixups(spec, specName) {
     spec.args = {
       name: 'directory',
       template: 'folders',
+      generators: [provider('zoxide_dirs')],
     };
   }
 
@@ -827,6 +828,14 @@ export function processGenerator(gen, specName) {
       buildTokenOnlyJsRuntime(gen._scriptSource);
     if (runtime) {
       result.js_runtime = runtime;
+      if (/git\b[^|]*\bstatus --short \| sed\b/.test(gen._scriptSource)) {
+        // `git diff` offers the lines of `git status --short` as they are,
+        // with the two status columns in front of the file name.
+        result.transforms = [
+          'split_lines',
+          { type: 'regex_extract', pattern: '^.. (.+)$', name: 1 },
+        ];
+      }
     }
     return result;
   }

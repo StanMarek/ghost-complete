@@ -2,7 +2,7 @@ use nucleo::pattern::{AtomKind, CaseMatching, Normalization, Pattern};
 use nucleo::{Config, Matcher, Utf32String};
 
 use crate::priority;
-use crate::types::{Suggestion, SuggestionSource};
+use crate::types::Suggestion;
 
 /// How the typed query filters candidates. Re-exported from `gc-config` so
 /// callers in this crate (and the PTY handler) can pass it to [`rank_with_mode`]
@@ -95,10 +95,8 @@ pub fn rank_with_mode(
     // and rank via `rerank_live` (which calls `rank_with_mode`) depend on
     // this guarantee.
     suggestions.sort_by(|a, b| {
-        let a_hist = a.source == SuggestionSource::History;
-        let b_hist = b.source == SuggestionSource::History;
-        a_hist
-            .cmp(&b_hist)
+        priority::lane(a)
+            .cmp(&priority::lane(b))
             .then_with(|| b.score.cmp(&a.score))
             .then_with(|| priority::effective(b).cmp(&priority::effective(a)))
             .then_with(|| a.text.cmp(&b.text))
