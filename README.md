@@ -177,6 +177,7 @@ Beyond specs, built-in providers offer:
 - **Environment variables** — `echo $HOM` → `$HOME`
 - **SSH hosts** — parsed from `~/.ssh/config` with mtime caching
 - **Shell alias resolution** — `alias g=git` → `g push` uses the git spec
+- **Wrapper commands** — `sudo git checkout`, `time cargo b`, `FOO=1 npm run` complete the command that really runs
 - **Frecency-ranked history** — frequently/recently used commands score higher
 
 Many specs include dynamic generators that run shell commands for live results (e.g., `brew list`, `docker ps`, `kubectl get`). Generator results are cached with configurable TTL. A loading indicator (`...`) appears while generators run. Specs that originally relied on inline JavaScript (Fig `postProcess`, `script: () => [...]`, `custom: async () => [...]`) execute through the embedded `gc-jsrt` runtime — see [`docs/JS_RUNTIME.md`](docs/JS_RUNTIME.md) for the sandbox model.

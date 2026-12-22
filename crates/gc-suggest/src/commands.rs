@@ -35,6 +35,19 @@ impl CommandsProvider {
         }
     }
 
+    /// Every known command.
+    pub(crate) fn all(&self) -> Vec<Suggestion> {
+        self.commands
+            .iter()
+            .map(|cmd| Suggestion {
+                text: cmd.as_ref().to_string(),
+                kind: SuggestionKind::Command,
+                source: SuggestionSource::Commands,
+                ..Default::default()
+            })
+            .collect()
+    }
+
     fn scan_path() -> Result<Vec<Arc<str>>> {
         let path_var = std::env::var("PATH")?;
         // `seen` holds the same Arc<str> we push into `commands`, so we
@@ -88,18 +101,7 @@ impl Provider for CommandsProvider {
             return Ok(Vec::new());
         }
 
-        let suggestions = self
-            .commands
-            .iter()
-            .map(|cmd| Suggestion {
-                text: cmd.as_ref().to_string(),
-                kind: SuggestionKind::Command,
-                source: SuggestionSource::Commands,
-                ..Default::default()
-            })
-            .collect();
-
-        Ok(suggestions)
+        Ok(self.all())
     }
 }
 

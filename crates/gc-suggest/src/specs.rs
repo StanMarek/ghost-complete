@@ -12,7 +12,8 @@ use crate::priority::Priority;
 use crate::providers::{self, ProviderResolution};
 use crate::transform::Transform;
 use crate::types::{Suggestion, SuggestionKind, SuggestionSource};
-use gc_buffer::CommandContext;
+use crate::wrapper;
+use gc_buffer::{is_assignment, CommandContext};
 
 /// Native generator `type` strings that `git_generators_from` and the
 /// filesystem templates actually recognize. Anything outside this list is
@@ -381,6 +382,10 @@ pub struct ArgSpec {
     pub is_optional: bool,
     #[serde(default, rename = "isVariadic")]
     pub is_variadic: bool,
+    /// The argument is a command of its own (`sudo <command>`): completion
+    /// restarts at it. Only honored on positional arguments.
+    #[serde(default)]
+    pub is_command: bool,
 }
 
 /// Static suggestion entry — either a plain string shorthand or a full object.
@@ -2406,6 +2411,8 @@ pub struct SpecResolution {
     /// offered when any of them accepts it, or `wants_filepaths` is set.
     pub path_filters: Vec<Arc<PathFilter>>,
     pub wants_folders_only: bool,
+    /// The cursor is on the command word of a wrapper such as `sudo`.
+    pub wants_commands: bool,
     /// True when the preceding flag's own `args` spec contributed generators
     /// or templates. Used by `engine.rs` to suppress subcommands/options when
     /// the user is filling in a flag's argument (e.g. `curl -o <TAB>`).
@@ -2515,15 +2522,34 @@ fn arg_spec_has_completion_content(arg_spec: &ArgSpec) -> bool {
         || matches!(arg_spec.template.as_deref(), Some("filepaths" | "folders"))
 }
 
-/// Walk the spec tree using args from the CommandContext to find the deepest
-/// matching subcommand, then return available completions at that position.
-pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResolution {
+/// Where a walk of the completed args through the spec tree ended.
+struct SpecWalk<'a> {
+    subcommands: &'a [SubcommandSpec],
+    options: &'a [OptionSpec],
+    args: &'a [ArgSpec],
+    past_positional: bool,
+    /// Whether the word at the cursor is the wrapped command's name, unless
+    /// it turns out to be a flag or a flag's value.
+    at_command: bool,
+    /// Index in the args of the command this one wraps. The walk stops there.
+    inner_command: Option<usize>,
+}
+
+fn walk_spec<'a>(spec: &'a CompletionSpec, args: &[String]) -> SpecWalk<'a> {
     // Start at the top-level spec
     let mut current_subcommands = &spec.subcommands;
     let mut current_options = &spec.options;
     let mut current_args = &spec.args;
 
-    // Walk through ctx.args, greedily matching subcommand names.
+    // How many positionals precede the wrapped command, if there is one.
+    let command_slot = |args: &[ArgSpec]| args.iter().position(|a| a.is_command);
+    let mut command_at = wrapper::builtin(&spec.name)
+        .map(|w| w.command_at)
+        .or_else(|| command_slot(current_args));
+    let mut positionals = 0;
+    let mut inner_command = None;
+
+    // Walk through the args, greedily matching subcommand names.
     // Once a non-flag, non-subcommand token is encountered (a positional
     // arg), stop subcommand matching — subsequent tokens are positional
     // even if they happen to match a subcommand name. Without this guard,
@@ -2531,7 +2557,6 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
     // after the positional `push.sh`.
     let mut arg_idx = 0;
     let mut past_positional = false;
-    let args = &ctx.args;
 
     while arg_idx < args.len() {
         let arg = &args[arg_idx];
@@ -2560,6 +2585,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
                 current_subcommands = &sub.subcommands;
                 current_options = &sub.options;
                 current_args = &sub.args;
+                command_at = command_slot(current_args);
             }
             arg_idx += 1;
             continue;
@@ -2571,6 +2597,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
                 current_subcommands = &sub.subcommands;
                 current_options = &sub.options;
                 current_args = &sub.args;
+                command_at = command_slot(current_args);
                 arg_idx += 1;
                 continue;
             }
@@ -2579,8 +2606,44 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
         // Positional argument — all subsequent non-flag tokens are
         // positional too.
         past_positional = true;
+        if command_at.is_some() && !is_assignment(arg) {
+            if command_at == Some(positionals) {
+                inner_command = Some(arg_idx);
+                break;
+            }
+            positionals += 1;
+        }
         arg_idx += 1;
     }
+
+    SpecWalk {
+        subcommands: current_subcommands,
+        options: current_options,
+        args: current_args,
+        past_positional,
+        at_command: inner_command.is_none() && command_at == Some(positionals),
+        inner_command,
+    }
+}
+
+/// Index in `args` of the command that `spec`'s command runs, if it is a
+/// wrapper and the command is already typed.
+pub(crate) fn inner_command_index(spec: &CompletionSpec, args: &[String]) -> Option<usize> {
+    walk_spec(spec, args).inner_command
+}
+
+/// Walk the spec tree using args from the CommandContext to find the deepest
+/// matching subcommand, then return available completions at that position.
+pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResolution {
+    let args = &ctx.args;
+    let SpecWalk {
+        subcommands: current_subcommands,
+        options: current_options,
+        args: current_args,
+        past_positional,
+        at_command,
+        ..
+    } = walk_spec(spec, args);
 
     // Build suggestions from the resolved position
     let subcommand_suggestions: Vec<Suggestion> = current_subcommands
@@ -2674,6 +2737,14 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
         }
     }
 
+    // A command argument that lists its own candidates (`npx`, `yarn run`)
+    // doesn't take commands from $PATH.
+    let wants_commands = at_command
+        && !preceding_flag_has_args
+        && !current_args
+            .iter()
+            .any(|a| a.is_command && (!a.generators.is_empty() || !a.suggestions.is_empty()));
+
     SpecResolution {
         subcommands: subcommand_suggestions,
         options: option_suggestions,
@@ -2684,6 +2755,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
         wants_filepaths,
         path_filters,
         wants_folders_only,
+        wants_commands,
         preceding_flag_has_args,
         past_double_dash: past_positional && ctx.args.iter().any(|a| a == "--"),
     }
@@ -4388,6 +4460,7 @@ mod tests {
                 suggestions: vec![],
                 is_optional: false,
                 is_variadic: false,
+                is_command: false,
             }),
             extra_args: Vec::new(),
             priority: None,
@@ -4420,6 +4493,7 @@ mod tests {
                         suggestions: vec![],
                         is_optional: false,
                         is_variadic: false,
+                        is_command: false,
                     })
                 } else {
                     None

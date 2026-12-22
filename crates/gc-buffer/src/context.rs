@@ -5,6 +5,7 @@ use crate::tokenizer::{tokenize, QuoteState, Token};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CommandContext {
     /// The command being invoked (e.g. "git"), or None if cursor is at command position.
+    /// Leading `NAME=value` assignments are skipped.
     pub command: Option<String>,
     /// Completed arguments before the cursor position.
     pub args: Vec<String>,
@@ -26,6 +27,15 @@ pub struct CommandContext {
     pub quote_state: QuoteState,
     /// True when there are no preceding `|`, `&&`, `||`, `&`, or `;` operators.
     pub is_first_segment: bool,
+}
+
+/// Whether `word` is a shell variable assignment (`NAME=value`).
+pub fn is_assignment(word: &str) -> bool {
+    word.split_once('=').is_some_and(|(name, _)| {
+        !name.starts_with(|c: char| c.is_ascii_digit())
+            && !name.is_empty()
+            && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    })
 }
 
 /// Parse a command buffer and cursor position into a `CommandContext`.
@@ -113,6 +123,14 @@ pub fn parse_command_context(buffer: &str, cursor: usize) -> CommandContext {
         (head, tail.first().copied().unwrap_or(""))
     };
 
+    // `FOO=1 cmd` runs `cmd`; assignments alone leave the cursor at the
+    // command position.
+    let assignments = complete_words
+        .iter()
+        .take_while(|word| is_assignment(word))
+        .count();
+    let complete_words = &complete_words[assignments..];
+
     // First complete word is the command (if any). `word_index` always equals
     // `complete_words.len()` — that's the slot the cursor (current_word) sits in,
     // whether or not current_word happens to be empty.
@@ -187,6 +205,31 @@ mod tests {
         assert_eq!(ctx.command, Some("git".into()));
         assert_eq!(ctx.current_word, "check");
         assert_eq!(ctx.word_index, 1);
+    }
+
+    #[test]
+    fn leading_assignments_are_not_the_command() {
+        let buf = "FOO=1 _B2='x y' git checkout ";
+        let ctx = parse_command_context(buf, buf.len());
+        assert_eq!(ctx.command, Some("git".into()));
+        assert_eq!(ctx.args, vec!["checkout"]);
+        assert_eq!(ctx.word_index, 2);
+
+        let ctx = parse_command_context("FOO=1 gi", 8);
+        assert_eq!(ctx.command, None);
+        assert_eq!(ctx.current_word, "gi");
+        assert_eq!(ctx.word_index, 0);
+    }
+
+    #[test]
+    fn only_a_leading_name_makes_an_assignment() {
+        let ctx = parse_command_context("make CC=gcc ", 12);
+        assert_eq!(ctx.command, Some("make".into()));
+        assert_eq!(ctx.args, vec!["CC=gcc"]);
+
+        for word in ["=x", "1A=x", "a-b=x", "--flag=x", "./a=b", "plain"] {
+            assert!(!is_assignment(word), "{word}");
+        }
     }
 
     #[test]

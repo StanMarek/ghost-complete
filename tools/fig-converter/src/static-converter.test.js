@@ -147,6 +147,24 @@ describe('convertSpec', () => {
     assert.equal(result.args[1].name, 'dest');
   });
 
+  it('marks args that are a command', () => {
+    const { args } = convertSpec({
+      name: 'wrap',
+      args: [
+        { name: 'cmd', isCommand: true },
+        { name: 'php', loadSpec: 'php' },
+        { name: 'inline', loadSpec: { name: 'x' } },
+        { name: 'not', isCommand: false },
+      ],
+    });
+    assert.deepStrictEqual(args, [
+      { name: 'cmd', is_command: true },
+      { name: 'php', is_command: true },
+      { name: 'inline' },
+      { name: 'not' },
+    ]);
+  });
+
   it('preserves isVariadic and isOptional on args', () => {
     const result = convertSpec({
       name: 'echo',

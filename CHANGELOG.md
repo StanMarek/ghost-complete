@@ -54,6 +54,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Icons without a Nerd Font.** `[popup] icons = "ascii"` uses plain
   characters and `"none"` removes the icon column; `[theme.icons]` replaces
   the icon of a single suggestion kind (#198).
+- **Completion works behind wrappers and variable assignments.**
+  `sudo git checkout`, `time cargo b`, `nohup`, `xargs`, `docker exec web`
+  and `FOO=1 git checkout` now complete the command that really runs instead
+  of the wrapper's flags or plain directories. The wrapped command word
+  itself completes from `$PATH`. Specs mark such arguments with `is_command`,
+  which the converter takes from Fig's `isCommand`; wrappers without a usable
+  spec (`nohup`, `nice`, `timeout`, `watch`, `doas`, ...) are built in (#190).
 
 ### Changed
 
@@ -80,6 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- JS generators behind a shell alias receive the expanded command line as
+  their tokens, not the alias (#190).
 - **Subcommand aliases resolve: `npm i`, `pnpm i`, `cargo b`, `npm list` and
   hundreds more.** The spec converter kept only the first name of a
   subcommand, so completing after any of its short forms offered the parent

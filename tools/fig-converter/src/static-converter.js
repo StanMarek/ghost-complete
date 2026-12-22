@@ -183,6 +183,11 @@ function convertSingleArg(figArg) {
     result.isOptional = true;
   }
 
+  // The argument is a command line of its own (`sudo <command>`).
+  if (figArg.isCommand || typeof figArg.loadSpec === 'string') {
+    result.is_command = true;
+  }
+
   // Suggestions (static list)
   if (figArg.suggestions && Array.isArray(figArg.suggestions)) {
     result.suggestions = figArg.suggestions

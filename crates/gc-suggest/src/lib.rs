@@ -37,6 +37,7 @@ pub mod specs;
 pub mod ssh;
 pub mod transform;
 pub mod types;
+mod wrapper;
 
 pub use embedded::{
     embedded_filenames, embedded_spec_contents, embedded_spec_count,

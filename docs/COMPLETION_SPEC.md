@@ -88,6 +88,7 @@ Ghost Complete uses a Fig-compatible JSON format for completion specs. Specs def
 | `description` | string | No | Description of the argument |
 | `template` | string | No | Built-in template: `"filepaths"` or `"folders"` |
 | `generators` | GeneratorSpec[] | No | Dynamic generators for values |
+| `is_command` | boolean | No | The argument is a command of its own, as in `sudo <command>` (Fig's `isCommand`). See [Wrapper commands](#wrapper-commands) |
 | `suggestions` | SuggestionEntry \| SuggestionEntry[] | No | Static enum-like candidates, see below. Accepts either a single entry or an array; the array form is canonical |
 
 #### Static suggestions
@@ -564,9 +565,19 @@ This checks JSON syntax and schema compliance, reporting errors with file names 
 
 When you type a command, Ghost Complete:
 
-1. Looks up the spec by the command name (first word)
+1. Finds the command: skips leading `NAME=value` assignments, expands shell aliases, and steps over [wrapper commands](#wrapper-commands), then looks up the spec by that command's name
 2. Walks through your typed arguments, matching subcommands (by name, then by alias) greedily
 3. At the deepest matched position, collects available subcommands, options, and generators
 4. If the preceding word was a flag that takes an argument, uses that flag's `args` spec for templates/generators
 5. Feeds all candidates into the fuzzy ranker with your current input as the query
 6. Script generators execute asynchronously — the popup appears immediately with any static candidates (subcommands, options, templates) and script results merge into the popup progressively as they complete
+
+### Wrapper commands
+
+`sudo git checkout ` completes like `git checkout `. When the walk reaches a positional argument whose spec sets `is_command`, resolution starts over at that word, with the inner command's spec, up to four wrappers deep. Options of the wrapper and their values (`sudo -u root`) are skipped using its spec, and so are assignments (`env FOO=1`). Shell aliases expand for the inner command too, and JS generators see only the inner command's tokens.
+
+While the wrapped command word itself is being typed, commands from `$PATH` are offered next to the wrapper's own options, unless the argument has `generators` or `suggestions` (`npx`, `yarn run`).
+
+`is_command` on an option's argument is accepted but has no effect.
+
+These wrappers have no spec, or one that doesn't mark the argument, and are built in: `builtin`, `caffeinate`, `doas`, `env`, `gtimeout`, `nice`, `nohup`, `repeat`, `timeout`, `watch`.
