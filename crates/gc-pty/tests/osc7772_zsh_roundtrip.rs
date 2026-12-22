@@ -85,7 +85,7 @@ fn emit_env_via_real_zsh(setup: &str) -> Vec<u8> {
     assert!(zsh_init.exists(), "shell/ghost-complete.zsh not found");
 
     let script = format!(
-        "source {init_q}; {setup}; _gc_report_env",
+        "GHOST_COMPLETE_NONCE=s3cret; source {init_q}; {setup}; _gc_report_env",
         init_q = shell_quote(zsh_init.to_str().expect("path is utf-8")),
     );
 
@@ -112,7 +112,7 @@ fn run_zsh_after_source(body: &str) -> Vec<u8> {
     assert!(zsh_init.exists(), "shell/ghost-complete.zsh not found");
 
     let script = format!(
-        "source {init_q}; {body}",
+        "GHOST_COMPLETE_NONCE=s3cret; source {init_q}; {body}",
         init_q = shell_quote(zsh_init.to_str().expect("path is utf-8")),
     );
 
@@ -202,6 +202,7 @@ fn assert_roundtrips(label: &str, fixture: &[u8]) {
 
     let mut p = TerminalParser::new(24, 80);
     let cwd_before = p.state().cwd().cloned();
+    p.state_mut().accept_reports("s3cret".into());
     p.process_bytes(&stdout);
 
     let actual = p.state().command_buffer();
@@ -275,6 +276,7 @@ fn osc7773_real_zsh_env_roundtrip() {
     );
 
     let mut p = TerminalParser::new(24, 80);
+    p.state_mut().accept_reports("s3cret".into());
     p.process_bytes(&stdout);
     let env = p.state().shell_env().expect("OSC 7773 env report expected");
 
@@ -305,6 +307,7 @@ fn osc7773_per_value_cap_drops_oversized_value_keeps_others() {
     );
 
     let mut p = TerminalParser::new(24, 80);
+    p.state_mut().accept_reports("s3cret".into());
     p.process_bytes(&stdout);
     let env = p.state().shell_env().expect("OSC 7773 env report expected");
 
@@ -341,6 +344,7 @@ fn osc7773_total_budget_drops_late_entries_keeps_essentials() {
     );
 
     let mut p = TerminalParser::new(24, 80);
+    p.state_mut().accept_reports("s3cret".into());
     p.process_bytes(&stdout);
     let env = p.state().shell_env().expect("OSC 7773 env report expected");
 
@@ -391,6 +395,7 @@ fn osc7773_auth_prefix_vars_survive_budget_pressure() {
     );
 
     let mut p = TerminalParser::new(24, 80);
+    p.state_mut().accept_reports("s3cret".into());
     p.process_bytes(&stdout);
     let env = p.state().shell_env().expect("OSC 7773 env report expected");
 
@@ -462,6 +467,7 @@ fn osc7773_excludes_gc_internal_vars() {
     );
 
     let mut p = TerminalParser::new(24, 80);
+    p.state_mut().accept_reports("s3cret".into());
     p.process_bytes(&stdout);
     let env = p.state().shell_env().expect("OSC 7773 env report expected");
 

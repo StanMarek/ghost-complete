@@ -73,7 +73,8 @@ typeset -gi _GC_ENV_TOTAL_BUDGET=524288
 typeset -gi _GC_ENV_PER_VALUE_CAP=16384
 
 _gc_report_env() {
-    [[ -n "$GHOST_COMPLETE_ACTIVE" ]] || return
+    # The proxy ignores reports without the secret (ADR 0010).
+    [[ -n "$GHOST_COMPLETE_ACTIVE" && -n ${_GC_NONCE-} ]] || return
 
     local key meta value encoded entry payload="" truncated=0
     local -i used=0
@@ -133,7 +134,7 @@ _gc_report_env() {
         return
     fi
     typeset -g _GC_LAST_ENV_PAYLOAD="$payload"
-    printf '\e]7773;%s\a' "$payload"
+    printf '\e]7773;%s;%s\a' "$_GC_NONCE" "$payload"
 
     # Truncation diagnostic on OSC 7774. One-shot via _GC_ENV_TRUNCATED_REPORTED.
     if (( truncated )) && [[ -z "${_GC_ENV_TRUNCATED_REPORTED-}" ]]; then

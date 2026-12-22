@@ -210,6 +210,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Printed text can no longer choose which programs Ghost Complete runs.**
+  The shell reports its environment to the proxy through the terminal, and any
+  program could send the same sequence. Output that arrived at the prompt, for
+  example from a background job showing a crafted file, could replace the
+  `PATH` that completions use to find tools like `zoxide` or `kubectl`. These
+  reports now carry a secret of the session. A shell started inside another
+  one doesn't have it: there, completions use the environment of the outer
+  shell.
 - **Accepting a crafted file or branch name can no longer run a command.** A
   file name containing a carriage return was typed into the shell as is, which
   ran whatever stood before and after it, and git branch, tag and remote names

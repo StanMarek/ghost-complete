@@ -4948,7 +4948,8 @@ mod tests {
         let parser = Arc::new(Mutex::new(gc_parser::TerminalParser::new(24, 80)));
         {
             let mut p = parser.lock().unwrap();
-            p.process_bytes(b"\x1b]7773;AWS_REGION%3Dus-east-1\x07");
+            p.state_mut().accept_reports("s3cret".into());
+            p.process_bytes(b"\x1b]7773;s3cret;AWS_REGION%3Dus-east-1\x07");
             p.state_mut()
                 .predict_command_buffer("echo $AWS".to_string(), 9);
         }
@@ -4968,7 +4969,7 @@ mod tests {
 
         {
             let mut p = parser.lock().unwrap();
-            p.process_bytes(b"\x1b]7773;AWS_PROFILE%3Dloftyworks-pay-dev\x07");
+            p.process_bytes(b"\x1b]7773;s3cret;AWS_PROFILE%3Dloftyworks-pay-dev\x07");
         }
 
         let mut second = Vec::new();

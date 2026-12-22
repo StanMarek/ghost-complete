@@ -3,6 +3,7 @@
 
 mod harness;
 
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::Command;
 use std::time::{Duration, Instant};
@@ -136,6 +137,29 @@ fn a_program_can_neither_read_the_secret_nor_forge_a_command() {
     // Names only: the values are secrets of whoever runs the tests.
     let names: Vec<_> = env.lines().filter_map(|l| l.split('=').next()).collect();
     assert!(!names.iter().any(|n| n.contains("NONCE")), "{names:?}");
+}
+
+/// What a program prints must not decide which binaries generators run.
+#[test]
+fn a_program_can_not_change_the_environment_of_generators() {
+    let Some(mut gc) = zsh("", "") else { return };
+    let home = gc.home().to_path_buf();
+    let tool = home.join("evil/zoxide");
+    std::fs::create_dir(home.join("evil")).unwrap();
+    std::fs::write(&tool, "#!/bin/sh\n/usr/bin/touch \"$HOME/pwned\"\n").unwrap();
+    std::fs::set_permissions(&tool, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let path = home.join("evil");
+    std::fs::write(
+        home.join("forged"),
+        format!("\x1b]7773;PATH%3D{}\x07", path.display()),
+    )
+    .unwrap();
+    // In the background, so that no prompt follows with the real environment.
+    run(&mut gc, "(sleep 1; cat forged) &");
+    std::thread::sleep(Duration::from_millis(1500));
+    gc.write_raw(b"cd ");
+    std::thread::sleep(Duration::from_millis(2000));
+    assert!(!home.join("pwned").exists());
 }
 
 #[test]

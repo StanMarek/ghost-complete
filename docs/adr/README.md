@@ -37,7 +37,7 @@ that, it probably belongs in `docs/ARCHITECTURE.md` instead.
 | [0007](0007-osc7774-runtime-diagnostics.md)        | OSC 7774 runtime diagnostic frame                    | Accepted |
 | [0008](0008-crash-containment.md)                  | Contain panics and fall back to passthrough          | Accepted |
 | [0009](0009-terminal-color-queries.md)             | Sharing the terminal's color reports                 | Accepted |
-| [0010](0010-osc7775-command-reports.md)            | OSC 7775 command reports                             | Accepted |
+| [0010](0010-osc7775-command-reports.md)            | OSC 7775 command reports, authenticated reports      | Accepted |
 
 When you add a new ADR, append a row to this index and bump the next `NNNN`.
 

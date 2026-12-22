@@ -139,8 +139,9 @@ pub struct TerminalState {
     /// popped earlier siblings.
     next_cpr_id: u64,
     colors: ColorQueries,
-    /// Secret that OSC 7775 frames must carry. `None` ignores them all.
-    command_nonce: Option<String>,
+    /// Secret that OSC 7773 and 7775 frames must carry. `None` ignores them
+    /// all.
+    report_nonce: Option<String>,
     command_events: Vec<CommandEvent>,
 }
 
@@ -197,18 +198,18 @@ impl TerminalState {
             cpr_queue: VecDeque::new(),
             next_cpr_id: 0,
             colors: ColorQueries::default(),
-            command_nonce: None,
+            report_nonce: None,
             command_events: Vec::new(),
         }
     }
 
-    /// Accept OSC 7775 frames that carry `nonce`.
-    pub fn accept_command_events(&mut self, nonce: String) {
-        self.command_nonce = Some(nonce);
+    /// Accept OSC 7773 and 7775 frames that carry `nonce`.
+    pub fn accept_reports(&mut self, nonce: String) {
+        self.report_nonce = Some(nonce);
     }
 
-    pub(crate) fn is_command_nonce(&self, nonce: &[u8]) -> bool {
-        self.command_nonce
+    pub(crate) fn is_report_nonce(&self, nonce: &[u8]) -> bool {
+        self.report_nonce
             .as_ref()
             .is_some_and(|expected| expected.as_bytes() == nonce)
     }

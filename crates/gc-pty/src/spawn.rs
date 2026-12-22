@@ -18,7 +18,7 @@ use crate::resize::get_terminal_size;
 pub const FALLBACK_PID_ENV: &str = "GHOST_COMPLETE_FALLBACK_PID";
 
 /// Read and unset by the shell integration.
-const COMMAND_NONCE_ENV: &str = "GHOST_COMPLETE_NONCE";
+const REPORT_NONCE_ENV: &str = "GHOST_COMPLETE_NONCE";
 
 pub struct SpawnedShell {
     pub master: Box<dyn MasterPty + Send>,
@@ -32,11 +32,11 @@ pub struct SpawnedShell {
 /// Everything that can fail runs before the shell starts, so an `Err` never
 /// leaves a shell behind.
 ///
-/// The shell signs its command reports with `command_nonce` (see ADR 0010).
+/// The shell signs its reports with `report_nonce` (see ADR 0010).
 pub fn spawn_shell(
     shell: &OsStr,
     args: &[OsString],
-    command_nonce: Option<&str>,
+    report_nonce: Option<&str>,
 ) -> Result<SpawnedShell> {
     let size = get_terminal_size().context("failed to query terminal size")?;
 
@@ -78,9 +78,9 @@ pub fn spawn_shell(
     cmd.env("GHOST_COMPLETE_ACTIVE", "1");
 
     // Never pass on one that we inherited ourselves.
-    match command_nonce {
-        Some(nonce) => cmd.env(COMMAND_NONCE_ENV, nonce),
-        None => cmd.env_remove(COMMAND_NONCE_ENV),
+    match report_nonce {
+        Some(nonce) => cmd.env(REPORT_NONCE_ENV, nonce),
+        None => cmd.env_remove(REPORT_NONCE_ENV),
     }
 
     // Pane-local recursion guard for tmux. init.zsh compares this against the

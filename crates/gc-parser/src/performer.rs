@@ -397,13 +397,16 @@ impl Perform for TerminalState {
             // because Unix environment strings cannot contain it; keeping the
             // whole snapshot in one OSC parameter also avoids vte's bounded
             // parameter storage truncating large environments.
-            b"7773" => match parse_osc7773_env(params) {
+            //
+            // Generators run the binaries that its PATH finds, so it must
+            // carry the secret, too (ADR 0010).
+            b"7773" => match parse_osc7773_env(self, params) {
                 Some(env) => {
                     tracing::debug!(len = env.len(), "OSC 7773 — shell env update");
                     self.set_shell_env(env);
                 }
                 None => {
-                    tracing::warn!("OSC 7773 — malformed shell env snapshot, skipping");
+                    tracing::debug!("OSC 7773 — wrong nonce or malformed, skipping");
                 }
             },
             // OSC 7775 — a command starts or has finished, see ADR 0010.
@@ -474,7 +477,7 @@ fn parse_osc7775_command(state: &TerminalState, params: &[&[u8]]) -> Option<Comm
     let [_, nonce, kind, value] = params else {
         return None;
     };
-    if !state.is_command_nonce(nonce) || value.len() > OSC7775_MAX_ENCODED_BYTES {
+    if !state.is_report_nonce(nonce) || value.len() > OSC7775_MAX_ENCODED_BYTES {
         return None;
     }
     match *kind {
@@ -489,12 +492,15 @@ fn parse_osc7775_command(state: &TerminalState, params: &[&[u8]]) -> Option<Comm
     }
 }
 
-fn parse_osc7773_env(params: &[&[u8]]) -> Option<HashMap<String, String>> {
-    if params.len() < 2 || params[1].len() > OSC7773_MAX_ENCODED_ENV_BYTES {
+fn parse_osc7773_env(state: &TerminalState, params: &[&[u8]]) -> Option<HashMap<String, String>> {
+    let [_, nonce, payload] = params else {
+        return None;
+    };
+    if !state.is_report_nonce(nonce) || payload.len() > OSC7773_MAX_ENCODED_ENV_BYTES {
         return None;
     }
 
-    let decoded = percent_decode_buffer(params[1])?;
+    let decoded = percent_decode_buffer(payload)?;
     let mut env = HashMap::new();
     for raw_entry in decoded.split(|byte| *byte == 0) {
         if raw_entry.is_empty() {
@@ -1112,7 +1118,7 @@ mod tests {
     #[test]
     fn osc7775_reports_commands_that_carry_the_nonce() {
         let mut p = TerminalParser::new(24, 80);
-        p.state_mut().accept_command_events("s3cret".into());
+        p.state_mut().accept_reports("s3cret".into());
         p.process_bytes(b"\x1b]7;file:///work\x07");
         p.process_bytes(b"\x1b]7775;s3cret;start;git commit -m %22a%3Bb%22\x07");
         p.process_bytes(b"\x1b]7775;s3cret;end;130\x07");
@@ -1138,7 +1144,7 @@ mod tests {
         for frame in ["", ";;", ";;start;ls", ";x;start;ls"] {
             p.process_bytes(format!("\x1b]7775{frame}\x07").as_bytes());
         }
-        p.state_mut().accept_command_events("s3cret".into());
+        p.state_mut().accept_reports("s3cret".into());
         for frame in [
             ";;start;ls",
             ";S3cret;start;ls",
@@ -1866,8 +1872,9 @@ mod tests {
     #[test]
     fn osc7773_updates_exported_shell_env() {
         let mut p = make_parser();
+        p.state_mut().accept_reports("s3cret".into());
 
-        p.process_bytes(b"\x1b]7773;AWS_PROFILE%3Ddev%00EMPTY%3D%00FOO%3Da%3Bb%0Ac\x07");
+        p.process_bytes(b"\x1b]7773;s3cret;AWS_PROFILE%3Ddev%00EMPTY%3D%00FOO%3Da%3Bb%0Ac\x07");
 
         let env = p
             .state()
@@ -1879,11 +1886,23 @@ mod tests {
     }
 
     #[test]
+    fn osc7773_without_the_right_nonce_is_dropped() {
+        let mut p = make_parser();
+        p.process_bytes(b"\x1b]7773;;PATH%3Devil\x07");
+        p.state_mut().accept_reports("s3cret".into());
+        for frame in ["PATH%3Devil", ";PATH%3Devil", "x;PATH%3Devil", "s3cret"] {
+            p.process_bytes(format!("\x1b]7773;{frame}\x07").as_bytes());
+        }
+        assert!(p.state().shell_env().is_none());
+    }
+
+    #[test]
     fn osc7773_replaces_previous_shell_env_snapshot() {
         let mut p = make_parser();
+        p.state_mut().accept_reports("s3cret".into());
 
-        p.process_bytes(b"\x1b]7773;AWS_PROFILE%3Ddev%00OLD%3Dgone\x07");
-        p.process_bytes(b"\x1b]7773;AWS_PROFILE%3Dprod\x07");
+        p.process_bytes(b"\x1b]7773;s3cret;AWS_PROFILE%3Ddev%00OLD%3Dgone\x07");
+        p.process_bytes(b"\x1b]7773;s3cret;AWS_PROFILE%3Dprod\x07");
 
         let env = p
             .state()
@@ -1896,9 +1915,10 @@ mod tests {
     #[test]
     fn osc7773_malformed_payload_keeps_previous_shell_env() {
         let mut p = make_parser();
+        p.state_mut().accept_reports("s3cret".into());
 
-        p.process_bytes(b"\x1b]7773;AWS_PROFILE%3Ddev\x07");
-        p.process_bytes(b"\x1b]7773;AWS_PROFILE%zzprod\x07");
+        p.process_bytes(b"\x1b]7773;s3cret;AWS_PROFILE%3Ddev\x07");
+        p.process_bytes(b"\x1b]7773;s3cret;AWS_PROFILE%zzprod\x07");
 
         let env = p.state().shell_env().expect("valid env should remain");
         assert_eq!(env.get("AWS_PROFILE").map(String::as_str), Some("dev"));

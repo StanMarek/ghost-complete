@@ -184,22 +184,22 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     // Enter raw mode with a drop guard so it's ALWAYS restored
     let raw_guard = RawModeGuard::enable()?;
 
-    // Without it, the shell doesn't report commands at all.
-    let command_nonce = command_recorder.is_on().then(new_nonce).flatten();
+    // Without it, the shell reports neither its environment nor commands.
+    let report_nonce = new_nonce();
     let SpawnedShell {
         master,
         child,
         mut reader,
         writer,
-    } = spawn_shell(shell, args, command_nonce.as_deref())?;
+    } = spawn_shell(shell, args, report_nonce.as_deref())?;
     let shell = RunningShell(child);
     crash::test_panic("startup");
 
     // Initialize terminal parser with current screen dimensions
     let (cols, rows) = crossterm::terminal::size().unwrap_or((80, 24));
     let mut parser = TerminalParser::new(rows, cols);
-    if let Some(nonce) = command_nonce {
-        parser.state_mut().accept_command_events(nonce);
+    if let Some(nonce) = report_nonce {
+        parser.state_mut().accept_reports(nonce);
     }
     let parser = Arc::new(Mutex::new(parser));
 

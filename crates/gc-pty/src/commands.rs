@@ -9,7 +9,7 @@ use gc_parser::CommandEvent;
 use gc_suggest::command_log::{CommandLog, CommandRecord};
 use regex::Regex;
 
-/// 128 random bits. `None`, and so no command reports, if the system can't
+/// 128 random bits. `None`, and so no reports from the shell, if the system can't
 /// provide them.
 pub(crate) fn new_nonce() -> Option<String> {
     let mut bytes = [0u8; 16];
@@ -17,7 +17,7 @@ pub(crate) fn new_nonce() -> Option<String> {
     let failed = unsafe { libc::getentropy(bytes.as_mut_ptr().cast(), bytes.len()) } != 0;
     if failed {
         tracing::warn!(
-            "commands won't be recorded: {}",
+            "no reports from the shell, can't make a secret: {}",
             std::io::Error::last_os_error()
         );
         return None;
@@ -69,10 +69,6 @@ impl CommandRecorder {
         let ignore = parse_ignore_pattern(&config.ignore)?;
         let log = config.record.then(CommandLog::open_default).flatten();
         Ok(Self::new(ignore, log))
-    }
-
-    pub(crate) fn is_on(&self) -> bool {
-        self.log.is_some()
     }
 
     /// The command that finished, already in the log.
@@ -176,7 +172,7 @@ mod tests {
             record: false,
             ..Default::default()
         });
-        assert!(!recorder.unwrap().is_on());
+        assert!(recorder.unwrap().log.is_none());
     }
 
     #[test]

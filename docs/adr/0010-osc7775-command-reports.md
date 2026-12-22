@@ -1,4 +1,4 @@
-# 0010. OSC 7775 command reports
+# 0010. OSC 7775 command reports and authenticated shell reports
 
 - **Status:** Accepted
 - **Date:** 2026-12-22
@@ -13,10 +13,13 @@ keystrokes and output, and the prompt marks (OSC 133, OSC 7771) carry no
 command line.
 
 The other private frames (7772 buffer, 7773 environment, 7774 diagnostics)
-are trusted as they come. Whatever is printed to the terminal can contain
-them, for example `cat` of a file somebody else wrote, but a forged one lasts
-only until the next real one. A forged command report would be stored and
-suggested later. The user could then run it.
+were trusted as they came. Whatever is printed to the terminal can contain
+them, for example `cat` of a file somebody else wrote. A forged one lasts only
+until the next real one, which is harmless for the buffer. It is not for the
+environment: generators run the programs its `PATH` finds, so output that
+arrives while the prompt is shown could choose what we run. And a forged
+command report would be stored and suggested later. The user could then run
+it.
 
 ## Decision
 
@@ -41,8 +44,7 @@ duration.
   user runs don't find it in their environment.
 - `exec zsh` replaces the shell and would lose it. `preexec` exports it again
   when the command starts with `exec`, and the next `precmd` takes it back.
-- With `[history] record = false` when the session starts, the proxy passes no
-  nonce and the shell sends no reports.
+- Environment reports carry it as well: `\e]7773;<nonce>;<environment>\a`.
 
 This stops output from forging reports. It does not stop code that runs in the
 user's shell, a program started with `exec`, whatever `.zshrc` runs before it
@@ -81,7 +83,8 @@ both, and the frecency data.
 
 - Only zsh reports commands. bash and fish would need the same hooks.
 - A shell started inside the session (`zsh`, `ssh`, `sudo -s`) has no nonce, so
-  its commands are not recorded.
+  its commands are not recorded, and generators keep using the environment of
+  the outer shell.
 - Setting `record = true` in a running session takes effect in new terminals.
   Setting it to `false` works at once.
 

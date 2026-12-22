@@ -364,10 +364,10 @@ See [ADR 0010](adr/0010-osc7775-command-reports.md).
 
 The zsh integration reports exported scalar parameters at each prompt via
 OSC 7773. The payload is a single percent-encoded field containing
-NUL-separated `KEY=value` entries:
+NUL-separated `KEY=value` entries, after the nonce described above:
 
 ```
-\e]7773;<percent-encoded-env-snapshot>\a
+\e]7773;<nonce>;<percent-encoded-env-snapshot>\a
 ```
 
 The PTY proxy consumes the frame, stores the snapshot on parser state, and
