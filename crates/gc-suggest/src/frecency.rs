@@ -98,6 +98,29 @@ struct VersionedStore {
 struct FrecencyInner {
     entries: HashMap<String, FrecencyEntry>,
     dirty_count: u32,
+    /// The file was there when this was last loaded or saved.
+    on_disk: bool,
+}
+
+impl FrecencyInner {
+    /// `ghost-complete forget` deletes the file while sessions run. Forget
+    /// then too, instead of writing it all back.
+    fn drop_if_forgotten(&mut self, path: &Option<PathBuf>) {
+        let Some(path) = path else { return };
+        if crate::command_log::was_forgotten(path, self.on_disk) {
+            self.entries.clear();
+            self.dirty_count = 0;
+            self.on_disk = false;
+        }
+    }
+}
+
+/// Where the data can be, including the legacy place that it is migrated
+/// from.
+pub(crate) fn files() -> impl Iterator<Item = PathBuf> {
+    resolve_state_path()
+        .into_iter()
+        .chain(resolve_legacy_path())
 }
 
 /// In-memory frecency database backed by a JSON file on disk.
@@ -211,10 +234,12 @@ impl FrecencyDb {
             Some(p) => load_entries_with_migration(p),
             None => HashMap::new(),
         };
+        let on_disk = path.as_ref().is_some_and(|p| p.exists());
         Self {
             inner: Mutex::new(FrecencyInner {
                 entries,
                 dirty_count: 0,
+                on_disk,
             }),
             path,
         }
@@ -231,6 +256,7 @@ impl FrecencyDb {
             inner: Mutex::new(FrecencyInner {
                 entries,
                 dirty_count: 0,
+                on_disk: path.exists(),
             }),
             path: Some(path),
         }
@@ -242,6 +268,7 @@ impl FrecencyDb {
             inner: Mutex::new(FrecencyInner {
                 entries: HashMap::new(),
                 dirty_count: 0,
+                on_disk: false,
             }),
             path: None,
         }
@@ -508,6 +535,7 @@ impl FrecencyDb {
         // write below. The mutex is released as soon as this block exits.
         let snapshot = {
             let mut inner = self.lock_inner();
+            inner.drop_if_forgotten(&self.path);
             let now = now_secs();
 
             let entry = inner
@@ -538,9 +566,12 @@ impl FrecencyDb {
         };
 
         if let Some(snapshot) = snapshot {
-            if !Self::save_snapshot(snapshot, &self.path) {
+            let saved = Self::save_snapshot(snapshot, &self.path);
+            let mut inner = self.lock_inner();
+            if saved {
+                inner.on_disk = true;
+            } else {
                 // Restore dirty state so the next record() retries the save.
-                let mut inner = self.lock_inner();
                 inner.dirty_count = inner.dirty_count.saturating_add(SAVE_EVERY);
             }
         }
@@ -550,6 +581,7 @@ impl FrecencyDb {
     pub fn flush(&self) {
         let snapshot = {
             let mut inner = self.lock_inner();
+            inner.drop_if_forgotten(&self.path);
             if inner.dirty_count == 0 {
                 None
             } else {
@@ -560,9 +592,12 @@ impl FrecencyDb {
         };
 
         if let Some(snapshot) = snapshot {
-            if !Self::save_snapshot(snapshot, &self.path) {
+            let saved = Self::save_snapshot(snapshot, &self.path);
+            let mut inner = self.lock_inner();
+            if saved {
+                inner.on_disk = true;
+            } else {
                 // Restore dirty state so a future flush()/record() retries.
-                let mut inner = self.lock_inner();
                 inner.dirty_count = inner.dirty_count.saturating_add(1);
             }
         }
@@ -613,6 +648,22 @@ impl FrecencyDb {
 mod tests {
     use super::*;
     use crate::types::{SuggestionKind, SuggestionSource};
+
+    #[test]
+    fn a_running_session_forgets_when_the_file_is_deleted() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let path = dir.path().join(FRECENCY_FILE);
+        let db = FrecencyDb::load_from(path.clone());
+        db.record("old");
+        db.flush();
+        assert!(path.exists());
+        std::fs::remove_file(&path).unwrap();
+        db.record("new");
+        db.flush();
+        let reloaded = FrecencyDb::load_from(path);
+        assert_eq!(reloaded.score("old"), 0.0);
+        assert!(reloaded.score("new") > 0.0);
+    }
 
     #[test]
     fn empty_db_returns_zero_score() {
@@ -822,6 +873,7 @@ mod tests {
             inner: Mutex::new(FrecencyInner {
                 entries: HashMap::new(),
                 dirty_count: 0,
+                on_disk: false,
             }),
             path: Some(path.clone()),
         };
@@ -854,6 +906,7 @@ mod tests {
             inner: Mutex::new(FrecencyInner {
                 entries: HashMap::new(),
                 dirty_count: 0,
+                on_disk: false,
             }),
             path: Some(path.clone()),
         };
@@ -926,6 +979,7 @@ mod tests {
             inner: Mutex::new(FrecencyInner {
                 entries: HashMap::new(),
                 dirty_count: 0,
+                on_disk: false,
             }),
             path: Some(path.clone()),
         };
@@ -1006,6 +1060,7 @@ mod tests {
             inner: Mutex::new(FrecencyInner {
                 entries: HashMap::new(),
                 dirty_count: 0,
+                on_disk: false,
             }),
             path: Some(path),
         });
@@ -1047,6 +1102,7 @@ mod tests {
             inner: Mutex::new(FrecencyInner {
                 entries: HashMap::new(),
                 dirty_count: 0,
+                on_disk: false,
             }),
             path: Some(PathBuf::from("/dev/null/impossible/frecency.json")),
         };
@@ -1107,6 +1163,7 @@ mod tests {
             inner: Mutex::new(FrecencyInner {
                 entries: HashMap::new(),
                 dirty_count: 0,
+                on_disk: false,
             }),
             path: Some(path.clone()),
         };
@@ -1132,6 +1189,7 @@ mod tests {
             inner: Mutex::new(FrecencyInner {
                 entries: HashMap::new(),
                 dirty_count: 0,
+                on_disk: false,
             }),
             path: Some(path.clone()),
         };
@@ -1148,6 +1206,7 @@ mod tests {
             inner: Mutex::new(FrecencyInner {
                 entries: HashMap::new(),
                 dirty_count: 0,
+                on_disk: false,
             }),
             path: Some(path.clone()),
         };

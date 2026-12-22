@@ -8,7 +8,7 @@ mod performer;
 mod state;
 
 pub use colors::{ColorQueries, SchemeReportFor};
-pub use state::{CprOwner, CprToken, Diagnostic, TerminalState};
+pub use state::{CommandEvent, CprOwner, CprToken, Diagnostic, TerminalState};
 
 #[cfg(any(test, feature = "test-utils"))]
 pub mod test_utils {

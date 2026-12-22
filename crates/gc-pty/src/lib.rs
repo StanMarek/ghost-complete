@@ -5,6 +5,7 @@
 //! for popup navigation.
 
 mod background;
+mod commands;
 mod config_watch;
 pub mod crash;
 mod cwd_sync;
@@ -18,6 +19,7 @@ mod proxy;
 mod resize;
 mod spawn;
 
+pub use commands::parse_ignore_pattern;
 pub use config_watch::icon_set;
 pub use gc_overlay::parse_style;
 pub use handler::parse_key_name;

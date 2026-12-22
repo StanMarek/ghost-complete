@@ -56,6 +56,7 @@ pub struct GhostConfig {
     pub trigger: TriggerConfig,
     pub popup: PopupConfig,
     pub suggest: SuggestConfig,
+    pub history: HistoryConfig,
     pub paths: PathsConfig,
     pub keybindings: KeybindingsConfig,
     pub theme: ThemeConfig,
@@ -1024,6 +1025,26 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
     Ok(theme)
 }
 
+/// What Ghost Complete keeps about the commands you run.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HistoryConfig {
+    /// Record commands, with their directory, exit status and duration, in
+    /// the state directory. Default `true`.
+    pub record: bool,
+    /// Commands that match this regex are not recorded.
+    pub ignore: String,
+}
+
+impl Default for HistoryConfig {
+    fn default() -> Self {
+        Self {
+            record: true,
+            ignore: String::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PathsConfig {
@@ -1096,6 +1117,9 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "suggest.spec_cache.sweep_interval_secs",
         "suggest.spec_cache.keep_warm",
         "suggest.spec_cache.max_resident_mb",
+        // [history]
+        "history.record",
+        "history.ignore",
         // [paths]
         "paths.spec_dirs",
         // [keybindings] — 13 fields

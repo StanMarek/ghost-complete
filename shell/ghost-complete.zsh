@@ -8,6 +8,7 @@
 # OSC 133: semantic prompts, for terminals that parse them (Ghostty, kitty,
 #   WezTerm, ...). Not sent when the terminal's own zsh integration is loaded.
 # OSC 7771: Ghost Complete's private prompt boundary, stripped by the proxy
+# OSC 7775: the command that ran and its exit status, stripped by the proxy
 # OSC 7: current working directory reporting
 
 # Percent-encode a path for use in file:// URIs (RFC 8089).
@@ -175,7 +176,49 @@ _gc_terminal_marks_prompts() {
         || ${+functions[iterm2_precmd]} || ${+functions[__vsc_precmd]} ))
 }
 
+# init.zsh has done this already, unless .zshrc sources only this file.
+if [[ -n ${GHOST_COMPLETE_NONCE-} ]]; then
+    typeset -g _GC_NONCE=$GHOST_COMPLETE_NONCE
+    typeset -g +x _GC_NONCE
+    unset GHOST_COMPLETE_NONCE
+fi
+
+# Longer lines, typically pasted scripts, are not reported.
+typeset -gi _GC_COMMAND_MAX=4096
+
+# Tell the proxy which command starts, unless zsh itself wouldn't keep it in
+# its history. $1 is the line as typed, empty if zsh keeps no history; $2 has
+# aliases expanded. See ADR 0010.
+_gc_report_command_start() {
+    [[ -n ${_GC_NONCE-} ]] || return
+    setopt localoptions noxtrace extendedglob
+    # `exec zsh` replaces this shell, and the new one needs the secret.
+    # _gc_report_command_end takes it back if this shell is still there.
+    [[ $2 == [[:space:]]#exec[[:space:]]* ]] && export GHOST_COMPLETE_NONCE=$_GC_NONCE
+
+    [[ -n $1 && -n ${HISTFILE-} && ${SAVEHIST:-0} -gt 0 ]] || return
+    (( ${#1} <= _GC_COMMAND_MAX )) || return
+    # A leading space hides a line whether or not HIST_IGNORE_SPACE is set.
+    [[ $1 == [[:space:]]* ]] && return
+    [[ ${aliases[${1%%[[:space:]]*}]-} == [[:space:]]* ]] && return
+    [[ -n ${HISTORY_IGNORE-} && $1 == ${~HISTORY_IGNORE} ]] && return
+
+    typeset -g _GC_COMMAND_REPORTED=1
+    printf '\e]7775;%s;start;%s\a' "$_GC_NONCE" "$(_gc_urlencode_buffer "$1")"
+}
+
+# $1 is the exit status.
+_gc_report_command_end() {
+    [[ -n ${_GC_NONCE-} ]] || return
+    setopt localoptions noxtrace
+    unset GHOST_COMPLETE_NONCE
+    [[ -n ${_GC_COMMAND_REPORTED-} ]] || return
+    unset _GC_COMMAND_REPORTED
+    printf '\e]7775;%s;end;%d\a' "$_GC_NONCE" "$1"
+}
+
 _gc_precmd() {
+    _gc_report_command_end $?
     # Mark: prompt is about to be displayed
     if _gc_terminal_marks_prompts; then
         # Only the proxy needs it, and only the proxy strips it.
@@ -188,6 +231,7 @@ _gc_precmd() {
 }
 
 _gc_preexec() {
+    _gc_report_command_start "$1" "$3"
     # Mark: command is about to execute
     if _gc_terminal_marks_prompts; then
         # Only the proxy needs it, and only the proxy strips it.

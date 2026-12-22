@@ -63,7 +63,7 @@ The workspace contains 9 crates under `crates/`:
 
 | Crate | Purpose | Key Dependencies |
 |-------|---------|------------------|
-| [`ghost-complete`](../crates/ghost-complete/) | Binary entry point, CLI (`clap`), install/uninstall, `status`, `doctor`, `crash-log`, `validate-specs` | clap |
+| [`ghost-complete`](../crates/ghost-complete/) | Binary entry point, CLI (`clap`), install/uninstall, `status`, `doctor`, `crash-log`, `forget`, `validate-specs` | clap |
 | [`gc-pty`](../crates/gc-pty/) | PTY proxy event loop — spawns shell, multiplexes stdin/stdout with `tokio::select!`, handles SIGWINCH, async generator merge, crash containment | portable-pty, tokio |
 | [`gc-parser`](../crates/gc-parser/) | VT escape sequence parsing — cursor position, screen dimensions, prompt boundaries (OSC 133 + OSC 7771), CWD (OSC 7), exported env (OSC 7773), and who asked the terminal for the cursor position or its colors | vte |
 | [`gc-buffer`](../crates/gc-buffer/) | Command line reconstruction — current command, argument position, pipes, redirects, quotes | |
@@ -304,6 +304,7 @@ Shell integration scripts in `shell/` emit semantic prompt markers:
 - **OSC 133** — standard semantic prompt protocol (supported by Ghostty, Kitty, WezTerm, Rio)
 - **OSC 7771** — Ghost Complete's own marker (used as fallback on Alacritty, iTerm2, Terminal.app)
 - **OSC 7773** — Ghost Complete's exported environment snapshot, consumed by the proxy and stripped before terminal output
+- **OSC 7775** — the command that ran and its exit status, also stripped
 
 The parser accepts either prompt marker. When the terminal's own zsh integration is loaded in the shell (Ghostty, Kitty, iTerm2, VSCode), it marks prompts itself, and the script sends only OSC 7771, which the proxy strips.
 
@@ -336,6 +337,22 @@ read-only path for one release: the first hit per process logs a one-shot
 `tracing::warn!` and subsequent hits drop to `trace!`. The 7770 dispatch
 arm is scheduled for `#[ignore]` in v0.11.0 and removal in v0.12.0. New
 shell integrations only emit 7772.
+
+### Command Reporting (OSC 7775)
+
+The zsh integration reports each command when it starts and when it ends:
+
+```
+\e]7775;<nonce>;start;<percent-encoded command line>\a
+\e]7775;<nonce>;end;<exit status>\a
+```
+
+The parser drops frames without the session's nonce, a secret that only the
+shell integration has, so that nothing printed on the screen can add a
+command. `gc-pty/src/commands.rs` pairs start and end, applies
+`[history] ignore` and appends a record to `commands.jsonl` in the state
+directory (`gc-suggest/src/command_log.rs`).
+See [ADR 0010](adr/0010-osc7775-command-reports.md).
 
 ### Environment Reporting (OSC 7773)
 

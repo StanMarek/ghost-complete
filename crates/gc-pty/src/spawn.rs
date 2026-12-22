@@ -17,6 +17,9 @@ use crate::resize::get_terminal_size;
 /// still launch the proxy.
 pub const FALLBACK_PID_ENV: &str = "GHOST_COMPLETE_FALLBACK_PID";
 
+/// Read and unset by the shell integration.
+const COMMAND_NONCE_ENV: &str = "GHOST_COMPLETE_NONCE";
+
 pub struct SpawnedShell {
     pub master: Box<dyn MasterPty + Send>,
     pub child: Box<dyn Child + Send + Sync>,
@@ -28,7 +31,13 @@ pub struct SpawnedShell {
 ///
 /// Everything that can fail runs before the shell starts, so an `Err` never
 /// leaves a shell behind.
-pub fn spawn_shell(shell: &OsStr, args: &[OsString]) -> Result<SpawnedShell> {
+///
+/// The shell signs its command reports with `command_nonce` (see ADR 0010).
+pub fn spawn_shell(
+    shell: &OsStr,
+    args: &[OsString],
+    command_nonce: Option<&str>,
+) -> Result<SpawnedShell> {
     let size = get_terminal_size().context("failed to query terminal size")?;
 
     let pty_system = native_pty_system();
@@ -67,6 +76,12 @@ pub fn spawn_shell(shell: &OsStr, args: &[OsString]) -> Result<SpawnedShell> {
     // non-tmux path; setting it here covers manual `ghost-complete` invocations
     // that bypass init.zsh entirely.
     cmd.env("GHOST_COMPLETE_ACTIVE", "1");
+
+    // Never pass on one that we inherited ourselves.
+    match command_nonce {
+        Some(nonce) => cmd.env(COMMAND_NONCE_ENV, nonce),
+        None => cmd.env_remove(COMMAND_NONCE_ENV),
+    }
 
     // Pane-local recursion guard for tmux. init.zsh compares this against the
     // live $TMUX_PANE — matches inside the same pane (blocking subshells),

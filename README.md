@@ -165,7 +165,7 @@ specs = true
 git = true
 ```
 
-Theme, keybindings, trigger chars, and popup dimensions are hot-reloaded. Other changes need a shell restart.
+Theme, keybindings, trigger chars, popup dimensions, and `[history]` are hot-reloaded. Other changes need a shell restart.
 
 See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for the full reference.
 
@@ -240,6 +240,10 @@ Specs are declarative and fast — microsecond loads, no shell execution. They u
 Full config reference lives at [docs/CONFIGURATION.md](docs/CONFIGURATION.md). Running `ghost-complete install` generates a commented default config at `~/.config/ghost-complete/config.toml` with all available options.
 
 For popup alignment: Ghost Complete uses ANSI cursor positioning within the terminal grid, so popups always track the cursor position directly. This avoids the window-level coordinate issues that plague Accessibility API approaches (the kind of drift reported with tools like Amazon Q / Kiro). If popups are misaligned, it's likely a terminal compatibility issue — please [open an issue](https://github.com/StanMarek/ghost-complete/issues) with your setup details.
+
+**What does Ghost Complete remember about me?**
+
+The commands you run in zsh, with directory, exit status and duration, and which suggestions you accept. Both stay in `~/.local/state/ghost-complete` on your machine. Start a command with a space to keep it out, set `[history] record = false` to record none, and run `ghost-complete forget` to delete it all. [docs/CONFIGURATION.md](docs/CONFIGURATION.md#history) has the details.
 
 ## Logging
 

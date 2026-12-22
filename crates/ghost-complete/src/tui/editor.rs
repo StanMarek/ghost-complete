@@ -219,6 +219,13 @@ fn apply_edit(app: &mut App) {
     // embedded quotes/backslashes; numeric/array literals are parsed.
     let value_result = match field.field_type {
         FieldType::StyleString | FieldType::Icon => Ok(toml_patch::string_value(&buffer)),
+        FieldType::Regex => gc_pty::parse_ignore_pattern(&buffer)
+            .map(|_| toml_patch::string_value(&buffer))
+            // The lines before the last one draw the pattern.
+            .map_err(|e| {
+                let error = e.root_cause().to_string();
+                anyhow::anyhow!("{}", error.lines().last().unwrap_or_default())
+            }),
         FieldType::Keys => keys_value(&buffer),
         _ => toml_patch::parse_value(&buffer),
     };

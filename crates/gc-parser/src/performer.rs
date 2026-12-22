@@ -4,9 +4,12 @@ use std::path::PathBuf;
 use unicode_width::UnicodeWidthChar;
 use vte::Perform;
 
-use crate::state::{CprOwner, Diagnostic, TerminalState};
+use crate::state::{CommandEvent, CprOwner, Diagnostic, TerminalState};
 
 const OSC7773_MAX_ENCODED_ENV_BYTES: usize = 1024 * 1024;
+/// The shell sends lines of up to 4096 characters, of up to 4 bytes, each
+/// encoded as 3.
+const OSC7775_MAX_ENCODED_BYTES: usize = 4096 * 4 * 3;
 
 /// Helper: extract the first value from a CSI param subslice, or return the given default.
 fn csi_param(params: &vte::Params, index: usize, default: u16) -> u16 {
@@ -403,6 +406,18 @@ impl Perform for TerminalState {
                     tracing::warn!("OSC 7773 — malformed shell env snapshot, skipping");
                 }
             },
+            // OSC 7775 — a command starts or has finished, see ADR 0010.
+            //
+            // Anything on the screen can contain this sequence, and what it
+            // says is stored, so it must carry the secret that only our
+            // shell integration knows.
+            b"7775" => match parse_osc7775_command(self, params) {
+                Some(event) => {
+                    tracing::debug!("OSC 7775 — {event:?}");
+                    self.push_command_event(event);
+                }
+                None => tracing::debug!("OSC 7775 — wrong nonce or malformed, dropping"),
+            },
             // OSC 7774 — Ghost Complete runtime diagnostic.
             //
             // Shell side emits e.g. `\e]7774;env_truncated;65536\a` when it
@@ -452,6 +467,25 @@ impl Perform for TerminalState {
             }
             _ => {}
         }
+    }
+}
+
+fn parse_osc7775_command(state: &TerminalState, params: &[&[u8]]) -> Option<CommandEvent> {
+    let [_, nonce, kind, value] = params else {
+        return None;
+    };
+    if !state.is_command_nonce(nonce) || value.len() > OSC7775_MAX_ENCODED_BYTES {
+        return None;
+    }
+    match *kind {
+        b"start" => Some(CommandEvent::Started {
+            line: String::from_utf8(percent_decode_buffer(value)?).ok()?,
+            cwd: state.cwd().cloned(),
+        }),
+        b"end" => Some(CommandEvent::Finished {
+            status: std::str::from_utf8(value).ok()?.parse().ok()?,
+        }),
+        _ => None,
     }
 }
 
@@ -1074,6 +1108,54 @@ mod tests {
     }
 
     // -- OSC 7771 prompt boundary (terminal-agnostic) --
+
+    #[test]
+    fn osc7775_reports_commands_that_carry_the_nonce() {
+        let mut p = TerminalParser::new(24, 80);
+        p.state_mut().accept_command_events("s3cret".into());
+        p.process_bytes(b"\x1b]7;file:///work\x07");
+        p.process_bytes(b"\x1b]7775;s3cret;start;git commit -m %22a%3Bb%22\x07");
+        p.process_bytes(b"\x1b]7775;s3cret;end;130\x07");
+        let events = p.state_mut().take_command_events();
+        assert_eq!(
+            events,
+            [
+                CommandEvent::Started {
+                    line: "git commit -m \"a;b\"".into(),
+                    cwd: Some("/work".into())
+                },
+                CommandEvent::Finished { status: 130 },
+            ]
+        );
+        assert!(!format!("{events:?}").contains("commit"));
+        assert!(p.state_mut().take_command_events().is_empty());
+    }
+
+    #[test]
+    fn osc7775_without_the_right_nonce_is_dropped() {
+        let mut p = TerminalParser::new(24, 80);
+        // Not even an empty one, when none is expected.
+        for frame in ["", ";;", ";;start;ls", ";x;start;ls"] {
+            p.process_bytes(format!("\x1b]7775{frame}\x07").as_bytes());
+        }
+        p.state_mut().accept_command_events("s3cret".into());
+        for frame in [
+            ";;start;ls",
+            ";S3cret;start;ls",
+            ";s3cretX;start;ls",
+            ";start;ls",
+            ";s3cret;start",
+            ";s3cret;start;a;b",
+            ";s3cret;start;%4",
+            ";s3cret;start;%FF",
+            ";s3cret;end;",
+            ";s3cret;end;x",
+            ";s3cret;other;1",
+        ] {
+            p.process_bytes(format!("\x1b]7775{frame}\x07").as_bytes());
+        }
+        assert!(p.state_mut().take_command_events().is_empty());
+    }
 
     #[test]
     fn test_osc7771_prompt_a() {

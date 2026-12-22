@@ -128,6 +128,8 @@ enum Command {
     /// Print the most recent crash report
     #[command(name = "crash-log")]
     CrashLog,
+    /// Delete the recorded commands and learned ranking
+    Forget,
     // Catch-all for argv that doesn't match a named subcommand — clap routes
     // it here so we can dispatch to proxy mode without emitting an "unknown
     // subcommand" error. clap suppresses `///` docs on `external_subcommand`
@@ -350,6 +352,10 @@ fn main() -> Result<()> {
             init_tracing(log_level, log_file.as_deref())?;
             print_latest_crash_report()
         }
+        Some(Command::Forget) => {
+            init_tracing(log_level, log_file.as_deref())?;
+            forget()
+        }
         Some(Command::External(argv)) => {
             run_proxy(log_level, log_file, config_path.as_deref(), argv)
         }
@@ -426,6 +432,17 @@ fn panic_to_error<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
             None => anyhow::anyhow!("crashed"),
         })
     })
+}
+
+fn forget() -> Result<()> {
+    let deleted = gc_suggest::command_log::forget()?;
+    if deleted.is_empty() {
+        println!("Nothing to forget.");
+    }
+    for file in deleted {
+        println!("Deleted {}", sanitize::sanitize_path(&file));
+    }
+    Ok(())
 }
 
 fn print_latest_crash_report() -> Result<()> {

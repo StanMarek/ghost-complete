@@ -10,6 +10,8 @@ pub enum FieldType {
     StyleString,
     /// Text of a popup icon.
     Icon,
+    /// Regular expression, or empty.
+    Regex,
     /// Array of characters.
     CharArray,
     /// One key name, or several (see [`gc_config::KeyList`]).
@@ -42,6 +44,7 @@ pub const SECTIONS: &[&str] = &[
     "suggest",
     "suggest.providers",
     "suggest.spec_cache",
+    "history",
     "keybindings",
     "theme",
     "theme.icons",
@@ -69,6 +72,7 @@ pub fn section_label(section: &str) -> &'static str {
         "suggest" => "Suggest",
         "suggest.providers" => "Providers",
         "suggest.spec_cache" => "Spec Cache",
+        "history" => "History",
         "keybindings" => "Keybindings",
         "theme" => "Theme",
         "theme.icons" => "Icons",
@@ -395,6 +399,23 @@ pub fn all_fields() -> Vec<FieldMeta> {
             default: "0",
             reload: ReloadBehavior::RequiresRestart,
             help: "LRU backstop cap in MiB after TTL eviction (0 disables)",
+        },
+        // history
+        FieldMeta {
+            section: "history",
+            key: "record",
+            field_type: FieldType::Bool,
+            default: "true",
+            reload: ReloadBehavior::Live,
+            help: "Record the commands you run, on this machine only. Turning it on needs a new terminal",
+        },
+        FieldMeta {
+            section: "history",
+            key: "ignore",
+            field_type: FieldType::Regex,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Regex of commands that are not recorded",
         },
         // keybindings (several keys: `tab, ctrl+y`; none: `[]`)
         FieldMeta {
@@ -954,7 +975,7 @@ mod tests {
             // field types (enum variants, plain strings, style strings) must be
             // quoted to form a valid `key = "value"` document.
             let rhs = match field.field_type {
-                FieldType::Enum(_) | FieldType::StyleString => {
+                FieldType::Enum(_) | FieldType::StyleString | FieldType::Regex => {
                     format!("\"{}\"", field.default)
                 }
                 _ => field.default.to_string(),

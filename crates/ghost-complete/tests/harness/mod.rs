@@ -46,12 +46,26 @@ impl GhostProcess {
     }
 
     /// [`Self::spawn`] with extra environment variables for the proxy.
+    #[allow(dead_code)]
     pub fn spawn_with_env(env: &[(&str, &str)]) -> Self {
         Self::spawn_with(env, None)
     }
 
     /// [`Self::spawn_with_env`] with a `config.toml`.
+    #[allow(dead_code)]
     pub fn spawn_with(env: &[(&str, &str)], config: Option<&str>) -> Self {
+        let home = tempfile::tempdir().expect("failed to create temp HOME");
+        if let Some(config) = config {
+            let dir = home.path().join(".config/ghost-complete");
+            std::fs::create_dir_all(&dir).expect("failed to create config dir");
+            std::fs::write(dir.join("config.toml"), config).expect("failed to write config");
+        }
+        Self::spawn_in(home, "/bin/sh", env)
+    }
+
+    /// Spawn ghost-complete wrapping `shell`, with `home` as `$HOME`.
+    #[allow(dead_code)]
+    pub fn spawn_in(home: tempfile::TempDir, shell: &str, env: &[(&str, &str)]) -> Self {
         let pty_process_guard = lock_pty_process();
 
         let pty_system = native_pty_system();
@@ -67,7 +81,13 @@ impl GhostProcess {
         let bin = env!("CARGO_BIN_EXE_ghost-complete");
 
         let mut cmd = CommandBuilder::new(bin);
-        cmd.args(["--log-level", "error", "/bin/sh"]);
+        cmd.args(["--log-level", "error", shell]);
+        // Nothing from whoever runs the tests: a failing test may print what
+        // it finds in there, tokens included.
+        cmd.env_clear();
+        cmd.env("PATH", std::env::var_os("PATH").unwrap_or_default());
+        cmd.env("TERM", "xterm-256color");
+        cmd.env("LANG", "en_US.UTF-8");
         // Force a known terminal so the proxy does not fall back to plain
         // shell on CI runners where TERM_PROGRAM is unset. Without this, the
         // proxy replaces itself with /bin/sh and the popup path never runs
@@ -77,13 +97,7 @@ impl GhostProcess {
         // Keep the proxy's config, installed shell scripts (which it rewrites
         // when they are stale), spec mirror and frecency store out of the
         // developer's real home.
-        let home = tempfile::tempdir().expect("failed to create temp HOME");
         cmd.env("HOME", home.path());
-        if let Some(config) = config {
-            let dir = home.path().join(".config/ghost-complete");
-            std::fs::create_dir_all(&dir).expect("failed to create config dir");
-            std::fs::write(dir.join("config.toml"), config).expect("failed to write config");
-        }
         for var in [
             "XDG_CONFIG_HOME",
             "XDG_DATA_HOME",
@@ -153,6 +167,7 @@ impl GhostProcess {
     }
 
     /// Send a line to the PTY (appends \r for "Enter").
+    #[allow(dead_code)]
     pub fn send_line(&mut self, line: &str) {
         let data = format!("{}\r", line);
         self.writer
@@ -171,6 +186,7 @@ impl GhostProcess {
     }
 
     /// Block until `substr` appears in the accumulated output, or timeout after 10s.
+    #[allow(dead_code)]
     pub fn expect_output(&self, substr: &str) {
         let timeout = Duration::from_secs(10);
         let start = Instant::now();
@@ -202,6 +218,7 @@ impl GhostProcess {
     }
 
     /// Return a snapshot of all accumulated output.
+    #[allow(dead_code)]
     pub fn output_snapshot(&self) -> Vec<u8> {
         let (lock, _) = &*self.output;
         lock.lock().unwrap().clone()
@@ -249,6 +266,7 @@ impl GhostProcess {
     }
 
     /// Send `exit <code>` and wait for the process to exit. Returns the exit code.
+    #[allow(dead_code)]
     pub fn exit_with_code(&mut self, code: i32) -> i32 {
         self.send_line(&format!("exit {}", code));
         self.wait_for_exit()
@@ -261,6 +279,7 @@ impl GhostProcess {
     }
 
     /// Wait for the child process to exit, polling every 50ms. Kills after 15s.
+    #[allow(dead_code)]
     fn wait_for_exit(&mut self) -> i32 {
         let timeout = Duration::from_secs(15);
         let start = Instant::now();

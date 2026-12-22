@@ -139,6 +139,32 @@ pub struct TerminalState {
     /// popped earlier siblings.
     next_cpr_id: u64,
     colors: ColorQueries,
+    /// Secret that OSC 7775 frames must carry. `None` ignores them all.
+    command_nonce: Option<String>,
+    command_events: Vec<CommandEvent>,
+}
+
+/// What the shell reports about a command it runs (OSC 7775, see ADR 0010).
+#[derive(Clone, PartialEq, Eq)]
+pub enum CommandEvent {
+    Started {
+        line: String,
+        /// The shell's directory at that moment.
+        cwd: Option<PathBuf>,
+    },
+    Finished {
+        status: i32,
+    },
+}
+
+/// Without the command line, which must not end up in a log.
+impl fmt::Debug for CommandEvent {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Started { line, .. } => write!(f, "Started({} bytes)", line.len()),
+            Self::Finished { status } => write!(f, "Finished({status})"),
+        }
+    }
 }
 
 impl TerminalState {
@@ -171,7 +197,29 @@ impl TerminalState {
             cpr_queue: VecDeque::new(),
             next_cpr_id: 0,
             colors: ColorQueries::default(),
+            command_nonce: None,
+            command_events: Vec::new(),
         }
+    }
+
+    /// Accept OSC 7775 frames that carry `nonce`.
+    pub fn accept_command_events(&mut self, nonce: String) {
+        self.command_nonce = Some(nonce);
+    }
+
+    pub(crate) fn is_command_nonce(&self, nonce: &[u8]) -> bool {
+        self.command_nonce
+            .as_ref()
+            .is_some_and(|expected| expected.as_bytes() == nonce)
+    }
+
+    pub(crate) fn push_command_event(&mut self, event: CommandEvent) {
+        self.command_events.push(event);
+    }
+
+    /// Drains the commands reported since the last call, oldest first.
+    pub fn take_command_events(&mut self) -> Vec<CommandEvent> {
+        std::mem::take(&mut self.command_events)
     }
 
     /// Returns true the first time it is called per `TerminalState`,

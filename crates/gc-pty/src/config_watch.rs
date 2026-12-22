@@ -16,6 +16,7 @@ use gc_parser::TerminalParser;
 use gc_suggest::SuggestionKind;
 use notify::{EventKind, RecursiveMode, Watcher};
 
+use crate::commands::CommandRecorder;
 use crate::crash;
 use crate::handler::{InputHandler, Keybindings};
 use crate::passthrough::Passthrough;
@@ -164,7 +165,7 @@ pub fn spawn_config_watcher(
 /// Apply a freshly-loaded [`GhostConfig`] to the live handler.
 ///
 /// This is the seam exercised by an actual hot-reload: it resolves the theme
-/// and keybindings, forwards every runtime-configurable field through
+/// and keybindings, checks `history.ignore`, forwards every runtime-configurable field through
 /// [`InputHandler::update_config`], and writes any cleanup bytes the handler
 /// staged. Extracted from the file-watcher loop so it is callable (and
 /// testable) without driving `notify` events.
@@ -179,6 +180,8 @@ fn apply_config_reload(handler: &Arc<Mutex<InputHandler>>, config: &GhostConfig)
 
     let keybindings = Keybindings::from_config(&config.keybindings)
         .map_err(|e| anyhow::anyhow!("keybindings: {e}"))?;
+
+    let recorder = CommandRecorder::from_config(&config.history)?;
 
     let (cleanup, cleanup_ticket) = {
         let mut h = handler
@@ -202,6 +205,7 @@ fn apply_config_reload(handler: &Arc<Mutex<InputHandler>>, config: &GhostConfig)
         );
         h.set_wrap_navigation(config.popup.wrap_navigation);
         h.configure_previews(&config.popup);
+        h.set_command_recorder(recorder);
         h.set_auto_themes(auto_themes);
         (cleanup, h.overlay_write_ticket())
     };

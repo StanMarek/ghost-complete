@@ -15,13 +15,14 @@ use gc_overlay::{
     detail_lines, popup_additional_scroll_deficit, render_detail_lines, render_indicator_row,
     DetailLayout, FeedbackKind, PopupTheme,
 };
-use gc_parser::TerminalParser;
+use gc_parser::{CommandEvent, TerminalParser};
 use gc_suggest::latency;
 use gc_suggest::preview::PreviewTarget;
 use gc_suggest::{SpecCacheSweep, Suggestion, SuggestionEngine};
 use gc_terminal::TerminalProfile;
 use tokio::sync::{mpsc, Notify};
 
+use crate::commands::CommandRecorder;
 use crate::crash;
 use crate::dynamic_result::{DynamicResult, ProviderTag};
 use crate::feedback::AsyncFeedback;
@@ -627,6 +628,7 @@ pub struct InputHandler {
     /// `config.popup.wrap_navigation`.
     wrap_navigation: bool,
     previews: Previews,
+    commands: CommandRecorder,
     /// Directory that the suggestions were computed in.
     suggest_cwd: PathBuf,
     /// Text of the suggestion `accept_word` just took a word from, when the
@@ -700,6 +702,7 @@ impl InputHandler {
             retired: false,
             wrap_navigation: false,
             previews: Previews::default(),
+            commands: CommandRecorder::default(),
             suggest_cwd: PathBuf::from("."),
             word_accept_target: None,
         })
@@ -756,6 +759,16 @@ impl InputHandler {
     pub fn with_tab_accepts_top(mut self, enabled: bool) -> Self {
         self.tab_accepts_top = enabled;
         self
+    }
+
+    /// Also applied on config reload.
+    pub(crate) fn set_command_recorder(&mut self, recorder: CommandRecorder) {
+        self.commands = recorder;
+    }
+
+    /// The shell reported a command.
+    pub(crate) fn command_event(&mut self, event: CommandEvent) {
+        self.commands.observe(event);
     }
 
     /// Also applied on config reload.
@@ -5014,6 +5027,7 @@ mod tests {
             retired: false,
             wrap_navigation: false,
             previews: Previews::default(),
+            commands: CommandRecorder::default(),
             suggest_cwd: PathBuf::from("."),
             word_accept_target: None,
         }

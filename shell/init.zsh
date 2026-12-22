@@ -1,6 +1,15 @@
 # Ghost Complete — terminal init (sourced near the top of .zshrc)
 # Detects the terminal emulator and exec's ghost-complete as a PTY proxy.
 
+# The proxy only trusts reports about commands that carry this secret (ADR
+# 0010). Keep it to this shell: what it runs must not find it in the
+# environment. With ALL_EXPORT the assignment exports it, so +x comes after.
+if [[ -n ${GHOST_COMPLETE_NONCE-} ]]; then
+  typeset -g _GC_NONCE=$GHOST_COMPLETE_NONCE
+  typeset -g +x _GC_NONCE
+  unset GHOST_COMPLETE_NONCE
+fi
+
 # True if a `ps -o comm` value, which on macOS is argv0, names the proxy: by
 # name or by path, with or without the leading dash of a login-style launch
 # (a terminal that starts its command the way login(1) starts a shell).

@@ -7,6 +7,7 @@ pub mod alias;
 pub(crate) mod alias_expand;
 pub mod aws;
 pub mod cache;
+pub mod command_log;
 pub mod commands;
 pub mod context;
 pub mod embedded;

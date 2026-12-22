@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Ghost Complete records the commands you run in zsh**, with directory, exit
+  status and duration, to learn from them. The records stay on your machine.
+  Commands with a leading space or that match `HISTORY_IGNORE` are left out,
+  `[history] ignore` takes a regex of others, and `[history] record = false`
+  turns it off. `ghost-complete forget` deletes the records and the learned
+  ranking (#193).
 - **Previews in the description box.** With `[popup] preview = true` and
   `description_box = "side"`, the box shows the first lines of the selected
   file, the entries of a directory, or the last commit of a git branch (#200).

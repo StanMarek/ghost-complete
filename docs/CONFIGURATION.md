@@ -189,6 +189,32 @@ the popup; its result is reused for a few seconds, longer in repositories where
 it is slow. It doesn't write to the index and doesn't run a repository's
 `core.fsmonitor` program.
 
+### `[history]`
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `record` | bool | `true` | Record the commands you run in zsh: the line, directory, time, exit status and duration. |
+| `ignore` | string | `""` | Regex of commands that are not recorded. It matches anywhere in the line; use `^` and `$` to match all of it. |
+
+```toml
+[history]
+ignore = "(?i)password|token|^vault "
+```
+
+The records stay on your machine, in `$XDG_STATE_HOME/ghost-complete/commands.jsonl` (or under `~/.local/state`), readable only by you. At 1 MiB the file is renamed to `commands.1.jsonl`, which replaces the one before.
+
+Never recorded, whatever the config says:
+
+- Commands with a leading space, even without zsh's `HIST_IGNORE_SPACE`
+- Commands that match zsh's `HISTORY_IGNORE`
+- Anything while zsh saves no history (`HISTFILE` is empty or `SAVEHIST` is 0)
+- Commands longer than 4096 characters
+- Commands in a shell you start inside the session (`zsh`, `ssh`, `sudo -s`)
+
+`ghost-complete forget` deletes the records and the ranking learned from the suggestions you accept. Terminals that are open forget too.
+
+`record = false` works at once. After setting it back to `true`, open a new terminal.
+
 ### `[paths]`
 
 Override default file paths.
@@ -460,7 +486,7 @@ When `XDG_STATE_HOME` is unset, it falls back to:
 
 The parent directory is created automatically on startup. If directory creation fails, Ghost Complete prints a one-line warning to stderr and falls back to stderr logging for the duration of that run. If the log file itself can't be opened, it prints a one-line warning and runs without logging.
 
-Subcommands (`status`, `doctor`, `crash-log`, `validate-specs`, `config`, `install`, `uninstall`) log to stderr by default; pass `--log-file` to redirect them.
+Subcommands (`status`, `doctor`, `crash-log`, `forget`, `validate-specs`, `config`, `install`, `uninstall`) log to stderr by default; pass `--log-file` to redirect them.
 
 ### Level Hierarchy
 
@@ -747,6 +773,8 @@ If the proxy can't start (a `config.toml` that doesn't parse, an invalid key nam
 | `[suggest]` | All fields | No |
 | `[suggest.providers]` | All fields | No |
 | `[suggest.spec_cache]` | All fields | No |
+| `[history]` | `record` | Turning it off: yes. Turning it on: only if it was on when the shell started |
+| `[history]` | `ignore` | Yes |
 | `[paths]` | All fields | No |
 | `[experimental]` | All fields | No |
 

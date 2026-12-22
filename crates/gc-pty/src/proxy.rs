@@ -18,6 +18,7 @@ use gc_terminal::TerminalProfile;
 use portable_pty::PtySize;
 
 use crate::background;
+use crate::commands::{new_nonce, CommandRecorder};
 use crate::config_watch::{build_auto_themes, build_popup_theme, spawn_config_watcher};
 use crate::crash::{self, Panicked};
 use crate::cwd_sync::ProcessCwdSync;
@@ -141,6 +142,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
         Keybindings::from_config(&config.keybindings).context("invalid keybindings")?;
     let theme = build_popup_theme(config, Background::Dark).context("invalid theme")?;
     let auto_themes = build_auto_themes(config).context("invalid theme")?;
+    let command_recorder = CommandRecorder::from_config(&config.history)?;
 
     // Log tmux detection and propagate recursion guard to future panes
     if std::env::var("TMUX").is_ok() {
@@ -182,18 +184,24 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     // Enter raw mode with a drop guard so it's ALWAYS restored
     let raw_guard = RawModeGuard::enable()?;
 
+    // Without it, the shell doesn't report commands at all.
+    let command_nonce = command_recorder.is_on().then(new_nonce).flatten();
     let SpawnedShell {
         master,
         child,
         mut reader,
         writer,
-    } = spawn_shell(shell, args)?;
+    } = spawn_shell(shell, args, command_nonce.as_deref())?;
     let shell = RunningShell(child);
     crash::test_panic("startup");
 
     // Initialize terminal parser with current screen dimensions
     let (cols, rows) = crossterm::terminal::size().unwrap_or((80, 24));
-    let parser = Arc::new(Mutex::new(TerminalParser::new(rows, cols)));
+    let mut parser = TerminalParser::new(rows, cols);
+    if let Some(nonce) = command_nonce {
+        parser.state_mut().accept_command_events(nonce);
+    }
+    let parser = Arc::new(Mutex::new(parser));
 
     // Resolve spec directories from config, preserving whether runtime should
     // supplement them with embedded specs.
@@ -246,6 +254,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
         );
     handler.set_wrap_navigation(config.popup.wrap_navigation);
     handler.configure_previews(&config.popup);
+    handler.set_command_recorder(command_recorder);
     handler.set_auto_themes(auto_themes);
     let dynamic_notify = handler.dynamic_notify();
     let feedback_notify = handler.feedback_tick_notify();
@@ -938,7 +947,7 @@ impl OutputRelay {
 
     fn process(&mut self, chunk: &[u8], filtered: &[u8], progress: &mut OutputProgress) -> Flow {
         // Feed bytes through the VT parser to track terminal state
-        let (needs_cpr, display_dirty, viewport_scrolls, rearm_scheme_reports) = {
+        let (needs_cpr, display_dirty, viewport_scrolls, rearm_scheme_reports, command_events) = {
             let mut p = match self.parser.lock() {
                 Ok(p) => p,
                 Err(e) => {
@@ -954,6 +963,7 @@ impl OutputRelay {
                 state.take_display_dirty(),
                 state.take_viewport_scroll_count(),
                 state.colors_mut().take_scheme_rearm(),
+                state.take_command_events(),
             )
         };
 
@@ -1058,6 +1068,17 @@ impl OutputRelay {
             };
             if dropped > 0 {
                 tracing::warn!(dropped, "pruned stale CPR queue entries");
+            }
+        }
+
+        // After the output, which writing them to disk must not hold up.
+        if !command_events.is_empty() {
+            match self.handler.lock() {
+                Ok(mut h) => command_events.into_iter().for_each(|e| h.command_event(e)),
+                Err(e) => {
+                    tracing::warn!("handler mutex poisoned before command events: {e}");
+                    return Flow::Degrade;
+                }
             }
         }
 
@@ -1393,8 +1414,9 @@ impl PrivateOscFilter {
     /// `gc-parser`'s performer and emitted by `shell/ghost-complete.zsh`; see
     /// `docs/ARCHITECTURE.md`). 7773 is the env snapshot (see
     /// `docs/ARCHITECTURE.md`). Per ADR 0007: 7774 is the runtime diagnostic
-    /// frame.
-    const PRIVATE_CODES: &'static [&'static [u8]] = &[b"7770", b"7771", b"7772", b"7773", b"7774"];
+    /// frame. Per ADR 0010: 7775 reports commands, and carries a secret.
+    const PRIVATE_CODES: &'static [&'static [u8]] =
+        &[b"7770", b"7771", b"7772", b"7773", b"7774", b"7775"];
 
     fn filter(&mut self, input: &[u8]) -> Vec<u8> {
         let mut out = Vec::with_capacity(input.len());

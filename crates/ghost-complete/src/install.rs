@@ -83,6 +83,10 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # keep_warm = []  # Spec names (filename stem) that are never evicted; e.g. [\"git\", \"docker\"]
 # max_resident_mb = 0  # LRU backstop in MB after TTL eviction; 0 disables
 
+# [history]
+# record = true  # Record the commands you run, on this machine only; set false to turn it off
+# ignore = \"\"  # Regex of commands that are not recorded
+
 # [paths]
 # spec_dirs = []  # Additional spec source directories searched at startup (highest precedence first)
 

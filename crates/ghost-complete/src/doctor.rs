@@ -242,6 +242,12 @@ fn check_keybinding_conflicts(config: &gc_config::GhostConfig) -> Option<CheckRe
 }
 
 /// Check 3: Theme style strings valid
+/// Only reports a problem.
+fn check_history(config: &gc_config::GhostConfig) -> Option<CheckResult> {
+    let error = gc_pty::parse_ignore_pattern(&config.history.ignore).err()?;
+    Some(CheckResult::fail(format!("{error:#}")))
+}
+
 fn check_theme(config: &gc_config::GhostConfig) -> CheckResult {
     let resolved = match config.theme.resolve(gc_config::Background::Dark) {
         Ok(t) => t,
@@ -1656,6 +1662,7 @@ pub fn run_doctor(config_path: Option<&Path>) -> Result<()> {
             results.push(check_keybindings(cfg));
             results.extend(check_keybinding_conflicts(cfg));
             results.push(check_theme(cfg));
+            results.extend(check_history(cfg));
         }
         None => {
             results.push(CheckResult::skip("Keybindings — config invalid"));
