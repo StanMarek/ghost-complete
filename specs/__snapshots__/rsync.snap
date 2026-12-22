@@ -14,7 +14,7 @@
           "js_runtime": {
             "kind": "custom",
             "self_contained": true,
-            "source": "async(e,i,t)=>(await c(\"config\",i,t.environmentVariables.HOME,\"~/.ssh\")).filter(n=>n.trim().toLowerCase().startsWith(\"host \")&&!n.includes(\"*\")).map(n=>({name:n.split(\" \")[1],description:\"SSH host\",priority:90}))"
+            "source": "($0,$1,$2)=>{let c=(async(e,i,t,a)=>{let n=f(e,a,t),{stdout:s}=await i({command:\"cat\",args:[n]}),o=s.split(`\n`).map(r=>r.trim()),p=o.filter(r=>r.toLowerCase().startsWith(\"include \")).map(r=>r.split(\" \")[1]),l=await Promise.all(p.map(r=>c(r,i,t,a)));return[...o,...l.flat()]}),f=((e,i,t)=>e.startsWith(\"/\")||e.startsWith(\"~/\")||e===\"~\"?e.replace(\"~\",t):i.startsWith(\"/\")||i.startsWith(\"~/\")||i===\"~\"?i.replace(\"~\",t)+(i.replace(\"~\",t).endsWith(\"/\")?\"\":\"/\")+e:i+(i.endsWith(\"/\")?\"\":\"/\")+e);return(async(e,i,t)=>(await c(\"config\",i,t.environmentVariables.HOME,\"~/.ssh\")).filter(n=>n.trim().toLowerCase().startsWith(\"host \")&&!n.includes(\"*\")).map(n=>({name:n.split(\" \")[1],description:\"SSH host\",priority:90})))($0,$1,$2)}"
           },
           "requires_js": true
         },
@@ -43,7 +43,7 @@
           "js_runtime": {
             "kind": "custom",
             "self_contained": true,
-            "source": "async(e,i,t)=>(await c(\"config\",i,t.environmentVariables.HOME,\"~/.ssh\")).filter(n=>n.trim().toLowerCase().startsWith(\"host \")&&!n.includes(\"*\")).map(n=>({name:n.split(\" \")[1],description:\"SSH host\",priority:90}))"
+            "source": "($0,$1,$2)=>{let c=(async(e,i,t,a)=>{let n=f(e,a,t),{stdout:s}=await i({command:\"cat\",args:[n]}),o=s.split(`\n`).map(r=>r.trim()),p=o.filter(r=>r.toLowerCase().startsWith(\"include \")).map(r=>r.split(\" \")[1]),l=await Promise.all(p.map(r=>c(r,i,t,a)));return[...o,...l.flat()]}),f=((e,i,t)=>e.startsWith(\"/\")||e.startsWith(\"~/\")||e===\"~\"?e.replace(\"~\",t):i.startsWith(\"/\")||i.startsWith(\"~/\")||i===\"~\"?i.replace(\"~\",t)+(i.replace(\"~\",t).endsWith(\"/\")?\"\":\"/\")+e:i+(i.endsWith(\"/\")?\"\":\"/\")+e);return(async(e,i,t)=>(await c(\"config\",i,t.environmentVariables.HOME,\"~/.ssh\")).filter(n=>n.trim().toLowerCase().startsWith(\"host \")&&!n.includes(\"*\")).map(n=>({name:n.split(\" \")[1],description:\"SSH host\",priority:90})))($0,$1,$2)}"
           },
           "requires_js": true
         },

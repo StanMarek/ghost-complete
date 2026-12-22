@@ -4506,8 +4506,8 @@ mod tests {
         // selected JS-backed tool completions with native providers, so both
         // are tracked separately from the remaining requires_js runtime
         // population.
-        const MIN_REQUIRES_JS_WITH_RUNTIME: usize = 2_380;
-        const MIN_LOWERED_TO_TRANSFORMS: usize = 1_250;
+        const MIN_REQUIRES_JS_WITH_RUNTIME: usize = 2_270;
+        const MIN_LOWERED_TO_TRANSFORMS: usize = 1_570;
         const MIN_AWS_SDK_DISPATCHED: usize = 130;
         // 0.17 macOS smart completions dropped three `requires_js: true`
         // generators without runtime metadata: osascript's script arg

@@ -8707,7 +8707,7 @@
           {
             "js_runtime": {
               "kind": "post_process",
-              "source": "e=>{let t=JSON.parse(e),i=le(t).flatMap(n=>n.dependencies).map(n=>({name:n.name,description:n.req}));return[...new Map(i.map(n=>[n.name,n])).values()]}"
+              "source": "($0)=>{let le=(e=>{let t=`${e.workspace_root}/Cargo.toml`;console.log(t);let a=e.packages.find(i=>i.source===t);return a?[a]:e.packages.filter(i=>!i.source)});return(e=>{let t=JSON.parse(e),i=le(t).flatMap(n=>n.dependencies).map(n=>({name:n.name,description:n.req}));return[...new Map(i.map(n=>[n.name,n])).values()]})($0)}"
             },
             "requires_js": true,
             "script": [

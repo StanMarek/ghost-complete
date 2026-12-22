@@ -112,6 +112,8 @@ The sandbox is built up in three layers:
    override the names so a corpus author cannot accidentally (or
    maliciously) reach them.
 
+`console` exists except for `token_only`, and drops what is logged to it.
+
 Each evaluation opens a **fresh `Context`** before running the
 program, so two specs can never observe each other's globals. The
 underlying `Runtime` is reused for warm GC.

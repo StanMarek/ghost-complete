@@ -179,7 +179,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "s=>{let n=[],a=g(s).filter(e=>e.src===\"CLOUD\"&&e.status===\"SUCCESS\");for(let e of a)n.push({name:e.name,description:`\\u2705 ${e.created} ${e.size} \\u2601\\uFE0F`});return n}"
+                  "source": "($0)=>{let g=(function g(s){let n=[],a=s.replace(/ +/g,\" \").replace(/\\u001b\\[[0-9;]*[A-Za-z]/g,\"\").split(`\n`);if(a.length>4&&a[1].startsWith(\"NAME\"))for(let e=2;e<a.length-2;e++){let t=a[e].split(\" \");n.push({name:t.shift(),status:t.shift().includes(\"SUCCESS\")?\"SUCCESS\":\"ERROR\",created:`${t.shift()} ${t.shift()} ${t.shift()}`,size:`${t.shift()}${t.shift()}`,src:t.shift().includes(\"\\u2601\\uFE0F\")?\"CLOUD\":\"LOCAL\"})}return n});return(s=>{let n=[],a=g(s).filter(e=>e.src===\"CLOUD\"&&e.status===\"SUCCESS\");for(let e of a)n.push({name:e.name,description:`\\u2705 ${e.created} ${e.size} \\u2601\\uFE0F`});return n})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -232,7 +232,7 @@
                 {
                   "js_runtime": {
                     "kind": "post_process",
-                    "source": "s=>{let n=[],a=g(s).filter(e=>e.src===\"CLOUD\"&&e.status===\"SUCCESS\");for(let e of a)n.push({name:e.name,description:`\\u2705 ${e.created} ${e.size} \\u2601\\uFE0F`});return n}"
+                    "source": "($0)=>{let g=(function g(s){let n=[],a=s.replace(/ +/g,\" \").replace(/\\u001b\\[[0-9;]*[A-Za-z]/g,\"\").split(`\n`);if(a.length>4&&a[1].startsWith(\"NAME\"))for(let e=2;e<a.length-2;e++){let t=a[e].split(\" \");n.push({name:t.shift(),status:t.shift().includes(\"SUCCESS\")?\"SUCCESS\":\"ERROR\",created:`${t.shift()} ${t.shift()} ${t.shift()}`,size:`${t.shift()}${t.shift()}`,src:t.shift().includes(\"\\u2601\\uFE0F\")?\"CLOUD\":\"LOCAL\"})}return n});return(s=>{let n=[],a=g(s).filter(e=>e.src===\"CLOUD\"&&e.status===\"SUCCESS\");for(let e of a)n.push({name:e.name,description:`\\u2705 ${e.created} ${e.size} \\u2601\\uFE0F`});return n})($0)}"
                   },
                   "requires_js": true,
                   "script": [
@@ -295,7 +295,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "s=>{let n=[],a=f(s);for(let e of a)n.push({name:e.name,description:`${e.size} (${e.snapshotName})`});return n}"
+                  "source": "($0)=>{let f=(function f(s){let n=[],a=s.replace(/ +/g,\" \").replace(/\\u001b\\[[0-9;]*[A-Za-z]/g,\"\").split(`\n`);if(a.length>2&&a[1].startsWith(\"NAME\"))for(let e=2;e<a.length;e++){let t=a[e].split(\" \"),i=t.shift(),u=`${t.shift()}${t.shift()}`,b=t.shift();n.push({name:i,size:u,snapshotName:b})}return n});return(s=>{let n=[],a=f(s);for(let e of a)n.push({name:e.name,description:`${e.size} (${e.snapshotName})`});return n})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -328,7 +328,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "s=>{let n=[],a=f(s);for(let e of a)n.push({name:e.name,description:`${e.size} (${e.snapshotName})`});return n}"
+                  "source": "($0)=>{let f=(function f(s){let n=[],a=s.replace(/ +/g,\" \").replace(/\\u001b\\[[0-9;]*[A-Za-z]/g,\"\").split(`\n`);if(a.length>2&&a[1].startsWith(\"NAME\"))for(let e=2;e<a.length;e++){let t=a[e].split(\" \"),i=t.shift(),u=`${t.shift()}${t.shift()}`,b=t.shift();n.push({name:i,size:u,snapshotName:b})}return n});return(s=>{let n=[],a=f(s);for(let e of a)n.push({name:e.name,description:`${e.size} (${e.snapshotName})`});return n})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -712,7 +712,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "s=>{let n=[],a=g(s);for(let e of a){let t=e.status===\"SUCCESS\"?\"\\u2705\":\"\\u274C\",i=e.src===\"CLOUD\"?\"\\u2601\\uFE0F\":\"\\u{1F4BB}\";n.push({name:e.name,description:`${t} ${e.created} ${e.size} ${i}`})}return n}"
+                  "source": "($0)=>{let g=(function g(s){let n=[],a=s.replace(/ +/g,\" \").replace(/\\u001b\\[[0-9;]*[A-Za-z]/g,\"\").split(`\n`);if(a.length>4&&a[1].startsWith(\"NAME\"))for(let e=2;e<a.length-2;e++){let t=a[e].split(\" \");n.push({name:t.shift(),status:t.shift().includes(\"SUCCESS\")?\"SUCCESS\":\"ERROR\",created:`${t.shift()} ${t.shift()} ${t.shift()}`,size:`${t.shift()}${t.shift()}`,src:t.shift().includes(\"\\u2601\\uFE0F\")?\"CLOUD\":\"LOCAL\"})}return n});return(s=>{let n=[],a=g(s);for(let e of a){let t=e.status===\"SUCCESS\"?\"\\u2705\":\"\\u274C\",i=e.src===\"CLOUD\"?\"\\u2601\\uFE0F\":\"\\u{1F4BB}\";n.push({name:e.name,description:`${t} ${e.created} ${e.size} ${i}`})}return n})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -795,7 +795,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "s=>{let n=[],a=g(s);for(let e of a){let t=e.status===\"SUCCESS\"?\"\\u2705\":\"\\u274C\",i=e.src===\"CLOUD\"?\"\\u2601\\uFE0F\":\"\\u{1F4BB}\";n.push({name:e.name,description:`${t} ${e.created} ${e.size} ${i}`})}return n}"
+                  "source": "($0)=>{let g=(function g(s){let n=[],a=s.replace(/ +/g,\" \").replace(/\\u001b\\[[0-9;]*[A-Za-z]/g,\"\").split(`\n`);if(a.length>4&&a[1].startsWith(\"NAME\"))for(let e=2;e<a.length-2;e++){let t=a[e].split(\" \");n.push({name:t.shift(),status:t.shift().includes(\"SUCCESS\")?\"SUCCESS\":\"ERROR\",created:`${t.shift()} ${t.shift()} ${t.shift()}`,size:`${t.shift()}${t.shift()}`,src:t.shift().includes(\"\\u2601\\uFE0F\")?\"CLOUD\":\"LOCAL\"})}return n});return(s=>{let n=[],a=g(s);for(let e of a){let t=e.status===\"SUCCESS\"?\"\\u2705\":\"\\u274C\",i=e.src===\"CLOUD\"?\"\\u2601\\uFE0F\":\"\\u{1F4BB}\";n.push({name:e.name,description:`${t} ${e.created} ${e.size} ${i}`})}return n})($0)}"
                 },
                 "requires_js": true,
                 "script": [

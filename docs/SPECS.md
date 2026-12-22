@@ -53,7 +53,9 @@ Stages:
    (declarative transform fingerprints, including Fig helper recovery through
    `helper-registry.json` / `helper-matcher.js`) and
    [`native-map.js`](../tools/fig-converter/src/native-map.js) (script →
-   native provider lookup).
+   native provider lookup). JavaScript that stays goes through
+   [`closure-inliner.js`](../tools/fig-converter/src/closure-inliner.js), which
+   adds the helpers and constants the function uses from its Fig module.
    [`option-fixups.json`](../tools/fig-converter/src/option-fixups.json) marks
    options as repeatable or dangerous where Fig doesn't. Run `npm --prefix tools/fig-converter test` when
    touching converter logic — the Rust `cargo test` suite does not cover it.
@@ -231,8 +233,10 @@ the `GeneratorSpec` struct
 **Why it persists.** Unlike a transient release-notes entry, the marker stays
 in the spec across regenerations so any future `ghost-complete doctor` run
 can enumerate the affected generators and show the version in which the
-correction landed. It is a durable spec-format extension, per the umbrella
-plan's explicit embrace of this single extension.
+correction landed. Once the converter handles such a generator properly, the
+marker goes: `doctor` reports marked ones as disabled. It is a durable
+spec-format extension, per the umbrella plan's explicit embrace of this single
+extension.
 
 **How it surfaces.** `ghost-complete doctor` lists affected generators under
 its corrected-generator check. `ghost-complete validate-specs --json` emits

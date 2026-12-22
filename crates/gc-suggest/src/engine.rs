@@ -2062,8 +2062,7 @@ impl SuggestionEngine {
             priority::lane(a)
                 .cmp(&priority::lane(b))
                 .then_with(|| b.score.cmp(&a.score))
-                .then_with(|| priority::effective(b).cmp(&priority::effective(a)))
-                .then_with(|| a.text.cmp(&b.text))
+                .then_with(|| priority::compare_equal_matches(a, b))
         });
         results.truncate(max_results);
         results

@@ -116,7 +116,7 @@
             },
             "js_runtime": {
               "kind": "post_process",
-              "source": "function(o){let i=o.split(`\n`).reverse().filter(Boolean).map(g),t=i.find(e=>e.major%2===0).major,s=new Map,l=i.map(e=>{let r=s.get(e.major);return(!r||r.minor<e.minor)&&s.set(e.major,e),e}).filter(e=>{if(e.major===t)return!0;let r=e.original===s.get(e.major).original;return(e.major%2===0||e.major===t-1||e.major===t+1)&&r});return h([...l,...i],(e,r)=>e.original===r.original).map(e=>e.ltsName&&s.get(e.major).original===e.original?{name:`lts/${e.ltsName}`,displayName:e.original,description:`Node.js ${e.original}`}:{name:e.original.split(\" \").shift(),description:`Node.js ${e.original}`})}"
+              "source": "($0)=>{let g=(o=>{let{major:i,minor:t,patch:s,ltsName:l}=d.exec(o)?.groups??{};return{major:Number(i),minor:Number(t),patch:Number(s),original:o,ltsName:l}}),d=/v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?: \\((?<ltsName>\\w+)\\))?/iu,h=((o,i)=>o.reduce((t,s)=>(t.some(l=>i(s,l))||t.push(s),t),[]));return(function(o){let i=o.split(`\n`).reverse().filter(Boolean).map(g),t=i.find(e=>e.major%2===0).major,s=new Map,l=i.map(e=>{let r=s.get(e.major);return(!r||r.minor<e.minor)&&s.set(e.major,e),e}).filter(e=>{if(e.major===t)return!0;let r=e.original===s.get(e.major).original;return(e.major%2===0||e.major===t-1||e.major===t+1)&&r});return h([...l,...i],(e,r)=>e.original===r.original).map(e=>e.ltsName&&s.get(e.major).original===e.original?{name:`lts/${e.ltsName}`,displayName:e.original,description:`Node.js ${e.original}`}:{name:e.original.split(\" \").shift(),description:`Node.js ${e.original}`})})($0)}"
             },
             "requires_js": true,
             "script": [

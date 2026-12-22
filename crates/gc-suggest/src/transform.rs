@@ -24,6 +24,8 @@ pub enum NamedTransform {
     Trim,
     SkipFirst,
     Dedup,
+    /// The output is in an order worth keeping, such as newest first.
+    KeepOrder,
 }
 
 /// Transforms that require configuration parameters.
@@ -103,6 +105,7 @@ pub fn transform_name(t: &Transform) -> &'static str {
             NamedTransform::Trim => "trim",
             NamedTransform::SkipFirst => "skip_first",
             NamedTransform::Dedup => "dedup",
+            NamedTransform::KeepOrder => "keep_order",
         },
         Transform::Parameterized(p) => match p {
             ParameterizedTransform::SplitOn { .. } => "split_on",
@@ -119,8 +122,14 @@ pub fn transform_name(t: &Transform) -> &'static str {
     }
 }
 
-const VALID_NAMED_TRANSFORMS: &[&str] =
-    &["split_lines", "filter_empty", "trim", "skip_first", "dedup"];
+const VALID_NAMED_TRANSFORMS: &[&str] = &[
+    "split_lines",
+    "filter_empty",
+    "trim",
+    "skip_first",
+    "dedup",
+    "keep_order",
+];
 
 fn parse_named_transform(s: &str) -> Option<NamedTransform> {
     match s {
@@ -129,6 +138,7 @@ fn parse_named_transform(s: &str) -> Option<NamedTransform> {
         "trim" => Some(NamedTransform::Trim),
         "skip_first" => Some(NamedTransform::SkipFirst),
         "dedup" => Some(NamedTransform::Dedup),
+        "keep_order" => Some(NamedTransform::KeepOrder),
         _ => None,
     }
 }
@@ -515,6 +525,7 @@ pub fn validate_pipeline(transforms: &[Transform]) -> Result<(), String> {
                 | Transform::Named(NamedTransform::Trim)
                 | Transform::Named(NamedTransform::SkipFirst)
                 | Transform::Named(NamedTransform::Dedup)
+                | Transform::Named(NamedTransform::KeepOrder)
                 | Transform::Parameterized(ParameterizedTransform::RegexExtract { .. })
                 | Transform::Parameterized(ParameterizedTransform::JsonExtract { .. })
                 | Transform::Parameterized(ParameterizedTransform::ColumnExtract { .. })
@@ -860,6 +871,7 @@ pub fn execute_pipeline(output: &str, transforms: &[Transform]) -> Result<Vec<Su
     let mut current_output = output.to_string();
     let mut lines: Option<Vec<String>> = None;
     let mut suggestions: Option<Vec<Suggestion>> = None;
+    let mut keep_order = false;
 
     // Materialize `lines` from `current_output` once on first post-split use;
     // subsequent stages mutate it in place to avoid per-stage Vec reallocation.
@@ -929,6 +941,7 @@ pub fn execute_pipeline(output: &str, transforms: &[Transform]) -> Result<Vec<Su
                 let l = ensure_lines(&mut lines, &mut current_output);
                 l.dedup();
             }
+            Transform::Named(NamedTransform::KeepOrder) => keep_order = true,
 
             // Post-split parameterized transforms — mutate in place
             Transform::Parameterized(ParameterizedTransform::Skip { n }) => {
@@ -1025,22 +1038,26 @@ pub fn execute_pipeline(output: &str, transforms: &[Transform]) -> Result<Vec<Su
         }
     }
 
-    // If an extract already produced suggestions, return them.
-    if let Some(s) = suggestions {
-        return Ok(s);
+    // Unless an extract already produced suggestions, convert remaining lines
+    // to plain ones.
+    let mut suggestions = suggestions.unwrap_or_else(|| {
+        lines
+            .unwrap_or_else(|| vec![current_output])
+            .into_iter()
+            .map(|text| Suggestion {
+                text,
+                kind: SuggestionKind::Command,
+                source: SuggestionSource::Script,
+                ..Default::default()
+            })
+            .collect()
+    });
+    if keep_order {
+        for (position, suggestion) in (0..).zip(&mut suggestions) {
+            suggestion.position = Some(position);
+        }
     }
-
-    // Otherwise, convert remaining lines to plain suggestions.
-    let final_lines = lines.unwrap_or_else(|| vec![current_output]);
-    Ok(final_lines
-        .into_iter()
-        .map(|text| Suggestion {
-            text,
-            kind: SuggestionKind::Command,
-            source: SuggestionSource::Script,
-            ..Default::default()
-        })
-        .collect())
+    Ok(suggestions)
 }
 
 #[cfg(test)]
@@ -1999,6 +2016,33 @@ mod tests {
         assert_eq!(result[0].text, "foo");
         assert_eq!(result[1].text, "bar");
         assert_eq!(result[2].text, "baz");
+    }
+
+    #[test]
+    fn keep_order_numbers_what_the_pipeline_returns() {
+        let positions = |transforms: &str| {
+            let transforms: Vec<Transform> = serde_json::from_str(transforms).unwrap();
+            validate_pipeline(&transforms).unwrap();
+            let found = execute_pipeline("b two\n\na one", &transforms).unwrap();
+            let found = found.into_iter().map(|s| (s.text, s.position));
+            found.collect::<Vec<_>>()
+        };
+        let kept = [("b".to_string(), Some(0)), ("a".to_string(), Some(1))];
+        assert_eq!(
+            positions(
+                r#"["split_lines", {"type": "regex_extract", "pattern": "^(\\w)", "name": 1}, "keep_order"]"#
+            ),
+            kept
+        );
+        // Without an extract, and before the lines are final.
+        assert_eq!(
+            positions(r#"["split_lines", "keep_order", "filter_empty"]"#),
+            [
+                ("b two".to_string(), Some(0)),
+                ("a one".to_string(), Some(1))
+            ]
+        );
+        assert_eq!(positions(r#"["split_lines", "filter_empty"]"#)[0].1, None);
     }
 
     #[test]

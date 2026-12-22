@@ -5,6 +5,8 @@
 //! (`SuggestionKind::base_priority`) is used so the default ordering
 //! still surfaces domain content above flags above filesystem.
 
+use std::cmp::Ordering;
+
 use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::types::{Suggestion, SuggestionSource};
@@ -42,6 +44,15 @@ impl<'de> Deserialize<'de> for Priority {
 /// the kind base.
 pub fn effective(s: &Suggestion) -> Priority {
     s.priority.unwrap_or_else(|| s.kind.base_priority())
+}
+
+/// Order of suggestions that match equally well: by priority, then as their
+/// generator listed them if that matters, then by text.
+pub(crate) fn compare_equal_matches(a: &Suggestion, b: &Suggestion) -> Ordering {
+    effective(b)
+        .cmp(&effective(a))
+        .then_with(|| a.position.cmp(&b.position))
+        .then_with(|| a.text.cmp(&b.text))
 }
 
 /// Coarse order that no score overrides, lower first: history can't outrank

@@ -82,6 +82,18 @@
   globalScope.d = listExtract;
   globalScope.h = listExtract;
 
+  // QuickJS has no `console`. Bodies log to it on their way to a result, and
+  // the converter counts it among the names they can rely on.
+  const ignore = () => {};
+  globalScope.console = {
+    log: ignore,
+    info: ignore,
+    warn: ignore,
+    error: ignore,
+    debug: ignore,
+    trace: ignore,
+  };
+
   globalScope.f = function (stdout, principal) {
     let parsed;
     try {

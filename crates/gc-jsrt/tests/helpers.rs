@@ -399,6 +399,20 @@ async fn helpers_return_empty_on_missing_array_field() {
     );
 }
 
+// --- console: accepted and dropped ------------------------------------------
+
+#[tokio::test]
+async fn a_body_can_log_to_the_console() {
+    let worker = JsWorker::spawn().expect("spawn worker");
+    let body = r#"function(t){
+        for (const level of ["log", "info", "warn", "error", "debug", "trace"]) console[level](t);
+        return [{name: t}];
+    }"#;
+    let out = run(&worker, &post_process_program(body, "serde")).await;
+    let names: Vec<_> = out.suggestions().iter().map(|s| s.name.as_str()).collect();
+    assert_eq!(names, ["serde"], "diagnostics: {:?}", out.diagnostics);
+}
+
 // --- Sandbox-state hygiene: helpers cannot escape the per-job context -----
 
 #[tokio::test]

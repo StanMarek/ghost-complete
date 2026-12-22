@@ -158007,7 +158007,7 @@
                   {
                     "js_runtime": {
                       "kind": "post_process",
-                      "source": "function(t,a){try{return t.split(`\n`).map(n=>{let s=n.split(/\\s+/);return s.length?{name:h+s[s.length-1]}:[]})}catch(n){console.error(n)}return[]}"
+                      "source": "($0,$1)=>{let h=\"s3://\";return(function(t,a){try{return t.split(`\n`).map(n=>{let s=n.split(/\\s+/);return s.length?{name:h+s[s.length-1]}:[]})}catch(n){console.error(n)}return[]})($0,$1)}"
                     },
                     "requires_js": true,
                     "script": [
@@ -158151,7 +158151,7 @@
                   {
                     "js_runtime": {
                       "kind": "post_process",
-                      "source": "function(t,a){try{return t.split(`\n`).map(n=>{let s=n.split(/\\s+/);return s.length?{name:h+s[s.length-1]}:[]})}catch(n){console.error(n)}return[]}"
+                      "source": "($0,$1)=>{let h=\"s3://\";return(function(t,a){try{return t.split(`\n`).map(n=>{let s=n.split(/\\s+/);return s.length?{name:h+s[s.length-1]}:[]})}catch(n){console.error(n)}return[]})($0,$1)}"
                     },
                     "requires_js": true,
                     "script": [
@@ -411847,7 +411847,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(t,n){return f(t,n,\"describe-environment-managed-actions\",[\"--environment-name\",\"--environment-id\"],\"ManagedActions\",\"ActionId\",\"Scheduled\")}"
+                      "source": "($0,$1)=>{let f=(async(t,n,i,s,r,o=\"\",a)=>g(t,n,[i,\"--status\",a],s,r,o)),g=(async(t,n,i,s,r,o=\"\")=>{try{let a=[\"elasticbeanstalk\",...i];for(let l of s){let c=t.indexOf(l);if(c<0)continue;let v=t[c+1];a=[...a,l,v]}let{stdout:d}=await n({command:\"aws\",args:a}),u=JSON.parse(d)[r];return Array.isArray(u)?u.map(l=>({name:o?l[o]:l,icon:\"fig://icon?type=aws\"})):[{name:u[o],icon:\"fig://icon?type=aws\"}]}catch(a){console.log(a)}return[]});return(async function(t,n){return f(t,n,\"describe-environment-managed-actions\",[\"--environment-name\",\"--environment-id\"],\"ManagedActions\",\"ActionId\",\"Scheduled\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -412008,7 +412008,7 @@
                   {
                     "js_runtime": {
                       "kind": "post_process",
-                      "source": "t=>p(t,\"Environments\",\"CNAME\").map(n=>{try{let i=n.name.split(\".\");return i.length&&i[0]!==\"elasticbeanstalk\"?{name:i[0],icon:n.icon}:null}catch(i){console.log(i)}})"
+                      "source": "($0)=>{let p=((t,n,i=\"\")=>{try{let s=JSON.parse(t)[n];return Array.isArray(s)?s.map(r=>({name:i?r[i]:r,icon:\"fig://icon?type=aws\"})):[{name:s[i],icon:\"fig://icon?type=aws\"}]}catch(s){console.log(s)}return[]});return(t=>p(t,\"Environments\",\"CNAME\").map(n=>{try{let i=n.name.split(\".\");return i.length&&i[0]!==\"elasticbeanstalk\"?{name:i[0],icon:n.icon}:null}catch(i){console.log(i)}}))($0)}"
                     },
                     "requires_js": true,
                     "script": [
@@ -412656,7 +412656,7 @@
                   {
                     "js_runtime": {
                       "kind": "post_process",
-                      "source": "t=>p(t,\"Environments\",\"CNAME\").map(n=>{try{let i=n.name.split(\".\");return i.length&&i[0]!==\"elasticbeanstalk\"?{name:i[0],icon:n.icon}:null}catch(i){console.log(i)}})"
+                      "source": "($0)=>{let p=((t,n,i=\"\")=>{try{let s=JSON.parse(t)[n];return Array.isArray(s)?s.map(r=>({name:i?r[i]:r,icon:\"fig://icon?type=aws\"})):[{name:s[i],icon:\"fig://icon?type=aws\"}]}catch(s){console.log(s)}return[]});return(t=>p(t,\"Environments\",\"CNAME\").map(n=>{try{let i=n.name.split(\".\");return i.length&&i[0]!==\"elasticbeanstalk\"?{name:i[0],icon:n.icon}:null}catch(i){console.log(i)}}))($0)}"
                     },
                     "requires_js": true,
                     "script": [
@@ -627374,7 +627374,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -627461,7 +627461,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"get-layer-version-policy\",[\"--layer-name\",\"--version-number\"],\"RevisionId\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"get-layer-version-policy\",[\"--layer-name\",\"--version-number\"],\"RevisionId\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -627594,7 +627594,7 @@
                     "js_runtime": {
                       "kind": "token_only",
                       "self_contained": false,
-                      "source": "async()=>F.map(n=>({name:n}))"
+                      "source": "()=>{let F=[\"a4b.amazonaws.com\",\"acm-pca.amazonaws.com\",\"acm.amazonaws.com\",\"alexa-appkit.amazon.com\",\"alexa-connectedhome.amazon.com\",\"amazonmq.amazonaws.com\",\"apigateway.amazonaws.com\",\"appflow.amazonaws.com\",\"application-autoscaling.amazonaws.com\",\"appstream.application-autoscaling.amazonaws.com\",\"appsync.amazonaws.com\",\"athena.amazonaws.com\",\"autoscaling.amazonaws.com\",\"aws-artifact-account-sync.amazonaws.com\",\"backup.amazonaws.com\",\"batch.amazonaws.com\",\"billingconsole.amazonaws.com\",\"budgets.amazonaws.com\",\"ce.amazonaws.com\",\"channels.lex.amazonaws.com\",\"chime.amazonaws.com\",\"cloud9.amazonaws.com\",\"clouddirectory.amazonaws.com\",\"cloudformation.amazonaws.com\",\"cloudfront.amazonaws.com\",\"cloudhsm.amazonaws.com\",\"cloudsearch.amazonaws.com\",\"cloudtrail.amazonaws.com\",\"cloudwatch-crossaccount.amazonaws.com\",\"codebuild.amazonaws.com\",\"codecommit.amazonaws.com\",\"codedeploy.${AWS::Region}.amazonaws.com\",\"codedeploy.amazonaws.com\",\"codepipeline.amazonaws.com\",\"codestar.amazonaws.com\",\"cognito-identity.amazonaws.com\",\"cognito-idp.amazonaws.com\",\"cognito-sync.amazonaws.com\",\"config-conforms.amazonaws.com\",\"config-multiaccountsetup.amazonaws.com\",\"config.amazonaws.com\",\"connect.amazonaws.com\",\"continuousexport.discovery.amazonaws.com\",\"custom-resource.application-autoscaling.amazonaws.com\",\"databrew.amazonaws.com\",\"datapipeline.amazonaws.com\",\"dax.amazonaws.com\",\"deeplens.amazonaws.com\",\"delivery.logs.amazonaws.com\",\"diode.amazonaws.com\",\"directconnect.amazonaws.com\",\"discovery.amazonaws.com\",\"dlm.amazonaws.com\",\"dms.amazonaws.com\",\"ds.amazonaws.com\",\"dynamodb.amazonaws.com\",\"dynamodb.application-autoscaling.amazonaws.com\",\"ec.amazonaws.com\",\"ec2.amazonaws.com\",\"ec2.application-autoscaling.amazonaws.com\",\"ec2fleet.amazonaws.com\",\"ec2scheduled.amazonaws.com\",\"ecr.amazonaws.com\",\"ecs-tasks.amazonaws.com\",\"ecs.amazonaws.com\",\"ecs.application-autoscaling.amazonaws.com\",\"edgelambda.amazonaws.com\",\"eks.amazonaws.com\",\"elasticache.amazonaws.com\",\"elasticbeanstalk.amazonaws.com\",\"elasticfilesystem.amazonaws.com\",\"elasticloadbalancing.amazonaws.com\",\"elasticmapreduce.amazonaws.com\",\"elastictranscoder.amazonaws.com\",\"email.cognito-idp.amazonaws.com\",\"es.amazonaws.com\",\"events.amazonaws.com\",\"firehose.amazonaws.com\",\"fms.amazonaws.com\",\"freertos.amazonaws.com\",\"fsx.amazonaws.com\",\"gamelift.amazonaws.com\",\"glacier.amazonaws.com\",\"globalaccelerator.amazonaws.com\",\"glue.amazonaws.com\",\"greengrass.amazonaws.com\",\"guardduty.amazonaws.com\",\"health.amazonaws.com\",\"iam.amazonaws.com\",\"importexport.amazonaws.com\",\"inspector.amazonaws.com\",\"iot.amazonaws.com\",\"iotanalytics.amazonaws.com\",\"iotevents.amazonaws.com\",\"iotsitewise.amazonaws.com\",\"iotthingsgraph.amazonaws.com\",\"jellyfish.amazonaws.com\",\"kafka.amazonaws.com\",\"kinesis.amazonaws.com\",\"kinesisanalytics.amazonaws.com\",\"kms.amazonaws.com\",\"lakeformation.amazonaws.com\",\"lambda.amazonaws.com\",\"lex.amazonaws.com\",\"license-manager.amazonaws.com\",\"lightsail.amazonaws.com\",\"logger.cloudfront.amazonaws.com\",\"logs.amazonaws.com\",\"machinelearning.amazonaws.com\",\"macie.amazonaws.com\",\"managedservices.amazonaws.com\",\"mediaconnect.amazonaws.com\",\"mediaconvert.amazonaws.com\",\"mediapackage.amazonaws.com\",\"mediastore.amazonaws.com\",\"mediatailor.amazonaws.com\",\"member.org.stacksets.cloudformation.amazonaws.com\",\"metering-marketplace.amazonaws.com\",\"migrationhub.amazonaws.com\",\"mobilehub.amazonaws.com\",\"monitoring.amazonaws.com\",\"monitoring.rds.amazonaws.com\",\"ops.apigateway.amazonaws.com\",\"opsworks-cm.amazonaws.com\",\"opsworks.amazonaws.com\",\"organizations.amazonaws.com\",\"pinpoint.amazonaws.com\",\"polly.amazonaws.com\",\"qldb.amazonaws.com\",\"quicksight.amazonaws.com\",\"ram.amazonaws.com\",\"rds.amazonaws.com\",\"redshift.amazonaws.com\",\"rekognition.amazonaws.com\",\"replication.dynamodb.amazonaws.com\",\"replicator.lambda.amazonaws.com\",\"resource-groups.amazonaws.com\",\"robomaker.amazonaws.com\",\"route53.amazonaws.com\",\"route53domains.amazonaws.com\",\"route53resolver.amazonaws.com\",\"s3.amazonaws.com\",\"sagemaker.amazonaws.com\",\"secretsmanager.amazonaws.com\",\"securityhub.amazonaws.com\",\"serverlessrepo.amazonaws.com\",\"servicecatalog.amazonaws.com\",\"servicediscovery.amazonaws.com\",\"ses.amazonaws.com\",\"shield.amazonaws.com\",\"signer.amazonaws.com\",\"signin.amazonaws.com\",\"sms.amazonaws.com\",\"sns.amazonaws.com\",\"spotfleet.amazonaws.com\",\"sqs.amazonaws.com\",\"ssm.amazonaws.com\",\"sso.amazonaws.com\",\"states.amazonaws.com\",\"storagegateway.amazonaws.com\",\"sts.amazonaws.com\",\"support.amazonaws.com\",\"swf.amazonaws.com\",\"tagging.amazonaws.com\",\"tagpolicies.tag.amazonaws.com\",\"transcribe.amazonaws.com\",\"transfer.amazonaws.com\",\"translate.amazonaws.com\",\"trustedadvisor.amazonaws.com\",\"tts.amazonaws.com\",\"vmie.amazonaws.com\",\"waf-regional.amazonaws.com\",\"waf.amazonaws.com\",\"workdocs.amazonaws.com\",\"worklink.amazonaws.com\",\"workmail.amazonaws.com\",\"workspaces.amazonaws.com\",\"xray.amazonaws.com\"];return(async()=>F.map(n=>({name:n})))()}"
                     },
                     "requires_js": true
                   }
@@ -627665,7 +627665,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -627684,7 +627684,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"get-policy\",[\"--function-name\"],\"RevisionId\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"get-policy\",[\"--function-name\"],\"RevisionId\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -628887,7 +628887,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -629363,7 +629363,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -629503,7 +629503,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -629601,7 +629601,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -629733,7 +629733,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -629977,7 +629977,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -630217,7 +630217,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -630315,7 +630315,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -630495,7 +630495,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -630653,7 +630653,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -630751,7 +630751,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -630849,7 +630849,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -631062,7 +631062,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -632942,7 +632942,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -633231,7 +633231,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -633416,7 +633416,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -633583,7 +633583,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-layer-versions\",[\"--layer-name\"],\"LayerVersions\",\"Version\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -633621,7 +633621,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"get-layer-version-policy\",[\"--layer-name\",\"--version-number\"],\"RevisionId\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"get-layer-version-policy\",[\"--layer-name\",\"--version-number\"],\"RevisionId\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -633738,7 +633738,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -633757,7 +633757,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -634054,7 +634054,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -634553,7 +634553,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){try{let a=n.indexOf(\"--s3-bucket\"),o=[\"s3\",\"ls\",`${p}${n[a+1]}`,\"--recursive\",\"--page-size\",\"1000\"],{stdout:s}=await t({command:\"aws\",args:o});return s==\"\"?[]:s.trim()===p?[{name:p,insertValue:p}]:s.split(`\n`).map(u=>{let i=u.split(/\\s+/);return i.length?{name:i[i.length-1]}:[]})}catch(a){console.error(a)}return[]}"
+                      "source": "($0,$1)=>{let p=\"s3://\";return(async function(n,t){try{let a=n.indexOf(\"--s3-bucket\"),o=[\"s3\",\"ls\",`${p}${n[a+1]}`,\"--recursive\",\"--page-size\",\"1000\"],{stdout:s}=await t({command:\"aws\",args:o});return s==\"\"?[]:s.trim()===p?[{name:p,insertValue:p}]:s.split(`\n`).map(u=>{let i=u.split(/\\s+/);return i.length?{name:i[i.length-1]}:[]})}catch(a){console.error(a)}return[]})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -634572,7 +634572,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){try{let a=n.indexOf(\"--s3-bucket\"),o=n.indexOf(\"--s3-key\"),s=[\"s3api\",\"list-object-versions\",\"--bucket\",n[a+1],\"--prefix\",n[o+1]],{stdout:u}=await t({command:\"aws\",args:s});return u==\"\"?[]:u.trim()===p?[{name:p,insertValue:p}]:JSON.parse(u).Versions.filter(c=>c.VersionId!==\"null\").map(c=>({name:c.VersionId,icon:\"fig://icon?type=aws\"}))}catch(a){console.log(a)}return[]}"
+                      "source": "($0,$1)=>{let p=\"s3://\";return(async function(n,t){try{let a=n.indexOf(\"--s3-bucket\"),o=n.indexOf(\"--s3-key\"),s=[\"s3api\",\"list-object-versions\",\"--bucket\",n[a+1],\"--prefix\",n[o+1]],{stdout:u}=await t({command:\"aws\",args:s});return u==\"\"?[]:u.trim()===p?[{name:p,insertValue:p}]:JSON.parse(u).Versions.filter(c=>c.VersionId!==\"null\").map(c=>({name:c.VersionId,icon:\"fig://icon?type=aws\"}))}catch(a){console.log(a)}return[]})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -634624,7 +634624,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -634964,7 +634964,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"get-function\",[\"--function-name\"],\"Configuration\",\"RevisionId\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -635151,7 +635151,7 @@
                     "js_runtime": {
                       "kind": "custom",
                       "self_contained": true,
-                      "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                      "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                     },
                     "requires_js": true
                   }
@@ -635357,7 +635357,7 @@
                         "js_runtime": {
                           "kind": "custom",
                           "self_contained": true,
-                          "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                          "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                         },
                         "requires_js": true
                       }
@@ -635505,7 +635505,7 @@
                         "js_runtime": {
                           "kind": "custom",
                           "self_contained": true,
-                          "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                          "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                         },
                         "requires_js": true
                       }
@@ -635603,7 +635603,7 @@
                         "js_runtime": {
                           "kind": "custom",
                           "self_contained": true,
-                          "source": "async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")}"
+                          "source": "($0,$1)=>{let f=(async(n,t,a,o,s,u=\"\")=>{try{let i=[\"lambda\",a];for(let l=0;l<o.length;l++){let h=o[l],v=n.indexOf(h);if(v<0)continue;let O=n[v+1];i=[...i,h,O]}let{stdout:c}=await t({command:\"aws\",args:i}),m=JSON.parse(c)[s];return Array.isArray(m)?m.map(l=>({name:u?l[u]:l,icon:\"fig://icon?type=aws\"})):[{name:m[u],icon:\"fig://icon?type=aws\"}]}catch(i){console.log(i)}return[]});return(async function(n,t){return f(n,t,\"list-aliases\",[\"--function-name\"],\"Aliases\",\"Name\")})($0,$1)}"
                         },
                         "requires_js": true
                       }
@@ -980584,7 +980584,7 @@
                     },
                     "js_runtime": {
                       "kind": "post_process",
-                      "source": "function(t,r){try{return JSON.parse(t).Keys.flatMap(s=>m.flatMap(o=>({name:`Region=${o},KmsKeyId=${s.KeyId}`})))}catch(a){console.log(a)}return[]}"
+                      "source": "($0,$1)=>{let m=[\"af-south-1\",\"ap-east-1\",\"ap-northeast-1\",\"ap-northeast-2\",\"ap-northeast-3\",\"ap-south-1\",\"ap-south-2\",\"ap-southeast-1\",\"ap-southeast-2\",\"ap-southeast-3\",\"ap-southeast-4\",\"ca-central-1\",\"ca-west-1\",\"cn-north-1\",\"cn-northwest-1\",\"eu-central-1\",\"eu-central-2\",\"eu-north-1\",\"eu-south-1\",\"eu-south-2\",\"eu-west-1\",\"eu-west-2\",\"eu-west-3\",\"il-central-1\",\"me-central-1\",\"me-south-1\",\"sa-east-1\",\"us-east-1\",\"us-east-2\",\"us-gov-east-1\",\"us-gov-west-1\",\"us-west-1\",\"us-west-2\"];return(function(t,r){try{return JSON.parse(t).Keys.flatMap(s=>m.flatMap(o=>({name:`Region=${o},KmsKeyId=${s.KeyId}`})))}catch(a){console.log(a)}return[]})($0,$1)}"
                     },
                     "requires_js": true,
                     "script": [
@@ -981983,7 +981983,7 @@
                     },
                     "js_runtime": {
                       "kind": "post_process",
-                      "source": "function(t,r){try{return JSON.parse(t).Keys.flatMap(s=>m.flatMap(o=>({name:`Region=${o},KmsKeyId=${s.KeyId}`})))}catch(a){console.log(a)}return[]}"
+                      "source": "($0,$1)=>{let m=[\"af-south-1\",\"ap-east-1\",\"ap-northeast-1\",\"ap-northeast-2\",\"ap-northeast-3\",\"ap-south-1\",\"ap-south-2\",\"ap-southeast-1\",\"ap-southeast-2\",\"ap-southeast-3\",\"ap-southeast-4\",\"ca-central-1\",\"ca-west-1\",\"cn-north-1\",\"cn-northwest-1\",\"eu-central-1\",\"eu-central-2\",\"eu-north-1\",\"eu-south-1\",\"eu-south-2\",\"eu-west-1\",\"eu-west-2\",\"eu-west-3\",\"il-central-1\",\"me-central-1\",\"me-south-1\",\"sa-east-1\",\"us-east-1\",\"us-east-2\",\"us-gov-east-1\",\"us-gov-west-1\",\"us-west-1\",\"us-west-2\"];return(function(t,r){try{return JSON.parse(t).Keys.flatMap(s=>m.flatMap(o=>({name:`Region=${o},KmsKeyId=${s.KeyId}`})))}catch(a){console.log(a)}return[]})($0,$1)}"
                     },
                     "requires_js": true,
                     "script": [
@@ -1142707,7 +1142707,7 @@
                 },
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e,t){try{return e.split(`\n`).map(s=>{let i=s.split(/\\s+/);return i.length?{name:a+i[i.length-1]}:[]})}catch(s){console.error(s)}return[]}"
+                  "source": "($0,$1)=>{let a=\"s3://\";return(function(e,t){try{return e.split(`\n`).map(s=>{let i=s.split(/\\s+/);return i.length?{name:a+i[i.length-1]}:[]})}catch(s){console.error(s)}return[]})($0,$1)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1144468,7 +1144468,7 @@
                 },
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e,t){try{return e.split(`\n`).map(s=>{let i=s.split(/\\s+/);return i.length?{name:a+i[i.length-1]}:[]})}catch(s){console.error(s)}return[]}"
+                  "source": "($0,$1)=>{let a=\"s3://\";return(function(e,t){try{return e.split(`\n`).map(s=>{let i=s.split(/\\s+/);return i.length?{name:a+i[i.length-1]}:[]})}catch(s){console.error(s)}return[]})($0,$1)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1144606,7 +1144606,7 @@
                 },
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e,t){try{return e.split(`\n`).map(s=>{let i=s.split(/\\s+/);return i.length?{name:a+i[i.length-1]}:[]})}catch(s){console.error(s)}return[]}"
+                  "source": "($0,$1)=>{let a=\"s3://\";return(function(e,t){try{return e.split(`\n`).map(s=>{let i=s.split(/\\s+/);return i.length?{name:a+i[i.length-1]}:[]})}catch(s){console.error(s)}return[]})($0,$1)}"
                 },
                 "requires_js": true,
                 "script": [

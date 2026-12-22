@@ -289,7 +289,7 @@ Example `token_only` generator:
 
 Token-only runtime generators run inside `JsRuntimeKind::TokenOnly` with `tokens`, `searchTerm`, and `currentToken` exposed but no `executeShellCommand`, cwd, env, `fig`, or `__ghost` host API. They provide sync-like latency for pure token logic and do not loosen the `self_contained` requirement for `script_function` or `custom` generators.
 
-The converter populates `js_runtime` for `post_process` bodies the matcher cannot lower to declarative transforms. For Fig `script: (...) => [...]` and `custom: async () => [...]` sources, it emits `script_function` / `custom` only when static analysis proves the function is self-contained; closure-dependent bodies that are host-API-free are promoted to `token_only`, and the rest remain `requires_js` without runtime metadata and are skipped. The runtime can be disabled wholesale via `[suggest.providers] js_runtime = false` in `config.toml`; in that mode static portions (subcommands, options) of `requires_js` specs continue to work and the JS-backed generators silently no-op.
+The converter populates `js_runtime` for `post_process` bodies the matcher cannot lower to declarative transforms. For Fig `script: (...) => [...]` and `custom: async () => [...]` sources, it emits `script_function` / `custom` only when static analysis proves the function is self-contained; helpers and constants from the Fig module are written into the source (`closure-inliner.js`), except where they are too large or where a script function's output needs its `postProcess` to be read; other closure-dependent bodies that are host-API-free are promoted to `token_only`, and the rest remain `requires_js` without runtime metadata and are skipped. The runtime can be disabled wholesale via `[suggest.providers] js_runtime = false` in `config.toml`; in that mode static portions (subcommands, options) of `requires_js` specs continue to work and the JS-backed generators silently no-op.
 
 When a Fig JS post-processor is lowered all the way to native transforms, the resulting generator must not keep `requires_js`. The converter may retain `_lowered_from_requires_js: true` as private metadata so `ghost-complete status --json` can report migration progress through the top-level `requires_js_generators_lowered_to_transforms` field and `counters.lowered_to_transforms`.
 
@@ -333,6 +333,7 @@ Transforms process the raw stdout of a script generator into individual suggesti
 | `trim` | Trim whitespace from each suggestion |
 | `skip_first` | Skip the first line (e.g., header rows) |
 | `dedup` | Remove duplicate suggestions |
+| `keep_order` | Suggestions that match equally well stay in the order of the output, e.g. newest first, instead of going by text |
 
 **Parameterized transforms:**
 
@@ -472,7 +473,8 @@ When `cache_by_directory` is `false`, the cache key is the generator's script co
 Suggestions sort by `(non-history-first, score-desc, priority-desc, alpha)`.
 Score is the fuzzy match score against the current word plus what the user's
 habits add ([`[suggest.ranking]`](CONFIGURATION.md#suggestranking)). Priority is an
-integer in `0..=100`; higher ranks earlier. Ties break alphabetically.
+integer in `0..=100`; higher ranks earlier. Ties go by the generator's own order
+if it uses [`keep_order`](#transforms), and alphabetically otherwise.
 
 History suggestions are partitioned to the bottom regardless of priority
 — frecency-boosted history can still outrank other history, but never

@@ -275,6 +275,7 @@ function convertSingleGenerator(figGen) {
   if (figGen.script !== undefined) {
     if (typeof figGen.script === 'function') {
       result._scriptFunction = true;
+      result._scriptBuilder = figGen.script;
       result._scriptSource = figGen.script.toString();
     } else if (Array.isArray(figGen.script)) {
       result.script = figGen.script;
@@ -299,6 +300,7 @@ function convertSingleGenerator(figGen) {
   // Custom async generator — requires JS
   if (typeof figGen.custom === 'function') {
     result._custom = true;
+    result._customFunction = figGen.custom;
     result._customSource = figGen.custom.toString();
   }
 

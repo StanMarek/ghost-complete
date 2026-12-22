@@ -128,6 +128,26 @@ export function analyzeTokenOnly(jsSource) {
   return { token_only: true, rejection: null, parse_error: null };
 }
 
+/**
+ * Whether a `custom` body uses Fig's second argument, which runs commands.
+ * The token-only sandbox passes `undefined` there.
+ */
+export function runsCommands(jsSource) {
+  const { ast } = parseSource(jsSource);
+  let result = true;
+  if (!ast) return result;
+  traverse(ast, {
+    Function(path) {
+      const [first, run] = path.node.params;
+      if (first?.type === 'RestElement') result = true;
+      else if (!run) result = false;
+      else result = run.type !== 'Identifier' || path.scope.getBinding(run.name).referenced;
+      path.stop();
+    },
+  });
+  return result;
+}
+
 function parseSource(jsSource) {
   try {
     return {
