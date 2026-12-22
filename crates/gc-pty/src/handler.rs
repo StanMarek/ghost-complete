@@ -24,41 +24,71 @@ use tokio::sync::{mpsc, Notify};
 use crate::crash;
 use crate::dynamic_result::{DynamicResult, ProviderTag};
 use crate::feedback::AsyncFeedback;
-use crate::input::KeyEvent;
+use crate::input::{ArrowDir, Chord, KeyEvent, ALT_AMBIGUOUS};
 
-/// Resolved keybindings — each action maps to a concrete `KeyEvent`.
+/// The keys bound to one action.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct KeySet(Vec<KeyEvent>);
+
+impl KeySet {
+    /// Whether `key` is one of the bound keys. Compares logical keys, so an
+    /// `arrow_up` binding matches whichever encoding the terminal sent.
+    fn matches(&self, key: &KeyEvent) -> bool {
+        self.0.iter().any(|bound| bound.is_same_key(key))
+    }
+}
+
+impl From<KeyEvent> for KeySet {
+    fn from(key: KeyEvent) -> Self {
+        Self(vec![key])
+    }
+}
+
+/// Resolved keybindings — each action maps to the keys that run it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Keybindings {
-    pub accept: KeyEvent,
-    pub accept_and_enter: KeyEvent,
-    pub dismiss: KeyEvent,
-    pub navigate_up: KeyEvent,
-    pub navigate_down: KeyEvent,
-    pub trigger: KeyEvent,
+    pub accept: KeySet,
+    pub accept_and_enter: KeySet,
+    pub accept_common_prefix: KeySet,
+    pub accept_word: KeySet,
+    pub dismiss: KeySet,
+    pub navigate_up: KeySet,
+    pub navigate_down: KeySet,
+    pub page_up: KeySet,
+    pub page_down: KeySet,
+    pub first: KeySet,
+    pub last: KeySet,
+    pub toggle_detail: KeySet,
+    pub trigger: KeySet,
 }
 
 impl Default for Keybindings {
     fn default() -> Self {
-        Self {
-            accept: KeyEvent::Tab,
-            accept_and_enter: KeyEvent::Enter,
-            dismiss: KeyEvent::Escape,
-            navigate_up: KeyEvent::ArrowUp,
-            navigate_down: KeyEvent::ArrowDown,
-            trigger: KeyEvent::CtrlSlash,
-        }
+        Self::from_config(&gc_config::KeybindingsConfig::default())
+            .expect("default key names are valid")
     }
 }
 
 impl Keybindings {
     pub fn from_config(config: &gc_config::KeybindingsConfig) -> anyhow::Result<Self> {
+        let keys = |list: &gc_config::KeyList| -> anyhow::Result<KeySet> {
+            let keys: anyhow::Result<_> = list.0.iter().map(|name| parse_key_name(name)).collect();
+            Ok(KeySet(keys?))
+        };
         Ok(Self {
-            accept: parse_key_name(&config.accept)?,
-            accept_and_enter: parse_key_name(&config.accept_and_enter)?,
-            dismiss: parse_key_name(&config.dismiss)?,
-            navigate_up: parse_key_name(&config.navigate_up)?,
-            navigate_down: parse_key_name(&config.navigate_down)?,
-            trigger: parse_key_name(&config.trigger)?,
+            accept: keys(&config.accept)?,
+            accept_and_enter: keys(&config.accept_and_enter)?,
+            accept_common_prefix: keys(&config.accept_common_prefix)?,
+            accept_word: keys(&config.accept_word)?,
+            dismiss: keys(&config.dismiss)?,
+            navigate_up: keys(&config.navigate_up)?,
+            navigate_down: keys(&config.navigate_down)?,
+            page_up: keys(&config.page_up)?,
+            page_down: keys(&config.page_down)?,
+            first: keys(&config.first)?,
+            last: keys(&config.last)?,
+            toggle_detail: keys(&config.toggle_detail)?,
+            trigger: keys(&config.trigger)?,
         })
     }
 }
@@ -66,10 +96,18 @@ impl Keybindings {
 /// Parse a human-readable key name into a `KeyEvent`.
 ///
 /// Supported names (case-insensitive):
-/// `tab`, `enter`, `escape`, `backspace`, `ctrl+space`, `ctrl+/`,
-/// `arrow_up`, `arrow_down`, `arrow_left`, `arrow_right`, `ctrl+a`-`ctrl+z`
+/// `tab`, `shift+tab`, `enter`, `escape`, `backspace`, `ctrl+space`, `ctrl+/`,
+/// `arrow_up`, `arrow_down`, `arrow_left`, `arrow_right` (also with `ctrl+` and
+/// `alt+`), `page_up`, `page_down`, `home`, `end`, `ctrl+a`-`ctrl+z`,
+/// `alt+<character>`, `alt+space`, `alt+enter`, `alt+backspace`, `f1`-`f12`
 pub fn parse_key_name(name: &str) -> anyhow::Result<KeyEvent> {
+    let chord = |c| Ok(KeyEvent::Chord(c, Vec::new()));
     match name.trim().to_lowercase().as_str() {
+        "shift+tab" => chord(Chord::ShiftTab),
+        "page_up" => Ok(KeyEvent::PageUp),
+        "page_down" => Ok(KeyEvent::PageDown),
+        "home" => Ok(KeyEvent::Home),
+        "end" => Ok(KeyEvent::End),
         "tab" => Ok(KeyEvent::Tab),
         "enter" => Ok(KeyEvent::Enter),
         "escape" => Ok(KeyEvent::Escape),
@@ -81,6 +119,17 @@ pub fn parse_key_name(name: &str) -> anyhow::Result<KeyEvent> {
         "arrow_left" => Ok(KeyEvent::ArrowLeft),
         "arrow_right" => Ok(KeyEvent::ArrowRight),
         other => {
+            if let Some(n) = other.strip_prefix('f').and_then(|n| n.parse().ok()) {
+                if (1..=12).contains(&n) {
+                    return chord(Chord::F(n));
+                }
+            }
+            if let Some(c) = other.strip_prefix("alt+") {
+                return chord(parse_alt_key(c)?);
+            }
+            if let Some(dir) = other.strip_prefix("ctrl+").and_then(parse_arrow_name) {
+                return chord(Chord::CtrlArrow(dir));
+            }
             if let Some(c) = other.strip_prefix("ctrl+") {
                 if let Some(ch) = c.chars().next() {
                     if c.len() == 1 && ch.is_ascii_lowercase() {
@@ -104,6 +153,42 @@ pub fn parse_key_name(name: &str) -> anyhow::Result<KeyEvent> {
             anyhow::bail!("unknown key name: {:?}", other)
         }
     }
+}
+
+fn parse_arrow_name(name: &str) -> Option<ArrowDir> {
+    match name {
+        "arrow_up" => Some(ArrowDir::Up),
+        "arrow_down" => Some(ArrowDir::Down),
+        "arrow_left" => Some(ArrowDir::Left),
+        "arrow_right" => Some(ArrowDir::Right),
+        _ => None,
+    }
+}
+
+/// The part of an `alt+…` key name after the plus.
+fn parse_alt_key(name: &str) -> anyhow::Result<Chord> {
+    if let Some(dir) = parse_arrow_name(name) {
+        return Ok(Chord::AltArrow(dir));
+    }
+    let mut chars = name.chars();
+    let c = match (name, chars.next(), chars.next()) {
+        ("space", ..) => ' ',
+        ("enter", ..) => '\r',
+        ("backspace", ..) => '\x7F',
+        (_, Some(c), None) if c.is_ascii_graphic() => c,
+        _ => anyhow::bail!(
+            "alt+ must be followed by a single ASCII character, an arrow, space, \
+             enter or backspace, got: {:?}",
+            name
+        ),
+    };
+    if ALT_AMBIGUOUS.contains(&c) {
+        anyhow::bail!(
+            "alt+{c} sends the bytes that start a terminal escape sequence — \
+             cannot be used as a keybinding"
+        );
+    }
+    Ok(Chord::Alt(c))
 }
 
 /// Snapshot of command context at generator-spawn time, so merge-time can
@@ -528,6 +613,13 @@ pub struct InputHandler {
     crashed_providers: Arc<Mutex<Vec<ProviderTag>>>,
     /// Set once the proxy has switched to passthrough: never draw again.
     retired: bool,
+    /// `config.popup.wrap_navigation`.
+    wrap_navigation: bool,
+    /// Text of the suggestion `accept_word` just took a word from, when the
+    /// user had selected it. Typing the word closes the popup and the next
+    /// trigger rebuilds it; this puts the selection back, so that repeated
+    /// presses keep walking the same suggestion. Any other key clears it.
+    word_accept_target: Option<String>,
 }
 
 impl InputHandler {
@@ -590,6 +682,8 @@ impl InputHandler {
             tab_accepts_top: false,
             crashed_providers: Arc::default(),
             retired: false,
+            wrap_navigation: false,
+            word_accept_target: None,
         })
     }
 
@@ -644,6 +738,12 @@ impl InputHandler {
     pub fn with_tab_accepts_top(mut self, enabled: bool) -> Self {
         self.tab_accepts_top = enabled;
         self
+    }
+
+    /// Wrap from the last suggestion to the first and back. Corresponds to
+    /// `config.popup.wrap_navigation`; also applied on config reload.
+    pub fn set_wrap_navigation(&mut self, enabled: bool) {
+        self.wrap_navigation = enabled;
     }
 
     /// Set popup min/max width bounds (display columns). Stored on the
@@ -707,6 +807,17 @@ impl InputHandler {
         self.suggestions = suggestions;
         self.overlay.reset();
         self.reset_detail_debounce_state();
+        self.reselect_word_accept_target();
+    }
+
+    fn reselect_word_accept_target(&mut self) {
+        let Some(target) = &self.word_accept_target else {
+            return;
+        };
+        if let Some(idx) = self.suggestions.iter().position(|s| &s.text == target) {
+            self.overlay.selected = Some(idx);
+            self.overlay.scroll_offset = (idx + 1).saturating_sub(self.max_visible.max(1));
+        }
     }
 
     fn stage_overlay_cleanup(&mut self, scope: CleanupScope) {
@@ -1228,6 +1339,7 @@ impl InputHandler {
         parser: &Arc<Mutex<TerminalParser>>,
         stdout: &mut dyn Write,
     ) -> Vec<u8> {
+        self.word_accept_target = None;
         if self.visible {
             self.process_key_visible(key, parser, stdout)
         } else {
@@ -1244,30 +1356,37 @@ impl InputHandler {
         crash::test_panic("popup-key");
         let visible_rows = self.effective_navigation_visible_rows(parser);
 
-        // Configurable actions checked first via if-chain. Compare the logical
-        // key: `[keybindings]` names keys (`arrow_up`), so an SS3-encoded arrow
-        // must match an `arrow_up` binding. Forwarding below still uses `key`,
-        // preserving the encoding the terminal sent.
-        let binding = key.canonical();
-
-        if binding == &self.keybindings.navigate_up {
-            self.overlay.move_up();
+        // Bindings compare logical keys (see `KeySet::matches`). Forwarding
+        // below still uses `key`, preserving the encoding the terminal sent.
+        // The order is documented on `KeybindingsConfig::actions`.
+        if self.keybindings.navigate_up.matches(key) {
+            if self.wrap_navigation {
+                self.overlay
+                    .move_up_wrapping(self.suggestions.len(), visible_rows);
+            } else {
+                self.overlay.move_up();
+            }
             self.render(parser, stdout);
             return Vec::new();
         }
-        if binding == &self.keybindings.navigate_down {
-            self.overlay.move_down(self.suggestions.len(), visible_rows);
+        if self.keybindings.navigate_down.matches(key) {
+            if self.wrap_navigation {
+                self.overlay
+                    .move_down_wrapping(self.suggestions.len(), visible_rows);
+            } else {
+                self.overlay.move_down(self.suggestions.len(), visible_rows);
+            }
             self.render(parser, stdout);
             return Vec::new();
         }
-        if binding == &self.keybindings.accept {
+        if self.keybindings.accept.matches(key) {
             if self.effective_selected().is_none() {
                 self.dismiss(stdout);
                 return key_to_bytes(key);
             }
             return self.accept_with_chaining(parser, stdout);
         }
-        if binding == &self.keybindings.accept_and_enter {
+        if self.keybindings.accept_and_enter.matches(key) {
             if self.overlay.selected.is_some() {
                 let mut forward = self.accept_suggestion(parser);
                 self.dismiss(stdout);
@@ -1278,37 +1397,46 @@ impl InputHandler {
                 return vec![0x0D];
             }
         }
-        if binding == &self.keybindings.dismiss {
+        if self.keybindings.dismiss.matches(key) {
             self.dismiss(stdout);
             return Vec::new();
         }
-
-        match key {
-            KeyEvent::PageUp => {
-                self.overlay.move_page_up(visible_rows);
-                self.render(parser, stdout);
-                return Vec::new();
-            }
-            KeyEvent::PageDown => {
-                self.overlay
-                    .move_page_down(self.suggestions.len(), visible_rows);
-                self.render(parser, stdout);
-                return Vec::new();
-            }
-            KeyEvent::Home
-            | KeyEvent::HomeCsiTilde
-            | KeyEvent::HomeCsi7Tilde
-            | KeyEvent::HomeSs3 => {
-                self.overlay.move_home(self.suggestions.len());
-                self.render(parser, stdout);
-                return Vec::new();
-            }
-            KeyEvent::End | KeyEvent::EndCsiTilde | KeyEvent::EndCsi8Tilde | KeyEvent::EndSs3 => {
-                self.overlay.move_end(self.suggestions.len(), visible_rows);
-                self.render(parser, stdout);
-                return Vec::new();
-            }
-            _ => {}
+        if self.keybindings.accept_common_prefix.matches(key) {
+            return self.accept_common_prefix(key, parser, stdout);
+        }
+        if self.keybindings.accept_word.matches(key) {
+            return self.accept_word(key, parser, stdout);
+        }
+        if self.keybindings.toggle_detail.matches(key) {
+            // Lasts until the next toggle or config reload.
+            self.detail_box_mode = match self.detail_box_mode {
+                DescriptionBoxMode::Off => DescriptionBoxMode::Side,
+                DescriptionBoxMode::Side => DescriptionBoxMode::Off,
+            };
+            self.reset_detail_debounce_state();
+            self.render(parser, stdout);
+            return Vec::new();
+        }
+        if self.keybindings.page_up.matches(key) {
+            self.overlay.move_page_up(visible_rows);
+            self.render(parser, stdout);
+            return Vec::new();
+        }
+        if self.keybindings.page_down.matches(key) {
+            self.overlay
+                .move_page_down(self.suggestions.len(), visible_rows);
+            self.render(parser, stdout);
+            return Vec::new();
+        }
+        if self.keybindings.first.matches(key) {
+            self.overlay.move_home(self.suggestions.len());
+            self.render(parser, stdout);
+            return Vec::new();
+        }
+        if self.keybindings.last.matches(key) {
+            self.overlay.move_end(self.suggestions.len(), visible_rows);
+            self.render(parser, stdout);
+            return Vec::new();
         }
 
         // Remaining structural keys/default visible-popup handling.
@@ -1511,13 +1639,84 @@ impl InputHandler {
         forward
     }
 
+    /// Insert the longest prefix shared by the suggestions that start with the
+    /// typed word. The key is swallowed when that adds nothing, like a
+    /// completion key at an ambiguous prefix.
+    fn accept_common_prefix(
+        &mut self,
+        key: &KeyEvent,
+        parser: &Arc<Mutex<TerminalParser>>,
+        stdout: &mut dyn Write,
+    ) -> Vec<u8> {
+        if self.suggestions.is_empty() {
+            self.dismiss(stdout);
+            return key_to_bytes(key);
+        }
+        let insertion = match parser.lock() {
+            Ok(p) => common_prefix_insertion(&self.suggestions, p.state()),
+            Err(e) => {
+                tracing::warn!("parser mutex poisoned in accept_common_prefix: {e}");
+                None
+            }
+        };
+        match insertion {
+            Some(bytes) => {
+                self.close_for_partial_insert(stdout);
+                bytes
+            }
+            None => Vec::new(),
+        }
+    }
+
+    /// Insert the next word of the selected suggestion, or of the top one when
+    /// nothing is selected. Once the whole suggestion is typed, accept it.
+    fn accept_word(
+        &mut self,
+        key: &KeyEvent,
+        parser: &Arc<Mutex<TerminalParser>>,
+        stdout: &mut dyn Write,
+    ) -> Vec<u8> {
+        let idx = self.overlay.selected.unwrap_or(0);
+        let Some(suggestion) = self.suggestions.get(idx) else {
+            self.dismiss(stdout);
+            return key_to_bytes(key);
+        };
+        let insertion = match parser.lock() {
+            Ok(p) => next_word_insertion(suggestion, p.state()),
+            Err(e) => {
+                tracing::warn!("parser mutex poisoned in accept_word: {e}");
+                return Vec::new();
+            }
+        };
+        match insertion {
+            Some(bytes) if bytes.is_empty() => bytes,
+            Some(bytes) => {
+                let target = self.overlay.selected.map(|_| suggestion.text.clone());
+                self.close_for_partial_insert(stdout);
+                self.word_accept_target = target;
+                bytes
+            }
+            None => {
+                self.overlay.selected = Some(idx);
+                self.accept_with_chaining(parser, stdout)
+            }
+        }
+    }
+
+    /// Close the popup and reopen it once the shell has the inserted text, as
+    /// for a typed character.
+    fn close_for_partial_insert(&mut self, stdout: &mut dyn Write) {
+        self.teardown_popup(stdout, true);
+        self.trigger_requested = true;
+    }
+
     fn process_key_hidden(
         &mut self,
         key: &KeyEvent,
         parser: &Arc<Mutex<TerminalParser>>,
         stdout: &mut dyn Write,
     ) -> Vec<u8> {
-        if key.canonical() == &self.keybindings.trigger {
+        if self.keybindings.trigger.matches(key) {
             // Manual trigger — fire immediately (no PTY roundtrip needed)
             self.debounce_suppressed = false;
             self.trigger(parser, stdout);
@@ -2505,6 +2704,7 @@ impl InputHandler {
             // index can't paint a mismatched description while the window
             // is still active.
             self.reset_detail_debounce_state();
+            self.reselect_word_accept_target();
 
             if self.suggestions.is_empty() {
                 self.dismiss(stdout);
@@ -3153,16 +3353,7 @@ impl InputHandler {
                 // the decoded word would under-delete by exactly those bytes and
                 // leave stray chars before the replacement. Compute the span from
                 // the raw word start up to the cursor instead.
-                let byte_cursor = char_to_byte_offset(buffer, cursor);
-                let raw_word_start = current_word_raw_start(buffer, byte_cursor);
-                // In a quoted context the raw word start points at the opening
-                // quote, but that quote is structural and must survive the accept —
-                // the quoted escape arms emit bare text assuming it does. Stop the
-                // delete span after the opening quote so it is preserved; the
-                // unquoted case deletes the whole raw word unchanged.
-                let delete_start =
-                    current_word_delete_start(buffer, raw_word_start, byte_cursor, ctx.quote_state);
-                let on_screen_word_len = buffer[delete_start..byte_cursor].chars().count();
+                let on_screen_word_len = on_screen_word_len(buffer, cursor, ctx.quote_state);
                 // The chaining caller reuses the same escaped string (returned
                 // below) so the predicted buffer matches what the shell will
                 // actually see.
@@ -3320,7 +3511,8 @@ struct AcceptLocked {
 ///   backquotes in a branch name.
 /// - Values from generators and native providers are escaped only when they
 ///   hold a character that can start a command or an expansion. Otherwise they
-///   stay as they are, since a generator may quote its own values.
+///   stay as they are, since a generator may quote its own values. The whole
+///   value decides, so that every part of it is treated the same.
 ///
 /// Text from specs is the spec author's own and may be shell syntax.
 fn insertion_text(
@@ -3344,7 +3536,9 @@ fn insertion_text(
             matches!(
                 suggestion.source,
                 SuggestionSource::Script | SuggestionSource::Provider
-            ) && text.contains([';', '&', '|', '<', '>', '(', ')', '$', '`'])
+            ) && suggestion
+                .text
+                .contains([';', '&', '|', '<', '>', '(', ')', '$', '`'])
         }
     };
     Some(if escape {
@@ -3592,6 +3786,157 @@ fn current_word_delete_start(
     }
 }
 
+/// Number of characters to delete to clear the word before the cursor.
+fn on_screen_word_len(buffer: &str, cursor: usize, quote: gc_buffer::QuoteState) -> usize {
+    let byte_cursor = char_to_byte_offset(buffer, cursor);
+    let raw_word_start = current_word_raw_start(buffer, byte_cursor);
+    // In a quoted context the raw word start points at the opening quote, but
+    // that quote is structural and must survive the accept — the quoted escape
+    // arms emit bare text assuming it does. Stop the delete span after the
+    // opening quote so it is preserved; the unquoted case deletes the whole raw
+    // word unchanged.
+    let delete_start = current_word_delete_start(buffer, raw_word_start, byte_cursor, quote);
+    buffer[delete_start..byte_cursor].chars().count()
+}
+
+/// Bytes that replace the word before the cursor with `text`, which must come
+/// from [`insertion_text`].
+fn replace_word_bytes(
+    buffer: &str,
+    cursor: usize,
+    quote: gc_buffer::QuoteState,
+    text: &str,
+) -> Vec<u8> {
+    let mut bytes = vec![0x7F; on_screen_word_len(buffer, cursor, quote)];
+    bytes.extend_from_slice(text.as_bytes());
+    bytes
+}
+
+/// Bytes that extend the typed word to the longest prefix shared by every
+/// suggestion that starts with it. `None` when there is nothing to add, or
+/// when the prefix can't be typed safely.
+///
+/// Fuzzy matches that don't start with the word are left out: they would
+/// shorten the shared prefix to nothing. So is history, which replaces the
+/// whole line rather than the word.
+fn common_prefix_insertion(
+    suggestions: &[Suggestion],
+    state: &gc_parser::TerminalState,
+) -> Option<Vec<u8>> {
+    let buffer = state.command_buffer().unwrap_or("");
+    let cursor = state.buffer_cursor();
+    let ctx = parse_command_context(buffer, cursor);
+    let word = ctx.current_word.as_str();
+
+    let starting_with = |same: fn(char, char) -> bool| -> Vec<&Suggestion> {
+        suggestions
+            .iter()
+            .filter(|s| s.kind != gc_suggest::SuggestionKind::History)
+            .filter(|s| {
+                let mut text = s.text.chars();
+                word.chars()
+                    .all(|w| text.next().is_some_and(|t| same(w, t)))
+            })
+            .collect()
+    };
+    let mut matching = starting_with(|w, t| w == t);
+    if matching.is_empty() {
+        matching = starting_with(|w, t| w.eq_ignore_ascii_case(&t));
+    }
+
+    let (first, rest) = matching.split_first()?;
+    let mut prefix = first.text.as_str();
+    for s in rest {
+        let shared: usize = prefix
+            .chars()
+            .zip(s.text.chars())
+            .take_while(|(a, b)| a == b)
+            .map(|(a, _)| a.len_utf8())
+            .sum();
+        prefix = &prefix[..shared];
+    }
+    if prefix.chars().count() <= word.chars().count() {
+        return None;
+    }
+    // Escape the prefix if any of the suggestions it could turn into would be.
+    let mut insertion = prefix.to_string();
+    for s in &matching {
+        let text = insertion_text(s, prefix, ctx.quote_state)?;
+        if text != prefix {
+            insertion = text;
+        }
+    }
+    Some(replace_word_bytes(
+        buffer,
+        cursor,
+        ctx.quote_state,
+        &insertion,
+    ))
+}
+
+/// Bytes that type the next word of `suggestion`, replacing what is typed when
+/// the suggestion doesn't continue it (a fuzzy match). `None` when it is
+/// already typed in full or can't be typed safely; empty when a history line
+/// goes on with a control character, which is never sent.
+fn next_word_insertion(
+    suggestion: &Suggestion,
+    state: &gc_parser::TerminalState,
+) -> Option<Vec<u8>> {
+    let buffer = state.command_buffer().unwrap_or("");
+    let cursor = state.buffer_cursor();
+    let ctx = parse_command_context(buffer, cursor);
+    let is_history = suggestion.kind == gc_suggest::SuggestionKind::History;
+    let typed = if is_history {
+        &buffer[..char_to_byte_offset(buffer, cursor)]
+    } else {
+        ctx.current_word.as_str()
+    };
+    let text = suggestion.text.as_str();
+    let done = if text.starts_with(typed) {
+        typed.len()
+    } else {
+        0
+    };
+    if done == text.len() {
+        return None;
+    }
+    let mut end = done + next_word_len(&text[done..]);
+    if is_history {
+        if let Some(control) = text[done..end].find(char::is_control) {
+            end = done + control;
+        }
+        if end == done {
+            return Some(Vec::new());
+        }
+        let deletes = if done > 0 { 0 } else { typed.chars().count() };
+        let mut bytes = vec![0x7F; deletes];
+        bytes.extend_from_slice(&text.as_bytes()[done..end]);
+        return Some(bytes);
+    }
+    let insertion = insertion_text(suggestion, &text[..end], ctx.quote_state)?;
+    Some(replace_word_bytes(
+        buffer,
+        cursor,
+        ctx.quote_state,
+        &insertion,
+    ))
+}
+
+/// Length in bytes of the first word of `text`: leading punctuation and
+/// spaces, a run of letters, digits and `_`, and the `/` or `=` right after it
+/// (so that a path advances one directory at a time).
+fn next_word_len(text: &str) -> usize {
+    let is_word = |c: char| c.is_alphanumeric() || c == '_';
+    let start = text.find(is_word).unwrap_or(text.len());
+    let end = text[start..]
+        .find(|c| !is_word(c))
+        .map_or(text.len(), |n| start + n);
+    match text.as_bytes().get(end) {
+        Some(b'/' | b'=') => end + 1,
+        _ => end,
+    }
+}
+
 const DEFAULT_TRIGGER_CHARS: &[char] = &[' ', '/', '-', '.'];
 
 /// Default generator timeout applied when [`InputHandler::with_suggest_config`]
@@ -3777,7 +4122,7 @@ pub fn key_to_bytes(key: &KeyEvent) -> Vec<u8> {
             c.encode_utf8(&mut buf).as_bytes().to_vec()
         }
         KeyEvent::CursorPositionReport(_, _) => Vec::new(), // intercepted in proxy
-        KeyEvent::Raw(bytes) => bytes.clone(),
+        KeyEvent::Chord(_, bytes) | KeyEvent::Raw(bytes) => bytes.clone(),
     }
 }
 
@@ -4532,6 +4877,8 @@ mod tests {
             tab_accepts_top: false,
             crashed_providers: Arc::default(),
             retired: false,
+            wrap_navigation: false,
+            word_accept_target: None,
         }
     }
 
@@ -5140,7 +5487,7 @@ mod tests {
     #[test]
     fn test_ctrl_space_triggers_immediately() {
         let kb = Keybindings {
-            trigger: KeyEvent::CtrlSpace,
+            trigger: KeyEvent::CtrlSpace.into(),
             ..Keybindings::default()
         };
         let mut handler = make_handler().with_keybindings(kb);
@@ -5412,8 +5759,8 @@ mod tests {
             command_suggestion("stash", None),
         ])
         .with_tab_accepts_top(true);
-        handler.keybindings.accept = KeyEvent::Enter;
-        handler.keybindings.accept_and_enter = KeyEvent::Enter;
+        handler.keybindings.accept = KeyEvent::Enter.into();
+        handler.keybindings.accept_and_enter = KeyEvent::Enter.into();
         assert_eq!(
             handler.overlay.selected, None,
             "precondition: no manual navigation"
@@ -5575,7 +5922,14 @@ mod tests {
 
     #[test]
     fn test_parse_key_name_unknown_errors() {
-        assert!(parse_key_name("f1").is_err());
+        assert!(parse_key_name("f0").is_err());
+        assert!(parse_key_name("f13").is_err());
+        assert!(parse_key_name("alt+").is_err());
+        assert!(parse_key_name("alt+ab").is_err());
+        assert!(parse_key_name("alt+ż").is_err());
+        // Indistinguishable from CSI and OSC.
+        assert!(parse_key_name("alt+[").is_err());
+        assert!(parse_key_name("alt+]").is_err());
         assert!(parse_key_name("").is_err());
         assert!(parse_key_name("banana").is_err());
         assert!(parse_key_name("ctrl+1").is_err());
@@ -5636,29 +5990,416 @@ mod tests {
     #[test]
     fn test_keybindings_from_custom_config() {
         let config = gc_config::KeybindingsConfig {
-            accept: "enter".to_string(),
-            accept_and_enter: "tab".to_string(),
-            dismiss: "backspace".to_string(),
-            navigate_up: "ctrl+space".to_string(),
-            navigate_down: "arrow_right".to_string(),
-            trigger: "tab".to_string(),
+            accept: "enter".into(),
+            accept_and_enter: "tab".into(),
+            dismiss: "backspace".into(),
+            navigate_up: "ctrl+space".into(),
+            navigate_down: "arrow_right".into(),
+            trigger: "tab".into(),
+            ..Default::default()
         };
         let kb = Keybindings::from_config(&config).unwrap();
-        assert_eq!(kb.accept, KeyEvent::Enter);
-        assert_eq!(kb.accept_and_enter, KeyEvent::Tab);
-        assert_eq!(kb.dismiss, KeyEvent::Backspace);
-        assert_eq!(kb.navigate_up, KeyEvent::CtrlSpace);
-        assert_eq!(kb.navigate_down, KeyEvent::ArrowRight);
-        assert_eq!(kb.trigger, KeyEvent::Tab);
+        assert_eq!(kb.accept, KeyEvent::Enter.into());
+        assert_eq!(kb.accept_and_enter, KeyEvent::Tab.into());
+        assert_eq!(kb.dismiss, KeyEvent::Backspace.into());
+        assert_eq!(kb.navigate_up, KeyEvent::CtrlSpace.into());
+        assert_eq!(kb.navigate_down, KeyEvent::ArrowRight.into());
+        assert_eq!(kb.trigger, KeyEvent::Tab.into());
     }
 
     #[test]
     fn test_keybindings_from_config_invalid_key() {
         let config = gc_config::KeybindingsConfig {
-            accept: "nonexistent".to_string(),
+            accept: "nonexistent".into(),
             ..gc_config::KeybindingsConfig::default()
         };
         assert!(Keybindings::from_config(&config).is_err());
+    }
+
+    #[test]
+    fn test_parse_key_name_chords() {
+        for (name, chord) in [
+            ("shift+tab", Chord::ShiftTab),
+            ("Alt+F", Chord::Alt('f')),
+            ("alt+.", Chord::Alt('.')),
+            ("alt+space", Chord::Alt(' ')),
+            ("alt+enter", Chord::Alt('\r')),
+            ("alt+backspace", Chord::Alt('\x7F')),
+            ("alt+arrow_up", Chord::AltArrow(ArrowDir::Up)),
+            ("ctrl+arrow_right", Chord::CtrlArrow(ArrowDir::Right)),
+            ("f1", Chord::F(1)),
+            ("F12", Chord::F(12)),
+        ] {
+            assert_eq!(
+                parse_key_name(name).unwrap(),
+                KeyEvent::Chord(chord, Vec::new()),
+                "{name}"
+            );
+        }
+        assert_eq!(parse_key_name("page_up").unwrap(), KeyEvent::PageUp);
+        assert_eq!(parse_key_name("end").unwrap(), KeyEvent::End);
+    }
+
+    // --- Raw input tests: stdin bytes in, shell bytes out ---
+
+    /// Feed `reads` through the input path like Task A and collect what the
+    /// shell receives.
+    fn forwarded(handler: &mut InputHandler, reads: &[&[u8]], buffer: &str) -> Vec<u8> {
+        let parser = parser_with_buffer(buffer);
+        let mut keys = crate::input::KeyParser::new();
+        let mut out = Vec::new();
+        for read in reads {
+            for key in keys.parse(read) {
+                out.extend(handler.process_key(&key, &parser, &mut Vec::new()));
+            }
+        }
+        out
+    }
+
+    fn keybindings(toml: &str) -> Keybindings {
+        let config: gc_config::GhostConfig =
+            toml::from_str(&format!("[keybindings]\n{toml}")).unwrap();
+        Keybindings::from_config(&config.keybindings).unwrap()
+    }
+
+    /// Keys no default binding uses, in legacy and kitty-protocol encodings,
+    /// and sequences that are not keys at all.
+    const UNBOUND_SEQUENCES: &[&[u8]] = &[
+        b"\x1b[Z",
+        b"\x1ba",
+        b"\x1b.",
+        b"\x1b\r",
+        b"\x1b\x7f",
+        b"\x1b\x1b",
+        "\x1bż".as_bytes(),
+        b"\x1b[1;5A",
+        b"\x1b[1;3D",
+        b"\x1b[1;6C",
+        b"\x1b[1;5:1C",
+        b"\x1bOP",
+        b"\x1b[11~",
+        b"\x1b[24~",
+        b"\x1b[1;2P",
+        b"\x1b[3~",
+        b"\x1b[27u",
+        b"\x1b[9;2u",
+        b"\x1b[97;3u",
+        b"\x1b[97:65;4:3u",
+        b"\x1b[?1u",
+        b"\x1b[<0;10;5M",
+        b"\x1b[I",
+        b"\x1b[200~",
+        b"\x1b[ q",
+        b"\x1b[12\x1b[99z",
+        "\u{17c}\u{f8ff}".as_bytes(),
+    ];
+
+    #[test]
+    fn closed_popup_forwards_every_byte_however_reads_split() {
+        // Bound or not, only `trigger` works while the popup is closed.
+        let kb = keybindings(
+            "accept = [\"tab\", \"shift+tab\", \"alt+a\"]\nfirst = \"f1\"\nlast = \"ctrl+arrow_up\"",
+        );
+        let bound: &[&[u8]] = &[b"\t", b"\r", b"\x1b[A", b"\x1bOB", b"\x1b[H", b"\x1b[6~"];
+        for seq in UNBOUND_SEQUENCES.iter().chain(bound) {
+            let mut input = b"x".to_vec();
+            input.extend_from_slice(seq);
+            input.extend_from_slice(b"y\r");
+            for split in 0..=input.len() {
+                let (a, b) = input.split_at(split);
+                let mut handler = make_handler().with_keybindings(kb.clone());
+                assert_eq!(
+                    forwarded(&mut handler, &[a, b], ""),
+                    input,
+                    "{seq:?} split at {split}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn open_popup_forwards_unbound_sequences_verbatim() {
+        for seq in UNBOUND_SEQUENCES {
+            // A read that ends right after ESC is an Escape key press, which
+            // the popup consumes.
+            for split in (0..=seq.len()).filter(|&n| n == 0 || seq[n - 1] != 0x1B) {
+                let (a, b) = seq.split_at(split);
+                let mut handler = make_visible_handler(numbered_suggestions(3));
+                assert_eq!(
+                    forwarded(&mut handler, &[a, b], ""),
+                    *seq,
+                    "{seq:?} split at {split}"
+                );
+                assert!(!handler.visible, "{seq:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn escape_then_a_key_is_two_keys_when_read_separately() {
+        let mut handler = make_visible_handler(numbered_suggestions(3))
+            .with_keybindings(keybindings("navigate_down = \"alt+a\""));
+        assert_eq!(forwarded(&mut handler, &[b"\x1b", b"a"], ""), b"a");
+        assert!(!handler.visible);
+
+        let mut handler = make_visible_handler(numbered_suggestions(3))
+            .with_keybindings(keybindings("navigate_down = \"alt+a\""));
+        assert_eq!(forwarded(&mut handler, &[b"\x1ba"], ""), b"");
+        assert_eq!(handler.overlay.selected, Some(0));
+    }
+
+    #[test]
+    fn several_keys_run_one_action_in_any_encoding() {
+        let kb = keybindings(
+            "navigate_down = [\"arrow_down\", \"f1\", \"ctrl+arrow_down\", \"shift+tab\"]",
+        );
+        let mut handler = make_visible_handler(numbered_suggestions(9)).with_keybindings(kb);
+        let reads: &[&[u8]] = &[
+            b"\x1b[B",
+            b"\x1bOB",
+            b"\x1bOP",
+            b"\x1b[11~",
+            b"\x1b[1;",
+            b"5B",
+            b"\x1b[Z",
+        ];
+        assert_eq!(forwarded(&mut handler, reads, ""), b"");
+        assert_eq!(handler.overlay.selected, Some(5));
+    }
+
+    #[test]
+    fn page_and_edge_keys_can_be_rebound_and_unbound() {
+        let kb = keybindings("last = \"alt+>\"\nfirst = []\npage_down = \"ctrl+f\"");
+        let mut handler = make_visible_handler(numbered_suggestions(30)).with_keybindings(kb);
+        assert_eq!(forwarded(&mut handler, &[b"\x1b>"], ""), b"");
+        assert_eq!(handler.overlay.selected, Some(29));
+        // Home no longer navigates: it closes the popup and reaches the shell.
+        assert_eq!(forwarded(&mut handler, &[b"\x1b[1~"], ""), b"\x1b[1~");
+        assert!(!handler.visible);
+    }
+
+    #[test]
+    fn wrap_navigation_wraps_both_ways() {
+        let mut handler = make_visible_handler(numbered_suggestions(3));
+        forwarded(&mut handler, &[b"\x1b[A"], "");
+        assert_eq!(handler.overlay.selected, None, "off by default");
+        handler.set_wrap_navigation(true);
+        forwarded(&mut handler, &[b"\x1b[A"], "");
+        assert_eq!(handler.overlay.selected, Some(2));
+        forwarded(&mut handler, &[b"\x1b[B"], "");
+        assert_eq!(handler.overlay.selected, Some(0));
+    }
+
+    fn suggestion(text: &str, kind: SuggestionKind) -> Suggestion {
+        Suggestion {
+            text: text.to_string(),
+            kind,
+            ..Default::default()
+        }
+    }
+
+    fn common_prefix(suggestions: Vec<Suggestion>, buffer: &str) -> (Vec<u8>, InputHandler) {
+        let mut handler = make_visible_handler(suggestions)
+            .with_keybindings(keybindings("accept_common_prefix = \"shift+tab\""));
+        let out = forwarded(&mut handler, &[b"\x1b[Z"], buffer);
+        (out, handler)
+    }
+
+    #[test]
+    fn accept_common_prefix_extends_the_typed_word() {
+        let subcommands = |texts: &[&str]| -> Vec<Suggestion> {
+            texts
+                .iter()
+                .map(|t| suggestion(t, SuggestionKind::Subcommand))
+                .collect()
+        };
+        // The fuzzy match and the history line don't shorten the prefix.
+        let mut list = subcommands(&["cherry", "cherry-pick", "branch-e"]);
+        list.push(suggestion("chmod +x a", SuggestionKind::History));
+        let (out, handler) = common_prefix(list, "git ch");
+        assert_eq!(out, b"\x7f\x7fcherry");
+        assert!(!handler.visible);
+        assert!(handler.has_pending_trigger(), "the popup must come back");
+
+        // Nothing to add: the key is swallowed and the popup stays.
+        let (out, handler) = common_prefix(subcommands(&["cherry", "checkout"]), "git che");
+        assert_eq!(out, b"");
+        assert!(handler.visible);
+
+        // Case is corrected when only a case-insensitive match exists.
+        let (out, _) = common_prefix(subcommands(&["README.md"]), "git read");
+        assert_eq!(out, b"\x7f\x7f\x7f\x7fREADME.md");
+    }
+
+    #[test]
+    fn accept_common_prefix_escapes_paths() {
+        let files = || {
+            vec![
+                suggestion("My Files/", SuggestionKind::Directory),
+                suggestion("My Fonts/", SuggestionKind::Directory),
+            ]
+        };
+        let (out, _) = common_prefix(files(), "cat My");
+        assert_eq!(out, b"\x7f\x7fMy\\ F");
+        let (out, _) = common_prefix(files(), "cat 'My");
+        assert_eq!(out, b"\x7f\x7fMy F");
+    }
+
+    #[test]
+    fn accept_keys_without_suggestions_reach_the_shell() {
+        let mut handler = make_visible_handler(vec![]).with_keybindings(keybindings(
+            "accept_common_prefix = \"shift+tab\"\naccept_word = \"alt+f\"",
+        ));
+        assert_eq!(forwarded(&mut handler, &[b"\x1b[Z"], ""), b"\x1b[Z");
+        handler.visible = true;
+        assert_eq!(forwarded(&mut handler, &[b"\x1bf"], ""), b"\x1bf");
+    }
+
+    #[test]
+    fn accept_word_walks_the_selected_suggestion() {
+        let list = || {
+            vec![
+                suggestion("feature/other", SuggestionKind::GitBranch),
+                suggestion("feature/config-tui", SuggestionKind::GitBranch),
+            ]
+        };
+        let mut handler =
+            make_visible_handler(list()).with_keybindings(keybindings("accept_word = \"alt+f\""));
+        handler.overlay.selected = Some(1);
+        assert_eq!(
+            forwarded(&mut handler, &[b"\x1bf"], "git switch fe"),
+            b"\x7f\x7ffeature/"
+        );
+        assert!(handler.has_pending_trigger());
+
+        // The next popup has the same suggestion selected again.
+        handler.replace_suggestions_and_reset_overlay(list());
+        handler.visible = true;
+        assert_eq!(handler.overlay.selected, Some(1));
+        let mut expected = vec![0x7F; "feature/".len()];
+        expected.extend_from_slice(b"feature/config");
+        assert_eq!(
+            forwarded(&mut handler, &[b"\x1bf"], "git switch feature/"),
+            expected
+        );
+
+        // Any other key forgets it.
+        forwarded(&mut handler, &[b"x"], "");
+        handler.replace_suggestions_and_reset_overlay(list());
+        assert_eq!(handler.overlay.selected, None);
+    }
+
+    #[test]
+    fn accept_word_uses_the_top_suggestion_and_finishes_it() {
+        let history = vec![suggestion("cargo build --release", SuggestionKind::History)];
+        for (buffer, typed) in [
+            ("ca", &b"rgo"[..]),
+            ("cargo", b" build"),
+            ("cargo build", b" --release"),
+        ] {
+            let mut handler = make_visible_handler(history.clone())
+                .with_keybindings(keybindings("accept_word = \"alt+f\""));
+            assert_eq!(forwarded(&mut handler, &[b"\x1bf"], buffer), typed);
+            assert_eq!(handler.word_accept_target, None, "nothing was selected");
+        }
+
+        let mut handler = make_visible_handler(vec![command_suggestion("commit", None)])
+            .with_keybindings(keybindings("accept_word = \"alt+f\""));
+        let out = forwarded(&mut handler, &[b"\x1bf"], "git commit");
+        assert!(out.ends_with(b"commit "), "{out:?}");
+        assert!(!handler.visible);
+    }
+
+    fn accept_word_bytes(suggestion: Suggestion, buffer: &str) -> Vec<u8> {
+        let mut handler = make_visible_handler(vec![suggestion])
+            .with_keybindings(keybindings("accept_word = \"alt+f\""));
+        handler.overlay.selected = Some(0);
+        forwarded(&mut handler, &[b"\x1bf"], buffer)
+    }
+
+    /// The shell runs the line at a carriage return, so a file name with one
+    /// must not reach it through a partial accept either.
+    #[test]
+    fn partial_accepts_never_type_a_control_character() {
+        let evil = || suggestion("a\rid\r", SuggestionKind::FilePath);
+        let (out, _) = common_prefix(vec![evil()], "cat ");
+        assert_eq!(out, b"");
+        // Only the harmless part before the carriage return.
+        assert_eq!(accept_word_bytes(evil(), "cat "), b"a");
+        assert_eq!(accept_word_bytes(evil(), "cat a"), b"");
+
+        let sibling = suggestion("ab", SuggestionKind::FilePath);
+        let (out, _) = common_prefix(vec![evil(), sibling], "cat ");
+        assert_eq!(out, b"a");
+
+        for history in ["echo a\rid\r", "echo a\nid"] {
+            let history = || suggestion(history, SuggestionKind::History);
+            assert_eq!(accept_word_bytes(history(), "echo"), b" a");
+            assert_eq!(accept_word_bytes(history(), "echo a"), b"");
+        }
+        let history = suggestion("\rid", SuggestionKind::History);
+        assert_eq!(accept_word_bytes(history, "x"), b"");
+    }
+
+    #[test]
+    fn partial_accepts_escape_git_refs() {
+        let branch = |name| suggestion(name, SuggestionKind::GitBranch);
+        let (out, _) = common_prefix(vec![branch("x;id")], "git switch ");
+        assert_eq!(out, br"x\;id");
+        assert_eq!(accept_word_bytes(branch("x;id"), "git switch "), b"x");
+        let out = accept_word_bytes(branch("x;id"), "git switch x");
+        assert_eq!(out, b"\x7fx\\;id");
+    }
+
+    /// The part being typed may not show the character that makes the whole
+    /// value unsafe.
+    #[test]
+    fn partial_accepts_escape_like_the_whole_value() {
+        let value = |text: &str| Suggestion {
+            source: SuggestionSource::Script,
+            ..suggestion(text, SuggestionKind::ProviderValue)
+        };
+        let (out, _) = common_prefix(vec![value("a b;x"), value("a b-y")], "tool ");
+        assert_eq!(out, br"a\ b");
+        let (out, _) = common_prefix(vec![value("a b-x"), value("a b-y")], "tool ");
+        assert_eq!(out, b"a b-");
+    }
+
+    #[test]
+    fn next_word_len_steps() {
+        for (text, word) in [
+            ("--release", "--release"),
+            ("--output=json", "--output="),
+            ("src/bin", "src/"),
+            (".git/hooks", ".git/"),
+            ("../", "../"),
+            ("zażółć gęślą", "zażółć"),
+        ] {
+            assert_eq!(&text[..next_word_len(text)], word);
+        }
+    }
+
+    #[test]
+    fn toggle_detail_shows_and_hides_the_description_box() {
+        let long = "a description far too long for the row it is shown in ".repeat(4);
+        let mut handler = make_selected_handler(command_suggestion("item", Some(&long)))
+            .with_keybindings(keybindings("toggle_detail = \"f1\""));
+        handler.last_layout = None;
+        let parser = parser_with_buffer("");
+        let f1 = KeyEvent::Chord(Chord::F(1), b"\x1bOP".to_vec());
+
+        assert!(handler
+            .process_key(&f1, &parser, &mut Vec::new())
+            .is_empty());
+        let ticket = handler.overlay_write_ticket();
+        handler.commit_overlay_write(ticket);
+        assert!(handler.last_detail_layout.is_some());
+
+        handler.process_key(&f1, &parser, &mut Vec::new());
+        let ticket = handler.overlay_write_ticket();
+        handler.commit_overlay_write(ticket);
+        assert!(handler.last_detail_layout.is_none());
+        assert!(handler.visible);
     }
 
     // --- Custom keybinding behavior test ---
@@ -5666,7 +6407,7 @@ mod tests {
     #[test]
     fn test_custom_keybinding_trigger() {
         let kb = Keybindings {
-            trigger: KeyEvent::Tab, // Tab triggers instead of Ctrl+Space
+            trigger: KeyEvent::Tab.into(), // Tab triggers instead of Ctrl+Space
             ..Keybindings::default()
         };
         let mut handler = make_handler().with_keybindings(kb);
@@ -5736,12 +6477,13 @@ mod tests {
         let mut handler = make_handler();
 
         let new_kb = Keybindings {
-            accept: KeyEvent::Enter,
-            accept_and_enter: KeyEvent::Tab,
-            dismiss: KeyEvent::Backspace,
-            navigate_up: KeyEvent::CtrlSpace,
-            navigate_down: KeyEvent::ArrowRight,
-            trigger: KeyEvent::Tab,
+            accept: KeyEvent::Enter.into(),
+            accept_and_enter: KeyEvent::Tab.into(),
+            dismiss: KeyEvent::Backspace.into(),
+            navigate_up: KeyEvent::CtrlSpace.into(),
+            navigate_down: KeyEvent::ArrowRight.into(),
+            trigger: KeyEvent::Tab.into(),
+            ..Keybindings::default()
         };
 
         handler.update_config(

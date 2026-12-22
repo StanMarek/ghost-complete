@@ -4,13 +4,14 @@ pub enum FieldType {
     U16,
     U64,
     Usize,
-    String,
     /// Fixed set of valid values.
     Enum(&'static [&'static str]),
     /// Style string like "bold fg:#FF0000".
     StyleString,
     /// Array of characters.
     CharArray,
+    /// One key name, or several (see [`gc_config::KeyList`]).
+    Keys,
     /// Array of strings.
     StringArray,
 }
@@ -196,6 +197,14 @@ pub fn all_fields() -> Vec<FieldMeta> {
             reload: ReloadBehavior::Live,
             help: "Make Tab accept the top suggestion when nothing is navigated yet (Fig/Kiro-style); Enter still runs the command line",
         },
+        FieldMeta {
+            section: "popup",
+            key: "wrap_navigation",
+            field_type: FieldType::Bool,
+            default: "false",
+            reload: ReloadBehavior::Live,
+            help: "Wrap from the last suggestion to the first and back",
+        },
         // suggest
         FieldMeta {
             section: "suggest",
@@ -311,54 +320,110 @@ pub fn all_fields() -> Vec<FieldMeta> {
             reload: ReloadBehavior::RequiresRestart,
             help: "LRU backstop cap in MiB after TTL eviction (0 disables)",
         },
-        // keybindings
+        // keybindings (several keys: `tab, ctrl+y`; none: `[]`)
         FieldMeta {
             section: "keybindings",
             key: "accept",
-            field_type: FieldType::String,
+            field_type: FieldType::Keys,
             default: "tab",
             reload: ReloadBehavior::Live,
-            help: "Key to accept the selected suggestion",
+            help: "Key(s) to accept the selected suggestion",
         },
         FieldMeta {
             section: "keybindings",
             key: "accept_and_enter",
-            field_type: FieldType::String,
+            field_type: FieldType::Keys,
             default: "enter",
             reload: ReloadBehavior::Live,
-            help: "Key to accept and execute (insert + Enter)",
+            help: "Key(s) to accept and execute (insert + Enter)",
+        },
+        FieldMeta {
+            section: "keybindings",
+            key: "accept_common_prefix",
+            field_type: FieldType::Keys,
+            default: "[]",
+            reload: ReloadBehavior::Live,
+            help: "Key(s) to insert the prefix the matching suggestions share",
+        },
+        FieldMeta {
+            section: "keybindings",
+            key: "accept_word",
+            field_type: FieldType::Keys,
+            default: "[]",
+            reload: ReloadBehavior::Live,
+            help: "Key(s) to insert the next word of the selected (or top) suggestion",
         },
         FieldMeta {
             section: "keybindings",
             key: "dismiss",
-            field_type: FieldType::String,
+            field_type: FieldType::Keys,
             default: "escape",
             reload: ReloadBehavior::Live,
-            help: "Key to dismiss the popup",
+            help: "Key(s) to dismiss the popup",
         },
         FieldMeta {
             section: "keybindings",
             key: "navigate_up",
-            field_type: FieldType::String,
+            field_type: FieldType::Keys,
             default: "arrow_up",
             reload: ReloadBehavior::Live,
-            help: "Key to move selection up",
+            help: "Key(s) to move selection up",
         },
         FieldMeta {
             section: "keybindings",
             key: "navigate_down",
-            field_type: FieldType::String,
+            field_type: FieldType::Keys,
             default: "arrow_down",
             reload: ReloadBehavior::Live,
-            help: "Key to move selection down",
+            help: "Key(s) to move selection down",
+        },
+        FieldMeta {
+            section: "keybindings",
+            key: "page_up",
+            field_type: FieldType::Keys,
+            default: "page_up",
+            reload: ReloadBehavior::Live,
+            help: "Key(s) to move selection up one page",
+        },
+        FieldMeta {
+            section: "keybindings",
+            key: "page_down",
+            field_type: FieldType::Keys,
+            default: "page_down",
+            reload: ReloadBehavior::Live,
+            help: "Key(s) to move selection down one page",
+        },
+        FieldMeta {
+            section: "keybindings",
+            key: "first",
+            field_type: FieldType::Keys,
+            default: "home",
+            reload: ReloadBehavior::Live,
+            help: "Key(s) to select the first suggestion",
+        },
+        FieldMeta {
+            section: "keybindings",
+            key: "last",
+            field_type: FieldType::Keys,
+            default: "end",
+            reload: ReloadBehavior::Live,
+            help: "Key(s) to select the last suggestion",
+        },
+        FieldMeta {
+            section: "keybindings",
+            key: "toggle_detail",
+            field_type: FieldType::Keys,
+            default: "[]",
+            reload: ReloadBehavior::Live,
+            help: "Key(s) to show or hide the description box",
         },
         FieldMeta {
             section: "keybindings",
             key: "trigger",
-            field_type: FieldType::String,
+            field_type: FieldType::Keys,
             default: "ctrl+/",
             reload: ReloadBehavior::Live,
-            help: "Key to manually trigger suggestions",
+            help: "Key(s) to manually trigger suggestions",
         },
         // theme
         FieldMeta {
@@ -635,6 +700,21 @@ mod tests {
     }
 
     #[test]
+    fn keybinding_defaults_match_schema() {
+        let cfg = gc_config::GhostConfig::default();
+        let serialized = toml::Value::try_from(&cfg).expect("default config serializes");
+        for field in all_fields().iter().filter(|f| f.section == "keybindings") {
+            assert_eq!(field.field_type, FieldType::Keys);
+            assert_eq!(
+                rendered_default(&serialized, field.section, field.key),
+                field.default,
+                "{}",
+                field.key
+            );
+        }
+    }
+
+    #[test]
     fn new_field_defaults_match_schema() {
         let cfg = gc_config::GhostConfig::default();
         let serialized = toml::Value::try_from(&cfg).expect("default config serializes");
@@ -677,7 +757,7 @@ mod tests {
             // field types (enum variants, plain strings, style strings) must be
             // quoted to form a valid `key = "value"` document.
             let rhs = match field.field_type {
-                FieldType::Enum(_) | FieldType::String | FieldType::StyleString => {
+                FieldType::Enum(_) | FieldType::StyleString => {
                     format!("\"{}\"", field.default)
                 }
                 _ => field.default.to_string(),

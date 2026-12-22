@@ -28,6 +28,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `$XDG_STATE_HOME`). `ghost-complete crash-log` prints the latest one, and
   `ghost-complete doctor` warns about recent ones. Reports stay on your
   machine and don't contain what you typed (#201).
+- **More keys, and several per action.** `[keybindings]` now accepts
+  `shift+tab`, `alt+<key>`, `f1` to `f12`, `page_up`, `page_down`, `home`,
+  `end`, and the arrows with `ctrl+` or `alt+`. Each action takes one key or
+  an array of keys; `[]` unbinds it. Existing configs work unchanged (#197).
+- **New popup actions:** `accept_common_prefix` inserts the prefix the
+  matching suggestions share, `accept_word` inserts the next word of a
+  suggestion, and `toggle_detail` shows or hides the description box; all
+  three are unbound by default. PageUp, PageDown, Home and End can be rebound
+  through `page_up`, `page_down`, `first` and `last` (#197).
+- `[popup] wrap_navigation = true` wraps the selection from the last
+  suggestion to the first and back (#197).
+- `ghost-complete doctor` warns when a key you bind is also used by zsh or by
+  another action, and the config editor now rejects invalid key names (#197).
 
 ### Changed
 
@@ -73,6 +86,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   arguments offered nothing. The converter now recovers the helper's options,
   and specs can limit file completions with `path_filter` (#217).
 - A symlink to a directory is completed as a directory.
+- A key pressed right after alt+[ is no longer held back until the next
+  letter: the unfinished sequence and the key are both forwarded at once
+  (#197).
 
 - **Ghostty's and Kitty's own shell integration now works in the shell you
   type into.** Both terminals inject their zsh integration through

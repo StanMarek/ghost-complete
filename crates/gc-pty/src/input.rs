@@ -1,8 +1,29 @@
 /// Minimal key event parser for raw terminal stdin bytes.
 ///
 /// Parses known sequences (arrows, PageUp/PageDown, Home/End, Tab, Enter, Escape,
-/// Ctrl+Space, Ctrl+/, Ctrl+A through Ctrl+Z) and passes through everything else
-/// as Raw bytes.
+/// Ctrl+Space, Ctrl+/, Ctrl+A through Ctrl+Z, and the bindable [`Chord`]s) and
+/// passes through everything else as Raw bytes.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArrowDir {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+/// A key that exists only to be bound in `[keybindings]`; unbound, it means
+/// nothing to the proxy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Chord {
+    ShiftTab,
+    /// Alt plus a printable ASCII character, `\r` (Enter) or `\x7f` (Backspace).
+    Alt(char),
+    CtrlArrow(ArrowDir),
+    AltArrow(ArrowDir),
+    /// F1 to F12.
+    F(u8),
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KeyEvent {
@@ -38,6 +59,10 @@ pub enum KeyEvent {
     Printable(char),
     /// Cursor Position Report response (CSI row;col R) — 1-indexed.
     CursorPositionReport(u16, u16),
+    /// A bindable key together with the bytes the terminal sent for it. Several
+    /// encodings map to one chord, so the bytes are kept for forwarding.
+    /// Bindings carry no bytes; compare with [`KeyEvent::is_same_key`].
+    Chord(Chord, Vec<u8>),
     /// Unknown bytes — forward verbatim to PTY.
     Raw(Vec<u8>),
 }
@@ -60,7 +85,17 @@ impl KeyEvent {
             KeyEvent::ArrowDownSs3 => &KeyEvent::ArrowDown,
             KeyEvent::ArrowLeftSs3 => &KeyEvent::ArrowLeft,
             KeyEvent::ArrowRightSs3 => &KeyEvent::ArrowRight,
+            KeyEvent::HomeCsiTilde | KeyEvent::HomeCsi7Tilde | KeyEvent::HomeSs3 => &KeyEvent::Home,
+            KeyEvent::EndCsiTilde | KeyEvent::EndCsi8Tilde | KeyEvent::EndSs3 => &KeyEvent::End,
             other => other,
+        }
+    }
+
+    /// Whether both events name the same logical key, whatever its encoding.
+    pub fn is_same_key(&self, other: &KeyEvent) -> bool {
+        match (self, other) {
+            (KeyEvent::Chord(a, _), KeyEvent::Chord(b, _)) => a == b,
+            _ => self.canonical() == other.canonical(),
         }
     }
 }
@@ -153,10 +188,13 @@ pub fn parse_keys(buf: &[u8]) -> Vec<KeyEvent> {
                             i += 2; // skip ESC [
                                     // CSI params: bytes in 0x30-0x3F, intermediates: 0x20-0x2F
                                     // Final byte: 0x40-0x7E
-                            while i < buf.len() && buf[i] < 0x40 {
+                                    // Anything else (a control byte, a new
+                                    // ESC) ends the sequence without being
+                                    // part of it.
+                            while i < buf.len() && is_csi_param(buf[i]) {
                                 i += 1;
                             }
-                            if i < buf.len() {
+                            if i < buf.len() && (0x40..=0x7E).contains(&buf[i]) {
                                 let final_byte = buf[i];
                                 i += 1; // consume final byte
                                         // Check for CPR response: CSI {row};{col} R
@@ -165,6 +203,12 @@ pub fn parse_keys(buf: &[u8]) -> Vec<KeyEvent> {
                                         events.push(KeyEvent::CursorPositionReport(row, col));
                                         continue;
                                     }
+                                }
+                                if let Some(chord) =
+                                    chord_from_csi(&buf[start + 2..i - 1], final_byte)
+                                {
+                                    events.push(KeyEvent::Chord(chord, buf[start..i].to_vec()));
+                                    continue;
                                 }
                             }
                             events.push(KeyEvent::Raw(buf[start..i].to_vec()));
@@ -198,6 +242,11 @@ pub fn parse_keys(buf: &[u8]) -> Vec<KeyEvent> {
                             events.push(KeyEvent::EndSs3);
                             i += 3;
                         }
+                        f @ b'P'..=b'S' => {
+                            let chord = Chord::F(f - b'P' + 1);
+                            events.push(KeyEvent::Chord(chord, buf[i..i + 3].to_vec()));
+                            i += 3;
+                        }
                         _ => {
                             events.push(KeyEvent::Raw(buf[i..i + 3].to_vec()));
                             i += 3;
@@ -209,7 +258,11 @@ pub fn parse_keys(buf: &[u8]) -> Vec<KeyEvent> {
                     i += 1;
                 } else if i + 1 < buf.len() && buf[i + 1] != b'[' && buf[i + 1] != b'O' {
                     // ESC followed by something that's not [ or O (Alt+key)
-                    events.push(KeyEvent::Raw(buf[i..i + 2].to_vec()));
+                    let bytes = buf[i..i + 2].to_vec();
+                    events.push(match alt_chord(buf[i + 1]) {
+                        Some(chord) => KeyEvent::Chord(chord, bytes),
+                        None => KeyEvent::Raw(bytes),
+                    });
                     i += 2;
                 } else {
                     // ESC [ or ESC O but buffer too short — treat as raw
@@ -237,6 +290,61 @@ pub fn parse_keys(buf: &[u8]) -> Vec<KeyEvent> {
     }
 
     events
+}
+
+/// CSI parameter (0x30-0x3F) and intermediate (0x20-0x2F) bytes.
+fn is_csi_param(b: u8) -> bool {
+    (0x20..0x40).contains(&b)
+}
+
+/// Characters that follow ESC in an escape sequence of the terminal's own, so
+/// `ESC <c>` can't be told apart from Alt+c: CSI `[`, OSC `]`, ST `\`, PM `^`,
+/// APC `_`. (`O`, `P` and `X` also qualify, but key names have no upper case.)
+pub(crate) const ALT_AMBIGUOUS: &[char] = &['[', ']', '\\', '^', '_'];
+
+fn alt_chord(b: u8) -> Option<Chord> {
+    let c = b as char;
+    if ALT_AMBIGUOUS.contains(&c) || matches!(c, 'O' | 'P' | 'X') {
+        return None;
+    }
+    matches!(b, 0x20..=0x7F | b'\r').then_some(Chord::Alt(c))
+}
+
+/// The legacy (xterm) encodings only. The kitty keyboard protocol's `CSI u`
+/// forms stay `Raw`: a program that turns it on wants to read those itself.
+fn chord_from_csi(params: &[u8], final_byte: u8) -> Option<Chord> {
+    if final_byte == b'~' {
+        return match params {
+            b"11" => Some(Chord::F(1)),
+            b"12" => Some(Chord::F(2)),
+            b"13" => Some(Chord::F(3)),
+            b"14" => Some(Chord::F(4)),
+            b"15" => Some(Chord::F(5)),
+            b"17" => Some(Chord::F(6)),
+            b"18" => Some(Chord::F(7)),
+            b"19" => Some(Chord::F(8)),
+            b"20" => Some(Chord::F(9)),
+            b"21" => Some(Chord::F(10)),
+            b"23" => Some(Chord::F(11)),
+            b"24" => Some(Chord::F(12)),
+            _ => None,
+        };
+    }
+    if final_byte == b'Z' && params.is_empty() {
+        return Some(Chord::ShiftTab);
+    }
+    let dir = match final_byte {
+        b'A' => ArrowDir::Up,
+        b'B' => ArrowDir::Down,
+        b'C' => ArrowDir::Right,
+        b'D' => ArrowDir::Left,
+        _ => return None,
+    };
+    match params {
+        b"1;3" => Some(Chord::AltArrow(dir)),
+        b"1;5" => Some(Chord::CtrlArrow(dir)),
+        _ => None,
+    }
 }
 
 #[derive(Debug, Default)]
@@ -273,7 +381,7 @@ fn incomplete_escape_suffix_start(buf: &[u8]) -> Option<usize> {
     match suffix {
         [0x1B, b'['] | [0x1B, b'O'] => Some(esc),
         [0x1B, b'[', rest @ ..] => {
-            if rest.iter().all(|b| *b < 0x40) {
+            if rest.iter().all(|b| is_csi_param(*b)) {
                 Some(esc)
             } else {
                 None
@@ -388,9 +496,10 @@ mod tests {
         assert_eq!(KeyEvent::ArrowDownSs3.canonical(), &KeyEvent::ArrowDown);
         assert_eq!(KeyEvent::ArrowLeftSs3.canonical(), &KeyEvent::ArrowLeft);
         assert_eq!(KeyEvent::ArrowRightSs3.canonical(), &KeyEvent::ArrowRight);
-        // Non-cursor keys are returned unchanged.
+        assert_eq!(KeyEvent::HomeSs3.canonical(), &KeyEvent::Home);
+        assert_eq!(KeyEvent::EndCsi8Tilde.canonical(), &KeyEvent::End);
+        // Other keys are returned unchanged.
         assert_eq!(KeyEvent::Tab.canonical(), &KeyEvent::Tab);
-        assert_eq!(KeyEvent::HomeSs3.canonical(), &KeyEvent::HomeSs3);
     }
 
     #[test]
@@ -411,8 +520,8 @@ mod tests {
 
     #[test]
     fn test_unknown_csi_passthrough() {
-        // e.g. ESC [ 1 ; 5 C (Ctrl+Right in some terminals)
-        let raw = b"\x1B[1;5C";
+        // ESC [ 1 ; 6 C (Ctrl+Shift+Right)
+        let raw = b"\x1B[1;6C";
         let events = parse_keys(raw);
         assert_eq!(events.len(), 1);
         match &events[0] {
@@ -511,13 +620,65 @@ mod tests {
 
     #[test]
     fn test_alt_key_passthrough() {
-        // Alt+a = ESC a — should be Raw
-        let events = parse_keys(b"\x1Ba");
-        assert_eq!(events.len(), 1);
-        match &events[0] {
-            KeyEvent::Raw(bytes) => assert_eq!(bytes, b"\x1Ba"),
-            other => panic!("expected Raw, got {:?}", other),
+        assert_eq!(
+            parse_keys(b"\x1Ba"),
+            vec![KeyEvent::Chord(Chord::Alt('a'), b"\x1Ba".to_vec())]
+        );
+        // ESC + the start of a UTF-8 character is not a bindable key.
+        assert_eq!(
+            parse_keys("\x1Bż".as_bytes()),
+            vec![KeyEvent::Raw(vec![0x1B, 0xC5]), KeyEvent::Raw(vec![0xBC])]
+        );
+        // String introducers are not Alt+key.
+        assert_eq!(parse_keys(b"\x1B]"), vec![KeyEvent::Raw(b"\x1B]".to_vec())]);
+    }
+
+    #[test]
+    fn test_chord_encodings() {
+        let cases: &[(&[u8], Chord)] = &[
+            (b"\x1B[Z", Chord::ShiftTab),
+            (b"\x1B.", Chord::Alt('.')),
+            (b"\x1B\r", Chord::Alt('\r')),
+            (b"\x1B\x7F", Chord::Alt('\x7F')),
+            (b"\x1B[1;5A", Chord::CtrlArrow(ArrowDir::Up)),
+            (b"\x1B[1;5B", Chord::CtrlArrow(ArrowDir::Down)),
+            (b"\x1B[1;5C", Chord::CtrlArrow(ArrowDir::Right)),
+            (b"\x1B[1;5D", Chord::CtrlArrow(ArrowDir::Left)),
+            (b"\x1B[1;3A", Chord::AltArrow(ArrowDir::Up)),
+            (b"\x1B[1;3D", Chord::AltArrow(ArrowDir::Left)),
+            (b"\x1BOP", Chord::F(1)),
+            (b"\x1BOS", Chord::F(4)),
+            (b"\x1B[11~", Chord::F(1)),
+            (b"\x1B[15~", Chord::F(5)),
+            (b"\x1B[17~", Chord::F(6)),
+            (b"\x1B[24~", Chord::F(12)),
+        ];
+        for (bytes, chord) in cases {
+            assert_eq!(
+                parse_keys(bytes),
+                vec![KeyEvent::Chord(*chord, bytes.to_vec())],
+                "{bytes:?}"
+            );
         }
+    }
+
+    #[test]
+    fn test_control_byte_ends_an_unfinished_csi() {
+        // Alt+[ then Enter: Enter must not be swallowed into the sequence,
+        // where it would wait for a final byte.
+        let mut parser = KeyParser::new();
+        assert!(parser.parse(b"\x1B[").is_empty());
+        assert_eq!(
+            parser.parse(b"\r"),
+            vec![KeyEvent::Raw(b"\x1B[".to_vec()), KeyEvent::Enter]
+        );
+    }
+
+    #[test]
+    fn test_lone_escape_is_not_held_back() {
+        let mut parser = KeyParser::new();
+        assert_eq!(parser.parse(b"\x1B"), vec![KeyEvent::Escape]);
+        assert_eq!(parser.parse(b"a"), vec![KeyEvent::Printable('a')]);
     }
 
     #[test]

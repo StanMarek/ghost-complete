@@ -50,6 +50,24 @@ impl OverlayState {
         self.keep_selected_visible(max_visible);
     }
 
+    /// [`Self::move_up`], except that going above the first item (or up with
+    /// nothing selected) lands on the last one.
+    pub fn move_up_wrapping(&mut self, total_items: usize, max_visible: usize) {
+        match self.selected {
+            None | Some(0) => self.move_end(total_items, max_visible),
+            Some(_) => self.move_up(),
+        }
+    }
+
+    /// [`Self::move_down`], except that going below the last item lands on the
+    /// first one.
+    pub fn move_down_wrapping(&mut self, total_items: usize, max_visible: usize) {
+        match self.selected {
+            Some(n) if n + 1 >= total_items => self.move_home(total_items),
+            _ => self.move_down(total_items, max_visible),
+        }
+    }
+
     pub fn move_page_up(&mut self, max_visible: usize) {
         let max_visible = max_visible.max(1);
         match self.selected {
@@ -213,6 +231,28 @@ mod tests {
         state.selected = Some(4);
         state.move_down(5, DEFAULT_MAX_VISIBLE);
         assert_eq!(state.selected, Some(4));
+    }
+
+    #[test]
+    fn test_wrapping_moves() {
+        let mut state = OverlayState::new();
+        state.move_up_wrapping(20, 5);
+        assert_eq!((state.selected, state.scroll_offset), (Some(19), 15));
+        state.move_down_wrapping(20, 5);
+        assert_eq!((state.selected, state.scroll_offset), (Some(0), 0));
+        state.move_down_wrapping(20, 5);
+        assert_eq!(state.selected, Some(1));
+        state.move_up_wrapping(20, 5);
+        state.move_up_wrapping(20, 5);
+        assert_eq!((state.selected, state.scroll_offset), (Some(19), 15));
+    }
+
+    #[test]
+    fn test_wrapping_moves_on_empty_list() {
+        let mut state = OverlayState::new();
+        state.move_up_wrapping(0, 5);
+        state.move_down_wrapping(0, 5);
+        assert_eq!(state.selected, None);
     }
 
     #[test]

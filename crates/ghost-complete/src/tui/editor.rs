@@ -221,7 +221,8 @@ fn apply_edit(app: &mut App) {
     // Build the TOML value. Strings go through `Value::from` to handle
     // embedded quotes/backslashes; numeric/array literals are parsed.
     let value_result = match field.field_type {
-        FieldType::String | FieldType::StyleString => Ok(toml_patch::string_value(&buffer)),
+        FieldType::StyleString => Ok(toml_patch::string_value(&buffer)),
+        FieldType::Keys => keys_value(&buffer),
         _ => toml_patch::parse_value(&buffer),
     };
 
@@ -234,6 +235,19 @@ fn apply_edit(app: &mut App) {
         }
     }
     app.edit_state = EditState::None;
+}
+
+/// A keybinding as typed: `tab`, `tab, ctrl+y`, or a TOML array. The separator
+/// is a comma and a space, because `alt+,` is a key name.
+fn keys_value(input: &str) -> anyhow::Result<Value> {
+    let input = input.trim();
+    if input.starts_with('[') {
+        return toml_patch::parse_value(input);
+    }
+    if input.contains(", ") {
+        return Ok(Value::Array(input.split(", ").map(str::trim).collect()));
+    }
+    Ok(toml_patch::string_value(input))
 }
 
 fn apply_field_change(app: &mut App, section: &str, key: &str, toml_value: Value) {
@@ -313,6 +327,20 @@ fn commit_toml_update(app: &mut App, field_key: String, new_toml: String) {
             if let Err(e) = new_config.theme.validate() {
                 set_error(app, &field_key, format!("Invalid value: {e}"));
                 return;
+            }
+
+            if let Some(action) = field_key.strip_prefix("keybindings.") {
+                let invalid = new_config
+                    .keybindings
+                    .actions()
+                    .into_iter()
+                    .filter(|(name, _)| *name == action)
+                    .flat_map(|(_, keys)| &keys.0)
+                    .find_map(|key| gc_pty::parse_key_name(key).err());
+                if let Some(e) = invalid {
+                    set_error(app, &field_key, format!("Invalid value: {e}"));
+                    return;
+                }
             }
 
             let mut normalized = new_config.clone();
@@ -558,6 +586,46 @@ mod tests {
             raw_toml.to_string(),
             PathBuf::from("/tmp/unused.toml"),
         )
+    }
+
+    /// Edit `keybindings.accept` to `typed`; returns the resulting keys and
+    /// the error shown, if any.
+    fn edit_accept_keys(typed: &str) -> (Vec<String>, Option<String>) {
+        let mut app = make_app("");
+        app.filter = Some("accept the selected".to_string());
+        assert_eq!(app.displayed_fields()[0].key, "accept");
+        app.edit_state = EditState::Text {
+            buffer: typed.to_string(),
+            cursor: 0,
+        };
+        apply_edit(&mut app);
+        let error = app.errors.first().map(|(_, msg)| msg.clone());
+        (app.config.keybindings.accept.0, error)
+    }
+
+    #[test]
+    fn keybinding_edit_accepts_one_or_several_keys() {
+        for (typed, keys) in [
+            ("shift+tab", vec!["shift+tab"]),
+            ("tab, ctrl+y", vec!["tab", "ctrl+y"]),
+            ("alt+,, tab", vec!["alt+,", "tab"]),
+            ("alt+,", vec!["alt+,"]),
+            ("[\"tab\", \"f1\"]", vec!["tab", "f1"]),
+            ("[]", vec![]),
+        ] {
+            let (got, error) = edit_accept_keys(typed);
+            assert_eq!(error, None, "{typed}");
+            assert_eq!(got, keys, "{typed}");
+        }
+    }
+
+    #[test]
+    fn keybinding_edit_rejects_unknown_keys() {
+        for typed in ["", "banana", "tab, ctrl+c", "5]", "[5]"] {
+            let (keys, error) = edit_accept_keys(typed);
+            assert!(error.is_some(), "{typed:?} must be rejected");
+            assert_eq!(keys, vec!["tab"]);
+        }
     }
 
     #[test]

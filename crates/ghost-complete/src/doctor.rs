@@ -132,27 +132,113 @@ fn check_config(config_path: Option<&Path>) -> (CheckResult, Option<gc_config::G
 
 /// Check 2: Keybinding names valid
 fn check_keybindings(config: &gc_config::GhostConfig) -> CheckResult {
-    let bindings = [
-        ("accept", &config.keybindings.accept),
-        ("accept_and_enter", &config.keybindings.accept_and_enter),
-        ("dismiss", &config.keybindings.dismiss),
-        ("navigate_up", &config.keybindings.navigate_up),
-        ("navigate_down", &config.keybindings.navigate_down),
-        ("trigger", &config.keybindings.trigger),
-    ];
-
+    let mut count = 0;
     let mut errors = Vec::new();
-    for (name, value) in &bindings {
-        if let Err(e) = gc_pty::parse_key_name(value) {
-            errors.push(format!("keybindings.{name} = \"{value}\" — {e}"));
+    for (name, keys) in config.keybindings.actions() {
+        for key in &keys.0 {
+            count += 1;
+            if let Err(e) = gc_pty::parse_key_name(key) {
+                errors.push(format!("keybindings.{name} = \"{key}\" — {e}"));
+            }
         }
     }
 
     if errors.is_empty() {
-        CheckResult::ok(format!("Keybindings valid ({} bindings)", bindings.len()))
+        CheckResult::ok(format!("Keybindings valid ({count} keys)"))
     } else {
         CheckResult::fail(format!("Keybindings invalid: {}", errors.join("; ")))
     }
+}
+
+/// What zsh does with a key in its default (emacs) keymap, for the keys that
+/// can be bound here. `reverse-menu-complete` is not a zsh default, but
+/// practically every zsh setup binds shift+tab to it.
+fn zsh_widget(key: &str) -> Option<&'static str> {
+    Some(match key {
+        "shift+tab" => "reverse-menu-complete",
+        "ctrl+a" => "beginning-of-line",
+        "ctrl+b" => "backward-char",
+        "ctrl+e" => "end-of-line",
+        "ctrl+f" => "forward-char",
+        "ctrl+g" => "send-break",
+        "ctrl+h" => "backward-delete-char",
+        "ctrl+j" => "accept-line",
+        "ctrl+k" => "kill-line",
+        "ctrl+l" => "clear-screen",
+        "ctrl+n" => "down-line-or-history",
+        "ctrl+o" => "accept-line-and-down-history",
+        "ctrl+p" => "up-line-or-history",
+        "ctrl+r" => "history-incremental-search-backward",
+        "ctrl+t" => "transpose-chars",
+        "ctrl+u" => "kill-whole-line",
+        "ctrl+v" => "quoted-insert",
+        "ctrl+w" => "backward-kill-word",
+        "ctrl+y" => "yank",
+        "ctrl+space" => "set-mark-command",
+        "alt+a" => "accept-and-hold",
+        "alt+b" => "backward-word",
+        "alt+c" => "capitalize-word",
+        "alt+d" => "kill-word",
+        "alt+f" => "forward-word",
+        "alt+g" => "get-line",
+        "alt+h" => "run-help",
+        "alt+l" => "down-case-word",
+        "alt+n" => "history-search-forward",
+        "alt+p" => "history-search-backward",
+        "alt+q" => "push-line",
+        "alt+s" => "spell-word",
+        "alt+t" => "transpose-words",
+        "alt+u" => "up-case-word",
+        "alt+w" => "copy-region-as-kill",
+        "alt+x" => "execute-named-cmd",
+        "alt+y" => "yank-pop",
+        "alt+z" => "execute-last-named-cmd",
+        "alt+." => "insert-last-word",
+        "alt+backspace" => "backward-kill-word",
+        _ => return None,
+    })
+}
+
+/// Check 2b: keys that shadow a zsh widget or another action. Bindings left at
+/// their default are not reported.
+fn check_keybinding_conflicts(config: &gc_config::GhostConfig) -> Option<CheckResult> {
+    let defaults = gc_config::KeybindingsConfig::default();
+    let defaults = defaults.actions();
+    let actions = config.keybindings.actions();
+
+    let mut conflicts = Vec::new();
+    // Keys taken while the popup is open, with the action that wins them.
+    let mut taken: Vec<(gc_pty::KeyEvent, &str)> = Vec::new();
+    for ((action, keys), (_, default)) in actions.iter().zip(&defaults) {
+        for name in &keys.0 {
+            let Ok(key) = gc_pty::parse_key_name(name) else {
+                continue; // reported by check_keybindings
+            };
+            let is_default = default.0.contains(name);
+            let name = name.trim().to_lowercase();
+            if let Some(widget) = zsh_widget(&name).filter(|_| !is_default) {
+                let when = if *action == "trigger" {
+                    "while the popup is closed"
+                } else {
+                    "while the popup is open"
+                };
+                conflicts.push(format!("{action} takes {name} from zsh's {widget} {when}"));
+            }
+            if *action == "trigger" {
+                continue;
+            }
+            match taken.iter().find(|(k, _)| k.is_same_key(&key)) {
+                Some((_, winner)) if winner != action && !is_default => conflicts.push(format!(
+                    "{name} is bound to both {winner} and {action}; {winner} wins"
+                )),
+                Some(_) => {}
+                None => taken.push((key, action)),
+            }
+        }
+    }
+
+    (!conflicts.is_empty())
+        .then(|| CheckResult::warn(format!("Keybinding conflicts: {}", conflicts.join("; "))))
 }
 
 /// Check 3: Theme style strings valid
@@ -1567,6 +1653,7 @@ pub fn run_doctor(config_path: Option<&Path>) -> Result<()> {
     match &config {
         Some(cfg) => {
             results.push(check_keybindings(cfg));
+            results.extend(check_keybinding_conflicts(cfg));
             results.push(check_theme(cfg));
         }
         None => {
@@ -1667,6 +1754,41 @@ pub fn run_doctor(config_path: Option<&Path>) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn keybinding_conflicts(toml: &str) -> Option<String> {
+        let config = toml::from_str(&format!("[keybindings]\n{toml}")).unwrap();
+        check_keybinding_conflicts(&config).map(|r| {
+            assert!(matches!(r.severity, Severity::Warn));
+            r.message
+        })
+    }
+
+    #[test]
+    fn default_keybindings_have_no_conflicts() {
+        assert_eq!(keybinding_conflicts(""), None);
+        assert_eq!(keybinding_conflicts("accept_word = \"f2\""), None);
+    }
+
+    #[test]
+    fn keybinding_shadowing_a_zsh_widget_warns() {
+        let msg = keybinding_conflicts("navigate_up = [\"arrow_up\", \"Shift+Tab\"]").unwrap();
+        assert!(
+            msg.contains("navigate_up takes shift+tab from zsh's reverse-menu-complete"),
+            "{msg}"
+        );
+        let msg = keybinding_conflicts("trigger = \"alt+.\"").unwrap();
+        assert!(msg.contains("insert-last-word while the popup is closed"));
+    }
+
+    #[test]
+    fn key_bound_to_two_actions_warns() {
+        let msg = keybinding_conflicts("accept_word = \"tab\"").unwrap();
+        assert!(msg.contains("tab is bound to both accept and accept_word; accept wins"));
+        // Taking a key from an action left at its default is intended.
+        assert_eq!(keybinding_conflicts("accept = \"end\""), None);
+        // The trigger key is only used while no other binding is.
+        assert_eq!(keybinding_conflicts("toggle_detail = \"ctrl+/\""), None);
+    }
 
     #[test]
     fn crash_reports_are_a_warning_only_while_recent() {

@@ -217,7 +217,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
             return Err(e);
         }
     };
-    let handler = handler
+    let mut handler = handler
         .with_keybindings(keybindings)
         .with_theme(theme)
         .with_popup_config(config.popup.max_visible)
@@ -249,6 +249,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
             config.experimental.aws_sdk_provider,
             config.experimental.aws_sdk_fallback_to_cli,
         );
+    handler.set_wrap_navigation(config.popup.wrap_navigation);
     let dynamic_notify = handler.dynamic_notify();
     let feedback_notify = handler.feedback_tick_notify();
     let detail_notify = handler.detail_redraw_notify();

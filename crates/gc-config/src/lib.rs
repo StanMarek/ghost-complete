@@ -86,27 +86,110 @@ impl Default for ExperimentalConfig {
     }
 }
 
+/// The keys bound to one action: a single name (`"tab"`) or an array
+/// (`["tab", "enter"]`) in TOML. An empty array leaves the action unbound.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(from = "OneOrMany")]
+pub struct KeyList(pub Vec<String>);
+
+#[derive(Deserialize)]
+#[serde(untagged, expecting = "expected a key name or an array of key names")]
+enum OneOrMany {
+    One(String),
+    Many(Vec<String>),
+}
+
+impl From<OneOrMany> for KeyList {
+    fn from(value: OneOrMany) -> Self {
+        match value {
+            OneOrMany::One(key) => Self(vec![key]),
+            OneOrMany::Many(keys) => Self(keys),
+        }
+    }
+}
+
+impl From<&str> for KeyList {
+    fn from(key: &str) -> Self {
+        Self(vec![key.to_string()])
+    }
+}
+
+impl Serialize for KeyList {
+    /// A single key is written the way it is usually configured, as a string.
+    fn serialize<S: serde::Serializer>(
+        &self,
+        serializer: S,
+    ) -> std::result::Result<S::Ok, S::Error> {
+        match self.0.as_slice() {
+            [key] => serializer.serialize_str(key),
+            keys => keys.serialize(serializer),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct KeybindingsConfig {
-    pub accept: String,
-    pub accept_and_enter: String,
-    pub dismiss: String,
-    pub navigate_up: String,
-    pub navigate_down: String,
-    pub trigger: String,
+    pub accept: KeyList,
+    pub accept_and_enter: KeyList,
+    /// Insert the longest prefix shared by the suggestions that start with the
+    /// typed word. Unbound by default.
+    pub accept_common_prefix: KeyList,
+    /// Insert the next word of the selected (or top) suggestion. Unbound by
+    /// default.
+    pub accept_word: KeyList,
+    pub dismiss: KeyList,
+    pub navigate_up: KeyList,
+    pub navigate_down: KeyList,
+    pub page_up: KeyList,
+    pub page_down: KeyList,
+    pub first: KeyList,
+    pub last: KeyList,
+    /// Show or hide the description box. Unbound by default.
+    pub toggle_detail: KeyList,
+    pub trigger: KeyList,
 }
 
 impl Default for KeybindingsConfig {
     fn default() -> Self {
         Self {
-            accept: "tab".to_string(),
-            accept_and_enter: "enter".to_string(),
-            dismiss: "escape".to_string(),
-            navigate_up: "arrow_up".to_string(),
-            navigate_down: "arrow_down".to_string(),
-            trigger: "ctrl+/".to_string(),
+            accept: "tab".into(),
+            accept_and_enter: "enter".into(),
+            accept_common_prefix: KeyList::default(),
+            accept_word: KeyList::default(),
+            dismiss: "escape".into(),
+            navigate_up: "arrow_up".into(),
+            navigate_down: "arrow_down".into(),
+            page_up: "page_up".into(),
+            page_down: "page_down".into(),
+            first: "home".into(),
+            last: "end".into(),
+            toggle_detail: KeyList::default(),
+            trigger: "ctrl+/".into(),
         }
+    }
+}
+
+impl KeybindingsConfig {
+    /// Every action with its keys. While the popup is open, a key bound to
+    /// several actions runs the first of them in this order. `trigger` is the
+    /// exception: it works only while the popup is closed.
+    pub fn actions(&self) -> [(&'static str, &KeyList); 13] {
+        [
+            ("navigate_up", &self.navigate_up),
+            ("navigate_down", &self.navigate_down),
+            ("accept", &self.accept),
+            ("accept_and_enter", &self.accept_and_enter),
+            ("dismiss", &self.dismiss),
+            ("accept_common_prefix", &self.accept_common_prefix),
+            ("accept_word", &self.accept_word),
+            ("toggle_detail", &self.toggle_detail),
+            ("page_up", &self.page_up),
+            ("page_down", &self.page_down),
+            ("first", &self.first),
+            ("last", &self.last),
+            ("trigger", &self.trigger),
+        ]
     }
 }
 
@@ -211,6 +294,10 @@ pub struct PopupConfig {
     /// action (Enter) is a separate binding and still runs the command line, so
     /// a stray Enter never silently accepts the top suggestion. See issue #150.
     pub tab_accepts_top: bool,
+    /// When `true`, moving up from the first suggestion selects the last one,
+    /// and moving down from the last selects the first. Default `false`: up on
+    /// the first item clears the selection, down on the last does nothing.
+    pub wrap_navigation: bool,
 }
 
 impl Default for PopupConfig {
@@ -229,6 +316,7 @@ impl Default for PopupConfig {
             description_box_lines: 5,
             description_box_debounce_ms: 80,
             tab_accepts_top: false,
+            wrap_navigation: false,
         }
     }
 }
@@ -723,6 +811,7 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "popup.description_box_lines",
         "popup.description_box_debounce_ms",
         "popup.tab_accepts_top",
+        "popup.wrap_navigation",
         // [suggest]
         "suggest.max_results",
         "suggest.max_history_results",
@@ -742,12 +831,19 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "suggest.spec_cache.max_resident_mb",
         // [paths]
         "paths.spec_dirs",
-        // [keybindings] — 6 fields
+        // [keybindings] — 13 fields
         "keybindings.accept",
         "keybindings.accept_and_enter",
+        "keybindings.accept_common_prefix",
+        "keybindings.accept_word",
         "keybindings.dismiss",
         "keybindings.navigate_up",
         "keybindings.navigate_down",
+        "keybindings.page_up",
+        "keybindings.page_down",
+        "keybindings.first",
+        "keybindings.last",
+        "keybindings.toggle_detail",
         "keybindings.trigger",
         // [theme] — 14 fields
         "theme.preset",
@@ -1083,12 +1179,12 @@ mod tests {
         assert!(config.suggest.providers.specs);
         assert!(config.suggest.providers.git);
         assert!(config.paths.spec_dirs.is_empty());
-        assert_eq!(config.keybindings.accept, "tab");
-        assert_eq!(config.keybindings.accept_and_enter, "enter");
-        assert_eq!(config.keybindings.dismiss, "escape");
-        assert_eq!(config.keybindings.navigate_up, "arrow_up");
-        assert_eq!(config.keybindings.navigate_down, "arrow_down");
-        assert_eq!(config.keybindings.trigger, "ctrl+/");
+        assert_eq!(config.keybindings.accept, "tab".into());
+        assert_eq!(config.keybindings.accept_and_enter, "enter".into());
+        assert_eq!(config.keybindings.dismiss, "escape".into());
+        assert_eq!(config.keybindings.navigate_up, "arrow_up".into());
+        assert_eq!(config.keybindings.navigate_down, "arrow_down".into());
+        assert_eq!(config.keybindings.trigger, "ctrl+/".into());
         assert_eq!(config.theme.preset, "");
         assert_eq!(config.theme.selected, None);
         assert_eq!(config.theme.description, None);
@@ -1276,13 +1372,55 @@ accept = "enter"
 navigate_up = "ctrl+space"
 "#;
         let config: GhostConfig = toml::from_str(toml_str).unwrap();
-        assert_eq!(config.keybindings.accept, "enter");
-        assert_eq!(config.keybindings.navigate_up, "ctrl+space");
+        assert_eq!(config.keybindings.accept, "enter".into());
+        assert_eq!(config.keybindings.navigate_up, "ctrl+space".into());
         // Unset fields keep defaults
-        assert_eq!(config.keybindings.accept_and_enter, "enter");
-        assert_eq!(config.keybindings.dismiss, "escape");
-        assert_eq!(config.keybindings.navigate_down, "arrow_down");
-        assert_eq!(config.keybindings.trigger, "ctrl+/");
+        assert_eq!(config.keybindings.accept_and_enter, "enter".into());
+        assert_eq!(config.keybindings.dismiss, "escape".into());
+        assert_eq!(config.keybindings.navigate_down, "arrow_down".into());
+        assert_eq!(config.keybindings.trigger, "ctrl+/".into());
+    }
+
+    #[test]
+    fn keybinding_accepts_a_string_or_an_array() {
+        let config: GhostConfig = toml::from_str(
+            "[keybindings]\naccept = [\"tab\", \"ctrl+y\"]\ndismiss = []\ntrigger = \"f1\"\n",
+        )
+        .unwrap();
+        assert_eq!(
+            config.keybindings.accept.0,
+            vec!["tab".to_string(), "ctrl+y".to_string()]
+        );
+        assert!(config.keybindings.dismiss.0.is_empty());
+        assert_eq!(config.keybindings.trigger, "f1".into());
+
+        let dumped = toml::to_string(&config).unwrap();
+        assert!(dumped.contains("trigger = \"f1\""), "{dumped}");
+        let reparsed: GhostConfig = toml::from_str(&dumped).unwrap();
+        assert_eq!(reparsed.keybindings.accept, config.keybindings.accept);
+        assert_eq!(reparsed.keybindings.dismiss, config.keybindings.dismiss);
+    }
+
+    #[test]
+    fn keybinding_of_another_type_explains_what_is_expected() {
+        let err = toml::from_str::<GhostConfig>("[keybindings]\naccept = 5\n").unwrap_err();
+        assert!(err.to_string().contains("array of key names"), "{err}");
+    }
+
+    #[test]
+    fn keybinding_actions_cover_every_field() {
+        let mut listed: Vec<String> = KeybindingsConfig::default()
+            .actions()
+            .iter()
+            .map(|(name, _)| format!("keybindings.{name}"))
+            .collect();
+        listed.sort();
+        let mut fields: Vec<&str> = all_field_paths()
+            .into_iter()
+            .filter(|p| p.starts_with("keybindings."))
+            .collect();
+        fields.sort();
+        assert_eq!(listed, fields);
     }
 
     #[test]
@@ -1334,8 +1472,8 @@ description = "dim"
             config.paths.spec_dirs,
             vec!["/usr/local/share/ghost-complete/specs"]
         );
-        assert_eq!(config.keybindings.accept, "enter");
-        assert_eq!(config.keybindings.accept_and_enter, "tab");
+        assert_eq!(config.keybindings.accept, "enter".into());
+        assert_eq!(config.keybindings.accept_and_enter, "tab".into());
     }
 
     #[test]

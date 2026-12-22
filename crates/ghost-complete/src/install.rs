@@ -55,6 +55,7 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # description_box_lines = 5  # Max wrapped description lines; 0 resets to 5, above 20 clamps to 20
 # description_box_debounce_ms = 80  # Description-box selection debounce; 0 disables
 # tab_accepts_top = false  # Set true to make Tab accept the top suggestion when nothing is navigated (Fig/Kiro-style); Enter still runs the line
+# wrap_navigation = false  # Set true to wrap from the last suggestion to the first and back
 
 # [suggest]
 # max_results = 50
@@ -79,12 +80,19 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # [paths]
 # spec_dirs = []  # Additional spec source directories searched at startup (highest precedence first)
 
-# [keybindings]
+# [keybindings]  # Each value is a key name, or an array of them: accept = [\"tab\", \"ctrl+y\"]; [] unbinds
 # accept = \"tab\"
 # accept_and_enter = \"enter\"
+# accept_common_prefix = []  # Insert the longest prefix the matching suggestions share
+# accept_word = []  # Insert the next word of the selected (or top) suggestion
 # dismiss = \"escape\"
 # navigate_up = \"arrow_up\"
 # navigate_down = \"arrow_down\"
+# page_up = \"page_up\"
+# page_down = \"page_down\"
+# first = \"home\"
+# last = \"end\"
+# toggle_detail = []  # Show or hide the description box
 # trigger = \"ctrl+/\"
 
 [theme]
@@ -1389,7 +1397,7 @@ mod tests {
         assert!(content.contains("# description_box_debounce_ms = 80"));
         // Should parse as valid TOML config (all theme fields are commented out)
         let parsed: gc_config::GhostConfig = toml::from_str(&content).unwrap();
-        assert_eq!(parsed.keybindings.accept, "tab");
+        assert_eq!(parsed.keybindings.accept, "tab".into());
         // Commented-out theme overrides leave the fields as None (inherit preset).
         assert_eq!(parsed.theme.selected, None);
         assert_eq!(parsed.theme.description, None);

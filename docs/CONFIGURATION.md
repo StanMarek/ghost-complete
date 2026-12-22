@@ -42,6 +42,7 @@ Controls the popup appearance.
 | `description_box_lines` | integer | `5` | Maximum wrapped lines in the description box. Long descriptions are hard-truncated with an ellipsis on the final line. `0` resets to default `5`; values above `20` are clamped to `20`. |
 | `description_box_debounce_ms` | integer | `80` | Debounce window (ms) for description-box updates on selection change. Holding arrow keys causes the box to update at most once per window, avoiding flicker. Set to `0` to disable debounce. Clamped to `[0, 500]`. |
 | `tab_accepts_top` | bool | `false` | When `true`, the accept key (Tab) accepts the top-ranked suggestion even when you haven't navigated yet, instead of forwarding a literal tab to the shell. Restores the Fig/Kiro "type, glance, Tab" flow without the extra arrow-key press. Only the `accept` action is affected: with the default bindings the `accept_and_enter` action (Enter) is a separate binding and still runs the command line, so a stray Enter never silently accepts the top suggestion. (If you rebind the `accept` action itself onto Enter, Enter becomes the accept key and will accept the top item.) |
+| `wrap_navigation` | bool | `false` | When `true`, moving up from the first suggestion (or with nothing selected) selects the last one, and moving down from the last selects the first. When `false`, up on the first suggestion clears the selection and down on the last does nothing. Page movement never wraps. |
 
 ```toml
 [popup]
@@ -58,6 +59,7 @@ description_box_max_width = 60
 description_box_lines = 5
 description_box_debounce_ms = 80
 tab_accepts_top = false
+wrap_navigation = false
 ```
 
 Popup width is content-driven (sized to the longest visible suggestion) and clamped to `[min_width, max_width]`. Descriptions that don't fit are truncated with a single-column ellipsis (`…`). Set `description_box = "side"` to surface a wrapped description when the inline description would be hidden or truncated. The box is capped by `description_box_lines` and available rows without permanently widening the main popup.
@@ -170,33 +172,58 @@ spec_dirs = ["~/.config/ghost-complete/specs", "/usr/local/share/ghost-complete/
 
 ### `[keybindings]`
 
-Customize keyboard shortcuts. Each value is a key name string. An invalid key name is a startup error: your shell starts without completions (see [Startup errors](#startup-errors)).
+Customize keyboard shortcuts. Each value is a key name, or an array of key names that all run the action. An empty array (`[]`) leaves the action without a key. An invalid key name is a startup error: your shell starts without completions (see [Startup errors](#startup-errors)).
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `accept` | string | `"tab"` | Accept the selected suggestion |
-| `accept_and_enter` | string | `"enter"` | Accept and execute |
-| `dismiss` | string | `"escape"` | Dismiss the popup |
-| `navigate_up` | string | `"arrow_up"` | Move selection up |
-| `navigate_down` | string | `"arrow_down"` | Move selection down |
-| `trigger` | string | `"ctrl+/"` | Manually trigger completions |
+| `accept` | string or string[] | `"tab"` | Accept the selected suggestion |
+| `accept_and_enter` | string or string[] | `"enter"` | Accept and execute |
+| `accept_common_prefix` | string or string[] | `[]` | Insert the longest prefix shared by the listed suggestions that start with the typed word, like zsh's own completion. Fuzzy matches that don't start with the word, and history entries, are ignored. Does nothing when there is no more to insert. |
+| `accept_word` | string or string[] | `[]` | Insert only the next word of the selected suggestion, or of the top one when nothing is selected. A path advances one directory at a time (`src/`, then `src/bin/`), a history entry one argument at a time. Press it again to continue with the same suggestion; once all of it is typed, the key accepts it like `accept`. |
+| `dismiss` | string or string[] | `"escape"` | Dismiss the popup |
+| `navigate_up` | string or string[] | `"arrow_up"` | Move selection up |
+| `navigate_down` | string or string[] | `"arrow_down"` | Move selection down |
+| `page_up` | string or string[] | `"page_up"` | Move selection up one page |
+| `page_down` | string or string[] | `"page_down"` | Move selection down one page |
+| `first` | string or string[] | `"home"` | Select the first suggestion |
+| `last` | string or string[] | `"end"` | Select the last suggestion |
+| `toggle_detail` | string or string[] | `[]` | Show or hide the description box (see `description_box`) until the next press or config reload. The box appears for a selected suggestion whose description doesn't fit in its row. |
+| `trigger` | string or string[] | `"ctrl+/"` | Manually trigger completions |
 
 ```toml
 [keybindings]
-accept = "tab"
+accept = ["tab", "ctrl+y"]
 accept_and_enter = "enter"
+accept_common_prefix = "f2"
+accept_word = "ctrl+arrow_right"
 dismiss = "escape"
-navigate_up = "arrow_up"
+navigate_up = ["arrow_up", "shift+tab"]
 navigate_down = "arrow_down"
+page_up = "page_up"
+page_down = "page_down"
+first = "home"
+last = "end"
+toggle_detail = "f1"
 trigger = "ctrl+/"
 ```
 
+Only `trigger` is active while the popup is closed; every other key goes to the shell untouched. While the popup is open, a key bound to several actions runs the first one in this order: `navigate_up`, `navigate_down`, `accept`, `accept_and_enter`, `dismiss`, `accept_common_prefix`, `accept_word`, `toggle_detail`, `page_up`, `page_down`, `first`, `last`. A key bound to none of them goes to the shell.
+
+`ghost-complete doctor` warns about keys you bind that zsh uses too (shift+tab is commonly `reverse-menu-complete`, alt+. is `insert-last-word`), and about a key bound to two actions. The warnings are informational: zsh still gets the key whenever the popup doesn't take it.
+
 #### Key Name Syntax
 
-- Lowercase letters: `a` through `z`
-- Special keys: `tab`, `enter`, `escape`, `backspace`, `space`
-- Arrow keys: `arrow_up`, `arrow_down`, `arrow_left`, `arrow_right`
-- Modifiers: `ctrl+<key>` (e.g., `ctrl+space`, `ctrl+/`)
+Key names are case-insensitive.
+
+- Special keys: `tab`, `shift+tab`, `enter`, `escape`, `backspace`, `page_up`, `page_down`, `home`, `end`
+- Function keys: `f1` through `f12`
+- Arrow keys: `arrow_up`, `arrow_down`, `arrow_left`, `arrow_right`, each also with `ctrl+` or `alt+` (`ctrl+arrow_right`)
+- Ctrl: `ctrl+a` through `ctrl+z`, `ctrl+space`, `ctrl+/`. Not available: `ctrl+c`, `ctrl+d`, `ctrl+z`, `ctrl+s`, `ctrl+q` (used by the terminal), `ctrl+i` and `ctrl+m` (the same as Tab and Enter).
+- Alt: `alt+` followed by a letter, digit or ASCII punctuation (`alt+f`, `alt+.`), `alt+space`, `alt+enter`, `alt+backspace`. Not available: `alt+[`, `alt+]`, `alt+\`, `alt+^`, `alt+_`, which look like the start of a terminal escape sequence.
+
+On macOS, Alt keys work only when the terminal sends Option as Alt (`macos-option-as-alt` in Ghostty, "Use Option as Meta key" in Terminal.app). Some terminals translate shortcuts before Ghost Complete sees them: Ghostty, for example, sends alt+left and alt+right as `alt+b` and `alt+f` by default.
+
+Keys are recognised in their traditional encoding, which is what terminals send at a shell prompt. If a program switches the terminal to the kitty keyboard protocol, the protocol's own key codes are passed through and match no binding.
 
 ### `[theme]`
 
@@ -607,7 +634,7 @@ If Ghost Complete can't start (see [Startup errors](#startup-errors)), it starts
 - **Config hot-reload:** Some fields are applied live without restarting your shell. Others require a shell restart. See the table below.
 - **Nerd Font icons:** The popup gutter uses Nerd Font icons. If your terminal font doesn't include Nerd Font patches, you'll see placeholder characters. Use a [Nerd Font](https://www.nerdfonts.com/) for the best experience.
 - **History control:** Use `max_history_results` (not `providers.history`) to control history. Set to `0` to disable history entirely.
-- **Popup navigation:** PageUp, PageDown, Home, and End navigate the popup when it is visible and are forwarded to the shell when it is hidden. These structural keys are not user-configurable.
+- **Popup navigation:** PageUp, PageDown, Home, and End navigate the popup when it is visible and are forwarded to the shell when it is hidden. Rebind them with `page_up`, `page_down`, `first` and `last` in [`[keybindings]`](#keybindings).
 - **Installed shell scripts:** `ghost-complete install` copies `init.zsh` and `ghost-complete.zsh` into `~/.config/ghost-complete/shell/`. At startup the proxy rewrites either file when it differs from the copy built into the binary, so the scripts always match the binary you run, and edits made to them directly are reverted. To keep your own version of a script, make that file a symlink; symlinked scripts are never rewritten.
 
 ### Startup errors
@@ -623,7 +650,7 @@ If the proxy can't start (a `config.toml` that doesn't parse, an invalid key nam
 | `[trigger]` | `auto_chars` | Yes |
 | `[trigger]` | `delay_ms` | No |
 | `[trigger]` | `auto_trigger` | Yes |
-| `[popup]` | `max_visible`, `borders`, `feedback_dismiss_ms`, `spinner`, `show_provider_errors`, `render_block_ms`, `min_width`, `max_width`, `description_box`, `description_box_max_width`, `description_box_lines`, `description_box_debounce_ms`, `tab_accepts_top` | Yes |
+| `[popup]` | `max_visible`, `borders`, `feedback_dismiss_ms`, `spinner`, `show_provider_errors`, `render_block_ms`, `min_width`, `max_width`, `description_box`, `description_box_max_width`, `description_box_lines`, `description_box_debounce_ms`, `tab_accepts_top`, `wrap_navigation` | Yes |
 | `[suggest]` | All fields | No |
 | `[suggest.providers]` | All fields | No |
 | `[suggest.spec_cache]` | All fields | No |

@@ -202,6 +202,7 @@ fn apply_config_reload(handler: &Arc<Mutex<InputHandler>>, config: &GhostConfig)
             config.popup.render_block_ms as u64,
             config.popup.tab_accepts_top,
         );
+        h.set_wrap_navigation(config.popup.wrap_navigation);
         (cleanup, h.overlay_write_ticket())
     };
     if !cleanup.is_empty() {

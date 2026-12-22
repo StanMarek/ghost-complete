@@ -147,7 +147,7 @@ delay_ms = 150
 max_visible = 10
 
 [keybindings]
-accept = "tab"
+accept = "tab"  # or several keys: ["tab", "ctrl+y"]
 dismiss = "escape"
 trigger = "ctrl+/"
 
