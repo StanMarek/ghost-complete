@@ -46,6 +46,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   whatever sat on the command line. The proxy now writes through its own
   descriptor, so pending input is discarded, as it is without the proxy.
 
+### Security
+
+- **The embedded JavaScript engine is updated past known memory-corruption
+  bugs.** Specs with JS generators run in QuickJS; versions of `rquickjs`
+  before 0.15 bundle a QuickJS with use-after-free and out-of-bounds bugs that
+  a script could use to escape the sandbox (RUSTSEC-2026-0709).
+- Updated `rustls`, `rustls-webpki`, `zstd`, `serde_json`, `tokio`, `url`,
+  `rustix`, `ctutils` and the AWS SDK, which clears every other open RustSec
+  advisory. The unmaintained `chrono` and `pin-utils` are no longer in the
+  dependency tree.
+
 ## [0.19.1] - 2026-10-03
 
 ### Changed
