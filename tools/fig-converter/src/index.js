@@ -44,7 +44,8 @@ import { matchPostProcess, unrecognizedSingleLetterHelper } from './post-process
 import { matchNativeFromJsSource, matchNativeGenerator } from './native-map.js';
 import { mapAwsSdkGenerator } from './aws-mapper.js';
 import { analyzeGenerator } from './ast-analyzer.js';
-import { analyzeTokenOnly } from './token-only-analyzer.js';
+import { analyzeTokenOnly, runsCommands } from './token-only-analyzer.js';
+import { inlineClosure } from './closure-inliner.js';
 import { extractSubprocessGenerator } from './subprocess-extractor.js';
 import { stringifySorted } from './serialize.js';
 
@@ -359,6 +360,10 @@ function applySpecFixups(spec, specName) {
     applyBrewNativeProviderFixups(spec);
   }
 
+  if (specName === 'git' && spec.name === 'git') {
+    applyGitNativeProviderFixups(spec);
+  }
+
   if (specName === 'npm' && spec.name === 'npm') {
     applyNpmNativeProviderFixups(spec);
   }
@@ -532,6 +537,20 @@ function applyBrewNativeProviderFixups(spec) {
       isVariadic: true,
       generators: [provider('brew_packages_searchable')],
     };
+  }
+}
+
+/// The engine's git provider lists the changed files each of these commands
+/// takes. Fig's generator lists all of them, such as untracked files for
+/// `git restore`, which rejects them.
+function applyGitNativeProviderFixups(spec) {
+  for (const sub of spec.subcommands ?? []) {
+    if (!['add', 'stage', 'restore'].includes(sub.name)) continue;
+    for (const arg of argList(sub.args)) {
+      const kept = (arg.generators ?? []).filter((gen) => !gen.script?.includes('status'));
+      if (kept.length > 0) arg.generators = kept;
+      else delete arg.generators;
+    }
   }
 }
 
@@ -763,6 +782,32 @@ function buildTokenOnlyJsRuntime(source) {
   return { kind: 'token_only', source, self_contained: false };
 }
 
+/**
+ * Give a `custom` body the helpers of its own module. Without them, one named
+ * like a helper of the runtime (`c`, `d`, …) calls that one instead.
+ */
+function withOwnHelpers(runtime, fn) {
+  if (!runtime || !fn) return runtime;
+  if (runtime.kind === 'custom') {
+    const source = inlineClosure(fn);
+    return source && { ...runtime, source };
+  }
+  // Helpers don't help a body that also runs commands, which token_only can't.
+  if (runsCommands(runtime.source)) return runtime;
+  return buildTokenOnlyJsRuntime(inlineClosure(fn)) ?? runtime;
+}
+
+/**
+ * A function that builds a command with helpers of its own module. Only for
+ * commands that print a plain list: the engine can't run a `postProcess` on
+ * what the command of a script function prints.
+ */
+function buildScriptFunctionWithOwnHelpers(gen) {
+  if (!gen._scriptBuilder || gen._postProcess) return null;
+  if (gen._splitOn !== undefined && gen._splitOn !== '\n') return null;
+  return buildSelfContainedJsRuntime('script_function', inlineClosure(gen._scriptBuilder));
+}
+
 function subprocessExtractionResult(source, gen, specName) {
   const extracted = extractSubprocessGenerator(source);
   if (extracted.kind === 'native') {
@@ -842,9 +887,11 @@ export function processGenerator(gen, specName) {
     // is the fallback for bodies that failed that proof but do not reference
     // host capabilities.
     const result = { requires_js: true };
-    const runtime =
+    const runtime = withOwnHelpers(
       buildSelfContainedJsRuntime('custom', gen._customSource) ??
-      buildTokenOnlyJsRuntime(gen._customSource);
+        buildTokenOnlyJsRuntime(gen._customSource),
+      gen._customFunction,
+    );
     if (runtime) {
       result.js_runtime = runtime;
     }
@@ -869,6 +916,7 @@ export function processGenerator(gen, specName) {
     const result = { requires_js: true };
     const runtime =
       buildSelfContainedJsRuntime('script_function', gen._scriptSource) ??
+      buildScriptFunctionWithOwnHelpers(gen) ??
       buildTokenOnlyJsRuntime(gen._scriptSource);
     if (runtime) {
       result.js_runtime = runtime;
@@ -925,7 +973,8 @@ export function processGenerator(gen, specName) {
         // When absent, leaving `js_runtime` off signals the runtime that
         // there is no JS to evaluate.
         if (match.js_source) {
-          result.js_runtime = { kind: 'post_process', source: match.js_source };
+          const inlined = gen._postProcess && inlineClosure(gen._postProcess);
+          result.js_runtime = { kind: 'post_process', source: inlined ?? match.js_source };
         }
         // Propagate the _corrected_in marker set by the matcher for the
         // specific bug-class paths (substring/slice, JSON.parse

@@ -479,17 +479,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "rev-list",
                       "--all",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -644,17 +649,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -670,17 +680,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -696,17 +711,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -721,17 +741,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -4065,17 +4090,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -4501,7 +4531,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "(e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]}"
+                  "source": "($0,$1)=>{let D=(e=>e.startsWith(\"warning:\")||e.startsWith(\"error:\")?e.split(`\n`).slice(1).join(`\n`):e);return((e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]})($0,$1)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -4671,7 +4701,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "(e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]}"
+                  "source": "($0,$1)=>{let D=(e=>e.startsWith(\"warning:\")||e.startsWith(\"error:\")?e.split(`\n`).slice(1).join(`\n`):e);return((e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]})($0,$1)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -4838,7 +4868,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "(e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]}"
+                  "source": "($0,$1)=>{let D=(e=>e.startsWith(\"warning:\")||e.startsWith(\"error:\")?e.split(`\n`).slice(1).join(`\n`):e);return((e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]})($0,$1)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -5102,17 +5132,22 @@
           "args": {
             "generators": [
               {
-                "_corrected_in": "v0.10.0",
-                "js_runtime": {
-                  "kind": "post_process",
-                  "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                },
-                "requires_js": true,
+                "_lowered_from_requires_js": true,
                 "script": [
                   "git",
                   "--no-optional-locks",
                   "log",
                   "--oneline"
+                ],
+                "transforms": [
+                  "split_lines",
+                  {
+                    "description": 2,
+                    "name": 1,
+                    "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                    "type": "regex_extract"
+                  },
+                  "keep_order"
                 ]
               }
             ],
@@ -5819,17 +5854,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -5999,17 +6039,22 @@
           "args": {
             "generators": [
               {
-                "_corrected_in": "v0.10.0",
-                "js_runtime": {
-                  "kind": "post_process",
-                  "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                },
-                "requires_js": true,
+                "_lowered_from_requires_js": true,
                 "script": [
                   "git",
                   "--no-optional-locks",
                   "log",
                   "--oneline"
+                ],
+                "transforms": [
+                  "split_lines",
+                  {
+                    "description": 2,
+                    "name": 1,
+                    "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                    "type": "regex_extract"
+                  },
+                  "keep_order"
                 ]
               },
               {
@@ -6021,7 +6066,15 @@
                   "self_contained": true,
                   "source": "function(e){return e.includes(\"--staged\")||e.includes(\"--cached\")?[\"bash\",\"-c\",\"git --no-optional-locks status --short | sed -ne '/^M /p' -e '/A /p'\"]:[\"bash\",\"-c\",\"git --no-optional-locks status --short | sed -ne '/M /p' -e '/A /p'\"]}"
                 },
-                "requires_js": true
+                "requires_js": true,
+                "transforms": [
+                  "split_lines",
+                  {
+                    "name": 1,
+                    "pattern": "^.. (.+)$",
+                    "type": "regex_extract"
+                  }
+                ]
               }
             ],
             "isOptional": true,
@@ -6124,17 +6177,22 @@
                 ]
               },
               {
-                "_corrected_in": "v0.10.0",
-                "js_runtime": {
-                  "kind": "post_process",
-                  "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                },
-                "requires_js": true,
+                "_lowered_from_requires_js": true,
                 "script": [
                   "git",
                   "--no-optional-locks",
                   "log",
                   "--oneline"
+                ],
+                "transforms": [
+                  "split_lines",
+                  {
+                    "description": 2,
+                    "name": 1,
+                    "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                    "type": "regex_extract"
+                  },
+                  "keep_order"
                 ]
               },
               {
@@ -6260,17 +6318,22 @@
               "description": "Commit ID, branch name, HEAD, or revision reference",
               "generators": [
                 {
-                  "_corrected_in": "v0.10.0",
-                  "js_runtime": {
-                    "kind": "post_process",
-                    "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                  },
-                  "requires_js": true,
+                  "_lowered_from_requires_js": true,
                   "script": [
                     "git",
                     "--no-optional-locks",
                     "log",
                     "--oneline"
+                  ],
+                  "transforms": [
+                    "split_lines",
+                    {
+                      "description": 2,
+                      "name": 1,
+                      "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                      "type": "regex_extract"
+                    },
+                    "keep_order"
                   ]
                 }
               ],
@@ -6292,17 +6355,22 @@
               "description": "Commit ID, branch name, HEAD, or revision reference",
               "generators": [
                 {
-                  "_corrected_in": "v0.10.0",
-                  "js_runtime": {
-                    "kind": "post_process",
-                    "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                  },
-                  "requires_js": true,
+                  "_lowered_from_requires_js": true,
                   "script": [
                     "git",
                     "--no-optional-locks",
                     "log",
                     "--oneline"
+                  ],
+                  "transforms": [
+                    "split_lines",
+                    {
+                      "description": 2,
+                      "name": 1,
+                      "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                      "type": "regex_extract"
+                    },
+                    "keep_order"
                   ]
                 }
               ],
@@ -6810,17 +6878,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -7408,17 +7481,22 @@
                 {
                   "generators": [
                     {
-                      "_corrected_in": "v0.10.0",
-                      "js_runtime": {
-                        "kind": "post_process",
-                        "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                      },
-                      "requires_js": true,
+                      "_lowered_from_requires_js": true,
                       "script": [
                         "git",
                         "--no-optional-locks",
                         "log",
                         "--oneline"
+                      ],
+                      "transforms": [
+                        "split_lines",
+                        {
+                          "description": 2,
+                          "name": 1,
+                          "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                          "type": "regex_extract"
+                        },
+                        "keep_order"
                       ]
                     }
                   ],
@@ -7918,7 +7996,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "(e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]}"
+                  "source": "($0,$1)=>{let D=(e=>e.startsWith(\"warning:\")||e.startsWith(\"error:\")?e.split(`\n`).slice(1).join(`\n`):e);return((e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]})($0,$1)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -7990,17 +8068,22 @@
                 {
                   "generators": [
                     {
-                      "_corrected_in": "v0.10.0",
-                      "js_runtime": {
-                        "kind": "post_process",
-                        "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                      },
-                      "requires_js": true,
+                      "_lowered_from_requires_js": true,
                       "script": [
                         "git",
                         "rev-list",
                         "--all",
                         "--oneline"
+                      ],
+                      "transforms": [
+                        "split_lines",
+                        {
+                          "description": 2,
+                          "name": 1,
+                          "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                          "type": "regex_extract"
+                        },
+                        "keep_order"
                       ]
                     }
                   ],
@@ -8021,31 +8104,41 @@
                 {
                   "generators": [
                     {
-                      "_corrected_in": "v0.10.0",
-                      "js_runtime": {
-                        "kind": "post_process",
-                        "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                      },
-                      "requires_js": true,
+                      "_lowered_from_requires_js": true,
                       "script": [
                         "git",
                         "rev-list",
                         "--all",
                         "--oneline"
+                      ],
+                      "transforms": [
+                        "split_lines",
+                        {
+                          "description": 2,
+                          "name": 1,
+                          "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                          "type": "regex_extract"
+                        },
+                        "keep_order"
                       ]
                     },
                     {
-                      "_corrected_in": "v0.10.0",
-                      "js_runtime": {
-                        "kind": "post_process",
-                        "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                      },
-                      "requires_js": true,
+                      "_lowered_from_requires_js": true,
                       "script": [
                         "git",
                         "rev-list",
                         "--all",
                         "--oneline"
+                      ],
+                      "transforms": [
+                        "split_lines",
+                        {
+                          "description": 2,
+                          "name": 1,
+                          "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                          "type": "regex_extract"
+                        },
+                        "keep_order"
                       ]
                     }
                   ],
@@ -8132,17 +8225,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "rev-list",
                       "--all",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -8167,17 +8265,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "rev-list",
                       "--all",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -8202,17 +8305,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "rev-list",
                       "--all",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -8238,17 +8346,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "rev-list",
                       "--all",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -8296,17 +8409,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "rev-list",
                       "--all",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -8332,17 +8450,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -8700,17 +8823,22 @@
                 {
                   "generators": [
                     {
-                      "_corrected_in": "v0.10.0",
-                      "js_runtime": {
-                        "kind": "post_process",
-                        "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                      },
-                      "requires_js": true,
+                      "_lowered_from_requires_js": true,
                       "script": [
                         "git",
                         "--no-optional-locks",
                         "log",
                         "--oneline"
+                      ],
+                      "transforms": [
+                        "split_lines",
+                        {
+                          "description": 2,
+                          "name": 1,
+                          "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                          "type": "regex_extract"
+                        },
+                        "keep_order"
                       ]
                     }
                   ],
@@ -8789,17 +8917,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -8815,17 +8948,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -9123,17 +9261,22 @@
             "description": "Commits to cherry-pick",
             "generators": [
               {
-                "_corrected_in": "v0.10.0",
-                "js_runtime": {
-                  "kind": "post_process",
-                  "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                },
-                "requires_js": true,
+                "_lowered_from_requires_js": true,
                 "script": [
                   "git",
                   "--no-optional-locks",
                   "log",
                   "--oneline"
+                ],
+                "transforms": [
+                  "split_lines",
+                  {
+                    "description": 2,
+                    "name": 1,
+                    "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                    "type": "regex_extract"
+                  },
+                  "keep_order"
                 ]
               }
             ],
@@ -10307,17 +10450,22 @@
               "args": {
                 "generators": [
                   {
-                    "_corrected_in": "v0.10.0",
-                    "js_runtime": {
-                      "kind": "post_process",
-                      "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                    },
-                    "requires_js": true,
+                    "_lowered_from_requires_js": true,
                     "script": [
                       "git",
                       "--no-optional-locks",
                       "log",
                       "--oneline"
+                    ],
+                    "transforms": [
+                      "split_lines",
+                      {
+                        "description": 2,
+                        "name": 1,
+                        "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                        "type": "regex_extract"
+                      },
+                      "keep_order"
                     ]
                   }
                 ],
@@ -10347,7 +10495,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "(e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]}"
+                  "source": "($0,$1)=>{let D=(e=>e.startsWith(\"warning:\")||e.startsWith(\"error:\")?e.split(`\n`).slice(1).join(`\n`):e);return((e,t)=>{let i=D(e);if(i.startsWith(\"fatal:\"))return[];let o=i.split(`\n`).map(s=>{let c=[\"M\",\"A\"].includes(s.charAt(0));s=s.trim();let l=s.split(\" \");return{working:l[0],file:l.slice(1).join(\" \").trim(),alreadyAdded:c}}),a=i.split(`\n`).map(s=>s.slice(0,s.lastIndexOf(\"/\")+1).trim().split(\" \").slice(1).join(\" \").trim()),r=[];if(a.length>=2){let s=a[0],c=1;for(let l=1;l<a.length;l++)a[l].includes(s)&&l+1!==a.length?c++:(c>=2&&r.push(s),c=1),s=a[l]}return o=o.filter(s=>{let c=s.file.replace(/^\"|\"$/g,\"\");return!t.some(l=>l===c||l.endsWith(\"*\")&&c.startsWith(l.slice(0,-1))||l.startsWith(\"*\")&&c.endsWith(l.slice(1)))}),[...r.map(s=>({name:s+\"*\",description:\"Wildcard\",icon:\"fig://icon?type=asterisk\"})),...o.map(s=>{let c=s.file.replace(/^\"|\"$/g,\"\"),l=\"\";try{l=c.split(\".\").slice(-1)[0]}catch{}c.endsWith(\"/\")&&(l=\"folder\");let d=s.alreadyAdded?50:100;return{name:c,icon:`fig://icon?type=${l}&color=ff0000&badge=${s.working}`,description:\"Changed file\",priority:d}})]})($0,$1)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -10557,17 +10705,22 @@
             {
               "generators": [
                 {
-                  "_corrected_in": "v0.10.0",
-                  "js_runtime": {
-                    "kind": "post_process",
-                    "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                  },
-                  "requires_js": true,
+                  "_lowered_from_requires_js": true,
                   "script": [
                     "git",
                     "--no-optional-locks",
                     "log",
                     "--oneline"
+                  ],
+                  "transforms": [
+                    "split_lines",
+                    {
+                      "description": 2,
+                      "name": 1,
+                      "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                      "type": "regex_extract"
+                    },
+                    "keep_order"
                   ]
                 }
               ],
@@ -10586,17 +10739,22 @@
                 {
                   "generators": [
                     {
-                      "_corrected_in": "v0.10.0",
-                      "js_runtime": {
-                        "kind": "post_process",
-                        "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                      },
-                      "requires_js": true,
+                      "_lowered_from_requires_js": true,
                       "script": [
                         "git",
                         "--no-optional-locks",
                         "log",
                         "--oneline"
+                      ],
+                      "transforms": [
+                        "split_lines",
+                        {
+                          "description": 2,
+                          "name": 1,
+                          "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                          "type": "regex_extract"
+                        },
+                        "keep_order"
                       ]
                     }
                   ],
@@ -10618,17 +10776,22 @@
                 {
                   "generators": [
                     {
-                      "_corrected_in": "v0.10.0",
-                      "js_runtime": {
-                        "kind": "post_process",
-                        "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                      },
-                      "requires_js": true,
+                      "_lowered_from_requires_js": true,
                       "script": [
                         "git",
                         "--no-optional-locks",
                         "log",
                         "--oneline"
+                      ],
+                      "transforms": [
+                        "split_lines",
+                        {
+                          "description": 2,
+                          "name": 1,
+                          "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                          "type": "regex_extract"
+                        },
+                        "keep_order"
                       ]
                     }
                   ],
@@ -10732,17 +10895,22 @@
                 {
                   "generators": [
                     {
-                      "_corrected_in": "v0.10.0",
-                      "js_runtime": {
-                        "kind": "post_process",
-                        "source": "function(e){let t=D(e);return t.startsWith(\"fatal:\")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:\"fig://icon?type=node\",description:i.substring(7)}))}"
-                      },
-                      "requires_js": true,
+                      "_lowered_from_requires_js": true,
                       "script": [
                         "git",
                         "--no-optional-locks",
                         "log",
                         "--oneline"
+                      ],
+                      "transforms": [
+                        "split_lines",
+                        {
+                          "description": 2,
+                          "name": 1,
+                          "pattern": "^([0-9a-f]{4,64})(?: (.*))?$",
+                          "type": "regex_extract"
+                        },
+                        "keep_order"
                       ]
                     }
                   ],

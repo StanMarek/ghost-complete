@@ -3233,7 +3233,7 @@
           {
             "js_runtime": {
               "kind": "post_process",
-              "source": "function(t){let s=t.match(i);return[...new Set(s)].map(o=>({name:o})).reverse()}"
+              "source": "($0)=>{let i=/((([0-9]+)\\.([0-9]+)\\.([0-9]+)(?:-([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?)(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?)/gm;return(function(t){let s=t.match(i);return[...new Set(s)].map(o=>({name:o})).reverse()})($0)}"
             },
             "requires_js": true,
             "script": [

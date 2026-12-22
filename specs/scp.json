@@ -7,7 +7,7 @@
           "js_runtime": {
             "kind": "custom",
             "self_contained": true,
-            "source": "async(n,e,o)=>{let{stdout:a}=await e({command:\"cat\",args:[`${o.environmentVariables.HOME}/.ssh/known_hosts`]});return a.split(`\n`).map(t=>{let i=h.exec(t);if(i)return String(i)}).filter((t,i,r)=>t&&r.indexOf(t)===i).map(t=>({name:(n[1].endsWith(\"@\")?n[1]:\"\")+t,description:\"SSH host\"}))}"
+            "source": "($0,$1,$2)=>{let h=/(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z0-9]+/;return(async(n,e,o)=>{let{stdout:a}=await e({command:\"cat\",args:[`${o.environmentVariables.HOME}/.ssh/known_hosts`]});return a.split(`\n`).map(t=>{let i=h.exec(t);if(i)return String(i)}).filter((t,i,r)=>t&&r.indexOf(t)===i).map(t=>({name:(n[1].endsWith(\"@\")?n[1]:\"\")+t,description:\"SSH host\"}))})($0,$1,$2)}"
           },
           "requires_js": true
         },
@@ -15,7 +15,7 @@
           "js_runtime": {
             "kind": "custom",
             "self_contained": true,
-            "source": "async(n,e,o)=>(await d(\"config\",e,o.environmentVariables.HOME,\"~/.ssh\")).filter(t=>t.trim().toLowerCase().startsWith(\"host \")&&!t.includes(\"*\")).map(t=>({name:t.split(\" \")[1],description:\"SSH host\",priority:90}))"
+            "source": "($0,$1,$2)=>{let d=(async(n,e,o,a)=>{let t=u(n,a,o),{stdout:i}=await e({command:\"cat\",args:[t]}),r=i.split(`\n`).map(s=>s.trim()),p=r.filter(s=>s.toLowerCase().startsWith(\"include \")).map(s=>s.split(\" \")[1]),l=await Promise.all(p.map(s=>d(s,e,o,a)));return[...r,...l.flat()]}),u=((n,e,o)=>n.startsWith(\"/\")||n.startsWith(\"~/\")||n===\"~\"?n.replace(\"~\",o):e.startsWith(\"/\")||e.startsWith(\"~/\")||e===\"~\"?e.replace(\"~\",o)+(e.replace(\"~\",o).endsWith(\"/\")?\"\":\"/\")+n:e+(e.endsWith(\"/\")?\"\":\"/\")+n);return(async(n,e,o)=>(await d(\"config\",e,o.environmentVariables.HOME,\"~/.ssh\")).filter(t=>t.trim().toLowerCase().startsWith(\"host \")&&!t.includes(\"*\")).map(t=>({name:t.split(\" \")[1],description:\"SSH host\",priority:90})))($0,$1,$2)}"
           },
           "requires_js": true
         },
@@ -37,7 +37,7 @@
           "js_runtime": {
             "kind": "custom",
             "self_contained": true,
-            "source": "async(n,e,o)=>{let{stdout:a}=await e({command:\"cat\",args:[`${o.environmentVariables.HOME}/.ssh/known_hosts`]});return a.split(`\n`).map(t=>{let i=h.exec(t);if(i)return String(i)}).filter((t,i,r)=>t&&r.indexOf(t)===i).map(t=>({name:(n[1].endsWith(\"@\")?n[1]:\"\")+t,description:\"SSH host\"}))}"
+            "source": "($0,$1,$2)=>{let h=/(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z0-9]+/;return(async(n,e,o)=>{let{stdout:a}=await e({command:\"cat\",args:[`${o.environmentVariables.HOME}/.ssh/known_hosts`]});return a.split(`\n`).map(t=>{let i=h.exec(t);if(i)return String(i)}).filter((t,i,r)=>t&&r.indexOf(t)===i).map(t=>({name:(n[1].endsWith(\"@\")?n[1]:\"\")+t,description:\"SSH host\"}))})($0,$1,$2)}"
           },
           "requires_js": true
         },
@@ -45,7 +45,7 @@
           "js_runtime": {
             "kind": "custom",
             "self_contained": true,
-            "source": "async(n,e,o)=>(await d(\"config\",e,o.environmentVariables.HOME,\"~/.ssh\")).filter(t=>t.trim().toLowerCase().startsWith(\"host \")&&!t.includes(\"*\")).map(t=>({name:t.split(\" \")[1],description:\"SSH host\",priority:90}))"
+            "source": "($0,$1,$2)=>{let d=(async(n,e,o,a)=>{let t=u(n,a,o),{stdout:i}=await e({command:\"cat\",args:[t]}),r=i.split(`\n`).map(s=>s.trim()),p=r.filter(s=>s.toLowerCase().startsWith(\"include \")).map(s=>s.split(\" \")[1]),l=await Promise.all(p.map(s=>d(s,e,o,a)));return[...r,...l.flat()]}),u=((n,e,o)=>n.startsWith(\"/\")||n.startsWith(\"~/\")||n===\"~\"?n.replace(\"~\",o):e.startsWith(\"/\")||e.startsWith(\"~/\")||e===\"~\"?e.replace(\"~\",o)+(e.replace(\"~\",o).endsWith(\"/\")?\"\":\"/\")+n:e+(e.endsWith(\"/\")?\"\":\"/\")+n);return(async(n,e,o)=>(await d(\"config\",e,o.environmentVariables.HOME,\"~/.ssh\")).filter(t=>t.trim().toLowerCase().startsWith(\"host \")&&!t.includes(\"*\")).map(t=>({name:t.split(\" \")[1],description:\"SSH host\",priority:90})))($0,$1,$2)}"
           },
           "requires_js": true
         },

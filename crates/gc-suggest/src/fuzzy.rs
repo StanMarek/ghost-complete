@@ -31,7 +31,7 @@ pub fn rank(query: &str, suggestions: Vec<Suggestion>, max_results: usize) -> Ve
 /// In [`MatchMode::Substring`] only candidates that contain the typed
 /// characters as a contiguous run survive; in [`MatchMode::Fuzzy`] the
 /// characters may be spread out as a subsequence. Either way the surviving
-/// candidates are sorted by `(history-last, score, priority, text)` and
+/// candidates are sorted by `(history-last, score, priority, position, text)` and
 /// truncated to `max_results`.
 pub fn rank_with_mode(
     query: &str,
@@ -41,11 +41,7 @@ pub fn rank_with_mode(
 ) -> Vec<Suggestion> {
     if query.is_empty() {
         // Empty query: priority alone determines order (score is 0 for all).
-        suggestions.sort_by(|a, b| {
-            priority::effective(b)
-                .cmp(&priority::effective(a))
-                .then_with(|| a.text.cmp(&b.text))
-        });
+        suggestions.sort_by(priority::compare_equal_matches);
         suggestions.truncate(max_results);
         return suggestions;
     }
@@ -98,8 +94,7 @@ pub fn rank_with_mode(
         priority::lane(a)
             .cmp(&priority::lane(b))
             .then_with(|| b.score.cmp(&a.score))
-            .then_with(|| priority::effective(b).cmp(&priority::effective(a)))
-            .then_with(|| a.text.cmp(&b.text))
+            .then_with(|| priority::compare_equal_matches(a, b))
     });
     suggestions.truncate(max_results);
     suggestions

@@ -130,6 +130,10 @@ pub struct Suggestion {
     /// the kind's base priority (see `SuggestionKind::base_priority`).
     /// Higher values rank earlier in the popup.
     pub priority: Option<Priority>,
+    /// Place in the output of its generator, where that order means something
+    /// (`keep_order`). Decides between equals, which otherwise go by `text`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub position: Option<u32>,
     /// Set through [`Suggestion::set_file_status`], which keeps the
     /// description in step.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -193,6 +197,7 @@ impl Default for Suggestion {
             score: 0,
             match_indices: Vec::new(),
             priority: None,
+            position: None,
             file_status: None,
             insert_value: None,
             is_dangerous: false,

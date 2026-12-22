@@ -134,6 +134,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`git revert `, `git cherry-pick `, `git reset ` and others list commits
+  again.** 512 generators in 40 specs used helper functions that the spec
+  converter had left behind, so they failed or called another function of that
+  name. Fixed besides git: SSH hosts for `scp`, `sftp`, `mosh` and `rsync`,
+  `docker compose` services, and generators of `tailscale`, `kitty`, `cargo`,
+  `gh`, `copilot`, `pre-commit` and more. Commits are listed newest first, with
+  a longer hash where git needs more than 7 characters.
 - The popup no longer covers the prompt when the prompt has several lines and the
   terminal answers slowly: its report of where the cursor is was taken for the
   current position, though the prompt had been drawn since.

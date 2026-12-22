@@ -82,6 +82,11 @@ export function matchPostProcess(fnSource) {
     return { transforms: [jsonExtractArray], requires_js: false };
   }
 
+  const linePattern = matchLinePattern(body);
+  if (linePattern) {
+    return { transforms: ['split_lines', ...linePattern], requires_js: false };
+  }
+
   // Phase 2: Look for the split pattern (required for most transforms)
   if (!hasSplitPattern(body)) {
     // No split found — this is likely a complex function we can't match
@@ -221,6 +226,37 @@ function matchErrorGuard(body) {
   }
 
   return null;
+}
+
+/**
+ * Bodies that read a known format, which one pattern per line reads as well.
+ */
+const LINE_PATTERNS = [
+  {
+    // `git log --oneline`, newest first. Fig cuts the hash to 7 characters, but
+    // git makes it longer where 7 are ambiguous. As JS these would also list nothing for a
+    // long history: the runtime drops results above 256 KiB.
+    body: /name:(\w+)\.substring\(0,7\),[^}]*description:\1\.substring\(7\)/,
+    extract: { pattern: '^([0-9a-f]{4,64})(?: (.*))?$', name: 1, description: 2 },
+    keepOrder: true,
+  },
+  {
+    // `copilot/.workspace`, through a YAML parser that is part of the bundle.
+    body: /(?<!JSON)\.parse\(\w+\)\.application\b/,
+    extract: { pattern: `^application:\\s*["']?([^"'\\s#]+)`, name: 1 },
+  },
+  {
+    // The hooks in `.pre-commit-config.yaml`, likewise.
+    body: /(?<!JSON)\.parse\(\w+\)\.repos\b[^]*\.hooks\.[^]*\.id\b/,
+    extract: { pattern: `^\\s*(?:-\\s+)?id:\\s*["']?([^"'\\s#]+)`, name: 1 },
+  },
+];
+
+function matchLinePattern(body) {
+  const known = LINE_PATTERNS.find((candidate) => candidate.body.test(body));
+  if (!known) return null;
+  const extract = { type: 'regex_extract', ...known.extract };
+  return known.keepOrder ? [extract, 'keep_order'] : [extract];
 }
 
 function matchCommaCleanedList(body) {

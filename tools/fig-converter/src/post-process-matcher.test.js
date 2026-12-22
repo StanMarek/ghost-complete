@@ -205,6 +205,49 @@ describe('matchPostProcess', () => {
     });
   });
 
+  describe('known formats read line by line', () => {
+    /** The names and descriptions the emitted pattern finds in `stdout`. */
+    function extract(fn, stdout) {
+      const { transforms, requires_js } = matchPostProcess(fn);
+      assert.equal(requires_js, false);
+      const [split, { type, pattern, name, description }] = transforms;
+      assert.deepEqual([split, type], ['split_lines', 'regex_extract']);
+      return stdout.split('\n').flatMap((line) => {
+        const match = line.match(new RegExp(pattern));
+        return match ? [[match[name], match[description]]] : [];
+      });
+    }
+
+    it('lists commits of `git log --oneline` with whole hashes', () => {
+      const fn = 'function(e){let t=D(e);return t.startsWith("fatal:")?[]:t.split(`\n`).map(i=>({name:i.substring(0,7),icon:"x",description:i.substring(7)}))}';
+      const stdout = 'warning: something\nabc1234 fix: it\nabc1234567 longer\nabc1235\nfatal: no';
+      assert.deepEqual(extract(fn, stdout), [
+        ['abc1234', 'fix: it'],
+        ['abc1234567', 'longer'],
+        ['abc1235', undefined],
+      ]);
+      // Newest first, not by hash.
+      assert.equal(matchPostProcess(fn).transforms.at(-1), 'keep_order');
+    });
+
+    it('reads the application of a copilot workspace', () => {
+      const fn = 'n=>{let e=[];try{let t=bs.parse(n).application;e.push({name:`${t}`})}catch(t){}return e}';
+      assert.deepEqual(extract(fn, 'application: my-app\npath: x').map(([name]) => name), ['my-app']);
+      assert.deepEqual(extract(fn, 'application: "my-app" # x').map(([name]) => name), ['my-app']);
+    });
+
+    it('reads the hooks of a pre-commit configuration', () => {
+      const fn = 'i=>{let e=[];let t=Ps.parse(i).repos;return t&&t.forEach(s=>{s.hooks.forEach(n=>{e.push({name:n.id})})}),e}';
+      const stdout = 'repos:\n- repo: https://x/id\n  rev: v1\n  hooks:\n  - id: black\n    name: b\n  - name: r\n    id: ruff';
+      assert.deepEqual(extract(fn, stdout).map(([name]) => name), ['black', 'ruff']);
+    });
+
+    it('leaves JSON with the same fields alone', () => {
+      const result = matchPostProcess('e=>[{name:JSON.parse(e).application}]');
+      assert.ok(!result.transforms?.includes('split_lines'));
+    });
+  });
+
   describe('unrecognized patterns', () => {
     it('marks functions without split as requires_js', () => {
       const fn = `(out) => [{ name: out.trim() }]`;

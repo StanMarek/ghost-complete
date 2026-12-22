@@ -254,7 +254,7 @@
             "js_runtime": {
               "kind": "token_only",
               "self_contained": false,
-              "source": "async e=>{let t=e[e.length-1];if(t===\"\"||t===\"-d\")return[];let a=t.split(\",\"),l=a.length,o;switch(l){case 1:{let[i]=a;o=m(i,i,i,i);break}case 2:{let[i,d]=a;o=m(i,d,i,d);break}case 3:case 4:let[n,r,c,h=\"\"]=a;o=m(n,r,c,h);break}return[{name:t,description:o}]}"
+              "source": "($0)=>{let m=((...e)=>{let[t,a,l,o]=e.map(n=>S(n));return`Top: ${t}, right: ${a}, bottom: ${l}, left: ${o}`}),S=(e=>e?Number.isNaN(Number(e))?`${e}(!)`:e:\"?\");return(async e=>{let t=e[e.length-1];if(t===\"\"||t===\"-d\")return[];let a=t.split(\",\"),l=a.length,o;switch(l){case 1:{let[i]=a;o=m(i,i,i,i);break}case 2:{let[i,d]=a;o=m(i,d,i,d);break}case 3:case 4:let[n,r,c,h=\"\"]=a;o=m(n,r,c,h);break}return[{name:t,description:o}]})($0)}"
             },
             "requires_js": true
           }

@@ -364,7 +364,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -388,7 +388,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -412,7 +412,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -436,7 +436,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -460,7 +460,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -484,7 +484,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1004,7 +1004,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1028,7 +1028,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1052,7 +1052,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1076,7 +1076,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1100,7 +1100,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1124,7 +1124,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1202,7 +1202,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1226,7 +1226,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1250,7 +1250,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1274,7 +1274,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1298,7 +1298,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [
@@ -1322,7 +1322,7 @@
               {
                 "js_runtime": {
                   "kind": "post_process",
-                  "source": "function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s}"
+                  "source": "($0)=>{let P=(function P(e,{whitespace:s=!0,trailingCommas:o=!1}={}){if(typeof e!=\"string\")throw new TypeError(`Expected argument \\`jsonString\\` to be a \\`string\\`, got \\`${typeof e}\\``);let l=s?L:U,c=!1,n=!1,a=0,p=\"\",h=\"\",b=-1;for(let t=0;t<e.length;t++){let r=e[t],j=e[t+1];if(!n&&r==='\"'&&(V(e,t)||(c=!c)),!c)if(!n&&r+j===\"//\")p+=e.slice(a,t),a=t,n=E,t++;else if(n===E&&r+j===`\\r\n`){t++,n=!1,p+=l(e,a,t),a=t;continue}else if(n===E&&r===`\n`)n=!1,p+=l(e,a,t),a=t;else if(!n&&r+j===\"/*\"){p+=e.slice(a,t),a=t,n=A,t++;continue}else if(n===A&&r+j===\"*/\"){t++,n=!1,p+=l(e,a,t+1),a=t+1;continue}else o&&!n&&(b!==-1?r===\"}\"||r===\"]\"?(p+=e.slice(a,t),h+=l(p,0,1)+p.slice(1),p=\"\",a=t,b=-1):r!==\" \"&&r!==\"\t\"&&r!==\"\\r\"&&r!==`\n`&&(p+=e.slice(a,t),a=t,b=-1):r===\",\"&&(h+=p+e.slice(a,t),p=\"\",a=t,b=t))}return h+p+(n?l(e.slice(a)):e.slice(a))}),L=((e,s,o)=>e.slice(s,o).replace(/\\S/g,\" \")),U=(()=>\"\"),V=((e,s)=>{let o=s-1,l=0;for(;e[o]===\"\\\\\";)o-=1,l+=1;return!!(l%2)}),E=Symbol(\"singleComment\"),A=Symbol(\"multiComment\");return(function(e){let s=[];try{if(!e)return s;let o=JSON.parse(P(e.trim()));for(let l of o.projects)s.push({name:l.packageName,description:\"Projects\"})}catch(o){console.log(\"generate project suggestion fail: \",o)}return s})($0)}"
                 },
                 "requires_js": true,
                 "script": [

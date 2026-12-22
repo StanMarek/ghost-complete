@@ -227,7 +227,7 @@
           {
             "js_runtime": {
               "kind": "post_process",
-              "source": "n=>Object.values(JSON.parse(n).Peer).map(e=>({name:`${e.DNSName.split(\".\")[0]}${s??\"\"}`,displayName:e.HostName,description:e.OS}))"
+              "source": "($0)=>{let s=void 0;return(n=>Object.values(JSON.parse(n).Peer).map(e=>({name:`${e.DNSName.split(\".\")[0]}${s??\"\"}`,displayName:e.HostName,description:e.OS})))($0)}"
             },
             "requires_js": true,
             "script": [
@@ -476,7 +476,7 @@
                 {
                   "js_runtime": {
                     "kind": "post_process",
-                    "source": "n=>Object.values(JSON.parse(n).Peer).map(e=>({name:`${e.DNSName.split(\".\")[0]}${s??\"\"}`,displayName:e.HostName,description:e.OS}))"
+                    "source": "($0)=>{let s=\":\";return(n=>Object.values(JSON.parse(n).Peer).map(e=>({name:`${e.DNSName.split(\".\")[0]}${s??\"\"}`,displayName:e.HostName,description:e.OS})))($0)}"
                   },
                   "requires_js": true,
                   "script": [

@@ -34,6 +34,10 @@ function findGenerator(spec, predicate) {
   return found;
 }
 
+function argList(args) {
+  return Array.isArray(args) ? args : [args];
+}
+
 function subcommand(spec, name) {
   const sub = spec.subcommands?.find((s) => s.name === name);
   assert.ok(sub, `expected ${spec.name} ${name} subcommand`);
@@ -353,6 +357,18 @@ describe('convertSingleSpec', () => {
       assert.ok(tmux);
       assert.ok(findGenerator(tmux.spec, (gen) => gen.type === 'tmux_sessions'));
       assert.ok(findGenerator(tmux.spec, (gen) => gen.type === 'tmux_panes'));
+
+      // The engine adds the changed files of these itself.
+      const git = await convertSingleSpec('git');
+      assert.ok(git);
+      for (const name of ['add', 'stage', 'restore']) {
+        const generators = argList(subcommand(git.spec, name).args).flatMap((arg) => arg.generators ?? []);
+        assert.deepEqual(generators.filter((gen) => gen.script), [], `git ${name}`);
+      }
+      assert.deepStrictEqual(
+        subcommand(git.spec, 'add').args.generators,
+        [{ template: 'folders' }],
+      );
 
       const brew = await convertSingleSpec('brew');
       assert.ok(brew);
