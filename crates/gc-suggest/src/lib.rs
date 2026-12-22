@@ -30,6 +30,7 @@ pub mod path_filter;
 pub mod pipeline;
 pub mod preview;
 pub mod priority;
+pub mod probe;
 mod provider;
 pub mod providers;
 pub mod script;
@@ -41,6 +42,7 @@ mod tool_alias;
 pub mod transform;
 pub mod types;
 mod wrapper;
+mod zsh_capture;
 
 pub use embedded::{
     embedded_filenames, embedded_spec_contents, embedded_spec_count,

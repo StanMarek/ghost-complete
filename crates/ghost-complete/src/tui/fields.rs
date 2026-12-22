@@ -369,6 +369,30 @@ pub fn all_fields() -> Vec<FieldMeta> {
             reload: ReloadBehavior::RequiresRestart,
             help: "Offer zoxide's directories to cd",
         },
+        FieldMeta {
+            section: "suggest.providers",
+            key: "cobra_probe",
+            field_type: FieldType::Bool,
+            default: "true",
+            reload: ReloadBehavior::RequiresRestart,
+            help: "Ask Go programs built with cobra for completions when there is no spec",
+        },
+        FieldMeta {
+            section: "suggest.providers",
+            key: "clap_complete",
+            field_type: FieldType::StringArray,
+            default: "[]",
+            reload: ReloadBehavior::RequiresRestart,
+            help: "Commands without a spec that support clap's dynamic completion. Others would run!",
+        },
+        FieldMeta {
+            section: "suggest.providers",
+            key: "zsh_fallback",
+            field_type: FieldType::Bool,
+            default: "true",
+            reload: ReloadBehavior::RequiresRestart,
+            help: "Use zsh's completion functions when there is no spec",
+        },
         // suggest.ranking
         FieldMeta {
             section: "suggest.ranking",

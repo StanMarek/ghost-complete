@@ -249,6 +249,11 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
         .with_match_mode(config.suggest.match_mode)
         .with_ranking(config.suggest.ranking.clone())
         .with_zoxide_cd(config.suggest.providers.zoxide_cd)
+        .with_fallback(gc_suggest::providers::command_completion::Sources {
+            cobra: config.suggest.providers.cobra_probe,
+            clap: config.suggest.providers.clap_complete.clone(),
+            zsh: config.suggest.providers.zsh_fallback,
+        })
         .with_aws_sdk_config(
             config.experimental.aws_sdk_provider,
             config.experimental.aws_sdk_fallback_to_cli,

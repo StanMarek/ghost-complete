@@ -188,6 +188,9 @@ Enable or disable individual suggestion providers.
 | `git` | bool | `true` | Git context completions (branches, tags, remotes, changed files), [git status markers](#file-rows) on files, and aliases from git config |
 | `js_runtime` | bool | `true` | QuickJS evaluator for `requires_js` spec generators. Set `false` to disable JS-backed `post_process`, `script_function`, `custom`, and `token_only` generators while keeping static spec completions. |
 | `zoxide_cd` | bool | `true` | Offer the directories [zoxide](https://github.com/ajeetdsouza/zoxide) knows to `cd`, below the local ones. Does nothing when `zoxide` isn't installed. |
+| `cobra_probe` | bool | `true` | [For commands without a spec](#commands-without-a-spec): ask Go programs built with cobra |
+| `clap_complete` | array | `[]` | [For commands without a spec](#commands-without-a-spec): ask these commands, which must support clap's dynamic completion |
+| `zsh_fallback` | bool | `true` | [For commands without a spec](#commands-without-a-spec): use zsh's completion functions |
 
 ```toml
 [suggest.providers]
@@ -197,7 +200,20 @@ specs = true
 git = true
 js_runtime = true
 zoxide_cd = true
+cobra_probe = true
+clap_complete = []
+zsh_fallback = true
 ```
+
+#### Commands without a spec
+
+For a command that Ghost Complete has no spec for, it asks these in order, and the first that knows the command answers:
+
+1. **The program, if it is built with cobra** (most Go command-line tools). It runs `<command> __complete <words>` with a limit of 300 ms. Only binaries that contain cobra are asked. That is found out by reading the file, not by running it.
+2. **The program, if it is listed in `clap_complete`.** Rust tools can answer completions through clap when `COMPLETE=zsh` is set. **Only list commands that support this.** Any other program ignores the variable and runs with the arguments you have typed so far.
+3. **zsh's completion functions**, the ones Tab uses. macOS and Homebrew packages come with many. A second zsh runs them out of sight, without your `.zshrc`, and usually answers within 100 ms. It uses the `$fpath` of your shell if `.zshrc` runs `compinit`, otherwise only the functions that come with zsh. Completions that you add with `compdef` or `source <(tool completion zsh)` are not used. Lines containing `$` or backquotes are not passed on.
+
+Commands typed with a path (`./tool`) are never asked. The programs run without access to your terminal, and answers are reused for a minute. `ghost-complete status --latency` shows how often each source was asked and how long it took (`cobra_probe`, `clap_complete`, `zsh_completion`). At `--log-level debug`, the log says which one answered.
 
 #### File rows
 

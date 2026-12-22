@@ -956,6 +956,23 @@ impl InputHandler {
         }
     }
 
+    /// Whom to ask about commands without a spec. Builder-time only, like
+    /// [`Self::with_suggest_config`].
+    pub fn with_fallback(
+        self,
+        sources: gc_suggest::providers::command_completion::Sources,
+    ) -> Self {
+        let engine = Arc::try_unwrap(self.engine)
+            .unwrap_or_else(|_| {
+                panic!("internal invariant: engine Arc was captured by shared reference")
+            })
+            .with_fallback(sources);
+        Self {
+            engine: Arc::new(engine),
+            ..self
+        }
+    }
+
     /// Weights of what was learned from the commands run. Builder-time only,
     /// like [`Self::with_suggest_config`].
     pub fn with_ranking(self, weights: gc_config::RankingConfig) -> Self {

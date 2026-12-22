@@ -130,6 +130,16 @@ _gc_report_env() {
         _gc_env_emit "$key"
     done
 
+    # Where the user's completion functions are. Not before compinit, which
+    # leaves out directories that others can write to.
+    if (( ${+functions[compdef]} )); then
+        entry=$(_gc_urlencode_buffer "_GC_FPATH=${(j.:.)fpath}")
+        if (( ${#entry} <= _GC_ENV_PER_VALUE_CAP && used + ${#entry} + 3 <= _GC_ENV_TOTAL_BUDGET )); then
+            payload+="${entry}%00"
+            (( used += ${#entry} + 3 ))
+        fi
+    fi
+
     unset -f _gc_env_emit
 
     if [[ "$payload" == "${_GC_LAST_ENV_PAYLOAD-}" ]]; then

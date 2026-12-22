@@ -27,7 +27,9 @@ use crate::js_runtime::{JsExecContext, JsRuntimeAdapter};
 use crate::latency;
 use crate::learned::{Bonus, Learned, Position, Scorer};
 use crate::priority;
+use crate::probe::SHELL_FPATH;
 use crate::provider::Provider;
+use crate::providers::command_completion::Sources;
 use crate::providers::{self, ProviderCtx, ProviderKind, ProviderResolution};
 use crate::script::{run_script_with_env, substitute_template};
 use crate::shell_runner::EngineShellRunner;
@@ -396,6 +398,8 @@ pub struct SuggestionEngine {
     providers_git: bool,
     git_status: Arc<GitStatusCache>,
     providers_zoxide_cd: bool,
+    /// What to ask about commands without a spec.
+    fallback: Sources,
     providers_aws_sdk: bool,
     aws_sdk_fallback_to_cli: bool,
     /// Kill switch for the JS evaluator. When `false`, every JS dispatch
@@ -474,6 +478,7 @@ impl SuggestionEngine {
             providers_git: true,
             git_status: Arc::default(),
             providers_zoxide_cd: true,
+            fallback: Sources::default(),
             providers_aws_sdk: false,
             aws_sdk_fallback_to_cli: true,
             providers_js_runtime: true,
@@ -510,6 +515,11 @@ impl SuggestionEngine {
     /// Offer zoxide's directories to `cd`.
     pub fn with_zoxide_cd(mut self, enabled: bool) -> Self {
         self.providers_zoxide_cd = enabled;
+        self
+    }
+
+    pub fn with_fallback(mut self, sources: Sources) -> Self {
+        self.fallback = sources;
         self
     }
 
@@ -562,6 +572,7 @@ impl SuggestionEngine {
             providers_git: true,
             git_status: Arc::default(),
             providers_zoxide_cd: true,
+            fallback: Sources::default(),
             providers_aws_sdk: false,
             aws_sdk_fallback_to_cli: true,
             providers_js_runtime: true,
@@ -1348,8 +1359,12 @@ impl SuggestionEngine {
                 ctx.cwd.display()
             ));
         }
-        let suggestions =
-            latency::generator(kind.type_str(), providers::resolve(kind, ctx)).await?;
+        let run = providers::resolve(kind, ctx);
+        let suggestions = match kind {
+            // Counts each program or shell it asks.
+            ProviderKind::CommandCompletion => run.await?,
+            _ => latency::generator(kind.type_str(), run).await?,
+        };
         if query.is_empty() {
             return Ok(suggestions);
         }
@@ -1451,12 +1466,23 @@ impl SuggestionEngine {
                         suggestions: self.rank_with_history(ctx, cwd, buffer, candidates, false),
                         script_generators: Vec::new(),
                         git_generators: Vec::new(),
-                        provider_generators: Vec::new(),
+                        provider_generators: self.fallback_for(&line),
                     });
                 }
                 self.extend_with_ssh_hosts(&line.ctx, &mut candidates);
-                Ok(self.suggest_filesystem_fallback(ctx, cwd, buffer, candidates, "fallback"))
+                Ok(SyncResult {
+                    provider_generators: self.fallback_for(&line),
+                    ..self.suggest_filesystem_fallback(ctx, cwd, buffer, candidates, "fallback")
+                })
             }
+        }
+    }
+
+    /// Whom to ask when there is no spec.
+    fn fallback_for(&self, line: &ResolvedLine<'_>) -> Vec<ProviderResolution> {
+        match line.spec {
+            Some(_) => Vec::new(),
+            None => self.fallback.resolution(&line.ctx).into_iter().collect(),
         }
     }
 
@@ -1500,7 +1526,7 @@ impl SuggestionEngine {
             suggestions: self.rank_with_history(ctx, cwd, buffer, candidates, false),
             script_generators: Vec::new(),
             git_generators: Vec::new(),
-            provider_generators: Vec::new(),
+            provider_generators: self.fallback_for(line),
         }
     }
 
@@ -1539,7 +1565,11 @@ impl SuggestionEngine {
         let provided = match shell_env {
             Some(env) => self.env_provider.provide_from_snapshot(ctx, env),
             None => self.env_provider.provide(ctx, cwd),
-        };
+        }
+        .map(|mut vars| {
+            vars.retain(|var| var.text.trim_start_matches('$') != SHELL_FPATH);
+            vars
+        });
         match provided {
             Ok(env_vars) => candidates.extend(env_vars),
             Err(e) => tracing::warn!("env provider error: {e}"),

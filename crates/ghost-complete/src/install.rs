@@ -76,6 +76,10 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # git = true
 # js_runtime = true  # Master kill switch for the QuickJS evaluator backing requires_js generators; restart required
 # zoxide_cd = true  # Offer zoxide's directories to cd; restart required
+# For commands without a spec; restart required
+# cobra_probe = true  # Ask Go programs built with cobra
+# clap_complete = []  # Ask these commands; they must support clap's dynamic completion
+# zsh_fallback = true  # Use zsh's own completion functions
 
 # [suggest.ranking]  # Score for using a suggestion once; restart required
 # directory = 60  # In the same repository or directory

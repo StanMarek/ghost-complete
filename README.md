@@ -180,6 +180,7 @@ Beyond specs, built-in providers offer:
 - **Tool aliases** — aliases from git, cargo and gh config complete like the real command: `git co ` lists branches
 - **Wrapper commands** — `sudo git checkout`, `time cargo b`, `FOO=1 npm run` complete the command that really runs
 - **Option-aware** — options you already used, or that conflict with them, are left out; destructive ones are marked `!` and never run on accept
+- **Works without a spec, too** — asks cobra-based tools directly and uses the completion functions zsh has for everything else
 - **Learned ranking** — what you use often and recently comes first, most of all in the same repository and after the same command; history lines that keep failing go down
 
 Many specs include dynamic generators that run shell commands for live results (e.g., `brew list`, `docker ps`, `kubectl get`). Generator results are cached with configurable TTL. A loading indicator (`...`) appears while generators run. Specs that originally relied on inline JavaScript (Fig `postProcess`, `script: () => [...]`, `custom: async () => [...]`) execute through the embedded `gc-jsrt` runtime — see [`docs/JS_RUNTIME.md`](docs/JS_RUNTIME.md) for the sandbox model.

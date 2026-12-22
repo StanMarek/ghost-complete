@@ -471,6 +471,14 @@ pub struct ProvidersConfig {
     /// Offer the directories zoxide knows about to `cd`, below the local
     /// ones. Does nothing when zoxide isn't installed.
     pub zoxide_cd: bool,
+    /// Ask Go programs built with cobra for completions when there is no
+    /// spec for them.
+    pub cobra_probe: bool,
+    /// The same for these commands, which must support the dynamic completion
+    /// of clap. Others would run with the arguments typed so far.
+    pub clap_complete: Vec<String>,
+    /// Use the completion functions of zsh for commands without a spec.
+    pub zsh_fallback: bool,
 }
 
 impl Default for ProvidersConfig {
@@ -482,6 +490,9 @@ impl Default for ProvidersConfig {
             git: true,
             js_runtime: true,
             zoxide_cd: true,
+            cobra_probe: true,
+            clap_complete: Vec::new(),
+            zsh_fallback: true,
         }
     }
 }
@@ -1142,6 +1153,9 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "suggest.providers.git",
         "suggest.providers.js_runtime",
         "suggest.providers.zoxide_cd",
+        "suggest.providers.cobra_probe",
+        "suggest.providers.clap_complete",
+        "suggest.providers.zsh_fallback",
         // [suggest.ranking]
         "suggest.ranking.directory",
         "suggest.ranking.project",

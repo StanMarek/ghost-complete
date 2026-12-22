@@ -165,6 +165,7 @@ generator entries. `ghost-complete status --json` reports this total as
 | `dscl_users` | `dscl_principals.rs` | `dscl . list /Users` | Filters system users unless opted in. |
 | `dscl_groups` | `dscl_principals.rs` | `dscl . list /Groups` | Filters system groups unless opted in. |
 | `zoxide_dirs` | `zoxide.rs` | `zoxide query --list --score` | Used by `cd`. Always ranks below local directories. Off with `[suggest.providers] zoxide_cd = false`. |
+| `command_completion` | `command_completion.rs` | `<command> __complete`, `COMPLETE=zsh <command>`, or a zsh that runs its completion function | Not for specs: the engine adds it for [commands without one](CONFIGURATION.md#commands-without-a-spec). |
 
 ### When to add a new local-project provider
 

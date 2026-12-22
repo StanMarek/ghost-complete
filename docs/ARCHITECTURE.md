@@ -165,6 +165,14 @@ The panic hook runs on the panicking thread, which may hold the handler, parser 
 
 `gc-suggest/src/latency.rs` counts events for `status --latency` in fixed-size histograms of atomics: 8 buckets per power of two, so recording never allocates or blocks on the keystroke path. Task A notes the time of each key, the trigger takes it over, and the first popup written through `write_overlay_if_current` completes it. Generator runs are timed where the engine starts them; since generators turn most errors into "no suggestions", the code that swallows a timeout or an error marks it through a task-local (`latency::timed_out`, `latency::failed`). A task in the proxy saves the session every 5 minutes, and once more at shutdown. What is stored is listed in [CONFIGURATION.md](CONFIGURATION.md#latency-statistics).
 
+### Commands Without a Spec
+
+When `resolve_line` finds no spec, the engine adds the `command_completion` provider (`providers/command_completion.rs`), so its answer is merged like any generator's. It asks the program (`probe.rs`: cobra, clap) or zsh (`zsh_capture.rs`), see [CONFIGURATION.md](CONFIGURATION.md#commands-without-a-spec).
+
+Completion functions only run in zsh's line editor. `zsh_capture/outer.zsh` therefore starts an interactive `zsh -f` on a pty of its own, where `inner.zsh` puts the line into the editor, completes it, and prints what the functions pass to `compadd`. One such zsh per answer takes about 60 ms, most of it for loading the `compinit` dump (`zcompdump-*` in the state directory, one per `$fpath`), so none is kept running. Every program started here is in its own session, gets no input, and is killed with everything it started when time is up.
+
+Tab completes because the user asks for it. This happens while typing, so words that a completion function might expand (`$`, backquotes, control characters) and commands given as a path are left alone.
+
 ### Ranking
 
 `SuggestionEngine::rank` orders both the synchronous candidates and the generator results merged later: match score from `fuzzy.rs`, plus frecency of accepted suggestions (`frecency.rs`), plus what was learned from the commands run (`learned.rs`). Only then is the list cut to `max_results`. History and zoxide rows have lanes of their own below the rest, whatever their score.

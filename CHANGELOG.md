@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Completions for commands without a spec.** Go programs built with cobra are
+  asked directly, and for others the completion functions of zsh are used, which
+  macOS and Homebrew have for many tools (`hdiutil`, `networksetup`,
+  `yt-dlp`). `[suggest.providers] cobra_probe` and `zsh_fallback` turn them off,
+  `clap_complete` lists Rust tools to ask (#196).
 - **Suggestions learn from the commands you run.** What you use often comes
   first, most of all in the same repository and after the same command: after
   `git add`, `git ` puts `commit` first if you usually run it next. History

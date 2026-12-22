@@ -134,7 +134,7 @@ pub async fn run_script_full_with_env(
     if let Some(env) = env {
         cmd.env_clear();
         for (key, value) in env {
-            if key != "GHOST_COMPLETE_ACTIVE" {
+            if key != "GHOST_COMPLETE_ACTIVE" && key != crate::probe::SHELL_FPATH {
                 cmd.env(key, value);
             }
         }
