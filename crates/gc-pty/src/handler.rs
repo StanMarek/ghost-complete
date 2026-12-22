@@ -1310,6 +1310,8 @@ impl InputHandler {
         ticket: OverlayWriteTicket,
     ) {
         self.ghost.drawn = None;
+        // The user may not have seen it.
+        self.ghost.offer = None;
         if let Some(token) = ticket.cleanup_token {
             if self
                 .pending_overlay_cleanup
@@ -1457,7 +1459,13 @@ impl InputHandler {
         parser: &Arc<Mutex<TerminalParser>>,
         stdout: &mut dyn Write,
     ) {
-        self.ghost.output_pending = false;
+        match parser.lock() {
+            Ok(mut p) => p.state_mut().output_written(),
+            Err(e) => {
+                tracing::warn!("parser mutex poisoned in output_written: {e}");
+                return;
+            }
+        }
         self.update_ghost_text(parser, stdout);
     }
 
@@ -1470,8 +1478,7 @@ impl InputHandler {
     ) {
         // Before the shell reports what a key did, the line is out of date: it
         // may have started the command.
-        let is_unsettled = self.ghost.output_pending || self.ghost.awaits_report;
-        if self.ghost.is_idle() || is_unsettled || self.retired {
+        if self.ghost.is_idle() || self.ghost.awaits_report || self.retired {
             return;
         }
         let (line, cwd, free_cells, cursor) = match parser.lock() {
@@ -1481,7 +1488,7 @@ impl InputHandler {
                     self.ghost.popup_wanted = false;
                     self.ghost.from_history = None;
                 }
-                if state.buffer_pending_display() {
+                if state.buffer_pending_display() || !state.can_draw_at_cursor() {
                     // What is there goes with the output that is due.
                     return;
                 }
@@ -3564,6 +3571,15 @@ impl InputHandler {
         true
     }
 
+    /// The output that is about to be written ends within a sequence, so
+    /// nothing can be erased before the next one.
+    pub(crate) fn unfinished_output(&mut self, stdout: &mut dyn Write) {
+        if self.ghost.area.is_some() {
+            self.bump_output_epoch();
+            self.erase_ghost_text(stdout);
+        }
+    }
+
     pub fn handle_terminal_output(
         &mut self,
         stdout: &mut dyn Write,
@@ -3574,7 +3590,6 @@ impl InputHandler {
             self.bump_output_epoch();
             // Before the output moves the cursor.
             self.erase_ghost_text(stdout);
-            self.ghost.output_pending = true;
         }
 
         if viewport_scrolls > 0 {
@@ -3823,7 +3838,12 @@ impl InputHandler {
     /// Dismisses popup instead of re-rendering — after a resize, screen dimensions
     /// change and prior scroll deficit is stale. Popup recomputes on next trigger.
     pub fn handle_resize(&mut self, _parser: &Arc<Mutex<TerminalParser>>, stdout: &mut dyn Write) {
+        // Output of the shell can overtake this and keep it from being written.
+        // That has to erase the text then.
+        let area = self.ghost.area;
         self.erase_ghost_text(stdout);
+        self.ghost.area = area;
+        self.publish_overlay_areas();
         if self.visible {
             self.dismiss(stdout);
         }

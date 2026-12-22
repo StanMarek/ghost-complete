@@ -332,7 +332,7 @@ The shell integration reports the live edit buffer to the proxy after every
 ZLE redraw via OSC 7772:
 
 ```
-\e]7772;<cursor>;<percent-encoded-utf8-buffer>\a
+\e]7772;<cursor>;<percent-encoded-utf8-buffer>;<nonce>\a
 ```
 
 - **`<cursor>`** is a decimal codepoint count (zsh `$CURSOR`).
@@ -341,6 +341,9 @@ ZLE redraw via OSC 7772:
   other byte (including `;`, `\a` (BEL), `\x1b` (ESC), `\\`, `%`, all
   `<0x20` controls, `0x7F`, and `0x80`–`0xFF`) is encoded as `%XX`.
   UTF-8 multibyte sequences are encoded byte-by-byte.
+- **`<nonce>`** is the session's secret described below. A frame without it
+  still opens the popup, but gets no ghost text: the output of a program could
+  otherwise have the user send it a command from the history.
 
 The narrow alphabet is non-negotiable: any unencoded `;` would split the
 OSC parameter list and silently truncate the buffer at the parser; any

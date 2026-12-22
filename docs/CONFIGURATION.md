@@ -93,6 +93,8 @@ shows in dim letters after the cursor what the line most likely becomes. Press �
 
 It appears only at the end of a line, stops before a right prompt, and is cut off with `…` at the edge of the terminal; → still inserts all of it. `max_history_results = 0` leaves the history out here, too. The color is the `ghost_text` field of `[theme]`.
 
+Ghost text needs the zsh integration of this version. If none appears after an upgrade, run `ghost-complete install` and open a new terminal.
+
 zsh-autosuggestions does the same in the same place, so use one of them. `ghost-complete doctor` warns when both are on.
 
 #### Previews

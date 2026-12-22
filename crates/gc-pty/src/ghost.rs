@@ -17,9 +17,6 @@ pub(crate) struct GhostText {
     pub(crate) area: Option<Area>,
     /// The shell got a key and has not reported the line since.
     pub(crate) awaits_report: bool,
-    /// The shell's output is on its way to the screen. The cursor may not be
-    /// where the parser has it.
-    pub(crate) output_pending: bool,
     /// The user opened the popup in mode `only`: it stays open while typing.
     pub(crate) popup_wanted: bool,
     /// The only thing that the last word can become, by line.
@@ -46,8 +43,13 @@ impl GhostText {
 }
 
 /// The line, if the cursor is at the end of it and there is only one.
+///
+/// Only the shell counts: output that looks like its report could otherwise
+/// have the user send a command from the history to the program that runs.
 pub(crate) fn typed_line(state: &TerminalState) -> Option<&str> {
-    let line = state.command_buffer()?;
+    let line = state
+        .command_buffer()
+        .filter(|_| state.is_buffer_signed())?;
     let is_at_end = state.buffer_cursor() == line.chars().count();
     (is_at_end && !line.is_empty() && !line.contains(char::is_control)).then_some(line)
 }
@@ -90,6 +92,9 @@ mod tests {
                 handler,
                 parser: Arc::new(Mutex::new(TerminalParser::new(10, 40))),
             };
+            let mut parser = session.parser.lock().unwrap();
+            parser.state_mut().accept_reports("secret".into());
+            drop(parser);
             session.shell("\r\x1b[J$ ");
             session
         }
@@ -101,10 +106,14 @@ mod tests {
             let dirty = parser.state_mut().take_display_dirty();
             let scrolls = parser.state_mut().take_viewport_scroll_count();
             let reported = parser.state_mut().take_buffer_dirty();
+            let is_whole = parser.state().is_between_sequences();
             drop(parser);
             let mut out = Vec::new();
             self.handler
                 .handle_terminal_output(&mut out, dirty, scrolls);
+            if !is_whole {
+                self.handler.unfinished_output(&mut out);
+            }
             out.extend_from_slice(output.as_bytes());
             if reported {
                 self.handler.line_reported();
@@ -116,7 +125,7 @@ mod tests {
         /// The shell shows `added` at the end of `line`.
         fn type_into(&mut self, line: &str, added: &str) -> String {
             let end = line.chars().count();
-            self.shell(&format!("\x1b]7772;{end};{line}\x07{added}"))
+            self.shell(&format!("\x1b]7772;{end};{line};secret\x07{added}"))
         }
 
         fn press(&mut self, key: KeyEvent) -> (String, String) {
@@ -158,11 +167,69 @@ mod tests {
         let mut s = Session::new(GhostTextMode::WithPopup);
         let has_text = |out: String| out.contains("\x1b[2m");
         assert!(has_text(s.type_into("git%20s", "git s")));
-        assert!(!has_text(s.shell("\x1b]7772;4;git%20s\x07\x08")));
+        assert!(!has_text(s.shell("\x1b]7772;4;git%20s;secret\x07\x08")));
         assert!(!has_text(s.type_into("git%20s%0a", "\r\n")));
         assert!(!has_text(s.type_into("nothing", "nothing")));
         let mut off = Session::new(GhostTextMode::Off);
         assert!(!has_text(off.type_into("git%20s", "git s")));
+    }
+
+    #[test]
+    fn output_cannot_ask_for_a_command_from_the_history() {
+        let mut s = Session::new(GhostTextMode::WithPopup);
+        for forged in ["7772;5;git%20s", "7772;5;git%20s;guess", "7770;5;git s"] {
+            let out = s.shell(&format!("\x1b]7771;A\x07\x1b]{forged}\x07git s"));
+            assert!(!out.contains("\x1b[2m"), "{out:?}");
+            assert_eq!(s.press(KeyEvent::ArrowRight).0, "\x1b[C");
+        }
+        // Nor does it take over a line that the shell did report.
+        s.type_into("git%20s", "\r\x1b[J$ git s");
+        s.shell("\x1b]7772;5;cargo\x07");
+        assert_eq!(s.press(KeyEvent::ArrowRight).0, "\x1b[C");
+    }
+
+    #[test]
+    fn stays_out_of_what_the_shell_has_not_finished() {
+        let mut s = Session::new(GhostTextMode::WithPopup);
+        let text = "\x1b[2mtatus";
+        assert!(s.type_into("git%20s", "git s").contains(text));
+        // Erased before the sequence starts, not when it has an effect.
+        let out = s.shell("\x1b[3");
+        assert!(out.ends_with("\x1b[13X\x1b8\x1b[3"), "{out:?}");
+        assert!(s.shell("1m\x1b[m").contains(text));
+        assert!(!s.shell("\x1b7\r").contains(text));
+        assert!(s.shell("\x1b8").contains(text));
+    }
+
+    #[test]
+    fn waits_until_the_screen_shows_what_was_parsed() {
+        let mut s = Session::new(GhostTextMode::WithPopup);
+        let typed = b"\x1b]7772;5;git%20s;secret\x07git s";
+        s.parser.lock().unwrap().process_bytes(typed);
+        let mut out = Vec::new();
+        s.handler.update_ghost_text(&s.parser, &mut out);
+        assert!(out.is_empty());
+        s.handler.output_written(&s.parser, &mut out);
+        assert!(!out.is_empty());
+    }
+
+    #[test]
+    fn a_resize_leaves_nothing_behind_when_output_overtakes_it() {
+        let mut s = Session::new(GhostTextMode::WithPopup);
+        s.type_into("git%20s", "git s");
+        // Not written, as the output came first.
+        s.handler.handle_resize(&s.parser, &mut Vec::new());
+        assert!(s.shell("\r").starts_with("\x1b7\x1b[0m\x1b[13X\x1b8\r"));
+    }
+
+    #[test]
+    fn accepts_only_what_was_written() {
+        let mut s = Session::new(GhostTextMode::WithPopup);
+        s.type_into("git%20s", "git s");
+        let ticket = s.handler.overlay_write_ticket();
+        s.handler
+            .discard_overlay_ownership_after_stale_write(ticket);
+        assert_eq!(s.press(KeyEvent::ArrowRight).0, "\x1b[C");
     }
 
     #[test]

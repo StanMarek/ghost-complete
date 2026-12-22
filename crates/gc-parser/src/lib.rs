@@ -3,6 +3,7 @@
 //! Uses the `vte` crate to parse ANSI/VT sequences and track cursor position,
 //! screen dimensions, prompt boundaries (OSC 133), and CWD (OSC 7).
 
+mod boundary;
 mod colors;
 mod performer;
 mod row;
@@ -147,6 +148,7 @@ impl TerminalParser {
     /// Feed raw bytes from PTY output through the VT parser.
     pub fn process_bytes(&mut self, bytes: &[u8]) {
         self.parser.advance(&mut self.state, bytes);
+        self.state.output_received(bytes);
     }
 
     pub fn state(&self) -> &TerminalState {

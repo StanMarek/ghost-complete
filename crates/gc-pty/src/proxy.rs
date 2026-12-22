@@ -954,7 +954,14 @@ impl OutputRelay {
 
     fn process(&mut self, chunk: &[u8], filtered: &[u8], progress: &mut OutputProgress) -> Flow {
         // Feed bytes through the VT parser to track terminal state
-        let (needs_cpr, display_dirty, viewport_scrolls, rearm_scheme_reports, command_events) = {
+        let (
+            needs_cpr,
+            display_dirty,
+            is_whole,
+            viewport_scrolls,
+            rearm_scheme_reports,
+            command_events,
+        ) = {
             let mut p = match self.parser.lock() {
                 Ok(p) => p,
                 Err(e) => {
@@ -968,6 +975,7 @@ impl OutputRelay {
             (
                 state.take_cursor_sync_requested(),
                 state.take_display_dirty(),
+                state.is_between_sequences(),
                 state.take_viewport_scroll_count(),
                 state.colors_mut().take_scheme_rearm(),
                 state.take_command_events(),
@@ -1000,10 +1008,13 @@ impl OutputRelay {
         progress.cpr_token = cpr_token;
 
         let mut cleanup = Vec::new();
-        if display_dirty || viewport_scrolls > 0 {
+        if display_dirty || viewport_scrolls > 0 || !is_whole {
             match self.handler.lock() {
                 Ok(mut h) => {
                     h.handle_terminal_output(&mut cleanup, display_dirty, viewport_scrolls);
+                    if !is_whole {
+                        h.unfinished_output(&mut cleanup);
+                    }
                 }
                 Err(e) => {
                     tracing::warn!("handler mutex poisoned before terminal output cleanup: {e}");

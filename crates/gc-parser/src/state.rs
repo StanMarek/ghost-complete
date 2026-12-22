@@ -3,6 +3,7 @@ use std::fmt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+use crate::boundary::Boundary;
 use crate::row::Row;
 use crate::ColorQueries;
 
@@ -66,6 +67,18 @@ struct CprEntry {
     owner: CprOwner,
     id: u64,
     enqueued_at: Instant,
+    /// Where we thought the cursor was.
+    requested_at: Position,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Position {
+    row: u16,
+    col: u16,
+    /// Rows scrolled so far.
+    scrolled: u64,
+    /// How often the cursor was sent to a row by its number so far.
+    row_set: u64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -141,10 +154,26 @@ pub struct TerminalState {
     /// `rollback_cpr` can locate and remove an entry even after Task A has
     /// popped earlier siblings.
     next_cpr_id: u64,
+    /// Of the request that was answered last.
+    cpr_requested_at: Option<Position>,
+    /// See [`Position`].
+    scrolled: u64,
+    row_set: u64,
     colors: ColorQueries,
     /// Secret that OSC 7773 and 7775 frames must carry. `None` ignores them
     /// all.
     report_nonce: Option<String>,
+    is_buffer_signed: bool,
+    boundary: Boundary,
+    /// The shell has saved the cursor and not restored it yet.
+    is_cursor_saved: bool,
+    /// See [`Self::output_written`].
+    is_screen_behind: bool,
+    /// Everything below the cursor's row is blank.
+    is_blank_below: bool,
+    has_background: bool,
+    /// Reverse video. Like a background color, it makes spaces visible.
+    is_reversed: bool,
     command_events: Vec<CommandEvent>,
 }
 
@@ -201,13 +230,24 @@ impl TerminalState {
             last_diagnostic: None,
             cpr_queue: VecDeque::new(),
             next_cpr_id: 0,
+            cpr_requested_at: None,
+            scrolled: 0,
+            row_set: 0,
             colors: ColorQueries::default(),
             report_nonce: None,
+            is_buffer_signed: false,
+            boundary: Boundary::default(),
+            is_cursor_saved: false,
+            is_screen_behind: false,
+            is_blank_below: false,
+            has_background: false,
+            is_reversed: false,
             command_events: Vec::new(),
         }
     }
 
-    /// Accept OSC 7773 and 7775 frames that carry `nonce`.
+    /// Accept OSC 7773 and 7775 frames that carry `nonce`, and trust 7772
+    /// ones that do.
     pub fn accept_reports(&mut self, nonce: String) {
         self.report_nonce = Some(nonce);
     }
@@ -216,6 +256,12 @@ impl TerminalState {
         self.report_nonce
             .as_ref()
             .is_some_and(|expected| expected.as_bytes() == nonce)
+    }
+
+    /// Whether the command buffer is certainly from the shell, not from output
+    /// that looks like its report.
+    pub fn is_buffer_signed(&self) -> bool {
+        self.is_buffer_signed
     }
 
     pub(crate) fn push_command_event(&mut self, event: CommandEvent) {
@@ -245,7 +291,7 @@ impl TerminalState {
         self.screen_rows = rows.max(1);
         if self.screen_cols != cols.max(1) {
             self.screen_cols = cols.max(1);
-            self.row = Row::unknown(self.screen_cols);
+            self.enter_unknown_rows();
         }
         self.pending_wrap = false;
         self.clamp_cursor();
@@ -369,12 +415,36 @@ impl TerminalState {
 
     /// Sync cursor position from a CPR response (1-indexed row/col from
     /// the terminal, converted to 0-indexed internally).
+    ///
+    /// The report says where the cursor was when we asked. Usually the shell
+    /// has drawn some of its prompt since, so apply only the difference to
+    /// where we thought it was.
     pub fn set_cursor_from_report(&mut self, row_1: u16, col_1: u16) {
-        self.cursor_row = row_1.saturating_sub(1);
-        self.cursor_col = col_1.saturating_sub(1);
-        self.pending_wrap = false;
-        self.clamp_cursor();
         self.cpr_synced = true;
+        let (row, col) = (row_1.saturating_sub(1), col_1.saturating_sub(1));
+        let now = self.position();
+        let then = self.cpr_requested_at.take().unwrap_or(now);
+        if now == then {
+            self.cursor_row = row;
+            self.cursor_col = col;
+            self.pending_wrap = false;
+            self.clamp_cursor();
+        } else if now.row_set == then.row_set {
+            let scrolled = (now.scrolled - then.scrolled) as i64;
+            let moved = i64::from(now.row) - i64::from(then.row) + scrolled;
+            let last = i64::from(self.screen_rows) - 1;
+            self.cursor_row = (i64::from(row) + moved).clamp(0, last) as u16;
+            // The column is right: a prompt starts with a carriage return.
+        }
+    }
+
+    fn position(&self) -> Position {
+        Position {
+            row: self.cursor_row,
+            col: self.cursor_col,
+            scrolled: self.scrolled,
+            row_set: self.row_set,
+        }
     }
 
     /// Returns true if a CPR sync completed since the last check,
@@ -397,6 +467,7 @@ impl TerminalState {
             owner,
             id,
             enqueued_at: Instant::now(),
+            requested_at: self.position(),
         });
         CprToken(id)
     }
@@ -406,7 +477,9 @@ impl TerminalState {
     /// to the PTY (`Shell`). Returns `None` if no request is outstanding —
     /// caller should log defensively and forward to the PTY in that case.
     pub fn claim_next_cpr(&mut self) -> Option<CprOwner> {
-        self.cpr_queue.pop_front().map(|e| e.owner)
+        let entry = self.cpr_queue.pop_front()?;
+        self.cpr_requested_at = Some(entry.requested_at);
+        Some(entry.owner)
     }
 
     /// Remove the entry identified by `token` if it is still pending.
@@ -483,7 +556,28 @@ impl TerminalState {
     /// The cursor moved to another row, which may have anything on it.
     fn moved_to_row(&mut self, before: u16) {
         if self.cursor_row != before {
-            self.row = Row::unknown(self.screen_cols);
+            self.enter_unknown_rows();
+        }
+    }
+
+    fn enter_unknown_rows(&mut self) {
+        self.row = Row::unknown(self.screen_cols);
+        self.is_blank_below = false;
+    }
+
+    /// One row down, scrolling at the bottom.
+    fn enter_next_row(&mut self) {
+        let is_at_bottom = self.cursor_row + 1 >= self.screen_rows;
+        if is_at_bottom {
+            self.record_viewport_scroll(1);
+            self.cursor_row = self.screen_rows.saturating_sub(1);
+        } else {
+            self.cursor_row = self.cursor_row.saturating_add(1);
+        }
+        if is_at_bottom || self.is_blank_below {
+            self.row = Row::blank(self.screen_cols);
+        } else {
+            self.enter_unknown_rows();
         }
     }
 
@@ -494,23 +588,63 @@ impl TerminalState {
         } else {
             self.cursor_col
         };
-        self.row.fill(end.saturating_sub(width), width, !is_blank);
+        self.row.fill(
+            end.saturating_sub(width),
+            width,
+            !is_blank || self.has_background || self.is_reversed,
+        );
     }
 
     /// EL, or ED for the cursor's row.
     pub(crate) fn erase_line(&mut self, mode: u16) {
         self.mark_display_dirty();
         match mode {
-            0 => self.row.clear_from(self.cursor_col),
-            1 => self.row.fill(0, self.cursor_col.saturating_add(1), false),
-            2 | 3 => self.row = Row::blank(self.screen_cols),
+            0 => self.erase_from(self.cursor_col, u16::MAX),
+            1 => self.erase_from(0, self.cursor_col.saturating_add(1)),
+            2 | 3 => self.erase_from(0, u16::MAX),
             _ => {}
         }
     }
 
     pub(crate) fn erase_cells(&mut self, n: u16) {
         self.mark_display_dirty();
-        self.row.fill(self.cursor_col, n, false);
+        self.erase_from(self.cursor_col, n);
+    }
+
+    /// Erased cells get the background color.
+    fn erase_from(&mut self, col: u16, n: u16) {
+        self.row.fill(col, n, self.has_background);
+    }
+
+    pub(crate) fn set_background(&mut self, has_background: bool) {
+        self.has_background = has_background;
+    }
+
+    pub(crate) fn set_reversed(&mut self, is_reversed: bool) {
+        self.is_reversed = is_reversed;
+    }
+
+    pub(crate) fn output_received(&mut self, bytes: &[u8]) {
+        self.boundary.advance(bytes);
+        self.is_screen_behind = true;
+    }
+
+    /// All output so far is on the screen, not only parsed.
+    pub fn output_written(&mut self) {
+        self.is_screen_behind = false;
+    }
+
+    /// Whether the output is at a point where something can be written in
+    /// between: not within a sequence or a character, nor before the shell
+    /// restores the cursor it saved, for which there is just one slot.
+    pub fn is_between_sequences(&self) -> bool {
+        self.boundary.is_at_end() && !self.is_cursor_saved
+    }
+
+    /// Whether the terminal's cursor is where we have it, and drawing there
+    /// breaks nothing.
+    pub fn can_draw_at_cursor(&self) -> bool {
+        self.is_between_sequences() && !self.is_screen_behind
     }
 
     pub(crate) fn insert_cells(&mut self, n: u16) {
@@ -526,7 +660,7 @@ impl TerminalState {
     /// IL and DL.
     pub(crate) fn shift_lines(&mut self) {
         self.mark_display_dirty();
-        self.row = Row::unknown(self.screen_cols);
+        self.enter_unknown_rows();
     }
 
     pub(crate) fn set_cursor(&mut self, row: u16, col: u16) {
@@ -534,6 +668,7 @@ impl TerminalState {
         self.pending_wrap = false;
         let before = self.cursor_row;
         self.cursor_row = row;
+        self.row_set += 1;
         self.cursor_col = col;
         self.clamp_cursor();
         self.moved_to_row(before);
@@ -623,15 +758,18 @@ impl TerminalState {
         self.pending_wrap = false;
         let before = self.cursor_row;
         self.cursor_row = row;
+        self.row_set += 1;
         self.clamp_cursor_row();
         self.moved_to_row(before);
     }
 
     pub(crate) fn erase_display(&mut self, mode: u16) {
-        self.erase_line(mode);
         if mode == 2 || mode == 3 {
             self.set_cursor(0, 0);
-            self.row = Row::blank(self.screen_cols);
+        }
+        self.erase_line(mode);
+        if mode != 1 {
+            self.is_blank_below = !self.has_background;
         }
     }
 
@@ -644,14 +782,7 @@ impl TerminalState {
     pub(crate) fn line_feed(&mut self) {
         self.mark_display_dirty();
         self.pending_wrap = false;
-        // Usually blank: output goes down, and comes back up by other means.
-        self.row = Row::blank(self.screen_cols);
-        if self.cursor_row + 1 >= self.screen_rows {
-            self.record_viewport_scroll(1);
-            self.cursor_row = self.screen_rows.saturating_sub(1);
-        } else {
-            self.cursor_row = self.cursor_row.saturating_add(1);
-        }
+        self.enter_next_row();
     }
 
     pub(crate) fn backspace(&mut self) {
@@ -675,6 +806,7 @@ impl TerminalState {
     }
 
     pub(crate) fn save_cursor(&mut self) {
+        self.is_cursor_saved = true;
         self.saved_cursor = Some(CursorSnapshot {
             row: self.cursor_row,
             col: self.cursor_col,
@@ -685,6 +817,7 @@ impl TerminalState {
     }
 
     pub(crate) fn restore_cursor(&mut self) {
+        self.is_cursor_saved = false;
         self.mark_display_dirty();
         if let Some(snapshot) = self.saved_cursor {
             let before = self.cursor_row;
@@ -704,7 +837,7 @@ impl TerminalState {
         self.mark_display_dirty();
         self.pending_wrap = false;
         self.cursor_row = self.cursor_row.saturating_sub(1);
-        self.row = Row::unknown(self.screen_cols);
+        self.enter_unknown_rows();
     }
 
     pub(crate) fn set_prompt_row(&mut self, row: u16) {
@@ -734,7 +867,10 @@ impl TerminalState {
     /// Raises `buffer_dirty` (signals "recompute suggestions") and
     /// `buffer_pending_display` (signals "wait for the matching redraw before
     /// placing the popup").
-    pub(crate) fn set_command_buffer(&mut self, buffer: String, cursor: usize) {
+    pub(crate) fn set_command_buffer(&mut self, buffer: String, cursor: usize, is_signed: bool) {
+        self.is_buffer_signed = is_signed;
+        // Some save the cursor and never restore it. That is over by now.
+        self.is_cursor_saved = false;
         let clamped = cursor.min(buffer.chars().count());
         self.command_buffer = Some(buffer);
         self.buffer_cursor = clamped;
@@ -763,14 +899,14 @@ impl TerminalState {
     pub(crate) fn scroll_up(&mut self, rows: u16) {
         self.mark_display_dirty();
         self.pending_wrap = false;
-        self.row = Row::unknown(self.screen_cols);
+        self.enter_unknown_rows();
         self.record_viewport_scroll(rows);
     }
 
     pub(crate) fn scroll_down(&mut self, rows: u16) {
         self.mark_display_dirty();
         self.pending_wrap = false;
-        self.row = Row::unknown(self.screen_cols);
+        self.enter_unknown_rows();
         if let Some(row) = self.prompt_row {
             let next = row.saturating_add(rows);
             self.prompt_row = (next < self.screen_rows).then_some(next);
@@ -811,13 +947,7 @@ impl TerminalState {
 
     fn wrap_to_next_line(&mut self) {
         self.cursor_col = 0;
-        self.row = Row::blank(self.screen_cols);
-        if self.cursor_row + 1 >= self.screen_rows {
-            self.record_viewport_scroll(1);
-            self.cursor_row = self.screen_rows.saturating_sub(1);
-        } else {
-            self.cursor_row = self.cursor_row.saturating_add(1);
-        }
+        self.enter_next_row();
     }
 
     fn record_viewport_scroll(&mut self, rows: u16) {
@@ -825,6 +955,7 @@ impl TerminalState {
             return;
         }
         self.viewport_scroll_count = self.viewport_scroll_count.saturating_add(rows);
+        self.scrolled += u64::from(rows);
         if let Some(row) = self.prompt_row {
             self.prompt_row = row.checked_sub(rows);
         }
@@ -834,6 +965,36 @@ impl TerminalState {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The terminal has the cursor at `real` (0-indexed), `requested` runs,
+    /// the report comes in after `later`. Returns where we think it is.
+    fn sync(requested: &str, later: &str, real: (u16, u16)) -> (u16, u16) {
+        let mut parser = crate::TerminalParser::new(10, 40);
+        parser.process_bytes(requested.as_bytes());
+        parser.state_mut().enqueue_cpr(CprOwner::Ours);
+        parser.process_bytes(later.as_bytes());
+        let state = parser.state_mut();
+        assert_eq!(state.claim_next_cpr(), Some(CprOwner::Ours));
+        state.set_cursor_from_report(real.0 + 1, real.1 + 1);
+        state.cursor_position()
+    }
+
+    #[test]
+    fn a_cursor_report_counts_for_when_it_was_requested() {
+        let prompt = "\r\x1b[Jdir\r\n$ ";
+        assert_eq!(sync("a\r\n", "", (4, 0)), (4, 0));
+        // The prompt was drawn before the report came.
+        assert_eq!(sync("a\r\n", prompt, (1, 0)), (2, 2));
+        assert_eq!(sync("a\r\n", prompt, (4, 0)), (5, 2));
+        assert_eq!(sync("a\r\n", "$ ", (4, 0)), (4, 2));
+        // The screen scrolled for us, for the terminal, or for both.
+        let bottom = "\r\n".repeat(9);
+        assert_eq!(sync(&bottom, prompt, (4, 0)), (5, 2));
+        assert_eq!(sync("a\r\n", prompt, (9, 0)), (9, 2));
+        assert_eq!(sync(&bottom, prompt, (9, 0)), (9, 2));
+        // Clearing the screen puts the cursor at a known place.
+        assert_eq!(sync("a\r\n", "\x1b[H\x1b[2J$ ", (4, 0)), (0, 2));
+    }
 
     #[test]
     fn diagnostic_display_renders_adr_format() {
@@ -1163,7 +1324,7 @@ mod tests {
     #[test]
     fn buffer_pending_display_set_by_buffer_update() {
         let mut state = TerminalState::new(24, 80);
-        state.set_command_buffer("git ".to_string(), 4);
+        state.set_command_buffer("git ".to_string(), 4, false);
         assert!(state.buffer_pending_display());
         assert!(state.take_buffer_dirty());
     }
@@ -1171,7 +1332,7 @@ mod tests {
     #[test]
     fn buffer_pending_display_cleared_by_display_op_after_buffer_update() {
         let mut state = TerminalState::new(24, 80);
-        state.set_command_buffer("git ".to_string(), 4);
+        state.set_command_buffer("git ".to_string(), 4, false);
         assert!(state.buffer_pending_display());
         state.advance_col(1);
         assert!(
@@ -1183,17 +1344,17 @@ mod tests {
     #[test]
     fn buffer_pending_display_re_armed_by_subsequent_buffer_update() {
         let mut state = TerminalState::new(24, 80);
-        state.set_command_buffer("git ".to_string(), 4);
+        state.set_command_buffer("git ".to_string(), 4, false);
         state.advance_col(1);
         assert!(!state.buffer_pending_display());
-        state.set_command_buffer("git c".to_string(), 5);
+        state.set_command_buffer("git c".to_string(), 5, false);
         assert!(state.buffer_pending_display());
     }
 
     #[test]
     fn buffer_pending_display_unaffected_by_take_buffer_dirty() {
         let mut state = TerminalState::new(24, 80);
-        state.set_command_buffer("git ".to_string(), 4);
+        state.set_command_buffer("git ".to_string(), 4, false);
         let _ = state.take_buffer_dirty();
         assert!(
             state.buffer_pending_display(),
@@ -1213,7 +1374,7 @@ mod tests {
     #[test]
     fn clear_command_buffer_resets_dirty_and_pending_flags() {
         let mut state = TerminalState::new(24, 80);
-        state.set_command_buffer("git ".to_string(), 4);
+        state.set_command_buffer("git ".to_string(), 4, false);
         assert!(state.buffer_pending_display());
         state.clear_command_buffer();
         assert!(!state.take_buffer_dirty());
@@ -1248,7 +1409,7 @@ mod tests {
         state.predict_command_buffer("ls".to_string(), 2);
         assert!(!state.buffer_pending_display());
         // With the flag armed by a prior shell report, predict must not clear it.
-        state.set_command_buffer("git ".to_string(), 4);
+        state.set_command_buffer("git ".to_string(), 4, false);
         assert!(state.buffer_pending_display());
         state.predict_command_buffer("git st".to_string(), 6);
         assert!(state.buffer_pending_display());

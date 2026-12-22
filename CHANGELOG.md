@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   after the cursor, from your history or the popup, and → inserts it. With
   `"only"` the popup opens just with the trigger key. `accept_ghost_text` in
   `[keybindings]` and `ghost_text` in `[theme]` change key and color, and
-  `doctor` warns when zsh-autosuggestions is loaded, too (#195).
+  `doctor` warns when zsh-autosuggestions is loaded, too. Needs the new zsh
+  integration: run `ghost-complete install` again (#195).
 - **`ghost-complete spec new <command>`** drafts a completion spec from
   `--help` of a command and its subcommands, and says what to check by hand
   (#203).
@@ -133,6 +134,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The popup no longer covers the prompt when the prompt has several lines and the
+  terminal answers slowly: its report of where the cursor is was taken for the
+  current position, though the prompt had been drawn since.
 - Generator results such as git branches are now ordered by use as well. They
   weren't before, and merging them also dropped the boost of the suggestions
   already shown (#194).

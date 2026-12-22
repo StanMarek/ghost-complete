@@ -293,11 +293,15 @@ add-zsh-hook precmd _gc_osc7
 # The legacy OSC 7770 emission is gone. The parser still accepts 7770
 # during the deprecation window but logs a one-shot warn! to nudge the
 # user (or distro packager) towards a fresh shell integration.
+#
+# The secret (ADR 0010) tells the proxy that the line is not forged. Without
+# it, there is no ghost text.
 _gc_report_buffer() {
+    setopt localoptions noxtrace
     [[ -n "$GHOST_COMPLETE_ACTIVE" ]] || return
     local encoded
     encoded="$(_gc_urlencode_buffer "$BUFFER")"
-    printf '\e]7772;%d;%s\a' "$CURSOR" "$encoded"
+    printf '\e]7772;%d;%s;%s\a' "$CURSOR" "$encoded" "${_GC_NONCE-}"
 }
 
 # Chain into the existing zle-line-pre-redraw widget without using

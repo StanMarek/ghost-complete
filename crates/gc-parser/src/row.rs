@@ -29,11 +29,6 @@ impl Row {
         }
     }
 
-    /// Erase from `col` to the end.
-    pub(crate) fn clear_from(&mut self, col: u16) {
-        self.fill(col, u16::MAX, false);
-    }
-
     /// ICH: what is at `col` and after it moves right.
     pub(crate) fn insert(&mut self, col: u16, n: u16) {
         if let Some(cells) = self.taken.get_mut(col.into()..) {
@@ -97,12 +92,45 @@ mod tests {
     }
 
     #[test]
+    fn knows_which_rows_below_are_blank() {
+        // A prompt with two lines, and output at the bottom of the screen.
+        assert_eq!(free("\r\x1b[Jdir\r\n$ "), 18);
+        assert_eq!(free("\r\n\n\n\n\n$ "), 18);
+        // Going back down over the line with the right prompt.
+        assert_eq!(free(&format!("\x1b[Jdir\n{PROMPT}\x1b[A\r\n\x1b[2C")), 0);
+    }
+
+    #[test]
+    fn a_background_makes_blanks_visible() {
+        let segment = |on: &str| format!("\r\x1b[J$ \x1b[12C{on}  main\x1b[m\r\x1b[2C");
+        assert_eq!(free(&segment("")), 14);
+        for on in [
+            "\x1b[7m",
+            "\x1b[48;5;4m",
+            "\x1b[1;48:2::1:2:3m",
+            "\x1b[104m",
+        ] {
+            assert_eq!(free(&segment(on)), 12, "{on:?}");
+        }
+        // Not a background: a foreground with these numbers in it.
+        for on in [
+            "\x1b[38;5;44m",
+            "\x1b[38;2;7;44;48m",
+            "\x1b[44;49m",
+            "\x1b[7;27m",
+        ] {
+            assert_eq!(free(&segment(on)), 14, "{on:?}");
+        }
+        assert_eq!(free("\r\x1b[J$ \x1b[44m\x1b[K\x1b[m"), 0);
+    }
+
+    #[test]
     fn says_none_when_the_row_is_unknown() {
         assert_eq!(free("$ a\r\nlist\x1b[A"), 0);
         assert_eq!(free("$ a\r\nlist\x1b[A\r\x1b[J$ a"), 17);
         // The cursor is at the edge.
         assert_eq!(free(&"x".repeat(20)), 0);
-        assert_eq!(free(&"x".repeat(22)), 18);
+        assert_eq!(free(&format!("\x1b[J{}", "x".repeat(22))), 18);
         let mut parser = TerminalParser::new(5, 20);
         parser.process_bytes(b"$ ");
         parser.state_mut().update_dimensions(5, 30);

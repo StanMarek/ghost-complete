@@ -134,6 +134,36 @@ impl Perform for TerminalState {
             }
             // EL — erase in line
             'K' => self.erase_line(csi_param(params, 0, 0)),
+            // SGR — only what makes blanks visible
+            'm' => {
+                if params.is_empty() {
+                    self.set_background(false);
+                    self.set_reversed(false);
+                }
+                let mut params = params.iter();
+                while let Some(param) = params.next() {
+                    match param[0] {
+                        0 => {
+                            self.set_background(false);
+                            self.set_reversed(false);
+                        }
+                        7 => self.set_reversed(true),
+                        27 => self.set_reversed(false),
+                        40..=48 | 100..=107 => self.set_background(true),
+                        49 => self.set_background(false),
+                        _ => {}
+                    }
+                    // The color in the old form: 5;n or 2;r;g;b.
+                    if matches!(param, [38 | 48 | 58]) {
+                        let n = match params.next() {
+                            Some([5, ..]) => 1,
+                            Some([2, ..]) => 3,
+                            _ => 0,
+                        };
+                        params.by_ref().take(n).for_each(drop);
+                    }
+                }
+            }
             // ICH — insert character
             '@' => self.insert_cells(csi_param(params, 0, 1)),
             // IL — insert line
@@ -280,6 +310,7 @@ impl Perform for TerminalState {
             //   params[0] = "7772"
             //   params[1] = cursor position (decimal char count)
             //   params[2] = percent-encoded UTF-8 buffer
+            //   params[3] = the session's nonce (ADR 0010), optional
             //
             // Anything malformed (bad cursor int, bad escape, non-UTF-8
             // payload) drops the frame (logs a `tracing::warn!`; prior
@@ -326,7 +357,8 @@ impl Perform for TerminalState {
                     }
                 };
                 tracing::debug!(cursor, "OSC 7772 — buffer update");
-                self.set_command_buffer(buffer, cursor);
+                let is_signed = params.get(3).is_some_and(|n| self.is_report_nonce(n));
+                self.set_command_buffer(buffer, cursor, is_signed);
             }
             // OSC 7770 — Ghost Complete buffer report (LEGACY raw framing).
             //
@@ -373,7 +405,7 @@ impl Perform for TerminalState {
                         return;
                     }
                 };
-                self.set_command_buffer(buffer, cursor);
+                self.set_command_buffer(buffer, cursor, false);
             }
             // OSC 7 — current working directory
             b"7" => {

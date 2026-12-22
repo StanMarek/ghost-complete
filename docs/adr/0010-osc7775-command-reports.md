@@ -45,6 +45,9 @@ duration.
 - `exec zsh` replaces the shell and would lose it. `preexec` exports it again
   when the command starts with `exec`, and the next `precmd` takes it back.
 - Environment reports carry it as well: `\e]7773;<nonce>;<environment>\a`.
+- Buffer reports have it at the end: `\e]7772;<cursor>;<buffer>;<nonce>\a`.
+  Without it they count for the popup only, not for the ghost text, which the
+  right arrow would send to whatever program printed the forged frame.
 
 This stops output from forging reports. It does not stop code that runs in the
 user's shell, a program started with `exec`, whatever `.zshrc` runs before it
