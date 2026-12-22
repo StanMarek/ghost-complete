@@ -20,6 +20,7 @@ use gc_suggest::{SpecCacheSweep, Suggestion, SuggestionEngine};
 use gc_terminal::TerminalProfile;
 use tokio::sync::{mpsc, Notify};
 
+use crate::crash;
 use crate::dynamic_result::{DynamicResult, ProviderTag};
 use crate::feedback::AsyncFeedback;
 use crate::input::KeyEvent;
@@ -261,6 +262,15 @@ impl OverlayRect {
             start_col: layout.start_col,
             width: layout.width,
             height: layout.height,
+        }
+    }
+
+    fn crash_area(self) -> crash::Area {
+        crash::Area {
+            row: self.start_row,
+            col: self.start_col,
+            width: self.width,
+            height: self.height,
         }
     }
 }
@@ -512,6 +522,11 @@ pub struct InputHandler {
     /// the accept key, which then accepts the top item; the dispatch checks
     /// `accept` before `accept_and_enter`.)
     tab_accepts_top: bool,
+    /// Git and provider generators that panicked. They stay off for the rest
+    /// of the session. (The engine keeps track of script generators.)
+    crashed_providers: Arc<Mutex<Vec<ProviderTag>>>,
+    /// Set once the proxy has switched to passthrough: never draw again.
+    retired: bool,
 }
 
 impl InputHandler {
@@ -572,6 +587,8 @@ impl InputHandler {
             overlay_cleanup_generation: 0,
             pending_overlay_cleanup: None,
             tab_accepts_top: false,
+            crashed_providers: Arc::default(),
+            retired: false,
         })
     }
 
@@ -1027,6 +1044,38 @@ impl InputHandler {
                 self.last_detail_layout = None;
             }
         }
+        self.publish_overlay_areas();
+    }
+
+    /// Tell the panic hook what to clear off the screen.
+    fn publish_overlay_areas(&self) {
+        crash::set_overlay_areas(
+            self.last_layout
+                .as_ref()
+                .map(|layout| OverlayRect::from_popup(layout).crash_area()),
+            self.last_detail_layout
+                .as_ref()
+                .map(|layout| OverlayRect::from_detail(layout).crash_area()),
+        );
+    }
+
+    /// Drop all popup state without drawing, for good. The caller clears the
+    /// screen.
+    pub(crate) fn retire(&mut self) {
+        self.retired = true;
+        self.abort_dynamic_task_and_clear_ctx();
+        self.visible = false;
+        self.suggestions.clear();
+        self.last_layout = None;
+        self.last_detail_layout = None;
+        self.pending_overlay_render = None;
+        self.pending_overlay_cleanup = None;
+        // Renders still waiting to be written are now stale.
+        self.bump_output_epoch();
+    }
+
+    pub(crate) fn is_retired(&self) -> bool {
+        self.retired
     }
 
     #[cfg(test)]
@@ -1076,6 +1125,7 @@ impl InputHandler {
         self.pending_empty_count = 0;
         self.last_trigger_fingerprint = None;
         self.bump_output_epoch();
+        self.publish_overlay_areas();
     }
 
     /// Returns the current suggestions slice (read-only).
@@ -1186,6 +1236,7 @@ impl InputHandler {
         parser: &Arc<Mutex<TerminalParser>>,
         stdout: &mut dyn Write,
     ) -> Vec<u8> {
+        crash::test_panic("popup-key");
         let visible_rows = self.effective_navigation_visible_rows(parser);
 
         // Configurable actions checked first via if-chain. Compare the logical
@@ -1939,12 +1990,20 @@ impl InputHandler {
     fn spawn_generators(
         &mut self,
         script_generators: Vec<std::sync::Arc<gc_suggest::specs::GeneratorSpec>>,
-        git_generators: Vec<gc_suggest::git::GitQueryKind>,
-        provider_generators: Vec<gc_suggest::providers::ProviderResolution>,
+        mut git_generators: Vec<gc_suggest::git::GitQueryKind>,
+        mut provider_generators: Vec<gc_suggest::providers::ProviderResolution>,
         ctx: &gc_buffer::CommandContext,
         cwd: &std::path::Path,
         shell_env: Option<HashMap<String, String>>,
     ) {
+        {
+            let crashed = lock_crashed(&self.crashed_providers);
+            if !crashed.is_empty() {
+                git_generators.retain(|kind| !crashed.contains(&ProviderTag::Git(*kind)));
+                provider_generators
+                    .retain(|res| !crashed.contains(&ProviderTag::Provider(res.kind)));
+            }
+        }
         if script_generators.is_empty()
             && git_generators.is_empty()
             && provider_generators.is_empty()
@@ -2000,6 +2059,8 @@ impl InputHandler {
         let cwd = cwd.to_path_buf();
         let timeout = self.generator_timeout_ms;
         let notify = Arc::clone(&self.dynamic_notify);
+        let crashed_git = Arc::clone(&self.crashed_providers);
+        let crashed_providers = Arc::clone(&self.crashed_providers);
         let handle = tokio::spawn(async move {
             // Build ProviderCtx once — the env snapshot is shared across
             // every provider in this resolution pass. Skip the
@@ -2031,9 +2092,14 @@ impl InputHandler {
             let git_fut = async move {
                 let mut out = Vec::with_capacity(git_kinds.len());
                 for kind in git_kinds {
-                    let mut res = git_engine
-                        .resolve_git_kind(kind, &git_cwd, &git_query)
-                        .await;
+                    let mut res = crash::contain_provider("git provider", async {
+                        crash::test_panic("git-provider");
+                        git_engine
+                            .resolve_git_kind(kind, &git_cwd, &git_query)
+                            .await
+                    })
+                    .await
+                    .unwrap_or_else(|_| Err(turn_off(&crashed_git, ProviderTag::Git(kind))));
                     if let Ok(files) = &mut res {
                         // Files already on the line (`git add a b `).
                         files.retain(|s| s.file_status.is_none() || !git_args.contains(&s.text));
@@ -2068,13 +2134,27 @@ impl InputHandler {
             }
             let provider_ctx_for_fut = Arc::clone(&provider_ctx);
             let provider_fut = async move {
-                provider_engine
-                    .resolve_provider_kinds(
-                        &provider_resolutions,
-                        &provider_ctx_for_fut,
-                        &provider_query,
+                let mut out = Vec::with_capacity(provider_resolutions.len());
+                // One at a time, so that a panic is pinned on its provider.
+                for resolution in &provider_resolutions {
+                    let resolved = crash::contain_provider(
+                        "native provider",
+                        provider_engine.resolve_provider_kinds(
+                            std::slice::from_ref(resolution),
+                            &provider_ctx_for_fut,
+                            &provider_query,
+                        ),
                     )
-                    .await
+                    .await;
+                    match resolved {
+                        Ok(results) => out.extend(results),
+                        Err(_) => {
+                            let tag = ProviderTag::Provider(resolution.kind);
+                            out.push((resolution.kind, Err(turn_off(&crashed_providers, tag))));
+                        }
+                    }
+                }
+                out
             };
             let (script_res, git_results, provider_results) = tokio::join!(
                 engine.run_generators_with_env(
@@ -3167,6 +3247,18 @@ impl InputHandler {
     pub fn flush_frecency(&self) {
         self.engine.flush_frecency();
     }
+}
+
+fn lock_crashed(crashed: &Mutex<Vec<ProviderTag>>) -> std::sync::MutexGuard<'_, Vec<ProviderTag>> {
+    crashed.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Keep a provider that panicked from running again, and return the error to
+/// report for this run.
+fn turn_off(crashed: &Mutex<Vec<ProviderTag>>, tag: ProviderTag) -> anyhow::Error {
+    tracing::error!(provider = %tag, "provider crashed; turned off for this session");
+    lock_crashed(crashed).push(tag);
+    anyhow::anyhow!("crashed; turned off for this session")
 }
 
 /// Terminal cursor location (row, col), read under the parser lock.
@@ -4431,6 +4523,8 @@ mod tests {
             overlay_cleanup_generation: 0,
             pending_overlay_cleanup: None,
             tab_accepts_top: false,
+            crashed_providers: Arc::default(),
+            retired: false,
         }
     }
 

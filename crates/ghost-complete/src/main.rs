@@ -7,11 +7,23 @@ mod tui;
 mod validate;
 
 use std::ffi::{OsStr, OsString};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
-use tracing_subscriber::EnvFilter;
+use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::util::SubscriberInitExt;
+use tracing_subscriber::{EnvFilter, Layer};
+
+const VERSION: &str = concat!(
+    env!("CARGO_PKG_VERSION"),
+    " (",
+    env!("VERGEN_GIT_SHA"),
+    " ",
+    env!("VERGEN_BUILD_TIMESTAMP"),
+    ")"
+);
 
 /// Closed set of `--log-level` values, validated by clap at parse time.
 ///
@@ -45,14 +57,7 @@ impl LogLevel {
 #[derive(Parser)]
 #[command(
     name = "ghost-complete",
-    version = concat!(
-        env!("CARGO_PKG_VERSION"),
-        " (",
-        env!("VERGEN_GIT_SHA"),
-        " ",
-        env!("VERGEN_BUILD_TIMESTAMP"),
-        ")"
-    ),
+    version = VERSION,
     about = "Terminal-native autocomplete engine",
     after_help = "SHELL SUPPORT:\n  zsh   Full support (auto-installed into ~/.zshrc)\n\nWith no subcommand, ghost-complete starts in proxy mode wrapping $SHELL.\nTo wrap a specific shell, run e.g. `ghost-complete /bin/zsh -l`.\nIf your shell binary is named like a subcommand, prefix with `--`:\n  ghost-complete -- install --some-flag"
 )]
@@ -116,6 +121,9 @@ enum Command {
     },
     /// Run health checks
     Doctor,
+    /// Print the most recent crash report
+    #[command(name = "crash-log")]
+    CrashLog,
     // Catch-all for argv that doesn't match a named subcommand — clap routes
     // it here so we can dispatch to proxy mode without emitting an "unknown
     // subcommand" error. clap suppresses `///` docs on `external_subcommand`
@@ -134,10 +142,7 @@ enum ConfigCommand {
 }
 
 fn default_log_file() -> Option<PathBuf> {
-    let state_dir = dirs::state_dir()
-        .or_else(|| dirs::home_dir().map(|h| h.join(".local/state")))
-        .map(|d| d.join("ghost-complete"));
-    let dir = state_dir?;
+    let dir = gc_config::state_dir()?;
     // Use eprintln! rather than tracing because init_tracing has not
     // been called yet at this point — we're computing its log file path.
     // Returning None here falls back to stderr logging, which is strictly
@@ -178,6 +183,16 @@ where
         .unwrap_or_else(|| OsString::from(DEFAULT_FALLBACK_SHELL))
 }
 
+/// Hands log events to the crash handler, which adds their source locations
+/// to a crash report.
+struct CrashReportLayer;
+
+impl<S: tracing::Subscriber> Layer<S> for CrashReportLayer {
+    fn on_event(&self, event: &tracing::Event<'_>, _: tracing_subscriber::layer::Context<'_, S>) {
+        gc_pty::crash::note_log_event(event.metadata());
+    }
+}
+
 fn init_tracing(level: LogLevel, log_file: Option<&Path>) -> Result<()> {
     // Prefer `RUST_LOG` (standard ecosystem env var) when set; fall back to
     // the `--log-level` flag value otherwise. This matches how every other
@@ -200,10 +215,14 @@ fn init_tracing(level: LogLevel, log_file: Option<&Path>) -> Result<()> {
             .open(path)
             .with_context(|| format!("failed to open log file: {}", path.display()))?;
 
-        tracing_subscriber::fmt()
-            .with_env_filter(filter)
-            .with_writer(file)
-            .with_ansi(false)
+        tracing_subscriber::registry()
+            .with(filter)
+            .with(CrashReportLayer)
+            .with(
+                tracing_subscriber::fmt::layer()
+                    .with_writer(file)
+                    .with_ansi(false),
+            )
             .init();
     } else {
         tracing_subscriber::fmt()
@@ -319,6 +338,10 @@ fn main() -> Result<()> {
             init_tracing(log_level, log_file.as_deref())?;
             doctor::run_doctor(config_path.as_deref())
         }
+        Some(Command::CrashLog) => {
+            init_tracing(log_level, log_file.as_deref())?;
+            print_latest_crash_report()
+        }
         Some(Command::External(argv)) => {
             run_proxy(log_level, log_file, config_path.as_deref(), argv)
         }
@@ -335,6 +358,8 @@ fn run_proxy(
     config_path: Option<&Path>,
     argv: Vec<OsString>,
 ) -> Result<()> {
+    gc_pty::crash::install(VERSION);
+
     // Proxy mode — default to log file, never stderr
     let log_file = cli_log_file.or_else(default_log_file);
     if let Err(e) = init_tracing(log_level, log_file.as_deref()) {
@@ -355,13 +380,16 @@ fn run_proxy(
         (shell, args)
     };
 
-    // First, before anything that can fail: the shell we fall back to below
-    // sources the installed init.zsh, and only a current one recognises it.
-    install::refresh_installed_shell_scripts_at_startup();
-
     // Fail open. `init.zsh` exec'd the user's shell away to start us, so if
     // we exit now the tab is left with no shell at all.
-    let exit_code = match start_proxy(config_path, &shell, &args) {
+    let started = panic_to_error(|| {
+        // First, before anything that can fail: the shell we fall back to
+        // below sources the installed init.zsh, and only a current one
+        // recognises it.
+        install::refresh_installed_shell_scripts_at_startup();
+        start_proxy(config_path, &shell, &args)
+    });
+    let exit_code = match started {
         Ok(code) => code,
         Err(e) => {
             tracing::warn!("proxy failed to start, falling back to plain shell: {e:#}");
@@ -379,6 +407,32 @@ fn run_proxy(
     };
 
     std::process::exit(exit_code);
+}
+
+/// Turn a panic in `f` into an error, so that it fails open like one. The
+/// panic hook has already restored the terminal and written a crash report.
+fn panic_to_error<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
+    catch_unwind(AssertUnwindSafe(f)).unwrap_or_else(|_| {
+        Err(match gc_pty::crash::latest_report() {
+            Some(report) => anyhow::anyhow!("crashed (report: {})", report.display()),
+            None => anyhow::anyhow!("crashed"),
+        })
+    })
+}
+
+fn print_latest_crash_report() -> Result<()> {
+    let Some(path) = gc_pty::crash::latest_report() else {
+        println!("No crash reports.");
+        return Ok(());
+    };
+    let report = std::fs::read_to_string(&path)
+        .with_context(|| format!("failed to read {}", sanitize::sanitize_path(&path)))?;
+    println!(
+        "{}\n\n{}",
+        sanitize::sanitize_path(&path),
+        sanitize::sanitize_preserving_whitespace(report.trim_end())
+    );
+    Ok(())
 }
 
 /// Everything between "we know which shell to run" and "the shell has
@@ -411,7 +465,8 @@ fn start_proxy(config_path: Option<&Path>, shell: &OsStr, args: &[OsString]) -> 
     }
 
     let rt = tokio::runtime::Runtime::new().context("failed to create tokio runtime")?;
-    let result = rt.block_on(gc_pty::run_proxy(shell, args, &config));
+    // Caught here, not just by the caller: unwinding would drop the runtime.
+    let result = panic_to_error(|| rt.block_on(gc_pty::run_proxy(shell, args, &config)));
     // Dropping the runtime would wait for blocking tasks (the stdin reader
     // never finishes on its own); the caller exits or execs next anyway.
     rt.shutdown_background();

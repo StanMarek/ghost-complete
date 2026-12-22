@@ -384,6 +384,11 @@ impl TerminalState {
         before - self.cpr_queue.len()
     }
 
+    /// Whether a response to one of our own CPR requests is still due.
+    pub fn awaits_own_cpr(&self) -> bool {
+        self.cpr_queue.iter().any(|e| e.owner == CprOwner::Ours)
+    }
+
     /// Number of outstanding CPR requests across both owners. Diagnostics
     /// and tests only — no dispatch logic should branch on this.
     pub fn cpr_queue_len(&self) -> usize {

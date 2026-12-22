@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -365,6 +365,9 @@ pub struct SuggestionEngine {
     /// `tokio::spawn`.
     js_runtime: Arc<JsRuntimeAdapter>,
     token_only_demotion_state: Arc<TokenOnlyDemotionState>,
+    /// Script generators that panicked, by [`generator_fingerprint`]. They
+    /// don't run again until the next session.
+    crashed_generators: Mutex<HashSet<u64>>,
     frecency_db: FrecencyDb,
     max_results: usize,
     max_history_results: usize,
@@ -420,6 +423,7 @@ impl SuggestionEngine {
             generator_cache: Arc::new(GeneratorCache::new()),
             js_runtime: Arc::new(JsRuntimeAdapter::new()),
             token_only_demotion_state: Arc::new(TokenOnlyDemotionState::default()),
+            crashed_generators: Mutex::default(),
             frecency_db: FrecencyDb::load(),
             max_results: fuzzy::DEFAULT_MAX_RESULTS,
             max_history_results: 5,
@@ -505,6 +509,7 @@ impl SuggestionEngine {
             generator_cache: Arc::new(GeneratorCache::new()),
             js_runtime: Arc::new(JsRuntimeAdapter::new()),
             token_only_demotion_state: Arc::new(TokenOnlyDemotionState::default()),
+            crashed_generators: Mutex::default(),
             frecency_db: FrecencyDb::empty(),
             max_results: fuzzy::DEFAULT_MAX_RESULTS,
             max_history_results: 5,
@@ -584,6 +589,14 @@ impl SuggestionEngine {
             .await
     }
 
+    fn generator_has_crashed(&self, generator: &specs::GeneratorSpec) -> bool {
+        let crashed = self
+            .crashed_generators
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        !crashed.is_empty() && crashed.contains(&generator_fingerprint(generator))
+    }
+
     /// Run pre-resolved script generators with an optional shell-reported
     /// environment snapshot. When present, subprocesses and JS host contexts
     /// use this snapshot instead of the proxy process environment.
@@ -606,9 +619,16 @@ impl SuggestionEngine {
 
         let semaphore = Arc::new(Semaphore::new(MAX_CONCURRENT_GENERATORS));
         let mut handles = Vec::new();
+        // `origins[i]` is the generator that `handles[i]` runs. Generators can
+        // be skipped, so the two lists don't line up with `generators`.
+        let mut origins: Vec<usize> = Vec::new();
         let env_hash = shell_env.as_deref().map(hash_env);
 
         for (idx, gen) in generators.iter().enumerate() {
+            origins.resize(handles.len(), idx.saturating_sub(1));
+            if self.generator_has_crashed(gen) {
+                continue;
+            }
             // Borrow the inner GeneratorSpec once; we pass references into
             // cache-keying and transform-cloning below just like before the
             // Arc wrapper was added.
@@ -884,6 +904,11 @@ impl SuggestionEngine {
                     .await
                     .map_err(|e| anyhow::anyhow!("semaphore error: {e}"))?;
 
+                #[cfg(test)]
+                if argv[0] == "panic-for-test" {
+                    panic!("requested by a test");
+                }
+
                 let argv_refs: Vec<&str> = argv.iter().map(|s| s.as_str()).collect();
 
                 // The script runs identically whether or not a JS post-process
@@ -1006,15 +1031,28 @@ impl SuggestionEngine {
             }));
         }
 
+        origins.resize(handles.len(), generators.len() - 1);
+
         let mut all_results = Vec::new();
-        for handle in handles {
+        for (handle, origin) in handles.into_iter().zip(origins) {
             match handle.await {
                 Ok(Ok(suggestions)) => all_results.extend(suggestions),
                 Ok(Err(e)) => {
                     tracing::warn!("script generator failed: {e}");
                 }
+                Err(e) if e.is_panic() => {
+                    tracing::error!(
+                        spec = %command,
+                        generator_index = origin,
+                        "script generator crashed; turned off for this session"
+                    );
+                    self.crashed_generators
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .insert(generator_fingerprint(&generators[origin]));
+                }
                 Err(e) => {
-                    tracing::warn!("script generator task panicked: {e}");
+                    tracing::warn!("script generator task failed: {e}");
                 }
             }
         }
@@ -1911,6 +1949,15 @@ fn cache_cwd_owned<'a>(
     cwd: &'a Path,
 ) -> Option<&'a Path> {
     cache.as_ref().filter(|c| c.cache_by_directory).map(|_| cwd)
+}
+
+/// Identifies a generator within a session. Only computed once a generator has
+/// crashed, so hashing the whole definition is fine.
+fn generator_fingerprint(generator: &GeneratorSpec) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let mut hasher = DefaultHasher::new();
+    format!("{generator:?}").hash(&mut hasher);
+    hasher.finish()
 }
 
 fn token_only_generator_id(cmd_name: &str, generator_index: usize) -> String {
@@ -4777,6 +4824,36 @@ mod tests {
             "cache key must differentiate on cwd even with cache_by_directory=false; \
              got {runs} script runs (contents: {counter_contents:?})"
         );
+    }
+
+    #[tokio::test]
+    async fn a_generator_that_panics_is_turned_off_and_the_others_keep_working() {
+        let script = |argv: &[&str]| -> Arc<GeneratorSpec> {
+            Arc::new(serde_json::from_value(serde_json::json!({ "script": argv })).unwrap())
+        };
+        let skipped = script(&[]);
+        let panics = script(&["panic-for-test"]);
+        let works = script(&["echo", "alive"]);
+        let generators = [skipped, Arc::clone(&panics), Arc::clone(&works)];
+
+        let spec_store = SpecStore::load_from_dir(&spec_dir()).unwrap().store;
+        let engine = SuggestionEngine::with_providers(
+            spec_store,
+            HistoryProvider::from_entries(Vec::new()),
+            CommandsProvider::from_list(Vec::new()),
+        );
+        let ctx = make_ctx(Some("crashy"), Vec::new(), "", 1);
+        for _ in 0..2 {
+            let results = engine
+                .run_generators(&generators, &ctx, Path::new("/tmp"), 5_000)
+                .await
+                .unwrap();
+            let texts: Vec<_> = results.iter().map(|s| s.text.as_str()).collect();
+            assert_eq!(texts, ["alive"]);
+            // Blamed on the right one, although the first never got a task.
+            assert!(engine.generator_has_crashed(&panics));
+            assert!(!engine.generator_has_crashed(&works));
+        }
     }
 
     /// Pins the warn-and-continue contract for hand-built specs that

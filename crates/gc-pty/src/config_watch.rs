@@ -14,7 +14,9 @@ use gc_config::GhostConfig;
 use gc_overlay::{parse_style, PopupTheme};
 use notify::{EventKind, RecursiveMode, Watcher};
 
+use crate::crash;
 use crate::handler::{InputHandler, Keybindings};
+use crate::passthrough::Passthrough;
 
 /// Handle returned by [`spawn_config_watcher`] that allows the caller to
 /// signal the watcher thread to shut down.
@@ -52,6 +54,7 @@ impl Drop for ConfigWatcherHandle {
 pub fn spawn_config_watcher(
     config_path: PathBuf,
     handler: Arc<Mutex<InputHandler>>,
+    passthrough: Arc<Passthrough>,
 ) -> Result<ConfigWatcherHandle> {
     let (tx, rx) = std::sync::mpsc::channel::<notify::Result<notify::Event>>();
 
@@ -128,7 +131,13 @@ pub fn spawn_config_watcher(
                 }
             };
 
-            match apply_config_reload(&handler, &config) {
+            let applied =
+                crash::contain("config reload", || apply_config_reload(&handler, &config));
+            let Ok(applied) = applied else {
+                passthrough.engage("config reload");
+                break;
+            };
+            match applied {
                 Ok(()) => {
                     tracing::info!("config reloaded successfully");
                     tracing::debug!(
@@ -368,8 +377,12 @@ mod tests {
             // Sanity: default render_block_ms before the watcher fires.
             assert_eq!(handler.lock().unwrap().render_block_ms(), 80);
 
-            let watcher_handle = spawn_config_watcher(config_path.clone(), Arc::clone(&handler))
-                .expect("watcher spawns");
+            let watcher_handle = spawn_config_watcher(
+                config_path.clone(),
+                Arc::clone(&handler),
+                Arc::new(Passthrough::new(Arc::clone(&handler))),
+            )
+            .expect("watcher spawns");
 
             // The 200ms debounce treats events as "recent" if last_reload
             // was within the window. Wait past it before the meaningful

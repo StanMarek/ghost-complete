@@ -40,7 +40,13 @@ pub struct GhostProcess {
 
 impl GhostProcess {
     /// Spawn ghost-complete inside a PTY wrapping /bin/sh.
+    #[allow(dead_code)]
     pub fn spawn() -> Self {
+        Self::spawn_with_env(&[])
+    }
+
+    /// [`Self::spawn`] with extra environment variables for the proxy.
+    pub fn spawn_with_env(env: &[(&str, &str)]) -> Self {
         let pty_process_guard = lock_pty_process();
 
         let pty_system = native_pty_system();
@@ -75,6 +81,9 @@ impl GhostProcess {
             "XDG_CACHE_HOME",
         ] {
             cmd.env_remove(var);
+        }
+        for (name, value) in env {
+            cmd.env(name, value);
         }
 
         let child = pty_pair
@@ -125,6 +134,12 @@ impl GhostProcess {
             _pty_process_guard: pty_process_guard,
             _home: home,
         }
+    }
+
+    /// The proxy's `$HOME`, removed when this is dropped.
+    #[allow(dead_code)]
+    pub fn home(&self) -> &std::path::Path {
+        self._home.path()
     }
 
     /// Send a line to the PTY (appends \r for "Enter").

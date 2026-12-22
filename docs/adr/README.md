@@ -34,6 +34,8 @@ that, it probably belongs in `docs/ARCHITECTURE.md` instead.
 | [0004](0004-static-arg-suggestions.md)             | Static argument suggestions in spec layer            | Accepted |
 | [0005](0005-local-project-providers.md)            | Local-project completion providers                   | Accepted |
 | [0006](0006-quickjs-runtime-foundation.md)         | QuickJS runtime foundation for `requires_js` specs   | Accepted |
+| [0007](0007-osc7774-runtime-diagnostics.md)        | OSC 7774 runtime diagnostic frame                    | Accepted |
+| [0008](0008-crash-containment.md)                  | Contain panics and fall back to passthrough          | Accepted |
 
 When you add a new ADR, append a row to this index and bump the next `NNNN`.
 

@@ -1,10 +1,12 @@
+use std::collections::VecDeque;
 use std::ffi::{OsStr, OsString};
+use std::future::Future;
 use std::io::{Read, Write};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use gc_parser::{CprOwner, TerminalParser};
+use gc_parser::{CprOwner, CprToken, TerminalParser};
 use tokio::signal::unix::{signal, SignalKind};
 use tokio::sync::{mpsc, Notify};
 
@@ -12,11 +14,16 @@ use gc_config::GhostConfig;
 
 use gc_suggest::spec_dirs::{resolve_spec_dirs_with_provenance, SpecDirResolution};
 use gc_terminal::TerminalProfile;
+use portable_pty::PtySize;
 
 use crate::config_watch::{build_popup_theme, spawn_config_watcher};
+use crate::crash::{self, Panicked};
 use crate::cwd_sync::ProcessCwdSync;
-use crate::handler::{InputHandler, Keybindings, OverlayWriteTicket, TriggerPrepared};
-use crate::input::KeyParser;
+use crate::handler::{
+    key_to_bytes, InputHandler, Keybindings, OverlayWriteTicket, TriggerPrepared,
+};
+use crate::input::{KeyEvent, KeyParser};
+use crate::passthrough::Passthrough;
 use crate::resize::{get_terminal_size, resize_pty};
 use crate::spawn::{spawn_shell, SpawnedShell};
 
@@ -32,14 +39,18 @@ struct RawModeGuard;
 
 impl RawModeGuard {
     fn enable() -> Result<Self> {
+        crash::claim_terminal();
+        // From here on, dropping the guard undoes both.
+        let guard = Self;
         crossterm::terminal::enable_raw_mode().context("failed to enable raw mode")?;
-        Ok(Self)
+        Ok(guard)
     }
 }
 
 impl Drop for RawModeGuard {
     fn drop(&mut self) {
         let _ = crossterm::terminal::disable_raw_mode();
+        crash::release_terminal();
     }
 }
 
@@ -73,10 +84,16 @@ fn input_handler_for_resolution(
 ///
 /// Returns the shell's exit code. An `Err` means the proxy did not start and
 /// no shell is running (one already spawned has been reaped), so the caller
-/// can run the shell itself.
+/// can run the shell itself. The same goes for a panic.
 pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -> Result<i32> {
     // Detect terminal capabilities
     let terminal_profile = gc_terminal::TerminalProfile::detect();
+    crash::set_terminal_description(format!(
+        "{} (rendering: {}, prompt marks: {})",
+        terminal_profile.terminal(),
+        terminal_profile.render_strategy(),
+        terminal_profile.prompt_detection()
+    ));
     if matches!(
         terminal_profile.terminal(),
         gc_terminal::Terminal::Unknown(_)
@@ -171,10 +188,12 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
 
     let SpawnedShell {
         master,
-        mut child,
+        child,
         mut reader,
         writer,
     } = spawn_shell(shell, args)?;
+    let shell = RunningShell(child);
+    crash::test_panic("startup");
 
     // Initialize terminal parser with current screen dimensions
     let (cols, rows) = crossterm::terminal::size().unwrap_or((80, 24));
@@ -193,7 +212,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
         Ok(handler) => handler,
         Err(e) => {
             drop(raw_guard);
-            reap_shell(child.as_mut(), ShutdownCause::Terminated);
+            shell.reap(ShutdownCause::Terminated);
             return Err(e);
         }
     };
@@ -237,11 +256,12 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     // which cancels the task.
     let _spec_cache_sweep = handler.spawn_spec_cache_sweep(config.suggest.spec_cache.clone());
     let handler = Arc::new(Mutex::new(handler));
+    let passthrough = Arc::new(Passthrough::new(Arc::clone(&handler)));
 
     // Config hot-reload: watch config.toml for changes
     let config_watcher_handle = if let Some(config_dir) = gc_config::config_dir() {
         let config_path = config_dir.join("config.toml");
-        match spawn_config_watcher(config_path, Arc::clone(&handler)) {
+        match spawn_config_watcher(config_path, Arc::clone(&handler), Arc::clone(&passthrough)) {
             Ok(handle) => Some(handle),
             Err(e) => {
                 tracing::warn!("failed to start config watcher: {e}");
@@ -260,9 +280,11 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
         let notify = Arc::clone(&debounce_notify);
         let handler_d = Arc::clone(&handler);
         let parser_d = Arc::clone(&parser);
-        Some(tokio::spawn(async move {
-            debounce_loop(notify, handler_d, parser_d, delay_ms).await;
-        }))
+        Some(spawn_contained(
+            "debounce task",
+            &passthrough,
+            debounce_loop(notify, handler_d, parser_d, delay_ms),
+        ))
     } else {
         None
     };
@@ -270,242 +292,74 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     // Task E: dynamic merge loop — renders script generator results when shell is idle.
     let handler_for_merge = Arc::clone(&handler);
     let parser_for_merge = Arc::clone(&parser);
-    let merge_handle = tokio::spawn(async move {
-        dynamic_merge_loop(dynamic_notify, handler_for_merge, parser_for_merge).await;
-    });
+    let merge_handle = spawn_contained(
+        "merge task",
+        &passthrough,
+        dynamic_merge_loop(dynamic_notify, handler_for_merge, parser_for_merge),
+    );
 
     let handler_for_feedback = Arc::clone(&handler);
-    let feedback_handle = tokio::spawn(async move {
-        feedback_tick_loop(feedback_notify, handler_for_feedback).await;
-    });
+    let feedback_handle = spawn_contained(
+        "feedback task",
+        &passthrough,
+        feedback_tick_loop(feedback_notify, handler_for_feedback),
+    );
 
     // Detail-box debounce loop: re-renders the popup after the
     // description-box debounce window expires so the box catches up to a
     // settled selection.
     let handler_for_detail = Arc::clone(&handler);
     let parser_for_detail = Arc::clone(&parser);
-    let detail_handle = tokio::spawn(async move {
-        detail_redraw_loop(detail_notify, handler_for_detail, parser_for_detail).await;
-    });
+    let detail_handle = spawn_contained(
+        "description box task",
+        &passthrough,
+        detail_redraw_loop(detail_notify, handler_for_detail, parser_for_detail),
+    );
 
     // Channel to signal that one of the I/O tasks has finished, and why
     let (shutdown_tx, mut shutdown_rx) = mpsc::channel::<ShutdownCause>(1);
 
     // Task A: stdin → PTY (user keystrokes to shell, with popup interception)
-    let stdin_shutdown = shutdown_tx.clone();
-    let mut pty_writer = writer;
-    let parser_for_stdin = Arc::clone(&parser);
-    let handler_for_stdin = Arc::clone(&handler);
+    let mut input = InputRelay {
+        pty_writer: writer,
+        key_parser: KeyParser::new(),
+        keys: VecDeque::new(),
+        parser: Arc::clone(&parser),
+        handler: Arc::clone(&handler),
+        passthrough: Arc::clone(&passthrough),
+    };
+    let stdin_exit = ExitReport::new(shutdown_tx.clone());
     let stdin_handle = tokio::task::spawn_blocking(move || {
         let mut stdin = std::io::stdin().lock();
         let mut buf = [0u8; 4096];
-        let mut key_parser = KeyParser::new();
-        let cause = 'stdin: loop {
+        let cause = loop {
             let n = match stdin.read(&mut buf) {
                 Ok(0) => break ShutdownCause::TerminalLost, // EOF
                 Ok(n) => n,
                 Err(ref e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
                 Err(_) => break ShutdownCause::TerminalLost,
             };
-
-            let keys = key_parser.parse(&buf[..n]);
-            for key in &keys {
-                // CPR (Cursor Position Report) responses arrive here
-                // from the real terminal. If we sent the request, consume
-                // it for cursor sync. Otherwise forward it through the
-                // PTY so programs like atuin/crossterm receive it.
-                if let crate::input::KeyEvent::CursorPositionReport(row, col) = key {
-                    let action = {
-                        let mut p = match parser_for_stdin.lock() {
-                            Ok(p) => p,
-                            Err(e) => {
-                                tracing::warn!("parser mutex poisoned in stdin task: {e}");
-                                break 'stdin ShutdownCause::TerminalLost;
-                            }
-                        };
-                        dispatch_cpr_response(p.state_mut(), *row, *col)
-                    };
-                    match action {
-                        CprAction::SyncOurs(r, c) => {
-                            // Deliberate re-acquire after the claim-only
-                            // lock above. Narrowing the hold keeps parser
-                            // contention off the dispatch decision; the
-                            // sync below is the only path that needs the
-                            // lock again.
-                            let mut p = match parser_for_stdin.lock() {
-                                Ok(p) => p,
-                                Err(e) => {
-                                    tracing::warn!("parser mutex poisoned in stdin task: {e}");
-                                    break 'stdin ShutdownCause::TerminalLost;
-                                }
-                            };
-                            let state = p.state_mut();
-                            if state.validate_cpr_coordinates(r, c) {
-                                tracing::debug!(
-                                    row = r,
-                                    col = c,
-                                    "CPR response — syncing cursor position (ours)"
-                                );
-                                state.set_cursor_from_report(r, c);
-                            } else {
-                                // Cached screen dimensions are stale (e.g. a
-                                // SIGWINCH was missed or the proxy was
-                                // launched into a tty whose size later
-                                // changed without a kernel notification).
-                                // Re-query the real terminal size and update
-                                // the parser, then re-validate. If the new
-                                // size accommodates the report, accept it
-                                // and let the deficit reset on the next
-                                // trigger. Otherwise drop the stale deficit
-                                // anyway — accumulating it under a wrong
-                                // size makes the popup drift further with
-                                // every render.
-                                let (old_rows, old_cols) = state.screen_dimensions();
-                                let recovered = match get_terminal_size() {
-                                    Ok(size) if (size.rows, size.cols) != (old_rows, old_cols) => {
-                                        state.update_dimensions(size.rows, size.cols);
-                                        // Only the parser dimensions are
-                                        // updated here — `master` lives in
-                                        // the outer task and the PTY-resize
-                                        // path is owned by the SIGWINCH
-                                        // handler. Updating the parser is
-                                        // sufficient to unblock CPR
-                                        // validation and stop the popup
-                                        // from drifting; the shell-side
-                                        // PTY size will reconcile on the
-                                        // next real SIGWINCH. The next
-                                        // popup render that uses the new
-                                        // dimensions only writes through
-                                        // the terminal (not the PTY), so
-                                        // there is no hard correctness
-                                        // dependency on the PTY size for
-                                        // this branch.
-                                        tracing::warn!(
-                                            old_rows,
-                                            old_cols,
-                                            new_rows = size.rows,
-                                            new_cols = size.cols,
-                                            "CPR row/col exceeded cached screen — re-queried \
-                                             terminal size and updated parser dimensions"
-                                        );
-                                        if state.validate_cpr_coordinates(r, c) {
-                                            state.set_cursor_from_report(r, c);
-                                            true
-                                        } else {
-                                            false
-                                        }
-                                    }
-                                    Ok(_) => false,
-                                    Err(e) => {
-                                        tracing::warn!(
-                                            "failed to re-query terminal size on CPR mismatch: {e}"
-                                        );
-                                        false
-                                    }
-                                };
-                                if !recovered {
-                                    let (screen_rows, screen_cols) = state.screen_dimensions();
-                                    tracing::warn!(
-                                        row = r,
-                                        col = c,
-                                        screen_rows,
-                                        screen_cols,
-                                        "CPR coordinates out of screen bounds — dropping \
-                                         stale overlay scroll deficit defensively"
-                                    );
-                                    drop(p);
-                                    if let Ok(mut h) = handler_for_stdin.lock() {
-                                        h.invalidate_overlay_scroll_deficit();
-                                    }
-                                }
-                            }
-                        }
-                        CprAction::ForwardToPty(r, c) => {
-                            tracing::debug!(
-                                row = r,
-                                col = c,
-                                "CPR response — forwarding to PTY (shell)"
-                            );
-                            let cpr = format!("\x1b[{r};{c}R");
-                            if write_pty_or_shutdown(
-                                pty_writer.as_mut(),
-                                cpr.as_bytes(),
-                                "forward shell CPR response",
-                            )
-                            .is_err()
-                            {
-                                break 'stdin ShutdownCause::ShellExited;
-                            }
-                        }
-                        CprAction::DropEmpty(r, c) => {
-                            tracing::warn!(
-                                row = r,
-                                col = c,
-                                "CPR response with empty queue — forwarding defensively"
-                            );
-                            let cpr = format!("\x1b[{r};{c}R");
-                            if write_pty_or_shutdown(
-                                pty_writer.as_mut(),
-                                cpr.as_bytes(),
-                                "forward defensive CPR response",
-                            )
-                            .is_err()
-                            {
-                                break 'stdin ShutdownCause::ShellExited;
-                            }
-                        }
-                    }
-                    continue;
-                }
-
-                // Handler writes popup rendering into a buffer instead of
-                // locking stdout for the entire loop (which would deadlock
-                // with Task B's stdout writes).
-                let mut render_buf = Vec::new();
-                let (forward, render_ticket) = {
-                    let mut h = match handler_for_stdin.lock() {
-                        Ok(h) => h,
-                        Err(e) => {
-                            tracing::warn!("handler mutex poisoned in stdin task: {e}");
-                            break 'stdin ShutdownCause::TerminalLost;
-                        }
-                    };
-                    let forward = h.process_key(key, &parser_for_stdin, &mut render_buf);
-                    (forward, h.overlay_write_ticket())
-                };
-                if !render_buf.is_empty() {
-                    if let Err(e) =
-                        write_overlay_if_current(&handler_for_stdin, render_ticket, &render_buf)
-                    {
-                        tracing::debug!("Task A overlay write/flush failed: {e}");
-                        break 'stdin ShutdownCause::TerminalLost;
-                    }
-                }
-                if !forward.is_empty()
-                    && write_pty_or_shutdown(
-                        pty_writer.as_mut(),
-                        &forward,
-                        "forward terminal input",
-                    )
-                    .is_err()
-                {
-                    break 'stdin ShutdownCause::ShellExited;
-                }
+            if let Err(cause) = input.relay(&buf[..n]) {
+                break cause;
             }
         };
-        let _ = stdin_shutdown.try_send(cause);
+        stdin_exit.finish(cause);
     });
 
     // Task B: PTY → stdout (shell output to terminal)
-    let pty_shutdown = shutdown_tx.clone();
-    let parser_for_stdout = Arc::clone(&parser);
-    let handler_for_stdout = Arc::clone(&handler);
-    let debounce_notify_b = Arc::clone(&debounce_notify);
+    let mut output = OutputRelay {
+        parser: Arc::clone(&parser),
+        handler: Arc::clone(&handler),
+        passthrough: Arc::clone(&passthrough),
+        debounce_notify: Arc::clone(&debounce_notify),
+        delay_ms,
+        pending_trigger: PendingTrigger::new(),
+        private_osc_filter: PrivateOscFilter::default(),
+        process_cwd: ProcessCwdSync::new(),
+    };
+    let stdout_exit = ExitReport::new(shutdown_tx.clone());
     let stdout_handle = tokio::task::spawn_blocking(move || {
         let mut buf = [0u8; 8192];
-        let mut pending_trigger = PendingTrigger::new();
-        let mut private_osc_filter = PrivateOscFilter::default();
-        let process_cwd = ProcessCwdSync::new();
         let cause = loop {
             let n = match reader.read(&mut buf) {
                 Ok(0) => break ShutdownCause::ShellExited, // PTY closed
@@ -513,298 +367,11 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
                 Err(ref e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
                 Err(_) => break ShutdownCause::ShellExited,
             };
-
-            // Feed bytes through the VT parser to track terminal state
-            let (needs_cpr, display_dirty, viewport_scrolls) = {
-                let mut p = match parser_for_stdout.lock() {
-                    Ok(p) => p,
-                    Err(e) => {
-                        tracing::warn!("parser mutex poisoned in stdout task: {e}");
-                        break ShutdownCause::TerminalLost;
-                    }
-                };
-                p.process_bytes(&buf[..n]);
-                let state = p.state_mut();
-                (
-                    state.take_cursor_sync_requested(),
-                    state.take_display_dirty(),
-                    state.take_viewport_scroll_count(),
-                )
-            };
-
-            // Lock ordering: take the parser lock to enqueue Ours, drop
-            // it BEFORE acquiring stdout. Task A holds parser briefly to
-            // pop the queue head; nesting (stdout → parser) here would
-            // deadlock the moment Task A tried to acquire parser while
-            // Task B held stdout.
-            let cpr_token = if needs_cpr {
-                match parser_for_stdout.lock() {
-                    Ok(mut p) => Some(p.state_mut().enqueue_cpr(CprOwner::Ours)),
-                    Err(e) => {
-                        tracing::warn!(
-                            "parser mutex poisoned before CPR enqueue: {e} \
-                             — skipping CPR"
-                        );
-                        None
-                    }
-                }
-            } else {
-                None
-            };
-            // If we couldn't enqueue (poisoned mutex), don't emit the
-            // CSI 6n — sending without a queue entry would make Task A
-            // forward our response to the PTY.
-            let send_cpr = cpr_token.is_some();
-
-            let mut cleanup = Vec::new();
-            if display_dirty || viewport_scrolls > 0 {
-                match handler_for_stdout.lock() {
-                    Ok(mut h) => {
-                        h.handle_terminal_output(&mut cleanup, display_dirty, viewport_scrolls);
-                    }
-                    Err(e) => {
-                        tracing::warn!(
-                            "handler mutex poisoned before terminal output cleanup: {e}"
-                        );
-                        break ShutdownCause::TerminalLost;
-                    }
-                }
-            }
-
-            let write_result: std::io::Result<()> = {
-                let filtered = private_osc_filter.filter(&buf[..n]);
-                let mut stdout = std::io::stdout().lock();
-                stdout
-                    .write_all(&cleanup)
-                    .and_then(|()| stdout.write_all(&filtered))
-                    .and_then(|()| {
-                        if send_cpr {
-                            tracing::debug!("sending CPR request (CSI 6n)");
-                            stdout.write_all(b"\x1b[6n").and_then(|()| stdout.flush())
-                        } else {
-                            stdout.flush()
-                        }
-                    })
-            };
-
-            if let Err(e) = write_result {
-                // Rollback: the CSI 6n didn't reach the terminal (or we
-                // can't prove it did), so no response will arrive. Remove
-                // the orphan entry before it shifts dispatch alignment
-                // for every subsequent CPR.
-                if let Some(token) = cpr_token {
-                    match parser_for_stdout.lock() {
-                        Ok(mut p) => {
-                            if !p.state_mut().rollback_cpr(token) {
-                                // Benign race: write reported failure but the
-                                // bytes already reached the terminal, which
-                                // responded; Task A claimed the entry before
-                                // we got here. No orphan, no action needed.
-                                tracing::debug!(
-                                    "CPR rollback no-op — entry already claimed by Task A"
-                                );
-                            }
-                        }
-                        Err(poison_err) => {
-                            tracing::error!(
-                                "parser mutex poisoned during CPR rollback: {poison_err} \
-                                 — orphan entry leaked, exiting Task B"
-                            );
-                            break ShutdownCause::TerminalLost;
-                        }
-                    }
-                }
-                tracing::debug!("Task B stdout write/flush failed: {e}");
-                break ShutdownCause::TerminalLost;
-            }
-
-            {
-                let dropped = match parser_for_stdout.lock() {
-                    Ok(mut p) => p.state_mut().prune_stale_cpr(CPR_STALE_THRESHOLD),
-                    Err(e) => {
-                        tracing::warn!("parser mutex poisoned during CPR prune: {e}");
-                        0
-                    }
-                };
-                if dropped > 0 {
-                    tracing::warn!(dropped, "pruned stale CPR queue entries");
-                }
-            }
-
-            let (buffer_dirty, buffer_pending_display) = {
-                match parser_for_stdout.lock() {
-                    Ok(mut p) => {
-                        let state = p.state_mut();
-                        (state.take_buffer_dirty(), state.buffer_pending_display())
-                    }
-                    Err(e) => {
-                        tracing::warn!("parser mutex poisoned in stdout task: {e}");
-                        break ShutdownCause::TerminalLost;
-                    }
-                }
-            };
-
-            if buffer_dirty {
-                let mut render_buf = Vec::new();
-                let render_ticket = {
-                    let mut h = match handler_for_stdout.lock() {
-                        Ok(h) => h,
-                        Err(e) => {
-                            tracing::warn!("handler mutex poisoned in stdout task: {e}");
-                            break ShutdownCause::TerminalLost;
-                        }
-                    };
-                    let had_pending_trigger = h.has_pending_trigger();
-                    let action = buffer_dirty_action(
-                        had_pending_trigger,
-                        delay_ms,
-                        h.auto_trigger_enabled(),
-                        h.is_debounce_suppressed(),
-                        buffer_pending_display,
-                    );
-                    if had_pending_trigger {
-                        h.clear_trigger_request();
-                    }
-                    match action {
-                        BufferDirtyAction::Immediate(Action::Trigger) => {
-                            pending_trigger.clear_for_supersede("immediate Trigger");
-                            h.trigger(&parser_for_stdout, &mut render_buf);
-                        }
-                        BufferDirtyAction::Immediate(Action::Debounce) => {
-                            pending_trigger.clear_for_supersede("immediate Debounce");
-                            debounce_notify_b.notify_one();
-                        }
-                        BufferDirtyAction::Defer(action) => {
-                            pending_trigger.stash(action);
-                        }
-                        BufferDirtyAction::Ignore => {
-                            pending_trigger.clear_for_supersede("Ignore");
-                        }
-                    }
-                    h.overlay_write_ticket()
-                };
-                if !render_buf.is_empty() {
-                    if let Err(e) =
-                        write_overlay_if_current(&handler_for_stdout, render_ticket, &render_buf)
-                    {
-                        tracing::debug!("Task B overlay write/flush failed: {e}");
-                        break ShutdownCause::TerminalLost;
-                    }
-                }
-            }
-
-            if pending_trigger.is_pending() && !buffer_pending_display {
-                let mut render_buf = Vec::new();
-                let render_ticket = {
-                    let mut h = match handler_for_stdout.lock() {
-                        Ok(h) => h,
-                        Err(e) => {
-                            tracing::warn!("handler mutex poisoned in stdout task: {e}");
-                            break ShutdownCause::TerminalLost;
-                        }
-                    };
-                    let resolved = pending_trigger
-                        .resolve(h.auto_trigger_enabled(), h.is_debounce_suppressed());
-                    match resolved {
-                        Some(Action::Trigger) => {
-                            h.trigger(&parser_for_stdout, &mut render_buf);
-                        }
-                        Some(Action::Debounce) => {
-                            debounce_notify_b.notify_one();
-                        }
-                        None => {}
-                    }
-                    h.overlay_write_ticket()
-                };
-                if !render_buf.is_empty() {
-                    if let Err(e) =
-                        write_overlay_if_current(&handler_for_stdout, render_ticket, &render_buf)
-                    {
-                        tracing::debug!("Task B deferred overlay write/flush failed: {e}");
-                        break ShutdownCause::TerminalLost;
-                    }
-                }
-            }
-
-            // CD/env chaining: trigger suggestions on CWD or exported env changes,
-            // gated by auto_trigger.
-            let (cwd_dirty, shell_env_dirty, reported_cwd) = {
-                match parser_for_stdout.lock() {
-                    Ok(mut p) => {
-                        let state = p.state_mut();
-                        let cwd_dirty = state.take_cwd_dirty();
-                        let reported_cwd = if cwd_dirty {
-                            state
-                                .cwd()
-                                .cloned()
-                                .zip(state.cwd_host().map(str::to_owned))
-                        } else {
-                            None
-                        };
-                        (cwd_dirty, state.take_shell_env_dirty(), reported_cwd)
-                    }
-                    Err(e) => {
-                        tracing::warn!("parser mutex poisoned in stdout task: {e}");
-                        break ShutdownCause::TerminalLost;
-                    }
-                }
-            };
-
-            // Independent of auto_trigger: multiplexers read our process cwd.
-            if let Some((path, host)) = reported_cwd {
-                process_cwd.follow(&host, &path);
-            }
-
-            if cwd_dirty || shell_env_dirty {
-                let mut render_buf = Vec::new();
-                let render_ticket = {
-                    let mut h = match handler_for_stdout.lock() {
-                        Ok(h) => h,
-                        Err(e) => {
-                            tracing::warn!("handler mutex poisoned in stdout task: {e}");
-                            break ShutdownCause::TerminalLost;
-                        }
-                    };
-                    if h.auto_trigger_enabled() {
-                        h.trigger(&parser_for_stdout, &mut render_buf);
-                    }
-                    h.overlay_write_ticket()
-                };
-                if !render_buf.is_empty() {
-                    if let Err(e) =
-                        write_overlay_if_current(&handler_for_stdout, render_ticket, &render_buf)
-                    {
-                        tracing::debug!("Task B overlay write/flush failed: {e}");
-                        break ShutdownCause::TerminalLost;
-                    }
-                }
-            }
-
-            // Poll for dynamic (script generator) results — non-blocking.
-            {
-                let mut render_buf = Vec::new();
-                let render_ticket = {
-                    let mut h = match handler_for_stdout.lock() {
-                        Ok(h) => h,
-                        Err(e) => {
-                            tracing::warn!("handler mutex poisoned in stdout task: {e}");
-                            break ShutdownCause::TerminalLost;
-                        }
-                    };
-                    h.try_merge_dynamic(&parser_for_stdout, &mut render_buf);
-                    h.overlay_write_ticket()
-                };
-                if !render_buf.is_empty() {
-                    if let Err(e) =
-                        write_overlay_if_current(&handler_for_stdout, render_ticket, &render_buf)
-                    {
-                        tracing::debug!("Task B overlay write/flush failed: {e}");
-                        break ShutdownCause::TerminalLost;
-                    }
-                }
+            if let Err(cause) = output.relay(&buf[..n]) {
+                break cause;
             }
         };
-        let _ = pty_shutdown.try_send(cause);
+        stdout_exit.finish(cause);
     });
 
     // Drop the sender we cloned from — we only need the ones in the tasks
@@ -832,44 +399,19 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
                 break ShutdownCause::TerminalLost;
             }
             _ = sigwinch.recv() => {
+                crash::test_panic("main-loop");
                 match get_terminal_size() {
                     Ok(size) => {
                         if let Err(e) = resize_pty(master.as_ref(), size) {
                             tracing::warn!("failed to resize PTY: {}", e);
                         }
-                        // Update parser's screen dimensions
-                        match parser.lock() {
-                            Ok(mut p) => {
-                                p.state_mut().update_dimensions(size.rows, size.cols);
-                            }
-                            Err(e) => {
-                                tracing::warn!("parser mutex poisoned on SIGWINCH: {e}");
-                            }
+                        if passthrough.is_engaged() {
+                            continue;
                         }
-                        // Dismiss popup if visible, then write cleanup through
-                        // the epoch gate so stale resize cleanup cannot land
-                        // after newer shell output invalidated popup ownership.
-                        let mut render_buf = Vec::new();
-                        let render_ticket = match handler.lock() {
-                            Ok(mut h) => {
-                                h.handle_resize(&parser, &mut render_buf);
-                                Some(h.overlay_write_ticket())
-                            }
-                            Err(e) => {
-                                tracing::warn!("handler mutex poisoned on SIGWINCH: {e}");
-                                None
-                            }
-                        };
-                        if !render_buf.is_empty() {
-                            let Some(render_ticket) = render_ticket else {
-                                continue;
-                            };
-                            if let Err(e) =
-                                write_overlay_if_current(&handler, render_ticket, &render_buf)
-                            {
-                                tracing::debug!("signal overlay write/flush failed: {e}");
-                                break ShutdownCause::TerminalLost;
-                            }
+                        match crash::contain("resize", || relayout(&parser, &handler, size)) {
+                            Ok(Flow::Done) => {}
+                            Ok(Flow::Stop(cause)) => break cause,
+                            Ok(Flow::Degrade) | Err(Panicked) => passthrough.engage("resize"),
                         }
                     }
                     Err(e) => {
@@ -898,16 +440,14 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     // remove it for all others. Leaving it set is harmless — init.zsh's tmux
     // branch uses PPID + GHOST_COMPLETE_PANE, not this variable.
 
-    // Abort any in-flight dynamic generator task and flush frecency.
-    match handler.lock() {
-        Ok(mut h) => {
-            h.abort_dynamic_task();
-            h.flush_frecency();
-        }
-        Err(e) => {
-            tracing::warn!("handler mutex poisoned at shutdown, frecency data not flushed: {e}")
-        }
-    }
+    // Abort any in-flight dynamic generator task and flush frecency. The
+    // frecency store has a lock of its own, so what it holds is good even if
+    // the handler crashed.
+    let _ = crash::contain("shutdown", || {
+        let mut h = lock_recovering(&handler);
+        h.abort_dynamic_task();
+        h.flush_frecency();
+    });
 
     // Return the terminal to cooked mode *before* the bounded reap below, so
     // nobody stares at a broken prompt while we wait for the shell.
@@ -916,7 +456,703 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     // Reap the shell. Never a plain `wait()`: we still hold the PTY master,
     // so a shell that hasn't exited on its own never sees a hangup and would
     // block us forever (#185).
-    Ok(reap_shell(child.as_mut(), cause))
+    Ok(shell.reap(cause))
+}
+
+/// Run one of the suggestion path's loops as a task. If it panics, the proxy
+/// falls back to passthrough.
+fn spawn_contained(
+    component: &'static str,
+    passthrough: &Arc<Passthrough>,
+    task: impl Future<Output = ()> + Send + 'static,
+) -> tokio::task::JoinHandle<()> {
+    let passthrough = Arc::clone(passthrough);
+    tokio::spawn(async move {
+        if crash::contain_future(component, task).await.is_err() {
+            passthrough.engage(component);
+        }
+    })
+}
+
+/// Bring the parser and the popup in line with a new terminal size.
+fn relayout(
+    parser: &Arc<Mutex<TerminalParser>>,
+    handler: &Arc<Mutex<InputHandler>>,
+    size: PtySize,
+) -> Flow {
+    let Ok(mut p) = parser.lock() else {
+        return Flow::Degrade;
+    };
+    p.state_mut().update_dimensions(size.rows, size.cols);
+    drop(p);
+
+    // Dismiss popup if visible, then write cleanup through the epoch gate so
+    // stale resize cleanup cannot land after newer shell output invalidated
+    // popup ownership.
+    let mut render_buf = Vec::new();
+    let render_ticket = {
+        let Ok(mut h) = handler.lock() else {
+            return Flow::Degrade;
+        };
+        h.handle_resize(parser, &mut render_buf);
+        h.overlay_write_ticket()
+    };
+    if let Err(e) = write_overlay_if_current(handler, render_ticket, &render_buf) {
+        tracing::debug!("signal overlay write/flush failed: {e}");
+        return Flow::Stop(ShutdownCause::TerminalLost);
+    }
+    Flow::Done
+}
+
+/// How handling a chunk or a key on the suggestion path went.
+enum Flow {
+    Done,
+    /// Whoever holds a poisoned lock panicked: switch to passthrough. What
+    /// hasn't been forwarded yet still has to be.
+    Degrade,
+    Stop(ShutdownCause),
+}
+
+/// Reports to the main loop that an I/O task ended, even by a panic: with the
+/// other one still running, nothing else would notice.
+struct ExitReport {
+    tx: mpsc::Sender<ShutdownCause>,
+    cause: ShutdownCause,
+}
+
+impl ExitReport {
+    fn new(tx: mpsc::Sender<ShutdownCause>) -> Self {
+        Self {
+            tx,
+            cause: ShutdownCause::TerminalLost,
+        }
+    }
+
+    /// Report `cause`, by dropping `self`.
+    fn finish(mut self, cause: ShutdownCause) {
+        self.cause = cause;
+    }
+}
+
+impl Drop for ExitReport {
+    fn drop(&mut self) {
+        let _ = self.tx.try_send(self.cause);
+    }
+}
+
+/// Task A's state: user keystrokes to the shell, with popup interception.
+struct InputRelay {
+    pty_writer: Box<dyn Write + Send>,
+    key_parser: KeyParser,
+    /// Keys of the current chunk that haven't been dealt with yet. They
+    /// survive a panic, so none is lost.
+    keys: VecDeque<KeyEvent>,
+    parser: Arc<Mutex<TerminalParser>>,
+    handler: Arc<Mutex<InputHandler>>,
+    passthrough: Arc<Passthrough>,
+}
+
+impl InputRelay {
+    fn relay(&mut self, chunk: &[u8]) -> Result<(), ShutdownCause> {
+        if self.passthrough.is_engaged() {
+            return self.relay_untouched(chunk);
+        }
+        let Ok(keys) = crash::contain("stdin task", || self.key_parser.parse(chunk)) else {
+            self.passthrough.engage("stdin task");
+            return self.relay_untouched(chunk);
+        };
+        self.keys = keys.into();
+
+        match crash::contain("stdin task", || self.process_keys()) {
+            Ok(Flow::Done) => Ok(()),
+            Ok(Flow::Stop(cause)) => Err(cause),
+            Ok(Flow::Degrade) | Err(Panicked) => {
+                self.passthrough.engage("stdin task");
+                while let Some(key) = self.keys.pop_front() {
+                    self.forward_untouched(&key)?;
+                }
+                Ok(())
+            }
+        }
+    }
+
+    fn relay_untouched(&mut self, chunk: &[u8]) -> Result<(), ShutdownCause> {
+        // The answer to a cursor position request we sent before the crash
+        // may still arrive. The shell must not see it, so look for it.
+        let awaits_own_cpr = {
+            let mut p = lock_recovering(&self.parser);
+            p.state_mut().prune_stale_cpr(CPR_STALE_THRESHOLD);
+            p.state().awaits_own_cpr()
+        };
+        if awaits_own_cpr {
+            for key in self.key_parser.parse(chunk) {
+                self.forward_untouched(&key)?;
+            }
+            return Ok(());
+        }
+        let mut bytes = self.key_parser.take_pending();
+        bytes.extend_from_slice(chunk);
+        self.write_to_shell(&bytes)
+    }
+
+    fn forward_untouched(&mut self, key: &KeyEvent) -> Result<(), ShutdownCause> {
+        if let KeyEvent::CursorPositionReport(row, col) = *key {
+            let action = dispatch_cpr_response(lock_recovering(&self.parser).state_mut(), row, col);
+            if matches!(action, CprAction::SyncOurs(..)) {
+                return Ok(());
+            }
+            return self.write_to_shell(format!("\x1b[{row};{col}R").as_bytes());
+        }
+        self.write_to_shell(&key_to_bytes(key))
+    }
+
+    fn write_to_shell(&mut self, bytes: &[u8]) -> Result<(), ShutdownCause> {
+        write_pty_or_shutdown(self.pty_writer.as_mut(), bytes, "forward input untouched")
+            .map_err(|_| ShutdownCause::ShellExited)
+    }
+
+    fn process_keys(&mut self) -> Flow {
+        while let Some(key) = self.keys.front().cloned() {
+            match self.process_key(&key) {
+                Flow::Done => {}
+                other => return other,
+            }
+        }
+        Flow::Done
+    }
+
+    /// Deal with the key at the front of `self.keys`, removing it at the
+    /// point from which it must not be forwarded again.
+    fn process_key(&mut self, key: &KeyEvent) -> Flow {
+        // CPR (Cursor Position Report) responses arrive here
+        // from the real terminal. If we sent the request, consume
+        // it for cursor sync. Otherwise forward it through the
+        // PTY so programs like atuin/crossterm receive it.
+        if let KeyEvent::CursorPositionReport(row, col) = key {
+            let action = {
+                let mut p = match self.parser.lock() {
+                    Ok(p) => p,
+                    Err(e) => {
+                        tracing::warn!("parser mutex poisoned in stdin task: {e}");
+                        return Flow::Degrade;
+                    }
+                };
+                dispatch_cpr_response(p.state_mut(), *row, *col)
+            };
+            // Claimed: forwarding it again after a panic would claim another.
+            self.keys.pop_front();
+            match action {
+                CprAction::SyncOurs(r, c) => {
+                    // Deliberate re-acquire after the claim-only
+                    // lock above. Narrowing the hold keeps parser
+                    // contention off the dispatch decision; the
+                    // sync below is the only path that needs the
+                    // lock again.
+                    let mut p = match self.parser.lock() {
+                        Ok(p) => p,
+                        Err(e) => {
+                            tracing::warn!("parser mutex poisoned in stdin task: {e}");
+                            return Flow::Degrade;
+                        }
+                    };
+                    let state = p.state_mut();
+                    if state.validate_cpr_coordinates(r, c) {
+                        tracing::debug!(
+                            row = r,
+                            col = c,
+                            "CPR response — syncing cursor position (ours)"
+                        );
+                        state.set_cursor_from_report(r, c);
+                    } else {
+                        // Cached screen dimensions are stale (e.g. a
+                        // SIGWINCH was missed or the proxy was
+                        // launched into a tty whose size later
+                        // changed without a kernel notification).
+                        // Re-query the real terminal size and update
+                        // the parser, then re-validate. If the new
+                        // size accommodates the report, accept it
+                        // and let the deficit reset on the next
+                        // trigger. Otherwise drop the stale deficit
+                        // anyway — accumulating it under a wrong
+                        // size makes the popup drift further with
+                        // every render.
+                        let (old_rows, old_cols) = state.screen_dimensions();
+                        let recovered = match get_terminal_size() {
+                            Ok(size) if (size.rows, size.cols) != (old_rows, old_cols) => {
+                                state.update_dimensions(size.rows, size.cols);
+                                // Only the parser dimensions are
+                                // updated here — `master` lives in
+                                // the outer task and the PTY-resize
+                                // path is owned by the SIGWINCH
+                                // handler. Updating the parser is
+                                // sufficient to unblock CPR
+                                // validation and stop the popup
+                                // from drifting; the shell-side
+                                // PTY size will reconcile on the
+                                // next real SIGWINCH. The next
+                                // popup render that uses the new
+                                // dimensions only writes through
+                                // the terminal (not the PTY), so
+                                // there is no hard correctness
+                                // dependency on the PTY size for
+                                // this branch.
+                                tracing::warn!(
+                                    old_rows,
+                                    old_cols,
+                                    new_rows = size.rows,
+                                    new_cols = size.cols,
+                                    "CPR row/col exceeded cached screen — re-queried \
+                                     terminal size and updated parser dimensions"
+                                );
+                                if state.validate_cpr_coordinates(r, c) {
+                                    state.set_cursor_from_report(r, c);
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            Ok(_) => false,
+                            Err(e) => {
+                                tracing::warn!(
+                                    "failed to re-query terminal size on CPR mismatch: {e}"
+                                );
+                                false
+                            }
+                        };
+                        if !recovered {
+                            let (screen_rows, screen_cols) = state.screen_dimensions();
+                            tracing::warn!(
+                                row = r,
+                                col = c,
+                                screen_rows,
+                                screen_cols,
+                                "CPR coordinates out of screen bounds — dropping \
+                                 stale overlay scroll deficit defensively"
+                            );
+                            drop(p);
+                            if let Ok(mut h) = self.handler.lock() {
+                                h.invalidate_overlay_scroll_deficit();
+                            }
+                        }
+                    }
+                }
+                CprAction::ForwardToPty(r, c) => {
+                    tracing::debug!(row = r, col = c, "CPR response — forwarding to PTY (shell)");
+                    let cpr = format!("\x1b[{r};{c}R");
+                    if write_pty_or_shutdown(
+                        self.pty_writer.as_mut(),
+                        cpr.as_bytes(),
+                        "forward shell CPR response",
+                    )
+                    .is_err()
+                    {
+                        return Flow::Stop(ShutdownCause::ShellExited);
+                    }
+                }
+                CprAction::DropEmpty(r, c) => {
+                    tracing::warn!(
+                        row = r,
+                        col = c,
+                        "CPR response with empty queue — forwarding defensively"
+                    );
+                    let cpr = format!("\x1b[{r};{c}R");
+                    if write_pty_or_shutdown(
+                        self.pty_writer.as_mut(),
+                        cpr.as_bytes(),
+                        "forward defensive CPR response",
+                    )
+                    .is_err()
+                    {
+                        return Flow::Stop(ShutdownCause::ShellExited);
+                    }
+                }
+            }
+            return Flow::Done;
+        }
+
+        // Handler writes popup rendering into a buffer instead of
+        // locking stdout for the entire loop (which would deadlock
+        // with Task B's stdout writes).
+        let mut render_buf = Vec::new();
+        let (forward, render_ticket) = {
+            let mut h = match self.handler.lock() {
+                Ok(h) => h,
+                Err(e) => {
+                    tracing::warn!("handler mutex poisoned in stdin task: {e}");
+                    return Flow::Degrade;
+                }
+            };
+            let forward = h.process_key(key, &self.parser, &mut render_buf);
+            (forward, h.overlay_write_ticket())
+        };
+        if !render_buf.is_empty() {
+            if let Err(e) = write_overlay_if_current(&self.handler, render_ticket, &render_buf) {
+                tracing::debug!("Task A overlay write/flush failed: {e}");
+                return Flow::Stop(ShutdownCause::TerminalLost);
+            }
+        }
+        self.keys.pop_front();
+        if !forward.is_empty()
+            && write_pty_or_shutdown(self.pty_writer.as_mut(), &forward, "forward terminal input")
+                .is_err()
+        {
+            return Flow::Stop(ShutdownCause::ShellExited);
+        }
+        Flow::Done
+    }
+}
+
+/// Task B's state: shell output to the terminal, watched for triggers.
+struct OutputRelay {
+    parser: Arc<Mutex<TerminalParser>>,
+    handler: Arc<Mutex<InputHandler>>,
+    passthrough: Arc<Passthrough>,
+    debounce_notify: Arc<Notify>,
+    delay_ms: u64,
+    pending_trigger: PendingTrigger,
+    private_osc_filter: PrivateOscFilter,
+    process_cwd: ProcessCwdSync,
+}
+
+/// How far a chunk of shell output got before a panic.
+#[derive(Default)]
+struct OutputProgress {
+    written: bool,
+    cpr_token: Option<CprToken>,
+}
+
+impl OutputRelay {
+    fn relay(&mut self, chunk: &[u8]) -> Result<(), ShutdownCause> {
+        // In passthrough too: the shell integration keeps sending us private
+        // frames that the terminal must not see.
+        let filtered = self.private_osc_filter.filter(chunk);
+        let mut progress = OutputProgress::default();
+
+        if !self.passthrough.is_engaged() {
+            match crash::contain("stdout task", || {
+                self.process(chunk, &filtered, &mut progress)
+            }) {
+                Ok(Flow::Done) => return Ok(()),
+                Ok(Flow::Stop(cause)) => return Err(cause),
+                Ok(Flow::Degrade) | Err(Panicked) => self.passthrough.engage("stdout task"),
+            }
+            if progress.written {
+                return Ok(());
+            }
+            // The request this entry stands for was never sent.
+            if let Some(token) = progress.cpr_token {
+                lock_recovering(&self.parser)
+                    .state_mut()
+                    .rollback_cpr(token);
+            }
+        }
+
+        // Another task may have engaged passthrough a moment ago and not have
+        // got round to the popup. Clear it before the output moves it.
+        self.passthrough.take_down_popup();
+        let mut stdout = std::io::stdout().lock();
+        stdout
+            .write_all(&filtered)
+            .and_then(|()| stdout.flush())
+            .map_err(|_| ShutdownCause::TerminalLost)
+    }
+
+    fn process(&mut self, chunk: &[u8], filtered: &[u8], progress: &mut OutputProgress) -> Flow {
+        // Feed bytes through the VT parser to track terminal state
+        let (needs_cpr, display_dirty, viewport_scrolls) = {
+            let mut p = match self.parser.lock() {
+                Ok(p) => p,
+                Err(e) => {
+                    tracing::warn!("parser mutex poisoned in stdout task: {e}");
+                    return Flow::Degrade;
+                }
+            };
+            crash::test_panic("shell-output");
+            p.process_bytes(chunk);
+            let state = p.state_mut();
+            (
+                state.take_cursor_sync_requested(),
+                state.take_display_dirty(),
+                state.take_viewport_scroll_count(),
+            )
+        };
+
+        // Lock ordering: take the parser lock to enqueue Ours, drop
+        // it BEFORE acquiring stdout. Task A holds parser briefly to
+        // pop the queue head; nesting (stdout → parser) here would
+        // deadlock the moment Task A tried to acquire parser while
+        // Task B held stdout.
+        let cpr_token = if needs_cpr {
+            match self.parser.lock() {
+                Ok(mut p) => Some(p.state_mut().enqueue_cpr(CprOwner::Ours)),
+                Err(e) => {
+                    tracing::warn!(
+                        "parser mutex poisoned before CPR enqueue: {e} \
+                         — skipping CPR"
+                    );
+                    None
+                }
+            }
+        } else {
+            None
+        };
+        // If we couldn't enqueue (poisoned mutex), don't emit the
+        // CSI 6n — sending without a queue entry would make Task A
+        // forward our response to the PTY.
+        let send_cpr = cpr_token.is_some();
+        progress.cpr_token = cpr_token;
+
+        let mut cleanup = Vec::new();
+        if display_dirty || viewport_scrolls > 0 {
+            match self.handler.lock() {
+                Ok(mut h) => {
+                    h.handle_terminal_output(&mut cleanup, display_dirty, viewport_scrolls);
+                }
+                Err(e) => {
+                    tracing::warn!("handler mutex poisoned before terminal output cleanup: {e}");
+                    return Flow::Degrade;
+                }
+            }
+        }
+
+        let write_result: std::io::Result<()> = {
+            let mut stdout = std::io::stdout().lock();
+            stdout
+                .write_all(&cleanup)
+                .and_then(|()| stdout.write_all(filtered))
+                .and_then(|()| {
+                    if send_cpr {
+                        tracing::debug!("sending CPR request (CSI 6n)");
+                        stdout.write_all(b"\x1b[6n").and_then(|()| stdout.flush())
+                    } else {
+                        stdout.flush()
+                    }
+                })
+        };
+
+        progress.written = true;
+
+        if let Err(e) = write_result {
+            // Rollback: the CSI 6n didn't reach the terminal (or we
+            // can't prove it did), so no response will arrive. Remove
+            // the orphan entry before it shifts dispatch alignment
+            // for every subsequent CPR.
+            if let Some(token) = cpr_token {
+                match self.parser.lock() {
+                    Ok(mut p) => {
+                        if !p.state_mut().rollback_cpr(token) {
+                            // Benign race: write reported failure but the
+                            // bytes already reached the terminal, which
+                            // responded; Task A claimed the entry before
+                            // we got here. No orphan, no action needed.
+                            tracing::debug!("CPR rollback no-op — entry already claimed by Task A");
+                        }
+                    }
+                    Err(poison_err) => {
+                        tracing::error!(
+                            "parser mutex poisoned during CPR rollback: {poison_err} \
+                             — orphan entry leaked, exiting Task B"
+                        );
+                        return Flow::Degrade;
+                    }
+                }
+            }
+            tracing::debug!("Task B stdout write/flush failed: {e}");
+            return Flow::Stop(ShutdownCause::TerminalLost);
+        }
+
+        {
+            let dropped = match self.parser.lock() {
+                Ok(mut p) => p.state_mut().prune_stale_cpr(CPR_STALE_THRESHOLD),
+                Err(e) => {
+                    tracing::warn!("parser mutex poisoned during CPR prune: {e}");
+                    0
+                }
+            };
+            if dropped > 0 {
+                tracing::warn!(dropped, "pruned stale CPR queue entries");
+            }
+        }
+
+        let (buffer_dirty, buffer_pending_display) = {
+            match self.parser.lock() {
+                Ok(mut p) => {
+                    let state = p.state_mut();
+                    (state.take_buffer_dirty(), state.buffer_pending_display())
+                }
+                Err(e) => {
+                    tracing::warn!("parser mutex poisoned in stdout task: {e}");
+                    return Flow::Degrade;
+                }
+            }
+        };
+
+        if buffer_dirty {
+            let mut render_buf = Vec::new();
+            let render_ticket = {
+                let mut h = match self.handler.lock() {
+                    Ok(h) => h,
+                    Err(e) => {
+                        tracing::warn!("handler mutex poisoned in stdout task: {e}");
+                        return Flow::Degrade;
+                    }
+                };
+                let had_pending_trigger = h.has_pending_trigger();
+                let action = buffer_dirty_action(
+                    had_pending_trigger,
+                    self.delay_ms,
+                    h.auto_trigger_enabled(),
+                    h.is_debounce_suppressed(),
+                    buffer_pending_display,
+                );
+                if had_pending_trigger {
+                    h.clear_trigger_request();
+                }
+                match action {
+                    BufferDirtyAction::Immediate(Action::Trigger) => {
+                        self.pending_trigger
+                            .clear_for_supersede("immediate Trigger");
+                        h.trigger(&self.parser, &mut render_buf);
+                    }
+                    BufferDirtyAction::Immediate(Action::Debounce) => {
+                        self.pending_trigger
+                            .clear_for_supersede("immediate Debounce");
+                        self.debounce_notify.notify_one();
+                    }
+                    BufferDirtyAction::Defer(action) => {
+                        self.pending_trigger.stash(action);
+                    }
+                    BufferDirtyAction::Ignore => {
+                        self.pending_trigger.clear_for_supersede("Ignore");
+                    }
+                }
+                h.overlay_write_ticket()
+            };
+            if !render_buf.is_empty() {
+                if let Err(e) = write_overlay_if_current(&self.handler, render_ticket, &render_buf)
+                {
+                    tracing::debug!("Task B overlay write/flush failed: {e}");
+                    return Flow::Stop(ShutdownCause::TerminalLost);
+                }
+            }
+        }
+
+        if self.pending_trigger.is_pending() && !buffer_pending_display {
+            let mut render_buf = Vec::new();
+            let render_ticket = {
+                let mut h = match self.handler.lock() {
+                    Ok(h) => h,
+                    Err(e) => {
+                        tracing::warn!("handler mutex poisoned in stdout task: {e}");
+                        return Flow::Degrade;
+                    }
+                };
+                let resolved = self
+                    .pending_trigger
+                    .resolve(h.auto_trigger_enabled(), h.is_debounce_suppressed());
+                match resolved {
+                    Some(Action::Trigger) => {
+                        h.trigger(&self.parser, &mut render_buf);
+                    }
+                    Some(Action::Debounce) => {
+                        self.debounce_notify.notify_one();
+                    }
+                    None => {}
+                }
+                h.overlay_write_ticket()
+            };
+            if !render_buf.is_empty() {
+                if let Err(e) = write_overlay_if_current(&self.handler, render_ticket, &render_buf)
+                {
+                    tracing::debug!("Task B deferred overlay write/flush failed: {e}");
+                    return Flow::Stop(ShutdownCause::TerminalLost);
+                }
+            }
+        }
+
+        // CD/env chaining: trigger suggestions on CWD or exported env changes,
+        // gated by auto_trigger.
+        let (cwd_dirty, shell_env_dirty, reported_cwd) = {
+            match self.parser.lock() {
+                Ok(mut p) => {
+                    let state = p.state_mut();
+                    let cwd_dirty = state.take_cwd_dirty();
+                    let reported_cwd = if cwd_dirty {
+                        state
+                            .cwd()
+                            .cloned()
+                            .zip(state.cwd_host().map(str::to_owned))
+                    } else {
+                        None
+                    };
+                    (cwd_dirty, state.take_shell_env_dirty(), reported_cwd)
+                }
+                Err(e) => {
+                    tracing::warn!("parser mutex poisoned in stdout task: {e}");
+                    return Flow::Degrade;
+                }
+            }
+        };
+
+        // Independent of auto_trigger: multiplexers read our process cwd.
+        if let Some((path, host)) = reported_cwd {
+            self.process_cwd.follow(&host, &path);
+        }
+
+        if cwd_dirty || shell_env_dirty {
+            let mut render_buf = Vec::new();
+            let render_ticket = {
+                let mut h = match self.handler.lock() {
+                    Ok(h) => h,
+                    Err(e) => {
+                        tracing::warn!("handler mutex poisoned in stdout task: {e}");
+                        return Flow::Degrade;
+                    }
+                };
+                if h.auto_trigger_enabled() {
+                    h.trigger(&self.parser, &mut render_buf);
+                }
+                h.overlay_write_ticket()
+            };
+            if !render_buf.is_empty() {
+                if let Err(e) = write_overlay_if_current(&self.handler, render_ticket, &render_buf)
+                {
+                    tracing::debug!("Task B overlay write/flush failed: {e}");
+                    return Flow::Stop(ShutdownCause::TerminalLost);
+                }
+            }
+        }
+
+        // Poll for dynamic (script generator) results — non-blocking.
+        {
+            let mut render_buf = Vec::new();
+            let render_ticket = {
+                let mut h = match self.handler.lock() {
+                    Ok(h) => h,
+                    Err(e) => {
+                        tracing::warn!("handler mutex poisoned in stdout task: {e}");
+                        return Flow::Degrade;
+                    }
+                };
+                h.try_merge_dynamic(&self.parser, &mut render_buf);
+                h.overlay_write_ticket()
+            };
+            if !render_buf.is_empty() {
+                if let Err(e) = write_overlay_if_current(&self.handler, render_ticket, &render_buf)
+                {
+                    tracing::debug!("Task B overlay write/flush failed: {e}");
+                    return Flow::Stop(ShutdownCause::TerminalLost);
+                }
+            }
+        }
+        Flow::Done
+    }
+}
+
+/// Lock state that only needs to be readable, even if a panic interrupted a
+/// change to it.
+fn lock_recovering<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// Why the main loop stopped, which decides how the shell is reaped.
@@ -938,6 +1174,24 @@ enum ShutdownCause {
 /// How long the shell gets to exit on its own, after its PTY closed or after
 /// SIGHUP, before `wait_with_timeout` kills it.
 const SHELL_EXIT_GRACE: Duration = Duration::from_secs(2);
+
+/// The shell child. Dropping it hangs the shell up and reaps it, so that a
+/// panic in [`run_proxy`] doesn't leave a shell behind when the caller starts
+/// another one in the proxy's place.
+struct RunningShell(Box<dyn portable_pty::Child + Send + Sync>);
+
+impl RunningShell {
+    fn reap(self, cause: ShutdownCause) -> i32 {
+        let mut shell = std::mem::ManuallyDrop::new(self);
+        reap_shell(shell.0.as_mut(), cause)
+    }
+}
+
+impl Drop for RunningShell {
+    fn drop(&mut self) {
+        reap_shell(self.0.as_mut(), ShutdownCause::Terminated);
+    }
+}
 
 /// Reap the shell, hanging it up first unless it has already exited.
 ///
@@ -1326,12 +1580,15 @@ fn write_overlay_if_current_using(
     let mut h = match handler.lock() {
         Ok(h) => h,
         Err(e) => {
+            // Not an `Err`: callers take that for a lost terminal, and the
+            // shell must survive a panic in the suggestion path.
             tracing::warn!("overlay write skipped (handler lock poisoned): {e}");
-            return Err(std::io::Error::other(format!(
-                "handler lock poisoned during overlay write: {e}"
-            )));
+            return Ok(OverlayWriteOutcome::Stale);
         }
     };
+    if h.is_retired() {
+        return Ok(OverlayWriteOutcome::Stale);
+    }
     if h.output_epoch() != ticket.epoch {
         tracing::trace!(
             render_epoch = ticket.epoch,
@@ -1389,9 +1646,10 @@ async fn debounce_loop(
                 Ok(h) => h,
                 Err(e) => {
                     tracing::warn!("debounce skipped (handler lock poisoned): {e}");
-                    continue;
+                    return;
                 }
             };
+            crash::test_panic("debounce");
             if h.is_debounce_suppressed() || !h.auto_trigger_enabled() {
                 continue;
             }
@@ -1462,7 +1720,7 @@ async fn debounce_loop(
                         tracing::warn!(
                             "debounce apply_block_result skipped (handler lock poisoned): {e}"
                         );
-                        continue;
+                        return;
                     }
                 };
                 h.apply_block_result(
@@ -1663,7 +1921,6 @@ fn dispatch_cpr_response(state: &mut gc_parser::TerminalState, row: u16, col: u1
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::input::KeyEvent;
     use gc_config::DescriptionBoxMode;
     use gc_suggest::{Suggestion, SuggestionKind, SuggestionSource};
     use gc_terminal::Terminal;
@@ -2289,6 +2546,84 @@ mod tests {
             CprAction::ForwardToPty(7, 3)
         );
         assert_eq!(p.state().cpr_queue_len(), 0);
+    }
+
+    #[test]
+    fn nothing_is_drawn_once_the_handler_is_retired() {
+        let handler = Arc::new(Mutex::new(
+            InputHandler::new(&[], gc_terminal::TerminalProfile::for_ghostty()).expect("handler"),
+        ));
+        handler.lock().unwrap().retire();
+        // A task that hadn't noticed yet, rendering after the switch.
+        let ticket = handler.lock().unwrap().overlay_write_ticket();
+        let outcome = write_overlay_if_current_using(&handler, ticket, b"popup", |_| {
+            panic!("must not write")
+        });
+        assert_eq!(outcome.unwrap(), OverlayWriteOutcome::Stale);
+    }
+
+    #[test]
+    fn a_poisoned_handler_lock_does_not_look_like_a_lost_terminal() {
+        let handler = Arc::new(Mutex::new(
+            InputHandler::new(&[], gc_terminal::TerminalProfile::for_ghostty()).expect("handler"),
+        ));
+        let ticket = handler.lock().unwrap().overlay_write_ticket();
+        let poisoner = Arc::clone(&handler);
+        let _ = std::thread::spawn(move || {
+            let _guard = poisoner.lock().unwrap();
+            panic!("poison");
+        })
+        .join();
+        assert!(handler.is_poisoned());
+        let outcome = write_overlay_if_current(&handler, ticket, b"popup");
+        assert_eq!(outcome.unwrap(), OverlayWriteOutcome::Stale);
+    }
+
+    /// Collects what the shell would receive.
+    #[derive(Clone, Default)]
+    struct ShellInput(Arc<Mutex<Vec<u8>>>);
+
+    impl Write for ShellInput {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.0.lock().unwrap().extend_from_slice(buf);
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn passthrough_forwards_input_but_swallows_the_answer_to_our_cpr() {
+        let handler = Arc::new(Mutex::new(
+            InputHandler::new(&[], gc_terminal::TerminalProfile::for_ghostty()).expect("handler"),
+        ));
+        let parser = Arc::new(Mutex::new(make_state(24, 80)));
+        parser
+            .lock()
+            .unwrap()
+            .state_mut()
+            .enqueue_cpr(CprOwner::Ours);
+        let passthrough = Arc::new(Passthrough::new(Arc::clone(&handler)));
+        let shell = ShellInput::default();
+        let mut input = InputRelay {
+            pty_writer: Box::new(shell.clone()),
+            key_parser: KeyParser::new(),
+            keys: VecDeque::new(),
+            parser,
+            handler,
+            passthrough: Arc::clone(&passthrough),
+        };
+        // The answer is cut in two by the read that precedes the crash.
+        assert!(input.relay(b"a\x1b[5").is_ok());
+        passthrough.engage("test");
+        assert!(input.relay(b";7Rb").is_ok());
+        assert_eq!(*shell.0.lock().unwrap(), b"ab");
+
+        // With none due, bytes go through as they come, reports included.
+        assert!(input.relay(b"\x1b[5;7R\x1b[1;5").is_ok());
+        assert!(input.relay(b"C\xc3").is_ok());
+        assert_eq!(*shell.0.lock().unwrap(), b"ab\x1b[5;7R\x1b[1;5C\xc3");
     }
 
     #[test]

@@ -79,21 +79,7 @@ struct CachedAliases {
 /// frecency resolution: prefers `$XDG_STATE_HOME/ghost-complete`, falls
 /// back to `~/.local/state/ghost-complete`.
 fn alias_cache_path() -> Option<PathBuf> {
-    if let Ok(xdg) = std::env::var("XDG_STATE_HOME") {
-        if !xdg.is_empty() {
-            return Some(
-                PathBuf::from(xdg)
-                    .join("ghost-complete")
-                    .join(ALIAS_CACHE_FILE),
-            );
-        }
-    }
-    dirs::home_dir().map(|h| {
-        h.join(".local")
-            .join("state")
-            .join("ghost-complete")
-            .join(ALIAS_CACHE_FILE)
-    })
+    gc_config::state_dir().map(|dir| dir.join(ALIAS_CACHE_FILE))
 }
 
 fn file_fingerprint(path: &Path) -> Option<SourceFingerprint> {

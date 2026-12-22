@@ -38,6 +38,17 @@ pub fn config_dir() -> Option<PathBuf> {
     dirs::home_dir().map(|h| h.join(".config").join("ghost-complete"))
 }
 
+/// Returns `$XDG_STATE_HOME/ghost-complete`, or `~/.local/state/ghost-complete`
+/// when that variable is unset or empty. On macOS too, where
+/// `dirs::state_dir()` ignores the variable.
+pub fn state_dir() -> Option<PathBuf> {
+    std::env::var_os("XDG_STATE_HOME")
+        .filter(|dir| !dir.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| dirs::home_dir().map(|h| h.join(".local").join("state")))
+        .map(|dir| dir.join("ghost-complete"))
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GhostConfig {

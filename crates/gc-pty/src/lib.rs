@@ -5,11 +5,13 @@
 //! for popup navigation.
 
 mod config_watch;
+pub mod crash;
 mod cwd_sync;
 pub mod dynamic_result;
 pub mod feedback;
 pub mod handler;
 pub mod input;
+mod passthrough;
 mod proxy;
 mod resize;
 mod spawn;

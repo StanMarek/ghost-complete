@@ -63,8 +63,8 @@ The workspace contains 9 crates under `crates/`:
 
 | Crate | Purpose | Key Dependencies |
 |-------|---------|------------------|
-| [`ghost-complete`](../crates/ghost-complete/) | Binary entry point, CLI (`clap`), install/uninstall, `status`, `doctor`, `validate-specs` | clap |
-| [`gc-pty`](../crates/gc-pty/) | PTY proxy event loop — spawns shell, multiplexes stdin/stdout with `tokio::select!`, handles SIGWINCH, async generator merge | portable-pty, tokio |
+| [`ghost-complete`](../crates/ghost-complete/) | Binary entry point, CLI (`clap`), install/uninstall, `status`, `doctor`, `crash-log`, `validate-specs` | clap |
+| [`gc-pty`](../crates/gc-pty/) | PTY proxy event loop — spawns shell, multiplexes stdin/stdout with `tokio::select!`, handles SIGWINCH, async generator merge, crash containment | portable-pty, tokio |
 | [`gc-parser`](../crates/gc-parser/) | VT escape sequence parsing — cursor position, screen dimensions, prompt boundaries (OSC 133 + OSC 7771), CWD (OSC 7), exported env (OSC 7773) | vte |
 | [`gc-buffer`](../crates/gc-buffer/) | Command line reconstruction — current command, argument position, pipes, redirects, quotes | |
 | [`gc-suggest`](../crates/gc-suggest/) | Suggestion engine — dispatches to providers, fuzzy-ranks with nucleo, async generators with transform pipelines and TTL caching | nucleo, serde_json |
@@ -150,6 +150,16 @@ The PTY proxy runs four concurrent worker tasks plus a main coordination loop:
 | **Main loop** | `tokio::select!` | Waits on `SIGWINCH`, `SIGTERM`, `SIGHUP`, child exit, and the shutdown channel |
 
 Task B notifies Task C via `tokio::sync::Notify` when the buffer is dirty but no immediate trigger fired. Task C resets its timer on each notification and fires a trigger after `delay_ms` (default 150ms) of inactivity. Task D consumes results posted by per-generator tasks so async output can land in an idle shell without waiting for the next keystroke.
+
+### Crash Containment
+
+A panic must never cost the user their shell. Three layers, all in `gc-pty` (`crash.rs`, `passthrough.rs`), see [ADR 0008](adr/0008-crash-containment.md):
+
+- **Suggestion path.** Tasks A to D, the feedback and description box loops, config reloads and resizes run inside `crash::contain`. When one panics, or finds a lock poisoned by another that did, `Passthrough` engages for the rest of the session: Task A forwards input unchanged, and Task B only strips the private OSC frames. Input and output of the interrupted chunk are still delivered.
+- **Providers.** A panic in a git, native or script generator turns off that generator only.
+- **Everything else.** A panic on the main thread restores the terminal, reaps the shell, and `main` starts a plain one, like after a startup error.
+
+The panic hook runs on the panicking thread, which may hold the handler, parser or stdout lock. It therefore takes none of them: the popup's area and the original terminal mode are published in atomics and `OnceLock`s, and it writes with write(2). It clears the popup first, then writes the crash report (contents in [CONFIGURATION.md](CONFIGURATION.md#crash-reports)).
 
 ## Completion Spec Architecture
 

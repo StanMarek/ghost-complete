@@ -254,6 +254,8 @@ tail -f "${XDG_STATE_HOME:-$HOME/.local/state}/ghost-complete/ghost-complete.log
 
 Reporting a bug: run with `--log-level debug`, reproduce the issue, and attach the log file to your issue.
 
+If Ghost Complete crashes, your shell keeps running, without completions until you open a new tab. `ghost-complete doctor` tells you about recent crashes, and `ghost-complete crash-log` prints the latest report. Reports stay on your machine and don't contain what you typed.
+
 See [docs/CONFIGURATION.md](docs/CONFIGURATION.md#logging) for the full reference.
 
 ## Contributing

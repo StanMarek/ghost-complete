@@ -253,14 +253,16 @@ impl KeyParser {
         let mut combined = Vec::with_capacity(self.pending.len() + buf.len());
         combined.extend_from_slice(&self.pending);
         combined.extend_from_slice(buf);
-        self.pending.clear();
 
-        if let Some(start) = incomplete_escape_suffix_start(&combined) {
-            self.pending.extend_from_slice(&combined[start..]);
-            parse_keys(&combined[..start])
-        } else {
-            parse_keys(&combined)
-        }
+        let complete = incomplete_escape_suffix_start(&combined).unwrap_or(combined.len());
+        let keys = parse_keys(&combined[..complete]);
+        self.pending = combined.split_off(complete);
+        keys
+    }
+
+    /// Hand back the bytes held as the start of an incomplete sequence.
+    pub fn take_pending(&mut self) -> Vec<u8> {
+        std::mem::take(&mut self.pending)
     }
 }
 

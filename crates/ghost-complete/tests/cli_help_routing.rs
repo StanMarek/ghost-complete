@@ -52,6 +52,7 @@ fn top_level_help_lists_real_subcommands() {
         "validate-specs",
         "config",
         "doctor",
+        "crash-log",
     ] {
         assert!(
             stdout.contains(subcommand),
@@ -70,6 +71,7 @@ fn real_subcommand_help_exits_zero_and_lists_flags() {
         (&["config"], &["edit"]),
         (&["config", "edit"], &[]),
         (&["doctor"], &[]),
+        (&["crash-log"], &[]),
     ];
 
     for (argv, expected) in cases {

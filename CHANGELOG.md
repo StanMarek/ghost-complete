@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`cd` also offers directories from zoxide**, below the local ones, when
   zoxide is installed. Turn it off with `[suggest.providers] zoxide_cd = false`
   (#199).
+- **Crash reports.** When Ghost Complete crashes, it writes a report to
+  `~/.local/state/ghost-complete/crash-<time>-<pid>.log` (or under
+  `$XDG_STATE_HOME`). `ghost-complete crash-log` prints the latest one, and
+  `ghost-complete doctor` warns about recent ones. Reports stay on your
+  machine and don't contain what you typed (#201).
 
 ### Changed
 
@@ -51,6 +56,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   command's subcommands instead. Specs now carry the other names in
   `aliases`. The popup still lists one name per subcommand, and typing an
   alias finds it (`npm rb` offers `rebuild`) (#189).
+- **A crash in Ghost Complete no longer takes your shell with it.** After a
+  crash in the code behind the popup, the popup is removed and the session
+  continues without completions; a completion source that crashes is turned
+  off on its own. If the proxy itself crashes, the terminal is restored and a
+  plain shell takes over (#201).
+- The default log file follows `$XDG_STATE_HOME`, as documented. On macOS the
+  variable was ignored (#201).
 - **`node`, `python`, `tsx`, `cargo --manifest-path` and about 50 other
   commands complete files again.** Their Fig specs list files by extension or
   name through a helper that the spec converter could not read, so those

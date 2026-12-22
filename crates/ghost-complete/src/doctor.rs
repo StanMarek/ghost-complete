@@ -1528,6 +1528,34 @@ fn check_terminal_profile(
     CheckResult::ok(msg)
 }
 
+/// How long a crash stays worth a warning.
+const RECENT_CRASH: std::time::Duration = std::time::Duration::from_secs(7 * 24 * 60 * 60);
+
+/// Surfaces the proxy's crash reports. The proxy keeps the shell running when
+/// it crashes, so this can be the only sign of why completions stopped.
+fn check_crash_reports(latest: Option<&Path>) -> CheckResult {
+    let Some(path) = latest else {
+        return CheckResult::ok("No crash reports");
+    };
+    let age = std::fs::metadata(path)
+        .and_then(|meta| meta.modified())
+        .ok()
+        .and_then(|at| at.elapsed().ok())
+        .unwrap_or_default();
+    if age < RECENT_CRASH {
+        CheckResult::warn(format!(
+            "Ghost Complete crashed recently: {}. `ghost-complete crash-log` prints the \
+             report; please attach it to a bug report.",
+            path.display()
+        ))
+    } else {
+        CheckResult::ok(format!(
+            "No crashes in the last 7 days (most recent: {})",
+            path.display()
+        ))
+    }
+}
+
 pub fn run_doctor(config_path: Option<&Path>) -> Result<()> {
     let mut results = Vec::new();
 
@@ -1622,6 +1650,10 @@ pub fn run_doctor(config_path: Option<&Path>) -> Result<()> {
         }
     }
 
+    results.push(check_crash_reports(
+        gc_pty::crash::latest_report().as_deref(),
+    ));
+
     print_results(&results);
 
     let has_fails = results.iter().any(|r| matches!(r.severity, Severity::Fail));
@@ -1635,6 +1667,25 @@ pub fn run_doctor(config_path: Option<&Path>) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn crash_reports_are_a_warning_only_while_recent() {
+        assert!(matches!(check_crash_reports(None).severity, Severity::Ok));
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("crash-20260101T000000.000Z-1.log");
+        let file = std::fs::File::create(&path).unwrap();
+        let recent = check_crash_reports(Some(&path));
+        assert!(matches!(recent.severity, Severity::Warn));
+        assert!(recent.message.contains(path.to_str().unwrap()));
+        assert!(recent.message.contains("ghost-complete crash-log"));
+
+        file.set_modified(std::time::SystemTime::now() - RECENT_CRASH * 2)
+            .unwrap();
+        let old = check_crash_reports(Some(&path));
+        assert!(matches!(old.severity, Severity::Ok));
+        assert!(old.message.contains(path.to_str().unwrap()));
+    }
 
     #[test]
     fn test_check_terminal_ghostty_ok() {

@@ -129,21 +129,7 @@ fn now_secs() -> u64 {
 /// Returns `None` when the home directory can't be determined *and* there is
 /// no `XDG_STATE_HOME` — callers degrade to an in-memory-only store.
 fn resolve_state_path() -> Option<PathBuf> {
-    if let Ok(xdg) = std::env::var("XDG_STATE_HOME") {
-        if !xdg.is_empty() {
-            return Some(
-                PathBuf::from(xdg)
-                    .join("ghost-complete")
-                    .join(FRECENCY_FILE),
-            );
-        }
-    }
-    dirs::home_dir().map(|h| {
-        h.join(".local")
-            .join("state")
-            .join("ghost-complete")
-            .join(FRECENCY_FILE)
-    })
+    gc_config::state_dir().map(|dir| dir.join(FRECENCY_FILE))
 }
 
 /// Legacy `~/.config/ghost-complete/frecency.json` path — used only for the

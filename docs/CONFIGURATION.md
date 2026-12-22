@@ -341,7 +341,7 @@ When `XDG_STATE_HOME` is unset, it falls back to:
 
 The parent directory is created automatically on startup. If directory creation fails, Ghost Complete prints a one-line warning to stderr and falls back to stderr logging for the duration of that run. If the log file itself can't be opened, it prints a one-line warning and runs without logging.
 
-Subcommands (`status`, `doctor`, `validate-specs`, `config`, `install`, `uninstall`) log to stderr by default; pass `--log-file` to redirect them.
+Subcommands (`status`, `doctor`, `crash-log`, `validate-specs`, `config`, `install`, `uninstall`) log to stderr by default; pass `--log-file` to redirect them.
 
 ### Level Hierarchy
 
@@ -387,7 +387,21 @@ tail -f "${XDG_STATE_HOME:-$HOME/.local/state}/ghost-complete/ghost-complete.log
 2. Reproduce the bug in that session.
 3. Attach `$XDG_STATE_HOME/ghost-complete/ghost-complete.log` (or the fallback path) to the GitHub issue.
 
+If Ghost Complete crashed, attach the output of `ghost-complete crash-log` too.
+
 For crate-targeted investigations, combine `--log-level` with `RUST_LOG`, e.g. `RUST_LOG=gc_pty=trace ghost-complete` to inspect the PTY loop in isolation.
+
+### Crash Reports
+
+A crash inside Ghost Complete doesn't take your shell with it:
+
+- In the code behind the popup: the popup is removed and the session continues as a plain shell, without completions. Open a new tab to get them back.
+- In a single completion source: only that source is turned off until you open a new tab.
+- In the proxy itself: the terminal is restored and a plain shell takes over the tab, as after a [startup error](#startup-errors). What was running in the old shell is lost.
+
+Each crash writes a report next to the log file, `$XDG_STATE_HOME/ghost-complete/crash-<time>-<pid>.log` (or under `~/.local/state`), readable only by you. The newest 10 are kept. `ghost-complete crash-log` prints the latest one, and `ghost-complete doctor` warns when it is less than 7 days old.
+
+A report contains the version and commit, macOS and CPU architecture names, the terminal profile, the source location of the crash with a backtrace, and the time, level and source location of the last 32 log events. It leaves out the text of those events, and any crash message that could quote your command line. Nothing is sent anywhere.
 
 ## Full Example
 
