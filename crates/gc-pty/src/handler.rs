@@ -1437,6 +1437,10 @@ impl InputHandler {
             return self.accept_with_chaining(parser, stdout);
         }
         if self.keybindings.accept_and_enter.matches(key) {
+            let selected = self.overlay.selected.and_then(|i| self.suggestions.get(i));
+            if selected.is_some_and(|s| !s.may_run_on_accept()) {
+                return self.accept_with_chaining(parser, stdout);
+            }
             if self.overlay.selected.is_some() {
                 let mut forward = self.accept_suggestion(parser);
                 self.dismiss(stdout);
@@ -1569,7 +1573,8 @@ impl InputHandler {
 
         let selected_text = self.suggestions[selected_idx].text.clone();
         let selected_kind = self.suggestions[selected_idx].kind;
-        let is_dir = selected_text.ends_with('/');
+        let has_insert_value = self.suggestions[selected_idx].insert_value.is_some();
+        let is_dir = selected_text.ends_with('/') && !has_insert_value;
 
         // Single parser lock for both the accept computation AND the
         // CD-chaining prediction. Prevents TOCTOU between the two reads and
@@ -1617,8 +1622,13 @@ impl InputHandler {
             self.dismiss(stdout);
             // Append trailing space so the user can immediately type the next
             // argument. Skip for text ending in '=' (flag expecting value like
-            // --output=) since the user needs to type the value directly.
-            if !selected_text.ends_with('=') {
+            // --output=) since the user needs to type the value directly, and
+            // for insert values, which say themselves what follows.
+            if escaped_replacement.ends_with(['=', ':']) && has_insert_value {
+                // Complete the value once the shell reports the new line.
+                self.trigger_requested = self.auto_trigger;
+            }
+            if !has_insert_value && !selected_text.ends_with('=') {
                 return [forward, vec![b' ']].concat();
             }
             return forward;
@@ -3417,6 +3427,8 @@ impl InputHandler {
             ScreenSize { rows, cols }
         };
 
+        // How far the cursor moves back into the inserted text.
+        let mut chars_after_cursor = 0;
         let (delete_chars, replacement, command) =
             if selected.kind == gc_suggest::SuggestionKind::History {
                 // History: delete the entire buffer up to cursor, then type
@@ -3452,7 +3464,23 @@ impl InputHandler {
                 // The chaining caller reuses the same escaped string (returned
                 // below) so the predicted buffer matches what the shell will
                 // actually see.
-                let escaped = insertion_text(selected, &selected.text, ctx.quote_state)?;
+                // Inside an open quote an insert value's own quotes would close
+                // it: insert the plain text there.
+                let insert_value = selected
+                    .insert_value
+                    .as_deref()
+                    .filter(|_| ctx.quote_state == gc_buffer::QuoteState::None);
+                let escaped = match insert_value {
+                    Some(value) => {
+                        let (before, after) = value
+                            .split_once(gc_suggest::CURSOR_PLACEHOLDER)
+                            .unwrap_or((value, ""));
+                        let after = insertion_text(selected, after, ctx.quote_state)?;
+                        chars_after_cursor = after.chars().count();
+                        insertion_text(selected, before, ctx.quote_state)? + &after
+                    }
+                    None => insertion_text(selected, &selected.text, ctx.quote_state)?,
+                };
                 (on_screen_word_len, escaped, ctx.command)
             };
 
@@ -3470,6 +3498,10 @@ impl InputHandler {
         // One 0x7F (backspace) per CHARACTER — the shell deletes by character, not byte
         let mut bytes = vec![0x7F; delete_chars];
         bytes.extend_from_slice(replacement.as_bytes());
+        // Relative moves, so text after the cursor doesn't matter.
+        for _ in 0..chars_after_cursor {
+            bytes.extend_from_slice(b"\x1b[D");
+        }
 
         Some(AcceptLocked {
             forward: bytes,
@@ -3631,9 +3663,10 @@ fn insertion_text(
             matches!(
                 suggestion.source,
                 SuggestionSource::Script | SuggestionSource::Provider
-            ) && suggestion
-                .text
-                .contains([';', '&', '|', '<', '>', '(', ')', '$', '`'])
+            ) && [Some(&suggestion.text), suggestion.insert_value.as_ref()]
+                .into_iter()
+                .flatten()
+                .any(|value| value.contains([';', '&', '|', '<', '>', '(', ')', '$', '`']))
         }
     };
     Some(if escape {
@@ -3800,7 +3833,9 @@ fn current_word_raw_start(buffer: &str, byte_cursor: usize) -> usize {
         }
     }
 
-    word_start.unwrap_or(byte_cursor)
+    let start = word_start.unwrap_or(byte_cursor);
+    // Of `--color=al` only the value is the current word.
+    start + gc_buffer::attached_value_start(&prefix[start.min(prefix.len())..]).unwrap_or(0)
 }
 
 /// Byte offset where the accept path should **begin deleting** (and insert the
@@ -6625,6 +6660,7 @@ mod tests {
             feedback_loading_on: vec![0x1B, b'[', b'2', b'm'],
             feedback_empty_on: vec![0x1B, b'[', b'2', b'm'],
             feedback_error_on: vec![0x1B, b'[', b'3', b'1', b'm'],
+            danger_on: vec![0x1B, b'[', b'3', b'1', b'm'],
             match_highlight_on: vec![0x1B, b'[', b'4', b'm'],
             item_text_on: vec![],
             scrollbar_on: vec![0x1B, b'[', b'2', b'm'],
@@ -9635,6 +9671,102 @@ mod tests {
         assert!(handler.accept_suggestion(&parser).is_empty());
         let mut out = Vec::new();
         assert!(handler.accept_with_chaining(&parser, &mut out).is_empty());
+    }
+
+    // ---- insert values ----
+
+    fn insert_value_handler(insert_value: &str) -> InputHandler {
+        make_selected_handler(Suggestion {
+            text: "--message".into(),
+            kind: gc_suggest::SuggestionKind::Flag,
+            source: gc_suggest::SuggestionSource::Spec,
+            insert_value: Some(insert_value.into()),
+            ..Default::default()
+        })
+    }
+
+    fn accept_bytes(handler: &mut InputHandler, buffer: &str) -> Vec<u8> {
+        handler.accept_with_chaining(&parser_with_buffer(buffer), &mut Vec::new())
+    }
+
+    #[test]
+    fn insert_value_puts_the_cursor_at_its_placeholder() {
+        let mut handler = insert_value_handler("--message '{cursor}'");
+        assert_eq!(
+            accept_bytes(&mut handler, "git commit --m"),
+            b"\x7f\x7f\x7f--message ''\x1b[D"
+        );
+    }
+
+    #[test]
+    fn insert_value_with_a_control_character_is_refused() {
+        for value in ["a\rid\r", "{cursor}\n", "a\x1b[A"] {
+            assert!(accept_bytes(&mut insert_value_handler(value), "t ").is_empty());
+        }
+    }
+
+    /// Only a spec author's text may be shell syntax.
+    #[test]
+    fn insert_value_from_a_generator_is_escaped() {
+        let mut handler = insert_value_handler("a;id {cursor}");
+        handler.suggestions[0].source = gc_suggest::SuggestionSource::Script;
+        assert_eq!(accept_bytes(&mut handler, "t "), br"a\;id\ ");
+    }
+
+    #[test]
+    fn insert_value_inside_an_open_quote_is_the_plain_text() {
+        let mut handler = insert_value_handler("'{cursor}'");
+        assert_eq!(
+            accept_bytes(&mut handler, "t \"--m"),
+            b"\x7f\x7f\x7f--message"
+        );
+    }
+
+    #[test]
+    fn a_separator_asks_for_the_value() {
+        let mut handler = insert_value_handler("--message=");
+        assert_eq!(accept_bytes(&mut handler, "t "), b"--message=");
+        assert!(handler.has_pending_trigger());
+    }
+
+    #[test]
+    fn accepting_an_attached_value_keeps_the_flag() {
+        let mut handler = make_selected_handler(Suggestion {
+            text: "always".into(),
+            ..Default::default()
+        });
+        assert_eq!(
+            accept_bytes(&mut handler, "ls --color=al"),
+            b"\x7f\x7falways "
+        );
+    }
+
+    #[test]
+    fn accept_and_enter_only_inserts_what_must_not_run() {
+        let press = |s: Suggestion| {
+            let mut handler = make_selected_handler(s);
+            let key = KeyEvent::Enter;
+            handler.process_key_visible(&key, &parser_with_buffer("rm "), &mut Vec::new())
+        };
+        let flag = Suggestion {
+            text: "-r".into(),
+            ..Default::default()
+        };
+        assert_eq!(press(flag.clone()), b"-r\r");
+        assert_eq!(
+            press(Suggestion {
+                is_dangerous: true,
+                ..flag.clone()
+            }),
+            b"-r "
+        );
+        assert_eq!(
+            press(Suggestion {
+                insert_value: Some("-r /".into()),
+                ..flag
+            }),
+            b"-r /"
+        );
     }
 
     // ---- shell_escape_for_context unit tests ----

@@ -84,6 +84,16 @@ const KNOWN_HELPERS = (() => {
   return new Set(parsed.helpers);
 })();
 
+/**
+ * Options that are repeatable or dangerous although Fig doesn't mark them.
+ * Without `is_repeatable`, the popup stops offering an option once it is on
+ * the line. Keyed by command ("git push" covers only what is below it), the
+ * values are any of an option's names, or "*" for every option.
+ */
+const OPTION_FIXUPS = JSON.parse(
+  readFileSync(new URL('./option-fixups.json', import.meta.url), 'utf8'),
+);
+
 const BUILD_DIR = join(
   import.meta.dirname,
   '..',
@@ -291,8 +301,42 @@ function processGenerators(spec, specName) {
   });
 }
 
+/**
+ * Mark the options in OPTION_FIXUPS, and drop `exclusive_on` / `depends_on`
+ * names that no option of the spec has (typos upstream).
+ */
+export function applyOptionFixups(spec, specName) {
+  const known = new Set();
+  const collectNames = (node) => {
+    for (const opt of node.options ?? []) opt.name.forEach((name) => known.add(name));
+    (node.subcommands ?? []).forEach(collectNames);
+  };
+  collectNames(spec);
+
+  const walk = (node, path, inherited) => {
+    const listed = {
+      repeatable: [...inherited.repeatable, ...(OPTION_FIXUPS.repeatable[path] ?? [])],
+      dangerous: [...inherited.dangerous, ...(OPTION_FIXUPS.dangerous[path] ?? [])],
+    };
+    const isListed = (names, opt) => names.includes('*') || opt.name.some((n) => names.includes(n));
+    for (const opt of node.options ?? []) {
+      if (isListed(listed.repeatable, opt)) opt.is_repeatable = true;
+      if (isListed(listed.dangerous, opt)) opt.is_dangerous = true;
+      for (const field of ['exclusive_on', 'depends_on']) {
+        if (!opt[field]) continue;
+        opt[field] = opt[field].filter((name) => known.has(name));
+        if (opt[field].length === 0) delete opt[field];
+      }
+    }
+    for (const sub of node.subcommands ?? []) walk(sub, `${path} ${sub.name}`, listed);
+  };
+  walk(spec, specName, { repeatable: [], dangerous: [] });
+}
+
 function applySpecFixups(spec, specName) {
   if (!spec || typeof spec !== 'object') return spec;
+
+  applyOptionFixups(spec, specName);
 
   if (specName === 'cd' && spec.name === 'cd') {
     spec.args = {

@@ -53,4 +53,4 @@ pub use specs::{
     SpecCacheSweep, SpecEntry, SpecEntryLoadError, SpecLoadResult, SpecLocation, SpecLookupError,
     SpecResolutionCounters, SpecStore, SweepReport, MAX_SPEC_JSON_DEPTH,
 };
-pub use types::{FileStatus, Suggestion, SuggestionKind, SuggestionSource};
+pub use types::{FileStatus, Suggestion, SuggestionKind, SuggestionSource, CURSOR_PLACEHOLDER};

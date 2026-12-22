@@ -574,6 +574,9 @@ fn aws_no_corrected_in_warnings() {
         options: aws.options.clone(),
         args: aws.args.clone(),
         priority: None,
+        insert_value: None,
+        is_dangerous: false,
+        hidden: false,
     };
     walk(&aws_root, "aws".to_string(), &mut corrected);
     assert!(

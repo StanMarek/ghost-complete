@@ -47,6 +47,7 @@
         "name": "command"
       },
       "description": "Execute a command with secrets injected into the environment variables (-- <command>)",
+      "insert_value": "exec --",
       "name": "exec"
     },
     {
@@ -236,12 +237,14 @@
           "options": [
             {
               "description": "Remove all devices including this one (dangerous)",
+              "is_dangerous": true,
               "name": [
                 "--all"
               ]
             },
             {
               "description": "Remove all other devices",
+              "is_dangerous": true,
               "name": [
                 "--others"
               ]
@@ -336,6 +339,7 @@
                 "name": "accessKey"
               },
               "description": "Revoke credentials by access key",
+              "is_dangerous": true,
               "name": "revoke"
             },
             {

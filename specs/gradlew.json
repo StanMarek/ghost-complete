@@ -244,7 +244,8 @@
         "-x",
         "--exclude-task"
       ],
-      "description": "Specify a task to be excluded from execution"
+      "description": "Specify a task to be excluded from execution",
+      "is_repeatable": true
     },
     {
       "name": [
@@ -416,19 +417,22 @@
         "name": "script",
         "description": "Path to init script",
         "template": "filepaths"
-      }
+      },
+      "is_repeatable": true
     },
     {
       "name": [
         "-D"
       ],
-      "description": "Set a system property (e.g. -Dproperty=value)"
+      "description": "Set a system property (e.g. -Dproperty=value)",
+      "is_repeatable": true
     },
     {
       "name": [
         "-P"
       ],
-      "description": "Set a project property (e.g. -Pproperty=value)"
+      "description": "Set a project property (e.g. -Pproperty=value)",
+      "is_repeatable": true
     },
     {
       "name": [

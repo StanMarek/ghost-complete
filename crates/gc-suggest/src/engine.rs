@@ -1393,6 +1393,16 @@ impl SuggestionEngine {
                 // filesystem + history + situational injections.
                 let mut candidates = Vec::new();
                 self.extend_with_env_vars(ctx, cwd, shell_env, &mut candidates);
+                if ctx.attached_flag().is_some() {
+                    // `--flag=value` of an unknown command: files would be a
+                    // guess. A path (`--flag=./`) still completes.
+                    return Ok(SyncResult {
+                        suggestions: self.rank_with_history(ctx, cwd, buffer, candidates, false),
+                        script_generators: Vec::new(),
+                        git_generators: Vec::new(),
+                        provider_generators: Vec::new(),
+                    });
+                }
                 self.extend_with_ssh_hosts(&line.ctx, &mut candidates);
                 Ok(self.suggest_filesystem_fallback(ctx, cwd, buffer, candidates, "fallback"))
             }
@@ -1492,7 +1502,11 @@ impl SuggestionEngine {
         let Some(cache) = self.ssh_host_cache.as_ref() else {
             return;
         };
-        if ctx.command.as_deref() != Some("ssh") || ctx.word_index == 0 || ctx.is_flag {
+        if ctx.command.as_deref() != Some("ssh")
+            || ctx.word_index == 0
+            || ctx.is_flag
+            || ctx.attached_flag().is_some()
+        {
             return;
         }
         candidates.extend(
@@ -1825,8 +1839,12 @@ impl SuggestionEngine {
         // flag context (e.g. buffer `git --`): a prefix-matching command
         // line such as `git --version` is noise next to spec flags, so it is
         // dropped on purpose rather than fuzzy-ranked into the popup.
-        let history_lane_allowed =
-            include_history && self.max_history_results > 0 && !ctx.in_redirect && !ctx.is_flag;
+        // The value of `--flag=value` is no place for a command line either.
+        let history_lane_allowed = include_history
+            && self.max_history_results > 0
+            && !ctx.in_redirect
+            && !ctx.is_flag
+            && ctx.attached_flag().is_none();
 
         // Fetch history once when the lane is allowed. The same Vec feeds
         // both the reservation count and the existing fuzzy-fill step
@@ -2251,7 +2269,11 @@ fn js_tokens(ctx: &CommandContext) -> Vec<String> {
         tokens.push(cmd.clone());
     }
     tokens.extend(ctx.args.iter().cloned());
-    tokens.push(ctx.current_word.clone());
+    // `--flag=value` is one token.
+    match tokens.last_mut().filter(|_| ctx.attached_flag().is_some()) {
+        Some(flag) => flag.push_str(&ctx.current_word),
+        None => tokens.push(ctx.current_word.clone()),
+    }
     tokens
 }
 

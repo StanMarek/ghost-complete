@@ -262,6 +262,7 @@ fn check_theme(config: &gc_config::GhostConfig) -> CheckResult {
         ("git_staged", &resolved.git_staged),
         ("git_untracked", &resolved.git_untracked),
         ("git_conflicted", &resolved.git_conflicted),
+        ("danger", &resolved.danger),
     ];
 
     let mut errors = Vec::new();

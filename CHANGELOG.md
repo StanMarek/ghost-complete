@@ -62,6 +62,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which the converter takes from Fig's `isCommand`; wrappers without a usable
   spec (`nohup`, `nice`, `timeout`, `watch`, `doas`, ...) are built in (#190).
 
+- **Options know what is already on the line.** An option you have used is no
+  longer offered again, unless it can be repeated (`ssh -v -v`,
+  `curl -H … -H …`), and neither is one that conflicts with it. Options whose
+  prerequisite is missing rank below the others, and hidden subcommands and
+  options are not listed. Accepting an option that needs an attached value
+  inserts `--author=` and completes the value next; `--flag=<value>` now
+  completes values in general. Specs can insert more than a name and place
+  the cursor (`-m '{cursor}'`) (#191).
+- **Destructive suggestions are marked.** `git push --force`, `rm -r` and others
+  show a `!`, styled by the new `danger` theme field. Accepting one with
+  `accept_and_enter` only inserts it and never runs the line. The same goes
+  for a suggestion that inserts more than the popup shows (#191).
+
 ### Changed
 
 - **`install` writes one block to `.zshrc` instead of two.** The block at the

@@ -5,7 +5,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { convertSingleSpec, listSpecNames, cleanGenerator, processGenerator, runConversionBatch } from './index.js';
+import { applyOptionFixups, convertSingleSpec, listSpecNames, cleanGenerator, processGenerator, runConversionBatch } from './index.js';
 import { stringifySorted } from './serialize.js';
 
 function walkSpec(obj, callback) {
@@ -867,5 +867,52 @@ describe('batched convert integration', () => {
     } finally {
       await rm(tempDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('applyOptionFixups', () => {
+  it('marks known repeatable options at any depth', () => {
+    const spec = {
+      name: 'docker',
+      subcommands: [
+        { name: 'run', options: [{ name: ['-e', '--env'] }, { name: ['--name'] }] },
+      ],
+    };
+    applyOptionFixups(spec, 'docker');
+    assert.deepStrictEqual(spec.subcommands[0].options, [
+      { name: ['-e', '--env'], is_repeatable: true },
+      { name: ['--name'] },
+    ]);
+  });
+
+  it('marks options below a subcommand only there', () => {
+    const force = () => ({ name: ['-f', '--force'] });
+    const spec = {
+      name: 'git',
+      subcommands: [
+        { name: 'push', options: [force()] },
+        { name: 'add', options: [force()] },
+      ],
+    };
+    applyOptionFixups(spec, 'git');
+    assert.deepStrictEqual(spec.subcommands, [
+      { name: 'push', options: [{ name: ['-f', '--force'], is_dangerous: true }] },
+      { name: 'add', options: [{ name: ['-f', '--force'] }] },
+    ]);
+  });
+
+  it('drops references to options the spec does not have', () => {
+    const spec = {
+      name: 'tool',
+      options: [
+        { name: ['-a'], exclusive_on: ['-b', '--typo'], depends_on: ['b'] },
+        { name: ['-b'] },
+      ],
+    };
+    applyOptionFixups(spec, 'tool');
+    assert.deepStrictEqual(spec.options, [
+      { name: ['-a'], exclusive_on: ['-b'] },
+      { name: ['-b'] },
+    ]);
   });
 });

@@ -445,10 +445,12 @@
         "name": "APP_NAME"
       },
       "description": "Delete an app",
+      "is_dangerous": true,
       "name": "delete",
       "options": [
         {
           "description": "Force deletion without confirmation",
+          "is_dangerous": true,
           "name": [
             "-f"
           ]
@@ -2742,12 +2744,18 @@
         },
         {
           "description": "Can provision instances of paid service plans",
+          "exclusive_on": [
+            "--disallow-paid-service-plans"
+          ],
           "name": [
             "--allow-paid-service-plans"
           ]
         },
         {
           "description": "Cannot provision instances of paid service plans",
+          "exclusive_on": [
+            "--allow-paid-service-plans"
+          ],
           "name": [
             "--disallow-paid-service-plans"
           ]
@@ -2906,12 +2914,18 @@
         },
         {
           "description": "Can provision instances of paid service plans",
+          "exclusive_on": [
+            "--disallow-paid-service-plans"
+          ],
           "name": [
             "--allow-paid-service-plans"
           ]
         },
         {
           "description": "Cannot provision instances of paid service plans",
+          "exclusive_on": [
+            "--allow-paid-service-plans"
+          ],
           "name": [
             "--disallow-paid-service-plans"
           ]

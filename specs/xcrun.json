@@ -69,6 +69,7 @@
     },
     {
       "description": "Invalidate all existing cache entries",
+      "is_dangerous": true,
       "name": [
         "-k",
         "--kill-cache"
@@ -709,6 +710,9 @@
         },
         {
           "description": "Constrains testing by specifying tests to include, and excluding other tests",
+          "exclusive_on": [
+            "-skip-testing"
+          ],
           "name": [
             "-only-testing"
           ]
@@ -718,12 +722,19 @@
             "name": "Test Identifier"
           },
           "description": "Constrains testing by specifying tests to include, and excluding other tests",
+          "exclusive_on": [
+            "-skip-testing"
+          ],
+          "insert_value": "-only-testing:{cursor}",
           "name": [
             "-only-testing:"
           ]
         },
         {
           "description": "Constrains testing by specifying tests to exclude, but including other tests",
+          "exclusive_on": [
+            "-only-testing"
+          ],
           "name": [
             "-skip-testing"
           ]
@@ -733,6 +744,10 @@
             "name": "Test Identifier"
           },
           "description": "Constrains testing by specifying tests to exclude, but including other tests",
+          "exclusive_on": [
+            "-only-testing"
+          ],
+          "insert_value": "-skip-testing:{cursor}",
           "name": [
             "-skip-testing:"
           ]
@@ -906,18 +921,21 @@
           "options": [
             {
               "description": "Specify the architecture to use when booting the simulator (eg: 'arm64' or 'x86_64')",
+              "is_repeatable": true,
               "name": [
                 "--arch"
               ]
             },
             {
               "description": "Disables the given launchd job. Multiple jobs can be disabled by passing multiple flags",
+              "is_repeatable": true,
               "name": [
                 "--disabledJob"
               ]
             },
             {
               "description": "Enables the given launchd job when it would normally be disabled. Multiple jobs can be enabled by passing multiple flags",
+              "is_repeatable": true,
               "name": [
                 "--enabledJob"
               ]
@@ -1023,6 +1041,7 @@
             },
             {
               "description": "Collect diagnostics only from the specified device. This option may be specified more than once to consider multiple devices. The --all-logs option causes all --udid options to be ignored",
+              "is_repeatable": true,
               "name": [
                 "--udid"
               ]
@@ -1275,7 +1294,8 @@
               "description": "Redirect the application's standard output to a file",
               "name": [
                 "--stdout"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1284,7 +1304,8 @@
               "description": "Redirect the application's standard error to a file",
               "name": [
                 "--stderr"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Terminate any running copy of the application. Note: Log output is often directed to stderr, not stdout",

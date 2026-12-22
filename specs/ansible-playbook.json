@@ -59,6 +59,7 @@
         "name": "tags"
       },
       "description": "Only run plays and tasks whose tags do not match these values",
+      "is_repeatable": true,
       "name": [
         "--skip-tags"
       ]
@@ -89,6 +90,7 @@
         "name": "vault ID"
       },
       "description": "Specify the vault identity to use",
+      "is_repeatable": true,
       "name": [
         "--vault-id"
       ]
@@ -133,6 +135,7 @@
         ]
       },
       "description": "Prepend colon-separated path(s) to module library",
+      "is_repeatable": true,
       "name": [
         "--module-path",
         "-M"
@@ -143,6 +146,7 @@
         "name": "extra vars"
       },
       "description": "Set additional variables as key=value or YAML/JSON, if filename prepend with @",
+      "is_repeatable": true,
       "name": [
         "--extra-vars",
         "-e"
@@ -170,6 +174,7 @@
         "name": "inventory"
       },
       "description": "Specify inventory host path or comma separated host list",
+      "is_repeatable": true,
       "name": [
         "--inventory",
         "-i"
@@ -190,6 +195,7 @@
         "name": "tags"
       },
       "description": "Only run plays and tasks tagged with these values",
+      "is_repeatable": true,
       "name": [
         "--tags",
         "-t"

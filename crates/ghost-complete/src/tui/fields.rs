@@ -630,6 +630,14 @@ pub fn all_fields() -> Vec<FieldMeta> {
             reload: ReloadBehavior::Live,
             help: "Style for the description of conflicted files",
         },
+        FieldMeta {
+            section: "theme",
+            key: "danger",
+            field_type: FieldType::StyleString,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Style for the destructive-suggestion marker",
+        },
         // theme.icons
         FieldMeta {
             section: "theme.icons",

@@ -150,6 +150,7 @@
                 "name": "key=value"
               },
               "description": "Set answers for the template, can be used multiple times. Example: --set foo=bar",
+              "is_repeatable": true,
               "name": [
                 "--set"
               ]
@@ -159,6 +160,7 @@
                 "name": "key=value"
               },
               "description": "Set string answers for the template (Skips Helm's type conversion), can be used multiple times. Example: --set-string foo=bar",
+              "is_repeatable": true,
               "name": [
                 "--set-string"
               ]
@@ -442,6 +444,7 @@
             "name": "SERVER_NAME"
           },
           "description": "⚠️ Delete a server from the local config",
+          "is_dangerous": true,
           "name": "delete"
         },
         {

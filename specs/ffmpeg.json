@@ -13,12 +13,14 @@
         "template": "filepaths"
       },
       "description": "Input file",
+      "is_repeatable": true,
       "name": [
         "-i"
       ]
     },
     {
       "description": "Show license",
+      "is_repeatable": true,
       "name": [
         "-L"
       ]
@@ -28,6 +30,7 @@
         "name": "topic"
       },
       "description": "Show help",
+      "is_repeatable": true,
       "name": [
         "-h"
       ]
@@ -37,6 +40,7 @@
         "name": "topic"
       },
       "description": "Show help",
+      "is_repeatable": true,
       "name": [
         "-?"
       ]
@@ -46,6 +50,7 @@
         "name": "topic"
       },
       "description": "Show help",
+      "is_repeatable": true,
       "name": [
         "-help"
       ]
@@ -55,108 +60,126 @@
         "name": "topic"
       },
       "description": "Show help",
+      "is_repeatable": true,
       "name": [
         "--help"
       ]
     },
     {
       "description": "Show version",
+      "is_repeatable": true,
       "name": [
         "-version"
       ]
     },
     {
       "description": "Show build configuration",
+      "is_repeatable": true,
       "name": [
         "-buildconf"
       ]
     },
     {
       "description": "Show available formats",
+      "is_repeatable": true,
       "name": [
         "-formats"
       ]
     },
     {
       "description": "Show available muxers",
+      "is_repeatable": true,
       "name": [
         "-muxers"
       ]
     },
     {
       "description": "Show available demuxers",
+      "is_repeatable": true,
       "name": [
         "-demuxers"
       ]
     },
     {
       "description": "Show available devices",
+      "is_repeatable": true,
       "name": [
         "-devices"
       ]
     },
     {
       "description": "Show available codecs",
+      "is_repeatable": true,
       "name": [
         "-codecs"
       ]
     },
     {
       "description": "Show available decoders",
+      "is_repeatable": true,
       "name": [
         "-decoders"
       ]
     },
     {
       "description": "Show available encoders",
+      "is_repeatable": true,
       "name": [
         "-encoders"
       ]
     },
     {
       "description": "Show available bit stream filters",
+      "is_repeatable": true,
       "name": [
         "-bsfs"
       ]
     },
     {
       "description": "Show available protocols",
+      "is_repeatable": true,
       "name": [
         "-protocols"
       ]
     },
     {
       "description": "Show available filters",
+      "is_repeatable": true,
       "name": [
         "-filters"
       ]
     },
     {
       "description": "Show available pixel formats",
+      "is_repeatable": true,
       "name": [
         "-pix_fmts"
       ]
     },
     {
       "description": "Show standard channel layouts",
+      "is_repeatable": true,
       "name": [
         "-layouts"
       ]
     },
     {
       "description": "Show available audio sample formats",
+      "is_repeatable": true,
       "name": [
         "-sample_fmts"
       ]
     },
     {
       "description": "Show available stream dispositions",
+      "is_repeatable": true,
       "name": [
         "-dispositions"
       ]
     },
     {
       "description": "Show available color names",
+      "is_repeatable": true,
       "name": [
         "-colors"
       ]
@@ -179,6 +202,7 @@
         "name": "device"
       },
       "description": "List sources of the input device",
+      "is_repeatable": true,
       "name": [
         "-sources"
       ]
@@ -201,12 +225,14 @@
         "name": "device"
       },
       "description": "List sinks of the output device",
+      "is_repeatable": true,
       "name": [
         "-sinks"
       ]
     },
     {
       "description": "Show available HW acceleration methods",
+      "is_repeatable": true,
       "name": [
         "-hwaccels"
       ]
@@ -216,6 +242,7 @@
         "name": "loglevel"
       },
       "description": "Set logging level",
+      "is_repeatable": true,
       "name": [
         "-loglevel"
       ]
@@ -225,12 +252,14 @@
         "name": "loglevel"
       },
       "description": "Set logging level",
+      "is_repeatable": true,
       "name": [
         "-v"
       ]
     },
     {
       "description": "Generate a report",
+      "is_repeatable": true,
       "name": [
         "-report"
       ]
@@ -240,42 +269,49 @@
         "name": "bytes"
       },
       "description": "Set maximum size of a single allocated block",
+      "is_repeatable": true,
       "name": [
         "-max_alloc"
       ]
     },
     {
       "description": "Overwrite output files",
+      "is_repeatable": true,
       "name": [
         "-y"
       ]
     },
     {
       "description": "Never overwrite output files",
+      "is_repeatable": true,
       "name": [
         "-n"
       ]
     },
     {
       "description": "Ignore unknown stream types",
+      "is_repeatable": true,
       "name": [
         "-ignore_unknown"
       ]
     },
     {
       "description": "Number of non-complex filter threads",
+      "is_repeatable": true,
       "name": [
         "-filter_threads"
       ]
     },
     {
       "description": "Number of threads for -filter_complex",
+      "is_repeatable": true,
       "name": [
         "-filter_complex_threads"
       ]
     },
     {
       "description": "Print progress report during encoding",
+      "is_repeatable": true,
       "name": [
         "-stats"
       ]
@@ -285,6 +321,7 @@
         "name": "maximum error rate"
       },
       "description": "Ratio of decoding errors (0.0: no errors, 1.0: 100% errors) above which ffmpeg returns an error instead of success",
+      "is_repeatable": true,
       "name": [
         "-max_error_rate"
       ]
@@ -294,6 +331,7 @@
         "name": "volume"
       },
       "description": "Change audio volume (256=normal)",
+      "is_repeatable": true,
       "name": [
         "-vol"
       ]
@@ -303,6 +341,7 @@
         "name": "flags"
       },
       "description": "Force specific cpu flags",
+      "is_repeatable": true,
       "name": [
         "-cpuflags"
       ]
@@ -312,6 +351,7 @@
         "name": "count"
       },
       "description": "Force specific cpu count",
+      "is_repeatable": true,
       "name": [
         "-cpucount"
       ]
@@ -321,30 +361,35 @@
         "name": "hide_banner"
       },
       "description": "Do not show program banner",
+      "is_repeatable": true,
       "name": [
         "-hide_banner"
       ]
     },
     {
       "description": "Copy unknown stream types",
+      "is_repeatable": true,
       "name": [
         "-copy_unknown"
       ]
     },
     {
       "description": "Allow recasting stream type in order to force a decoder of different media type",
+      "is_repeatable": true,
       "name": [
         "-recast_media"
       ]
     },
     {
       "description": "Add timings for benchmarking",
+      "is_repeatable": true,
       "name": [
         "-benchmark"
       ]
     },
     {
       "description": "Add timings for each task",
+      "is_repeatable": true,
       "name": [
         "-benchmark_all"
       ]
@@ -354,12 +399,14 @@
         "name": "url"
       },
       "description": "Write program-readable progress information",
+      "is_repeatable": true,
       "name": [
         "-progress"
       ]
     },
     {
       "description": "Enable or disable interaction on standard input",
+      "is_repeatable": true,
       "name": [
         "-stdin"
       ]
@@ -369,36 +416,42 @@
         "name": "limit"
       },
       "description": "Set max runtime in seconds in CPU user time",
+      "is_repeatable": true,
       "name": [
         "-timelimit"
       ]
     },
     {
       "description": "Dump each input packet",
+      "is_repeatable": true,
       "name": [
         "-dump"
       ]
     },
     {
       "description": "When dumping packets, also dump the payload",
+      "is_repeatable": true,
       "name": [
         "-hex"
       ]
     },
     {
       "description": "Set video sync method globally; deprecated, use -fps_mode",
+      "is_repeatable": true,
       "name": [
         "-vsync"
       ]
     },
     {
       "description": "Frame drop threshold",
+      "is_repeatable": true,
       "name": [
         "-frame_drop_threshold"
       ]
     },
     {
       "description": "Audio sync method",
+      "is_repeatable": true,
       "name": [
         "-async"
       ]
@@ -408,18 +461,21 @@
         "name": "threshold"
       },
       "description": "Audio drift threshold",
+      "is_repeatable": true,
       "name": [
         "-adrift_threshold"
       ]
     },
     {
       "description": "Copy timestamps",
+      "is_repeatable": true,
       "name": [
         "-copyts"
       ]
     },
     {
       "description": "Shift input timestamps to start at 0 when using copyts",
+      "is_repeatable": true,
       "name": [
         "-start_at_zero"
       ]
@@ -429,6 +485,7 @@
         "name": "mode"
       },
       "description": "Copy input stream time base when stream copying",
+      "is_repeatable": true,
       "name": [
         "-copytb"
       ]
@@ -438,6 +495,7 @@
         "name": "threshold"
       },
       "description": "Timestamp discontinuity delta threshold",
+      "is_repeatable": true,
       "name": [
         "-dts_delta_threshold"
       ]
@@ -447,6 +505,7 @@
         "name": "threshold"
       },
       "description": "Timestamp error delta threshold",
+      "is_repeatable": true,
       "name": [
         "-dts_error_threshold"
       ]
@@ -456,6 +515,7 @@
         "name": "error"
       },
       "description": "Exit on error",
+      "is_repeatable": true,
       "name": [
         "-xerror"
       ]
@@ -465,6 +525,7 @@
         "name": "flags"
       },
       "description": "Abort on the specified condition flags",
+      "is_repeatable": true,
       "name": [
         "-abort_on"
       ]
@@ -474,6 +535,7 @@
         "name": "graph_description"
       },
       "description": "Create a complex filtergraph",
+      "is_repeatable": true,
       "name": [
         "-filter_complex"
       ]
@@ -483,6 +545,7 @@
         "name": "graph_description"
       },
       "description": "Create a complex filtergraph",
+      "is_repeatable": true,
       "name": [
         "-lavfi"
       ]
@@ -492,12 +555,14 @@
         "name": "filename"
       },
       "description": "Read complex filtergraph description from a file",
+      "is_repeatable": true,
       "name": [
         "-filter_complex_script"
       ]
     },
     {
       "description": "Enable automatic conversion filters globally",
+      "is_repeatable": true,
       "name": [
         "-auto_conversion_filters"
       ]
@@ -507,24 +572,28 @@
         "name": "time"
       },
       "description": "Set the period at which ffmpeg updates stats and -progress output",
+      "is_repeatable": true,
       "name": [
         "-stats_period"
       ]
     },
     {
       "description": "Print timestamp debugging info",
+      "is_repeatable": true,
       "name": [
         "-debug_ts"
       ]
     },
     {
       "description": "Calculate PSNR of compressed frames",
+      "is_repeatable": true,
       "name": [
         "-psnr"
       ]
     },
     {
       "description": "Dump video coding statistics to file",
+      "is_repeatable": true,
       "name": [
         "-vstats"
       ]
@@ -534,18 +603,21 @@
         "name": "file"
       },
       "description": "Dump video coding statistics to file",
+      "is_repeatable": true,
       "name": [
         "-vstats_file"
       ]
     },
     {
       "description": "Version of the vstats format to use",
+      "is_repeatable": true,
       "name": [
         "-vstats_version"
       ]
     },
     {
       "description": "Show QP histogram",
+      "is_repeatable": true,
       "name": [
         "-qphist"
       ]
@@ -555,6 +627,7 @@
         "name": "file"
       },
       "description": "Specify a file in which to print sdp information",
+      "is_repeatable": true,
       "name": [
         "-sdp_file"
       ]
@@ -564,6 +637,7 @@
         "name": "args"
       },
       "description": "Initialise hardware device",
+      "is_repeatable": true,
       "name": [
         "-init_hw_device"
       ]
@@ -586,6 +660,7 @@
         "name": "device"
       },
       "description": "Set hardware device used when filtering",
+      "is_repeatable": true,
       "name": [
         "-filter_hw_device"
       ]
@@ -595,6 +670,7 @@
         "name": "fmt"
       },
       "description": "Force format",
+      "is_repeatable": true,
       "name": [
         "-f"
       ]
@@ -617,6 +693,7 @@
         "name": "codec"
       },
       "description": "Codec name",
+      "is_repeatable": true,
       "name": [
         "-c"
       ]
@@ -639,6 +716,7 @@
         "name": "codec"
       },
       "description": "Codec name",
+      "is_repeatable": true,
       "name": [
         "-codec"
       ]
@@ -648,6 +726,7 @@
         "name": "preset"
       },
       "description": "Preset name",
+      "is_repeatable": true,
       "name": [
         "-pre"
       ]
@@ -657,6 +736,7 @@
         "name": "outfile[,metadata]:infile[,metadata]"
       },
       "description": "Set metadata information of outfile from infile",
+      "is_repeatable": true,
       "name": [
         "-map_metadata"
       ]
@@ -666,6 +746,7 @@
         "name": "duration"
       },
       "description": "Record or transcode \"duration\" seconds of audio/video",
+      "is_repeatable": true,
       "name": [
         "-t"
       ]
@@ -675,6 +756,7 @@
         "name": "time_stop"
       },
       "description": "Record or transcode stop time",
+      "is_repeatable": true,
       "name": [
         "-to"
       ]
@@ -684,6 +766,7 @@
         "name": "limit_size"
       },
       "description": "Set the limit file size in bytes",
+      "is_repeatable": true,
       "name": [
         "-fs"
       ]
@@ -693,6 +776,7 @@
         "name": "time_off"
       },
       "description": "Set the start time offset",
+      "is_repeatable": true,
       "name": [
         "-ss"
       ]
@@ -702,12 +786,14 @@
         "name": "time_off"
       },
       "description": "Set the start time offset relative to EOF",
+      "is_repeatable": true,
       "name": [
         "-sseof"
       ]
     },
     {
       "description": "Enable/disable seeking by timestamp with -ss",
+      "is_repeatable": true,
       "name": [
         "-seek_timestamp"
       ]
@@ -717,6 +803,7 @@
         "name": "time"
       },
       "description": "Set the recording timestamp ('now' to set the current time)",
+      "is_repeatable": true,
       "name": [
         "-timestamp"
       ]
@@ -726,6 +813,7 @@
         "name": "string=string"
       },
       "description": "Add metadata",
+      "is_repeatable": true,
       "name": [
         "-metadata"
       ]
@@ -735,6 +823,7 @@
         "name": "title=string:st=number..."
       },
       "description": "Add program with specified streams",
+      "is_repeatable": true,
       "name": [
         "-program"
       ]
@@ -744,12 +833,14 @@
         "name": "type"
       },
       "description": "Specify target file type (\"vcd\", \"svcd\", \"dvd\", \"dv\" or \"dv50\" with optional prefixes \"pal-\", \"ntsc-\" or \"film-\")",
+      "is_repeatable": true,
       "name": [
         "-target"
       ]
     },
     {
       "description": "Audio pad",
+      "is_repeatable": true,
       "name": [
         "-apad"
       ]
@@ -759,6 +850,7 @@
         "name": "number"
       },
       "description": "Set the number of frames to output",
+      "is_repeatable": true,
       "name": [
         "-frames"
       ]
@@ -768,6 +860,7 @@
         "name": "filter_graph"
       },
       "description": "Set stream filtergraph",
+      "is_repeatable": true,
       "name": [
         "-filter"
       ]
@@ -777,24 +870,28 @@
         "name": "filename"
       },
       "description": "Read stream filtergraph description from a file",
+      "is_repeatable": true,
       "name": [
         "-filter_script"
       ]
     },
     {
       "description": "Reinit filtergraph on input parameter changes",
+      "is_repeatable": true,
       "name": [
         "-reinit_filter"
       ]
     },
     {
       "description": "Discard",
+      "is_repeatable": true,
       "name": [
         "-discard"
       ]
     },
     {
       "description": "Disposition",
+      "is_repeatable": true,
       "name": [
         "-disposition"
       ]
@@ -804,6 +901,7 @@
         "name": "[-]input_file_id[:stream_specifier][,sync_file_id[:stream_specifier]]"
       },
       "description": "Set input stream mapping",
+      "is_repeatable": true,
       "name": [
         "-map"
       ]
@@ -813,6 +911,7 @@
         "name": "file.stream.channel[:syncfile.syncstream]"
       },
       "description": "Map an audio channel from one stream to another",
+      "is_repeatable": true,
       "name": [
         "-map_channel"
       ]
@@ -822,12 +921,14 @@
         "name": "input_file_index"
       },
       "description": "Set chapters mapping",
+      "is_repeatable": true,
       "name": [
         "-map_chapters"
       ]
     },
     {
       "description": "Enable/disable accurate seeking with -ss",
+      "is_repeatable": true,
       "name": [
         "-accurate_seek"
       ]
@@ -837,6 +938,7 @@
         "name": "sync ref"
       },
       "description": "Indicate the input index for sync reference",
+      "is_repeatable": true,
       "name": [
         "-isync"
       ]
@@ -846,6 +948,7 @@
         "name": "time_off"
       },
       "description": "Set the input ts offset",
+      "is_repeatable": true,
       "name": [
         "-itsoffset"
       ]
@@ -855,6 +958,7 @@
         "name": "scale"
       },
       "description": "Set the input ts scale",
+      "is_repeatable": true,
       "name": [
         "-itsscale"
       ]
@@ -864,12 +968,14 @@
         "name": "number"
       },
       "description": "Set the number of data frames to output",
+      "is_repeatable": true,
       "name": [
         "-dframes"
       ]
     },
     {
       "description": "Read input at native frame rate; equivalent to -readrate 1",
+      "is_repeatable": true,
       "name": [
         "-re"
       ]
@@ -879,30 +985,35 @@
         "name": "speed"
       },
       "description": "Read input at specified rate",
+      "is_repeatable": true,
       "name": [
         "-readrate"
       ]
     },
     {
       "description": "Finish encoding within shortest input",
+      "is_repeatable": true,
       "name": [
         "-shortest"
       ]
     },
     {
       "description": "Bitexact mode",
+      "is_repeatable": true,
       "name": [
         "-bitexact"
       ]
     },
     {
       "description": "Copy initial non-keyframes",
+      "is_repeatable": true,
       "name": [
         "-copyinkf"
       ]
     },
     {
       "description": "Copy or discard frames before start time",
+      "is_repeatable": true,
       "name": [
         "-copypriorss"
       ]
@@ -912,6 +1023,7 @@
         "name": "fourcc/tag"
       },
       "description": "Force codec tag/fourcc",
+      "is_repeatable": true,
       "name": [
         "-tag"
       ]
@@ -921,6 +1033,7 @@
         "name": "q"
       },
       "description": "Use fixed quality scale (VBR)",
+      "is_repeatable": true,
       "name": [
         "-q"
       ]
@@ -930,6 +1043,7 @@
         "name": "q"
       },
       "description": "Use fixed quality scale (VBR)",
+      "is_repeatable": true,
       "name": [
         "-qscale"
       ]
@@ -939,6 +1053,7 @@
         "name": "profile"
       },
       "description": "Set profile",
+      "is_repeatable": true,
       "name": [
         "-profile"
       ]
@@ -948,6 +1063,7 @@
         "name": "filename"
       },
       "description": "Add an attachment to the output file",
+      "is_repeatable": true,
       "name": [
         "-attach"
       ]
@@ -957,6 +1073,7 @@
         "name": "filename"
       },
       "description": "Extract an attachment into a file",
+      "is_repeatable": true,
       "name": [
         "-dump_attachment"
       ]
@@ -966,18 +1083,21 @@
         "name": "loop count"
       },
       "description": "Set number of times input stream shall be looped",
+      "is_repeatable": true,
       "name": [
         "-stream_loop"
       ]
     },
     {
       "description": "Set the maximum number of queued packets from the demuxer",
+      "is_repeatable": true,
       "name": [
         "-thread_queue_size"
       ]
     },
     {
       "description": "Read and decode the streams to fill missing information with heuristics",
+      "is_repeatable": true,
       "name": [
         "-find_stream_info"
       ]
@@ -987,18 +1107,21 @@
         "name": "number"
       },
       "description": "Set the number of bits per raw sample",
+      "is_repeatable": true,
       "name": [
         "-bits_per_raw_sample"
       ]
     },
     {
       "description": "Automatically insert correct rotate filters",
+      "is_repeatable": true,
       "name": [
         "-autorotate"
       ]
     },
     {
       "description": "Automatically insert a scale filter at the end of the filter graph",
+      "is_repeatable": true,
       "name": [
         "-autoscale"
       ]
@@ -1008,6 +1131,7 @@
         "name": "seconds"
       },
       "description": "Set the maximum demux-decode delay",
+      "is_repeatable": true,
       "name": [
         "-muxdelay"
       ]
@@ -1017,6 +1141,7 @@
         "name": "seconds"
       },
       "description": "Set the initial demux-decode delay",
+      "is_repeatable": true,
       "name": [
         "-muxpreload"
       ]
@@ -1026,6 +1151,7 @@
         "name": "ratio"
       },
       "description": "Set the desired time base hint for output stream (1:24, 1:48000 or 0.04166, 2.0833e-5)",
+      "is_repeatable": true,
       "name": [
         "-time_base"
       ]
@@ -1035,6 +1161,7 @@
         "name": "ratio"
       },
       "description": "Set the desired time base for the encoder (1:24, 1:48000 or 0.04166, 2.0833e-5). two special values are defined - 0 = use frame rate (video) or sample rate (audio),-1 = match source time base",
+      "is_repeatable": true,
       "name": [
         "-enc_time_base"
       ]
@@ -1044,6 +1171,7 @@
         "name": "bitstream_filters"
       },
       "description": "A comma-separated list of bitstream filters",
+      "is_repeatable": true,
       "name": [
         "-bsf"
       ]
@@ -1053,6 +1181,7 @@
         "name": "filename"
       },
       "description": "Set options from indicated preset file",
+      "is_repeatable": true,
       "name": [
         "-fpre"
       ]
@@ -1062,6 +1191,7 @@
         "name": "packets"
       },
       "description": "Maximum number of packets that can be buffered while waiting for all streams to initialize",
+      "is_repeatable": true,
       "name": [
         "-max_muxing_queue_size"
       ]
@@ -1071,6 +1201,7 @@
         "name": "bytes"
       },
       "description": "Set the threshold after which max_muxing_queue_size is taken into account",
+      "is_repeatable": true,
       "name": [
         "-muxing_queue_data_threshold"
       ]
@@ -1093,6 +1224,7 @@
         "name": "codec"
       },
       "description": "Force data codec ('copy' to copy stream)",
+      "is_repeatable": true,
       "name": [
         "-dcodec"
       ]
@@ -1102,6 +1234,7 @@
         "name": "number"
       },
       "description": "Set the number of video frames to output",
+      "is_repeatable": true,
       "name": [
         "-vframes"
       ]
@@ -1111,6 +1244,7 @@
         "name": "rate"
       },
       "description": "Set frame rate (Hz value, fraction or abbreviation)",
+      "is_repeatable": true,
       "name": [
         "-r"
       ]
@@ -1120,6 +1254,7 @@
         "name": "rate"
       },
       "description": "Set max frame rate (Hz value, fraction or abbreviation)",
+      "is_repeatable": true,
       "name": [
         "-fpsmax"
       ]
@@ -1129,6 +1264,7 @@
         "name": "size"
       },
       "description": "Set frame size (WxH or abbreviation)",
+      "is_repeatable": true,
       "name": [
         "-s"
       ]
@@ -1138,12 +1274,14 @@
         "name": "aspect"
       },
       "description": "Set aspect ratio (4:3, 16:9 or 1.3333, 1.7777)",
+      "is_repeatable": true,
       "name": [
         "-aspect"
       ]
     },
     {
       "description": "Disable video",
+      "is_repeatable": true,
       "name": [
         "-vn"
       ]
@@ -1166,6 +1304,7 @@
         "name": "codec"
       },
       "description": "Force video codec ('copy' to copy stream)",
+      "is_repeatable": true,
       "name": [
         "-vcodec"
       ]
@@ -1175,6 +1314,7 @@
         "name": "hh:mm:ss[:;.]ff"
       },
       "description": "Set initial TimeCode value",
+      "is_repeatable": true,
       "name": [
         "-timecode"
       ]
@@ -1184,6 +1324,7 @@
         "name": "n"
       },
       "description": "Select the pass number (1 to 3)",
+      "is_repeatable": true,
       "name": [
         "-pass"
       ]
@@ -1193,6 +1334,7 @@
         "name": "filter_graph"
       },
       "description": "Set video filters",
+      "is_repeatable": true,
       "name": [
         "-vf"
       ]
@@ -1202,6 +1344,7 @@
         "name": "bitrate"
       },
       "description": "Audio bitrate (please use -b:a)",
+      "is_repeatable": true,
       "name": [
         "-ab"
       ]
@@ -1211,12 +1354,14 @@
         "name": "bitrate"
       },
       "description": "Video bitrate (please use -b:v)",
+      "is_repeatable": true,
       "name": [
         "-b"
       ]
     },
     {
       "description": "Disable data",
+      "is_repeatable": true,
       "name": [
         "-dn"
       ]
@@ -1226,6 +1371,7 @@
         "name": "format"
       },
       "description": "Set pixel format",
+      "is_repeatable": true,
       "name": [
         "-pix_fmt"
       ]
@@ -1235,6 +1381,7 @@
         "name": "override"
       },
       "description": "Rate control override for specific intervals",
+      "is_repeatable": true,
       "name": [
         "-rc_override"
       ]
@@ -1244,6 +1391,7 @@
         "name": "prefix"
       },
       "description": "Select two pass log file name prefix",
+      "is_repeatable": true,
       "name": [
         "-passlogfile"
       ]
@@ -1253,6 +1401,7 @@
         "name": "matrix"
       },
       "description": "Specify intra matrix coeffs",
+      "is_repeatable": true,
       "name": [
         "-intra_matrix"
       ]
@@ -1262,6 +1411,7 @@
         "name": "matrix"
       },
       "description": "Specify inter matrix coeffs",
+      "is_repeatable": true,
       "name": [
         "-inter_matrix"
       ]
@@ -1271,12 +1421,14 @@
         "name": "matrix"
       },
       "description": "Specify intra matrix coeffs",
+      "is_repeatable": true,
       "name": [
         "-chroma_intra_matrix"
       ]
     },
     {
       "description": "Top=1/bottom=0/auto=-1 field first",
+      "is_repeatable": true,
       "name": [
         "-top"
       ]
@@ -1286,18 +1438,21 @@
         "name": "fourcc/tag"
       },
       "description": "Force video tag/fourcc",
+      "is_repeatable": true,
       "name": [
         "-vtag"
       ]
     },
     {
       "description": "Set framerate mode for matching video streams; overrides vsync",
+      "is_repeatable": true,
       "name": [
         "-fps_mode"
       ]
     },
     {
       "description": "Force the selected framerate, disable the best supported framerate selection",
+      "is_repeatable": true,
       "name": [
         "-force_fps"
       ]
@@ -1307,6 +1462,7 @@
         "name": "streamIndex:value"
       },
       "description": "Set the value of an outfile streamid",
+      "is_repeatable": true,
       "name": [
         "-streamid"
       ]
@@ -1316,6 +1472,7 @@
         "name": "timestamps"
       },
       "description": "Force key frames at specified timestamps",
+      "is_repeatable": true,
       "name": [
         "-force_key_frames"
       ]
@@ -1325,6 +1482,7 @@
         "name": "hwaccel name"
       },
       "description": "Use HW accelerated decoding",
+      "is_repeatable": true,
       "name": [
         "-hwaccel"
       ]
@@ -1334,6 +1492,7 @@
         "name": "devicename"
       },
       "description": "Select a device for HW acceleration",
+      "is_repeatable": true,
       "name": [
         "-hwaccel_device"
       ]
@@ -1343,6 +1502,7 @@
         "name": "format"
       },
       "description": "Select output format used with HW accelerated decoding",
+      "is_repeatable": true,
       "name": [
         "-hwaccel_output_format"
       ]
@@ -1352,6 +1512,7 @@
         "name": "video bitstream_filters"
       },
       "description": "Deprecated",
+      "is_repeatable": true,
       "name": [
         "-vbsf"
       ]
@@ -1361,6 +1522,7 @@
         "name": "preset"
       },
       "description": "Set the video options to the indicated preset",
+      "is_repeatable": true,
       "name": [
         "-vpre"
       ]
@@ -1370,6 +1532,7 @@
         "name": "number"
       },
       "description": "Set the number of audio frames to output",
+      "is_repeatable": true,
       "name": [
         "-aframes"
       ]
@@ -1379,6 +1542,7 @@
         "name": "quality"
       },
       "description": "Set audio quality (codec-specific)",
+      "is_repeatable": true,
       "name": [
         "-aq"
       ]
@@ -1388,6 +1552,7 @@
         "name": "rate"
       },
       "description": "Set audio sampling rate (in Hz)",
+      "is_repeatable": true,
       "name": [
         "-ar"
       ]
@@ -1397,12 +1562,14 @@
         "name": "channels"
       },
       "description": "Set number of audio channels",
+      "is_repeatable": true,
       "name": [
         "-ac"
       ]
     },
     {
       "description": "Disable audio",
+      "is_repeatable": true,
       "name": [
         "-an"
       ]
@@ -1425,6 +1592,7 @@
         "name": "codec"
       },
       "description": "Force audio codec ('copy' to copy stream)",
+      "is_repeatable": true,
       "name": [
         "-acodec"
       ]
@@ -1434,6 +1602,7 @@
         "name": "filter_graph"
       },
       "description": "Set audio filters",
+      "is_repeatable": true,
       "name": [
         "-af"
       ]
@@ -1443,6 +1612,7 @@
         "name": "fourcc/tag"
       },
       "description": "Force audio tag/fourcc",
+      "is_repeatable": true,
       "name": [
         "-atag"
       ]
@@ -1452,6 +1622,7 @@
         "name": "format"
       },
       "description": "Set sample format",
+      "is_repeatable": true,
       "name": [
         "-sample_fmt"
       ]
@@ -1461,6 +1632,7 @@
         "name": "layout"
       },
       "description": "Set channel layout",
+      "is_repeatable": true,
       "name": [
         "-channel_layout"
       ]
@@ -1470,12 +1642,14 @@
         "name": "layout"
       },
       "description": "Set channel layout",
+      "is_repeatable": true,
       "name": [
         "-ch_layout"
       ]
     },
     {
       "description": "Set the maximum number of channels to try to guess the channel layout",
+      "is_repeatable": true,
       "name": [
         "-guess_layout_max"
       ]
@@ -1485,6 +1659,7 @@
         "name": "audio bitstream_filters"
       },
       "description": "Deprecated",
+      "is_repeatable": true,
       "name": [
         "-absf"
       ]
@@ -1494,12 +1669,14 @@
         "name": "preset"
       },
       "description": "Set the audio options to the indicated preset",
+      "is_repeatable": true,
       "name": [
         "-apre"
       ]
     },
     {
       "description": "Disable subtitle",
+      "is_repeatable": true,
       "name": [
         "-sn"
       ]
@@ -1522,6 +1699,7 @@
         "name": "codec"
       },
       "description": "Force subtitle codec ('copy' to copy stream)",
+      "is_repeatable": true,
       "name": [
         "-scodec"
       ]
@@ -1531,12 +1709,14 @@
         "name": "fourcc/tag"
       },
       "description": "Force subtitle tag/fourcc",
+      "is_repeatable": true,
       "name": [
         "-stag"
       ]
     },
     {
       "description": "Fix subtitles duration",
+      "is_repeatable": true,
       "name": [
         "-fix_sub_duration"
       ]
@@ -1546,6 +1726,7 @@
         "name": "size"
       },
       "description": "Set canvas size (WxH or abbreviation)",
+      "is_repeatable": true,
       "name": [
         "-canvas_size"
       ]
@@ -1555,6 +1736,7 @@
         "name": "preset"
       },
       "description": "Set the subtitle options to the indicated preset",
+      "is_repeatable": true,
       "name": [
         "-spre"
       ]

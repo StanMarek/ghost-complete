@@ -66,6 +66,10 @@ pub(crate) fn inner_context(
         None => inner_command_index(builtin(ctx.command.as_deref()?)?, ctx)?,
     };
     let command = ctx.args.get(start).cloned();
+    if command.is_none() && ctx.attached_flag().is_some() {
+        // `timeout --signal=`: a value of the wrapper's own flag.
+        return None;
+    }
     let args = ctx.args.get(start + 1..).unwrap_or_default().to_vec();
     Some(CommandContext {
         word_index: if command.is_some() { args.len() + 1 } else { 0 },

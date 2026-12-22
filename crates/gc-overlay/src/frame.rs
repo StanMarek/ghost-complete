@@ -15,7 +15,7 @@
 
 use gc_suggest::Suggestion;
 
-use crate::icons::IconSet;
+use crate::icons::{IconSet, DANGER_ICON};
 use crate::layout::{DESC_GAP_COLS, TRAILING_PAD_COLS};
 use crate::render::{sanitize_display_text, translate_match_indices};
 use crate::types::{OverlayState, PopupLayout};
@@ -32,6 +32,8 @@ pub enum SpanStyle {
     Description,
     /// Gutter icon + padding.
     Gutter,
+    /// Gutter marker of a destructive suggestion.
+    Danger,
     /// Border characters.
     Border,
     /// Scrollbar characters.
@@ -149,10 +151,21 @@ pub fn build_content_row(
     let total_width = item_width as usize;
 
     // 1. Gutter: " K "
-    spans.push(StyledSpan {
-        text: icons.gutter(s.kind).to_string(),
+    let gutter = |text: String| StyledSpan {
+        text,
         style: SpanStyle::Gutter,
-    });
+    };
+    if s.is_dangerous {
+        let (before, after) = icons.danger_padding();
+        spans.push(gutter(before.to_string()));
+        spans.push(StyledSpan {
+            text: DANGER_ICON.into(),
+            style: SpanStyle::Danger,
+        });
+        spans.push(gutter(after));
+    } else {
+        spans.push(gutter(icons.gutter(s.kind).to_string()));
+    }
 
     // 2. Text with match highlighting
     let max_text_cols = total_width.saturating_sub(icons.cols());

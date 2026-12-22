@@ -11,7 +11,7 @@ use crate::path_filter::PathFilter;
 use crate::priority::Priority;
 use crate::providers::{self, ProviderResolution};
 use crate::transform::Transform;
-use crate::types::{Suggestion, SuggestionKind, SuggestionSource};
+use crate::types::{Suggestion, SuggestionKind, SuggestionSource, CURSOR_PLACEHOLDER};
 use crate::wrapper;
 use gc_buffer::{is_assignment, CommandContext};
 
@@ -133,8 +133,18 @@ fn sanitize_opt(text: &mut Option<String>) {
     }
 }
 
+/// Insert values are typed, not shown. Fig ends some with a newline to press
+/// Enter; a suggestion must not run the line, so that goes. Any other control
+/// character stays, and the accept path refuses the value.
+fn sanitize_insert_value(value: &mut Option<String>) {
+    if let Some(value) = value {
+        value.truncate(value.trim_end_matches(['\n', '\r']).len());
+    }
+}
+
 fn sanitize_suggestion_object(obj: &mut SuggestionObject) {
     sanitize_opt(&mut obj.description);
+    sanitize_insert_value(&mut obj.insert_value);
     for n in &mut obj.name {
         sanitize_string(n);
     }
@@ -155,6 +165,10 @@ fn sanitize_option_spec(opt: &mut OptionSpec) {
     sanitize_opt(&mut opt.description);
     for n in &mut opt.name {
         sanitize_string(n);
+    }
+    if let Some(rules) = opt.rules.as_deref_mut() {
+        sanitize_insert_value(&mut rules.insert_value);
+        sanitize_opt(&mut rules.requires_separator);
     }
     for arg in opt.args.iter_mut().chain(opt.extra_args.iter_mut()) {
         sanitize_arg_spec(arg);
@@ -181,6 +195,7 @@ pub fn sanitize_spec_strings(spec: &mut CompletionSpec) {
         for alias in &mut sub.aliases {
             sanitize_string(alias);
         }
+        sanitize_insert_value(&mut sub.insert_value);
         sanitize_opt(&mut sub.description);
         for arg in &mut sub.args {
             sanitize_arg_spec(arg);
@@ -288,6 +303,64 @@ pub struct SubcommandSpec {
     pub args: Vec<ArgSpec>,
     #[serde(default)]
     pub priority: Option<Priority>,
+    /// Text to insert instead of `name`, with `{cursor}` marking where the
+    /// cursor goes.
+    #[serde(default, alias = "insertValue")]
+    pub insert_value: Option<String>,
+    /// Destructive: marked in the popup and never run by `accept_and_enter`.
+    #[serde(default, alias = "isDangerous")]
+    pub is_dangerous: bool,
+    /// Resolves when typed, but is not listed.
+    #[serde(default)]
+    pub hidden: bool,
+}
+
+/// The fields few options have, boxed so the rest stay small: the aws spec
+/// alone has over 100,000 options.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct OptionRules {
+    pub repeatable: Repeatable,
+    /// Options that can't be used together with this one.
+    pub exclusive_on: Vec<String>,
+    /// Options this one is only meaningful with; any one of them will do.
+    pub depends_on: Vec<String>,
+    /// The value must be attached with this separator (`--color=always`).
+    pub requires_separator: Option<String>,
+    /// See [`SubcommandSpec::insert_value`].
+    pub insert_value: Option<String>,
+    /// See [`SubcommandSpec::is_dangerous`].
+    pub is_dangerous: bool,
+    /// See [`SubcommandSpec::hidden`].
+    pub hidden: bool,
+}
+
+/// How often an option may be given.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Repeatable {
+    #[default]
+    Once,
+    Times(u32),
+    Always,
+}
+
+impl<'de> Deserialize<'de> for Repeatable {
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum FlagOrCount {
+            Flag(bool),
+            Count(u32),
+        }
+
+        Ok(match FlagOrCount::deserialize(deserializer)? {
+            FlagOrCount::Flag(true) => Self::Always,
+            FlagOrCount::Flag(false) => Self::Once,
+            FlagOrCount::Count(n) => Self::Times(n),
+        })
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -306,6 +379,7 @@ pub struct OptionSpec {
     /// for the iteration pattern that walks every arg the option declares.
     pub extra_args: Vec<ArgSpec>,
     pub priority: Option<Priority>,
+    pub rules: Option<Box<OptionRules>>,
 }
 
 impl<'de> Deserialize<'de> for OptionSpec {
@@ -321,16 +395,40 @@ impl<'de> Deserialize<'de> for OptionSpec {
             args: Vec<ArgSpec>,
             #[serde(default)]
             priority: Option<Priority>,
+            #[serde(default, alias = "isRepeatable")]
+            is_repeatable: Repeatable,
+            #[serde(default, alias = "exclusiveOn")]
+            exclusive_on: Vec<String>,
+            #[serde(default, alias = "dependsOn")]
+            depends_on: Vec<String>,
+            #[serde(default)]
+            requires_separator: Option<String>,
+            #[serde(default, alias = "insertValue")]
+            insert_value: Option<String>,
+            #[serde(default, alias = "isDangerous")]
+            is_dangerous: bool,
+            #[serde(default)]
+            hidden: bool,
         }
 
         let raw = RawOptionSpec::deserialize(deserializer)?;
         let mut args = raw.args.into_iter();
+        let rules = OptionRules {
+            repeatable: raw.is_repeatable,
+            exclusive_on: raw.exclusive_on,
+            depends_on: raw.depends_on,
+            requires_separator: raw.requires_separator,
+            insert_value: raw.insert_value,
+            is_dangerous: raw.is_dangerous,
+            hidden: raw.hidden,
+        };
         Ok(Self {
             name: raw.name,
             description: raw.description,
             args: args.next(),
             extra_args: args.collect(),
             priority: raw.priority,
+            rules: (rules != OptionRules::default()).then(|| Box::new(rules)),
         })
     }
 }
@@ -384,14 +482,13 @@ pub struct ArgSpec {
     pub is_variadic: bool,
     /// The argument is a command of its own (`sudo <command>`): completion
     /// restarts at it. Only honored on positional arguments.
-    #[serde(default)]
+    #[serde(default, alias = "isCommand")]
     pub is_command: bool,
 }
 
 /// Static suggestion entry — either a plain string shorthand or a full object.
-/// Mirrors the Fig schema. Fields not present in [`SuggestionObject`] (insertValue,
-/// displayName, replaceValue, icon, isDangerous) are silently ignored by serde; v2
-/// may add them.
+/// Mirrors the Fig schema. Fields not present in [`SuggestionObject`]
+/// (displayName, replaceValue, icon) are silently ignored by serde.
 ///
 /// `pub(crate)` to keep external callers from constructing entries that bypass
 /// the `validate_arg_generators` invariant pass (empty names / hidden entries
@@ -437,6 +534,12 @@ pub(crate) struct SuggestionObject {
     pub(crate) priority: Option<Priority>,
     #[serde(default)]
     pub(crate) hidden: bool,
+    /// See [`SubcommandSpec::insert_value`].
+    #[serde(default, alias = "insertValue")]
+    pub(crate) insert_value: Option<String>,
+    /// See [`SubcommandSpec::is_dangerous`].
+    #[serde(default, alias = "isDangerous")]
+    pub(crate) is_dangerous: bool,
 }
 
 fn deserialize_name_one_or_many<'de, D>(d: D) -> std::result::Result<Vec<String>, D::Error>
@@ -2444,9 +2547,21 @@ fn option_last_arg_is_variadic(opt: &OptionSpec) -> bool {
         .is_some_and(|arg| arg.is_variadic)
 }
 
-fn has_inline_option_value(flag: &str) -> bool {
-    flag.split_once('=')
-        .is_some_and(|(_, value)| !value.is_empty())
+/// Split `--flag=value`, or `--flag:value` for an option that requires a
+/// separator of its own, if `flag` is `opt` with a value attached.
+fn split_attached<'a>(opt: &OptionSpec, flag: &'a str) -> Option<(&'a str, &'a str)> {
+    let own = opt
+        .rules
+        .as_deref()
+        .and_then(|rules| rules.requires_separator.as_deref());
+    std::iter::once("=")
+        .chain(own)
+        .filter_map(|separator| flag.split_once(separator))
+        .find(|(name, _)| opt.name.iter().any(|n| n == name))
+}
+
+fn has_inline_option_value(opt: &OptionSpec, flag: &str) -> bool {
+    split_attached(opt, flag).is_some_and(|(_, value)| !value.is_empty())
 }
 
 fn completed_option_value_count(args: &[String], flag_idx: usize, opt: &OptionSpec) -> usize {
@@ -2455,7 +2570,7 @@ fn completed_option_value_count(args: &[String], flag_idx: usize, opt: &OptionSp
         return 0;
     }
 
-    let mut completed = usize::from(has_inline_option_value(&args[flag_idx]));
+    let mut completed = usize::from(has_inline_option_value(opt, &args[flag_idx]));
     if completed >= arg_count && !option_last_arg_is_variadic(opt) {
         return completed;
     }
@@ -2501,7 +2616,7 @@ fn active_option_arg_spec<'a>(
         }
         let completed = completed_option_value_count(args, idx, opt);
         let span_end =
-            idx + 1 + completed.saturating_sub(usize::from(has_inline_option_value(arg)));
+            idx + 1 + completed.saturating_sub(usize::from(has_inline_option_value(opt, arg)));
         if span_end != args.len() {
             continue;
         }
@@ -2524,6 +2639,9 @@ fn arg_spec_has_completion_content(arg_spec: &ArgSpec) -> bool {
 
 /// Where a walk of the completed args through the spec tree ended.
 struct SpecWalk<'a> {
+    /// Flags on the line, and how many of them precede the current subcommand.
+    flags: Vec<&'a str>,
+    parent_flags: usize,
     subcommands: &'a [SubcommandSpec],
     options: &'a [OptionSpec],
     args: &'a [ArgSpec],
@@ -2535,7 +2653,7 @@ struct SpecWalk<'a> {
     inner_command: Option<usize>,
 }
 
-fn walk_spec<'a>(spec: &'a CompletionSpec, args: &[String]) -> SpecWalk<'a> {
+fn walk_spec<'a>(spec: &'a CompletionSpec, args: &'a [String]) -> SpecWalk<'a> {
     // Start at the top-level spec
     let mut current_subcommands = &spec.subcommands;
     let mut current_options = &spec.options;
@@ -2557,6 +2675,8 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &[String]) -> SpecWalk<'a> {
     // after the positional `push.sh`.
     let mut arg_idx = 0;
     let mut past_positional = false;
+    let mut flags = Vec::new();
+    let mut parent_flags = 0;
 
     while arg_idx < args.len() {
         let arg = &args[arg_idx];
@@ -2574,6 +2694,7 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &[String]) -> SpecWalk<'a> {
             // tokens too. Option `args` arrays are positional; flattening them
             // here would make later option values look like subcommands.
             if let Some(opt) = find_option(current_options, arg) {
+                flags.push(arg.as_str());
                 arg_idx += 1 + completed_option_value_count(args, arg_idx, opt);
                 continue;
             }
@@ -2586,6 +2707,9 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &[String]) -> SpecWalk<'a> {
                 current_options = &sub.options;
                 current_args = &sub.args;
                 command_at = command_slot(current_args);
+                parent_flags = flags.len();
+            } else {
+                flags.push(arg.as_str());
             }
             arg_idx += 1;
             continue;
@@ -2598,6 +2722,7 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &[String]) -> SpecWalk<'a> {
                 current_options = &sub.options;
                 current_args = &sub.args;
                 command_at = command_slot(current_args);
+                parent_flags = flags.len();
                 arg_idx += 1;
                 continue;
             }
@@ -2617,6 +2742,8 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &[String]) -> SpecWalk<'a> {
     }
 
     SpecWalk {
+        flags,
+        parent_flags,
         subcommands: current_subcommands,
         options: current_options,
         args: current_args,
@@ -2637,6 +2764,8 @@ pub(crate) fn inner_command_index(spec: &CompletionSpec, args: &[String]) -> Opt
 pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResolution {
     let args = &ctx.args;
     let SpecWalk {
+        flags,
+        parent_flags,
         subcommands: current_subcommands,
         options: current_options,
         args: current_args,
@@ -2648,6 +2777,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
     // Build suggestions from the resolved position
     let subcommand_suggestions: Vec<Suggestion> = current_subcommands
         .iter()
+        .filter(|s| !s.hidden)
         .map(|s| Suggestion {
             text: s.name.clone(),
             aliases: s.aliases.clone(),
@@ -2655,23 +2785,13 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
             kind: SuggestionKind::Subcommand,
             source: SuggestionSource::Spec,
             priority: s.priority,
+            insert_value: s.insert_value.clone().filter(|v| *v != s.name),
+            is_dangerous: s.is_dangerous,
             ..Default::default()
         })
         .collect();
 
-    let option_suggestions: Vec<Suggestion> = current_options
-        .iter()
-        .flat_map(|o| {
-            o.name.iter().map(move |n| Suggestion {
-                text: n.clone(),
-                description: o.description.clone(),
-                kind: SuggestionKind::Flag,
-                source: SuggestionSource::Spec,
-                priority: o.priority,
-                ..Default::default()
-            })
-        })
-        .collect();
+    let option_suggestions = option_suggestions(current_options, &flags, parent_flags);
 
     // Collect generator types from args at the resolved position
     let mut native_generators = Vec::new();
@@ -2687,6 +2807,8 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
     // positional args.
     let mut preceding_flag_has_args = false;
     let mut option_arg_has_completion_content = false;
+    // Nothing but a value of its own flag can follow `--flag=`.
+    let attached = ctx.attached_flag().is_some();
     if let Some(arg_spec) = active_option_arg_spec(current_options, args, ctx) {
         // The flag takes an argument — suppress subcommands/options
         // regardless of whether the arg spec has explicit generators.
@@ -2717,7 +2839,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
     // suppress subcommands/options, but can fall through to positional
     // generators so alias-injected flags like `gcb -> git checkout -b` do
     // not produce an empty async dispatch set.
-    if !option_arg_has_completion_content {
+    if !option_arg_has_completion_content && !attached {
         for arg_spec in current_args {
             collect_generators(
                 &arg_spec.generators,
@@ -2736,6 +2858,8 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
             }
         }
     }
+
+    let preceding_flag_has_args = preceding_flag_has_args || attached;
 
     // A command argument that lists its own candidates (`npx`, `yarn run`)
     // doesn't take commands from $PATH.
@@ -2759,6 +2883,146 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
         preceding_flag_has_args,
         past_double_dash: past_positional && ctx.args.iter().any(|a| a == "--"),
     }
+}
+
+/// How far an option drops when none of the options it depends on is given:
+/// below the other flags, but still in the list.
+const MISSING_DEPENDENCY_PENALTY: u8 = 10;
+
+/// The options `flag` stands for. More than one for combined short flags:
+/// `-am` is `-a` and `-m`.
+fn options_in_flag<'a>(options: &'a [OptionSpec], flag: &str) -> Vec<&'a OptionSpec> {
+    if let Some(opt) = find_option(options, flag) {
+        return vec![opt];
+    }
+    let mut found = Vec::new();
+    let Some(letters) = flag.strip_prefix('-').filter(|l| !l.starts_with('-')) else {
+        return found;
+    };
+    for letter in letters.chars() {
+        let short = |name: &String| {
+            name.strip_prefix('-')
+                .is_some_and(|n| n.chars().eq([letter]))
+        };
+        let Some(opt) = options.iter().find(|o| o.name.iter().any(short)) else {
+            // Not a combination after all.
+            return Vec::new();
+        };
+        found.push(opt);
+        if opt.args.is_some() {
+            // The rest is its value: `-mfix`.
+            break;
+        }
+    }
+    found
+}
+
+/// The options to list, given the `flags` on the line, of which the first
+/// `parent_flags` belong to parent commands.
+fn option_suggestions(
+    options: &[OptionSpec],
+    flags: &[&str],
+    parent_flags: usize,
+) -> Vec<Suggestion> {
+    let used: Vec<&OptionSpec> = flags[parent_flags..]
+        .iter()
+        .flat_map(|flag| options_in_flag(options, flag))
+        .collect();
+
+    let mut suggestions = Vec::with_capacity(options.len());
+    for opt in options {
+        let rules = opt.rules.as_deref();
+        if rules.is_some_and(|r| r.hidden) || is_ruled_out(opt, &used) {
+            continue;
+        }
+        let waiting = rules.is_some_and(|r| {
+            !r.depends_on.is_empty()
+                && !r.depends_on.iter().any(|name| {
+                    flags
+                        .iter()
+                        .any(|flag| flag.split('=').next() == Some(name))
+                        || used.iter().any(|u| u.name.contains(name))
+                })
+        });
+        let priority = if waiting {
+            let own = opt.priority.unwrap_or(SuggestionKind::Flag.base_priority());
+            Some(Priority::new(
+                own.get().saturating_sub(MISSING_DEPENDENCY_PENALTY),
+            ))
+        } else {
+            opt.priority
+        };
+        for name in &opt.name {
+            suggestions.push(Suggestion {
+                text: name.clone(),
+                description: opt.description.clone(),
+                kind: SuggestionKind::Flag,
+                source: SuggestionSource::Spec,
+                priority,
+                insert_value: rules.and_then(|r| option_insert_value(opt, r, name)),
+                is_dangerous: rules.is_some_and(|r| r.is_dangerous),
+                ..Default::default()
+            });
+        }
+    }
+    suggestions
+}
+
+/// Whether the `used` options leave no room for `opt`: it is among them and
+/// can't be repeated (again), or it conflicts with one of them.
+fn is_ruled_out(opt: &OptionSpec, used: &[&OptionSpec]) -> bool {
+    if used.is_empty() {
+        return false;
+    }
+    let max = match opt
+        .rules
+        .as_deref()
+        .map_or(Repeatable::Once, |r| r.repeatable)
+    {
+        Repeatable::Once => 1,
+        Repeatable::Times(n) => n as usize,
+        Repeatable::Always => usize::MAX,
+    };
+    if used.iter().filter(|u| std::ptr::eq(**u, opt)).count() >= max {
+        return true;
+    }
+    let excludes = |a: &OptionSpec, b: &OptionSpec| {
+        a.rules
+            .as_deref()
+            .is_some_and(|r| r.exclusive_on.iter().any(|name| b.name.contains(name)))
+    };
+    used.iter()
+        .any(|u| !std::ptr::eq(*u, opt) && (excludes(u, opt) || excludes(opt, u)))
+}
+
+/// What accepting `name`, one of `opt`'s names, inserts, if not `name`.
+fn option_insert_value(opt: &OptionSpec, rules: &OptionRules, name: &str) -> Option<String> {
+    if let Some(value) = &rules.insert_value {
+        // Specs spell out one of the names (`-m '{cursor}'`): use the one
+        // that was picked.
+        let rest = opt.name.iter().find_map(|n| {
+            value
+                .strip_prefix(n.as_str())
+                .filter(|rest| !rest.starts_with(|c: char| c.is_alphanumeric() || c == '-'))
+        });
+        let value = match rest {
+            Some(rest) => format!("{name}{rest}"),
+            None => value.clone(),
+        };
+        return (value != name).then_some(value);
+    }
+
+    let separator = rules.requires_separator.as_deref()?;
+    // A value that may be left out can't be asked for.
+    if opt.args.as_ref()?.is_optional || name.ends_with(separator) {
+        return None;
+    }
+    // `-U5`, but `--unified=5`: the separator is for the long name.
+    let is_short = |n: &str| n.starts_with('-') && !n.starts_with("--") && n.len() == 2;
+    if is_short(name) && !opt.name.iter().all(|n| is_short(n)) {
+        return None;
+    }
+    Some(format!("{name}{separator}"))
 }
 
 /// Map Fig `Suggestion.type` strings to `SuggestionKind`.
@@ -2835,6 +3099,8 @@ fn collect_static_suggestions(entries: &[SuggestionEntry], out: &mut Vec<Suggest
                         kind,
                         source: SuggestionSource::Spec,
                         priority: obj.priority,
+                        insert_value: obj.insert_value.clone().filter(|v| v != name),
+                        is_dangerous: obj.is_dangerous,
                         ..Default::default()
                     });
                 }
@@ -2976,11 +3242,9 @@ fn collect_generators(
 /// linear scan is still sub-microsecond — the crossover where a HashMap
 /// would pay off is far outside any real command line.
 fn find_option<'a>(options: &'a [OptionSpec], flag: &str) -> Option<&'a OptionSpec> {
-    // Strip `=value` suffix so `--flag=value` matches an option named `--flag`.
-    let base_flag = flag.split_once('=').map_or(flag, |(base, _)| base);
     options
         .iter()
-        .find(|o| o.name.iter().any(|n| n == base_flag))
+        .find(|o| o.name.iter().any(|n| n == flag) || split_attached(o, flag).is_some())
 }
 
 /// Find a subcommand by name, else by alias. Names win so that a stray alias
@@ -3026,6 +3290,71 @@ fn validate_subcommand_aliases(
     }
 }
 
+/// Drop listing and option fields that can't work.
+fn validate_listing_fields(
+    subcommands: &mut [SubcommandSpec],
+    options: &mut [OptionSpec],
+    spec_name: &str,
+    warnings: &mut Vec<String>,
+) {
+    for sub in subcommands {
+        validate_insert_value(&mut sub.insert_value, &sub.name, spec_name, warnings);
+    }
+    for OptionSpec {
+        name, args, rules, ..
+    } in options
+    {
+        let Some(rules) = rules.as_deref_mut() else {
+            continue;
+        };
+        let name = name.first().map_or("", String::as_str);
+        validate_insert_value(&mut rules.insert_value, name, spec_name, warnings);
+        if rules.repeatable == Repeatable::Times(0) {
+            warnings.push(format!(
+                "option `{name}` in {spec_name} has `is_repeatable: 0`; ignoring it"
+            ));
+            rules.repeatable = Repeatable::Once;
+        }
+        if rules.requires_separator.is_some() && args.is_none() {
+            warnings.push(format!(
+                "option `{name}` in {spec_name} has `requires_separator` but no args; ignoring it"
+            ));
+            rules.requires_separator = None;
+        }
+        if rules.requires_separator.as_deref() == Some("") {
+            warnings.push(format!(
+                "option `{name}` in {spec_name} has an empty `requires_separator`; ignoring it"
+            ));
+            rules.requires_separator = None;
+        }
+    }
+}
+
+fn validate_insert_value(
+    insert_value: &mut Option<String>,
+    name: &str,
+    spec_name: &str,
+    warnings: &mut Vec<String>,
+) {
+    let problem = match insert_value.as_deref() {
+        Some("") => "an empty `insert_value`",
+        Some(value) if value.matches(CURSOR_PLACEHOLDER).count() > 1 => {
+            "more than one `{cursor}` in `insert_value`"
+        }
+        Some(value) if has_control_char(value) => {
+            warnings.push(format!(
+                "`{name}` in {spec_name} has a control character in `insert_value`; it won't be inserted"
+            ));
+            return;
+        }
+        _ => return,
+    };
+    warnings.push(format!(
+        "`{name}` in {spec_name} has {problem}; ignoring it"
+    ));
+    *insert_value = None;
+}
+
 /// Walk all generators in a spec tree, validate their transform pipelines,
 /// and remove generators with invalid pipelines. Returns warnings for each
 /// removed generator.
@@ -3042,9 +3371,21 @@ pub fn validate_spec_generators(spec: &mut CompletionSpec) -> Vec<String> {
     }
 
     validate_subcommand_aliases(&mut spec.subcommands, &spec.name, &mut warnings);
+    validate_listing_fields(
+        &mut spec.subcommands,
+        &mut spec.options,
+        &spec.name,
+        &mut warnings,
+    );
     let mut stack: Vec<&mut SubcommandSpec> = spec.subcommands.iter_mut().collect();
     while let Some(sub) = stack.pop() {
         validate_subcommand_aliases(&mut sub.subcommands, &spec.name, &mut warnings);
+        validate_listing_fields(
+            &mut sub.subcommands,
+            &mut sub.options,
+            &spec.name,
+            &mut warnings,
+        );
         validate_args_generators(&mut sub.args, &spec.name, &mut warnings);
         for opt in &mut sub.options {
             for arg_spec in opt.args.iter_mut().chain(opt.extra_args.iter_mut()) {
@@ -3136,6 +3477,13 @@ fn validate_arg_generators(arg_spec: &mut ArgSpec, spec_name: &str, warnings: &m
         );
     }
 
+    for entry in &mut arg_spec.suggestions {
+        if let SuggestionEntry::Object(obj) = entry {
+            let name = obj.name.first().cloned().unwrap_or_default();
+            validate_insert_value(&mut obj.insert_value, &name, spec_name, warnings);
+        }
+    }
+
     // Surface unknown `type` strings once at load time. `suggestion_kind_from_type`
     // is on the keystroke hot path and must stay silent — emitting the warning
     // here means each unknown type shows up once per spec load instead of once
@@ -3207,7 +3555,7 @@ pub fn estimated_heap_bytes(spec: &CompletionSpec) -> usize {
                 let names_vec = obj.name.capacity() * std::mem::size_of::<String>();
                 let desc = opt_string_heap(&obj.description);
                 let kind = opt_string_heap(&obj.kind);
-                names + names_vec + desc + kind
+                names + names_vec + desc + kind + opt_string_heap(&obj.insert_value)
             }
         }
     }
@@ -3269,7 +3617,19 @@ pub fn estimated_heap_bytes(spec: &CompletionSpec) -> usize {
         let first_arg = opt.args.as_ref().map(arg_spec_heap).unwrap_or(0);
         let extra_args_vec = opt.extra_args.capacity() * std::mem::size_of::<ArgSpec>();
         let extra_args = opt.extra_args.iter().map(arg_spec_heap).sum::<usize>();
-        names + names_vec + desc + first_arg + extra_args_vec + extra_args
+        let rules = opt.rules.as_deref().map_or(0, |r| {
+            std::mem::size_of::<OptionRules>()
+                + (r.exclusive_on.capacity() + r.depends_on.capacity())
+                    * std::mem::size_of::<String>()
+                + r.exclusive_on
+                    .iter()
+                    .chain(&r.depends_on)
+                    .map(String::len)
+                    .sum::<usize>()
+                + opt_string_heap(&r.requires_separator)
+                + opt_string_heap(&r.insert_value)
+        });
+        names + names_vec + desc + first_arg + extra_args_vec + extra_args + rules
     }
 
     let mut total = spec.name.len()
@@ -3287,6 +3647,7 @@ pub fn estimated_heap_bytes(spec: &CompletionSpec) -> usize {
         total += sub.aliases.capacity() * std::mem::size_of::<String>();
         total += sub.aliases.iter().map(|a| a.len()).sum::<usize>();
         total += opt_string_heap(&sub.description);
+        total += opt_string_heap(&sub.insert_value);
         total += sub.args.capacity() * std::mem::size_of::<ArgSpec>();
         total += sub.args.iter().map(arg_spec_heap).sum::<usize>();
         total += sub.options.capacity() * std::mem::size_of::<OptionSpec>();
@@ -4464,6 +4825,7 @@ mod tests {
             }),
             extra_args: Vec::new(),
             priority: None,
+            rules: None,
         }];
         // Exact match
         assert!(find_option(&options, "--output").is_some());
@@ -4500,6 +4862,7 @@ mod tests {
                 },
                 extra_args: Vec::new(),
                 priority: None,
+                rules: None,
             });
         }
 
@@ -4774,6 +5137,9 @@ mod tests {
                 options: Vec::new(),
                 args: Vec::new(),
                 priority: None,
+                insert_value: None,
+                is_dangerous: false,
+                hidden: false,
             });
             tail = &mut tail[0].subcommands;
         }

@@ -18,6 +18,8 @@ pub struct CommandContext {
     /// `current_word` starts with `--`.
     pub is_long_flag: bool,
     /// Flag immediately before `current_word` (for flag-value pairs like `-b main`).
+    /// For `--color=al` it is `--color=`, which is also the last of `args`, and
+    /// `current_word` is `al`.
     pub preceding_flag: Option<String>,
     /// Cursor is after a pipe operator in a pipeline.
     pub in_pipe: bool,
@@ -27,6 +29,40 @@ pub struct CommandContext {
     pub quote_state: QuoteState,
     /// True when there are no preceding `|`, `&&`, `||`, `&`, or `;` operators.
     pub is_first_segment: bool,
+}
+
+impl CommandContext {
+    /// The flag `current_word` is attached to: `--color=` for `--color=al`.
+    pub fn attached_flag(&self) -> Option<&str> {
+        self.preceding_flag
+            .as_deref()
+            .filter(|flag| flag.ends_with('='))
+    }
+}
+
+/// Where the value starts in a word such as `--color=al`.
+pub fn attached_value_start(word: &str) -> Option<usize> {
+    let (flag, _) = word.split_once('=')?;
+    let plain = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.');
+    (flag.len() > 1 && flag.starts_with('-') && flag.bytes().all(plain)).then_some(flag.len() + 1)
+}
+
+/// Whether the word at the end of `before_cursor`, which decodes to `word`,
+/// has its first `value_start` bytes typed as they are. Accepting replaces
+/// only the value, so it must be separable on screen (not `"--color=al`).
+fn flag_is_verbatim(before_cursor: &str, word: &str, value_start: usize) -> bool {
+    before_cursor
+        .match_indices(&word[..value_start])
+        .any(|(at, _)| {
+            before_cursor[..at]
+                .chars()
+                .next_back()
+                .is_none_or(|c| c.is_ascii_whitespace() || "|&;<>".contains(c))
+                && matches!(
+                    tokenize(&before_cursor[at..]).tokens.as_slice(),
+                    [Token::Word(only)] if only == word
+                )
+        })
 }
 
 /// Whether `word` is a shell variable assignment (`NAME=value`).
@@ -144,8 +180,21 @@ pub fn parse_command_context(buffer: &str, cursor: usize) -> CommandContext {
         (Some(cmd), args, word_index)
     };
 
-    let is_flag = current_word.starts_with('-');
-    let is_long_flag = current_word.starts_with("--");
+    // `--flag=value`: complete the value.
+    let value_start = attached_value_start(current_word)
+        .filter(|_| command.is_some())
+        .filter(|&start| flag_is_verbatim(before_cursor, current_word, start));
+    let (args, current_word, word_index) = match value_start {
+        Some(start) => {
+            let mut args = args;
+            args.push(current_word[..start].to_string());
+            (args, &current_word[start..], word_index + 1)
+        }
+        None => (args, current_word, word_index),
+    };
+
+    let is_flag = value_start.is_none() && current_word.starts_with('-');
+    let is_long_flag = is_flag && current_word.starts_with("--");
 
     // Find preceding flag: last arg that starts with '-' immediately before current position
     let preceding_flag = args
@@ -395,6 +444,42 @@ mod tests {
         assert_eq!(ctx.command, Some("cmd".into()));
         assert_eq!(ctx.args, vec!["arg"]);
         assert_eq!(ctx.word_index, 2);
+    }
+
+    #[test]
+    fn attached_flag_values_are_the_current_word() {
+        for (line, flag, word) in [
+            ("ls --color=al", "--color=", "al"),
+            ("ls --color=", "--color=", ""),
+            ("ls --color='al", "--color=", "al"),
+            ("clang -std=c++", "-std=", "c++"),
+            ("git -c --x=a=b", "--x=", "a=b"),
+            ("a --x=1 && ls --x=-1", "--x=", "-1"),
+        ] {
+            let ctx = parse_command_context(line, line.len());
+            assert_eq!(ctx.attached_flag(), Some(flag), "{line}");
+            assert_eq!(ctx.args.last().map(String::as_str), Some(flag), "{line}");
+            assert_eq!(ctx.current_word, word, "{line}");
+            assert_eq!(ctx.word_index, ctx.args.len() + 1, "{line}");
+            assert!(!ctx.is_flag, "{line}");
+        }
+    }
+
+    #[test]
+    fn words_that_are_no_plain_attached_flag_stay_whole() {
+        for (line, word) in [
+            ("ls \"--color=al", "--color=al"),
+            ("ls --co\\lor=al", "--color=al"),
+            ("ls --x=1 \"--x=al", "--x=al"),
+            ("dd if=/dev", "if=/dev"),
+            ("ls -=a", "-=a"),
+            ("--color=al", "--color=al"),
+            ("ls --color=al ", ""),
+        ] {
+            let ctx = parse_command_context(line, line.len());
+            assert_eq!(ctx.current_word, word, "{line}");
+            assert_eq!(ctx.attached_flag(), None, "{line}");
+        }
     }
 
     #[test]

@@ -379,6 +379,9 @@
             ]
           },
           "description": "How many days of analytics data to retrieve",
+          "exclusive_on": [
+            "--analytics"
+          ],
           "name": [
             "--days"
           ]
@@ -397,6 +400,9 @@
             ]
           },
           "description": "Which type of analytics data to retrieve",
+          "exclusive_on": [
+            "--analytics"
+          ],
           "name": [
             "--category"
           ]
@@ -415,12 +421,18 @@
         },
         {
           "description": "Print JSON of formulae that are currently installed",
+          "exclusive_on": [
+            "--json"
+          ],
           "name": [
             "--installed"
           ]
         },
         {
           "description": "Print JSON of all available formulae",
+          "exclusive_on": [
+            "--json"
+          ],
           "name": [
             "--all"
           ]
@@ -869,12 +881,18 @@
         },
         {
           "description": "Disable/enable linking of helper executables (default: enabled)",
+          "exclusive_on": [
+            "--no-binaries"
+          ],
           "name": [
             "--binaries"
           ]
         },
         {
           "description": "Disable/enable linking of helper executables (default: enabled)",
+          "exclusive_on": [
+            "--binaries"
+          ],
           "name": [
             "--no-binaries"
           ]
@@ -887,12 +905,18 @@
         },
         {
           "description": "Disable/enable quarantining of downloads (default: enabled)",
+          "exclusive_on": [
+            "--no-quarantine"
+          ],
           "name": [
             "--quarantine"
           ]
         },
         {
           "description": "Disable/enable quarantining of downloads (default: enabled)",
+          "exclusive_on": [
+            "--quarantine"
+          ],
           "name": [
             "--no-quarantine"
           ]
@@ -905,6 +929,10 @@
         },
         {
           "description": "Also include casks with auto_updates true or version :latest",
+          "exclusive_on": [
+            "--greedy-latest",
+            "--greedy-auto-updates"
+          ],
           "name": [
             "--greedy"
           ]
@@ -1656,12 +1684,18 @@
         },
         {
           "description": "Disable/enable linking of helper executables (default: enabled)",
+          "exclusive_on": [
+            "--no-binaries"
+          ],
           "name": [
             "--binaries"
           ]
         },
         {
           "description": "Disable/enable linking of helper executables (default: enabled)",
+          "exclusive_on": [
+            "--binaries"
+          ],
           "name": [
             "--no-binaries"
           ]
@@ -1674,12 +1708,18 @@
         },
         {
           "description": "Disable/enable quarantining of downloads (default: enabled)",
+          "exclusive_on": [
+            "--no-quarantine"
+          ],
           "name": [
             "--quarantine"
           ]
         },
         {
           "description": "Disable/enable quarantining of downloads (default: enabled)",
+          "exclusive_on": [
+            "--quarantine"
+          ],
           "name": [
             "--no-quarantine"
           ]

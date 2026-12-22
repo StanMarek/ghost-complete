@@ -51,6 +51,7 @@
         },
         {
           "description": "Force print the deprecation message - tests only",
+          "hidden": true,
           "name": [
             "--deprecated"
           ]
@@ -60,6 +61,7 @@
             "name": "id"
           },
           "description": "Builds only the specified build ids",
+          "is_repeatable": true,
           "name": [
             "--id"
           ]
@@ -89,6 +91,7 @@
         },
         {
           "description": "Remove the dist folder before building",
+          "hidden": true,
           "name": [
             "--rm-dist"
           ]
@@ -104,24 +107,28 @@
             "name": "skip"
           },
           "description": "Skip the given options (valid options are: before, post-hooks, pre-hooks, validate)",
+          "is_repeatable": true,
           "name": [
             "--skip"
           ]
         },
         {
           "description": "Skips global before hooks",
+          "hidden": true,
           "name": [
             "--skip-before"
           ]
         },
         {
           "description": "Skips all post-build hooks",
+          "hidden": true,
           "name": [
             "--skip-post-hooks"
           ]
         },
         {
           "description": "Skips several sanity checks",
+          "hidden": true,
           "name": [
             "--skip-validate"
           ]
@@ -158,6 +165,7 @@
             ]
           },
           "description": "Configuration file(s) to check",
+          "hidden": true,
           "name": [
             "--config",
             "-f"
@@ -165,6 +173,7 @@
         },
         {
           "description": "Force print the deprecation message - tests only",
+          "hidden": true,
           "name": [
             "--deprecated"
           ]
@@ -339,6 +348,7 @@
         },
         {
           "description": "Force print the deprecation message - tests only",
+          "hidden": true,
           "name": [
             "--deprecated"
           ]
@@ -433,6 +443,7 @@
         },
         {
           "description": "Removes the dist folder",
+          "hidden": true,
           "name": [
             "--rm-dist"
           ]
@@ -442,54 +453,63 @@
             "name": "skip"
           },
           "description": "Skip the given options (valid options are announce, aur, before, chocolatey, docker, homebrew, ko, nfpm, nix, publish, sbom, scoop, sign, snapcraft, validate, winget)",
+          "is_repeatable": true,
           "name": [
             "--skip"
           ]
         },
         {
           "description": "Skips announcing releases (implies --skip=validate)",
+          "hidden": true,
           "name": [
             "--skip-announce"
           ]
         },
         {
           "description": "Skips global before hooks",
+          "hidden": true,
           "name": [
             "--skip-before"
           ]
         },
         {
           "description": "Skips Docker Images/Manifests builds",
+          "hidden": true,
           "name": [
             "--skip-docker"
           ]
         },
         {
           "description": "Skips Ko builds",
+          "hidden": true,
           "name": [
             "--skip-ko"
           ]
         },
         {
           "description": "Skips publishing artifacts (implies --skip=announce)",
+          "hidden": true,
           "name": [
             "--skip-publish"
           ]
         },
         {
           "description": "Skips cataloging artifacts",
+          "hidden": true,
           "name": [
             "--skip-sbom"
           ]
         },
         {
           "description": "Skips signing artifacts",
+          "hidden": true,
           "name": [
             "--skip-sign"
           ]
         },
         {
           "description": "Skips git checks",
+          "hidden": true,
           "name": [
             "--skip-validate"
           ]

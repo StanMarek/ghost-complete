@@ -25,12 +25,24 @@
         "name": "format"
       },
       "description": "Display information using the specified format; similar to printf(3) formats in that they start with %, are then followed by a sequence of formatting characters, and end in a character that selects the field of the struct stat which is to be formatted",
+      "exclusive_on": [
+        "-l",
+        "-r",
+        "-s",
+        "-x"
+      ],
       "name": [
         "-f"
       ]
     },
     {
       "description": "Display output in 'ls -lT' format",
+      "exclusive_on": [
+        "-f",
+        "-r",
+        "-s",
+        "-x"
+      ],
       "name": [
         "-l"
       ]
@@ -49,12 +61,24 @@
     },
     {
       "description": "Display raw information. That is, for all the fields in the stat structure, display the raw, numerical value (for example, times in seconds since the epoch, etc.)",
+      "exclusive_on": [
+        "-f",
+        "-l",
+        "-s",
+        "-x"
+      ],
       "name": [
         "-r"
       ]
     },
     {
       "description": "Display information in 'shell output' format, suitable for initializing variables",
+      "exclusive_on": [
+        "-f",
+        "-l",
+        "-r",
+        "-x"
+      ],
       "name": [
         "-s"
       ]

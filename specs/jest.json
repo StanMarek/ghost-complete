@@ -62,7 +62,8 @@
       "description": "A glob pattern relative to rootDir matching the files that coverage info needs to be collected from",
       "name": [
         "--collectCoverageFrom"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Forces test results output highlighting even if stdout is not a TTY",
@@ -79,7 +80,8 @@
       "name": [
         "--config",
         "-c"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -96,7 +98,8 @@
       "description": "Enable or disable coverage, disabled by default",
       "name": [
         "--coverage"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -113,7 +116,8 @@
       "description": "Indicates which provider should be used to instrument code for coverage",
       "name": [
         "--coverageProvider"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Print debugging info about your Jest config",
@@ -143,7 +147,8 @@
       "description": "The test environment used for all tests",
       "name": [
         "--env"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Make calling deprecated APIs throw helpful error messages",
@@ -204,7 +209,8 @@
       "description": "Write test results to a file when the --json option is also specified",
       "name": [
         "--outputFile"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Run all tests affected by file changes in the last commit made",
@@ -231,7 +237,8 @@
       "description": "Prevents Jest from executing more than the specified amount of tests at the same time",
       "name": [
         "--maxConcurrency"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -241,7 +248,8 @@
       "name": [
         "--maxWorkers",
         "-w"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Disables stack trace in test results output",
@@ -286,7 +294,8 @@
       "description": "Run tests with specified reporters",
       "name": [
         "--reporters"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -329,7 +338,8 @@
       "description": "The path to a module that runs some code to configure or set up the testing framework before each test",
       "name": [
         "--setupTestFrameworkScriptFile"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Print your Jest config and then exits",
@@ -351,7 +361,8 @@
       "name": [
         "--testNamePattern",
         "-t"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Adds a location field to test results",
@@ -366,7 +377,8 @@
       "description": "A regexp pattern string that is matched against all tests paths before executing the test",
       "name": [
         "--testPathPattern"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -375,7 +387,8 @@
       "description": "An array of regexp pattern strings that are tested against all tests paths before executing the test",
       "name": [
         "--testPathIgnorePatterns"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -385,7 +398,8 @@
       "description": "Lets you specify a custom test runner",
       "name": [
         "--testRunner"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -395,7 +409,8 @@
       "description": "Lets you specify a custom test sequencer",
       "name": [
         "--testSequencer"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -404,7 +419,8 @@
       "description": "Default timeout of a test in milliseconds",
       "name": [
         "--testTimeout"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use this flag to re-record every snapshot that fails during this test run",

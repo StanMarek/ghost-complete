@@ -53,6 +53,7 @@ Ghost Complete uses a Fig-compatible JSON format for completion specs. Specs def
 | `subcommands` | SubcommandSpec[] | No | Nested subcommands (recursive) |
 | `options` | OptionSpec[] | No | Flags specific to this subcommand |
 | `args` | ArgSpec[] | No | Positional argument definitions |
+| `insert_value`, `is_dangerous`, `hidden` | | No | See [Listing and inserting](#listing-and-inserting) |
 
 ### OptionSpec
 
@@ -70,6 +71,42 @@ Ghost Complete uses a Fig-compatible JSON format for completion specs. Specs def
 | `description` | string | No | Description shown in the popup |
 | `priority` | u8 | No | Rank override, see [Priority and ranking](#priority-and-ranking) |
 | `args` | ArgSpec | No | If the flag takes a value, define it here |
+| `is_repeatable` | bool \| u32 | No | The option may be given any number of times, or that many times. Default: once |
+| `exclusive_on` | string[] | No | Options that can't be used together with this one. One side is enough: the rule works both ways |
+| `depends_on` | string[] | No | Options this one needs; any one of them will do. Until then it ranks below the other options |
+| `requires_separator` | string | No | The value must be attached with this text, usually `"="` (Fig's `requiresSeparator` and `requiresEquals`) |
+| `insert_value`, `is_dangerous`, `hidden` | | No | See [Listing and inserting](#listing-and-inserting) |
+
+An option already on the line is not offered again, under any of its names,
+unless `is_repeatable` allows it, and neither is one that conflicts with it.
+Only options of the current subcommand count. Combined short flags count one by
+one: `git commit -am x` uses `-a` and `-m`.
+
+Accepting an option with `requires_separator` inserts `--author=` and completes
+the value next. If the value is optional, or the name is a short flag that also
+has a long form (`-U` of `--unified`), just the name is inserted. After
+`--flag=`, only values of that flag are offered; this works for any option with
+`args`, but only for `=`, not for other separators.
+
+### Listing and inserting
+
+Subcommands, options and suggestion objects share these fields. The camelCase
+names of Fig (`insertValue`, `isDangerous`) work too.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `insert_value` | string | Text to insert instead of the name. `{cursor}` (at most one) marks where the cursor goes: `-m '{cursor}'`. No space is added after it. An option's leading name is replaced by the one that was picked, so this inserts `--message ''` for `--message` |
+| `is_dangerous` | bool | Destructive, such as `git push --force`. The popup shows `!` instead of the kind icon, in the theme's `danger` style |
+| `hidden` | bool | Not listed. A hidden subcommand or option still resolves when typed |
+
+`accept_and_enter` never runs the line for a dangerous entry or one with an
+`insert_value`; it only inserts it. Inside an open quote the plain name is
+inserted. A newline at the end of an `insert_value` is dropped, and a value with
+any other control character is not inserted at all.
+
+`validate-specs` warns about an `insert_value` that is empty, has more than one
+`{cursor}` or contains a control character, about `requires_separator` on an
+option without `args`, and about `is_repeatable: 0`.
 
 ### ArgSpec
 
@@ -118,6 +155,7 @@ Specs may declare a fixed list of completion candidates for an arg position via 
 | `type` | `string` | No | Maps to `SuggestionKind` (see table below). Default: `EnumValue` |
 | `priority` | `0..=100` | No | Per-item priority override |
 | `hidden` | bool | No | When true, entry is dropped at load time |
+| `insert_value`, `is_dangerous` | | No | See [Listing and inserting](#listing-and-inserting) |
 
 **`type` mapping:**
 
@@ -131,7 +169,7 @@ Specs may declare a fixed list of completion candidates for an arg position via 
 
 Unknown `type` strings emit a load-time warning (visible via `ghost-complete validate-specs`) and fall back to `EnumValue`. Static suggestions surface in the candidate pool *unconditionally* — they are values for an arg slot, not commands, and are not affected by the suppression rules that hide subcommands and options when the user is filling in a flag's argument or has passed `--`.
 
-Mirrors Fig's [`Suggestion`](https://fig.io/api/interfaces/Suggestion) interface (subset). Reserved fields (`insertValue`, `displayName`, `replaceValue`, `icon`, `isDangerous`) are silently ignored by the deserializer; v2 may surface them.
+Mirrors Fig's [`Suggestion`](https://fig.io/api/interfaces/Suggestion) interface (subset). Reserved fields (`displayName`, `replaceValue`, `icon`) are silently ignored by the deserializer; v2 may surface them.
 
 ### GeneratorSpec
 

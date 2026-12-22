@@ -20,36 +20,54 @@
   "options": [
     {
       "description": "Interpret regular expressions followed by -regex and -iregex primaries as extended",
+      "is_repeatable": true,
       "name": [
         "-E"
       ]
     },
     {
       "description": "Cause the file information and file type returned for each symbolic link specified to be those referenced by the link",
+      "exclusive_on": [
+        "-L",
+        "-P"
+      ],
+      "is_repeatable": true,
       "name": [
         "-H"
       ]
     },
     {
       "description": "Cause the file information and file type returned for each symbolic link to be those of the file referenced by the link",
+      "exclusive_on": [
+        "-H",
+        "-P"
+      ],
+      "is_repeatable": true,
       "name": [
         "-L"
       ]
     },
     {
       "description": "Cause the file information and file type returned for each symbolic link to be those for the link itself",
+      "exclusive_on": [
+        "-H",
+        "-L"
+      ],
+      "is_repeatable": true,
       "name": [
         "-P"
       ]
     },
     {
       "description": "Permit find to be safely used in conjunction with xargs",
+      "is_repeatable": true,
       "name": [
         "-X"
       ]
     },
     {
       "description": "Cause find to perform a depth-first traversal",
+      "is_repeatable": true,
       "name": [
         "-d"
       ]
@@ -59,18 +77,21 @@
         "name": "path"
       },
       "description": "Specify a file hierarch for find to traverse",
+      "is_repeatable": true,
       "name": [
         "-f"
       ]
     },
     {
       "description": "Cause find to traverse the file hierarchies in lexicographical order",
+      "is_repeatable": true,
       "name": [
         "-s"
       ]
     },
     {
       "description": "Prevent find from descending into directories that have a device number different than that of the file from which the descent began",
+      "is_repeatable": true,
       "name": [
         "-x"
       ]

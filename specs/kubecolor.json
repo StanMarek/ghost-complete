@@ -45,6 +45,7 @@
             {
               "args": {},
               "description": "Environment variables to set in the container",
+              "is_repeatable": true,
               "name": [
                 "--env"
               ]
@@ -138,6 +139,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -198,7 +200,8 @@
           "description": "If non-empty, the annotation update will only succeed if this is the current resource-version for the object. Only valid when specifying a single resource",
           "name": [
             "--resource-version"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -218,14 +221,16 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Selector (field query) to filter on, supports '=', '==', and '!='.(e.g. --field-selector key1=value1,key2=value2). The server only supports a limited number of field queries per type",
           "name": [
             "--field-selector"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, annotation will NOT contact api-server but run locally",
@@ -265,7 +270,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, allow annotations to be overwritten, otherwise reject annotation updates that overwrite existing annotations",
@@ -354,14 +360,16 @@
           "description": "If non-empty, sort nodes list using specified field. The field can be either 'name' or 'kind'",
           "name": [
             "--sort-by"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Limit to resources that support the specified verbs",
           "name": [
             "--verbs"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -379,6 +387,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -439,7 +448,8 @@
           "description": "If non-empty, the annotation update will only succeed if this is the current resource-version for the object. Only valid when specifying a single resource",
           "name": [
             "--resource-version"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -459,14 +469,16 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Selector (field query) to filter on, supports '=', '==', and '!='.(e.g. --field-selector key1=value1,key2=value2). The server only supports a limited number of field queries per type",
           "name": [
             "--field-selector"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, annotation will NOT contact api-server but run locally",
@@ -506,7 +518,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, allow annotations to be overwritten, otherwise reject annotation updates that overwrite existing annotations",
@@ -531,7 +544,8 @@
           "description": "Name of the manager used to track field ownership",
           "name": [
             "--field-manager"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, immediately remove resources from API and bypass graceful deletion. Note that immediate deletion of some resources may result in inconsistency or data loss and requires confirmation",
@@ -552,7 +566,8 @@
           "description": "Period of time in seconds given to the resource to terminate gracefully. Ignored if negative. Set to 1 for immediate shutdown. Can only be set to 0 when --force is true (force deletion)",
           "name": [
             "--grace-period"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, use openapi to calculate diff when the openapi presents and the resource can be found in the openapi spec. Otherwise, fall back to use baked-in types",
@@ -579,7 +594,8 @@
           "description": "Overwrite the default whitelist with <group/version/kind> for --prune",
           "name": [
             "--prune-whitelist"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, apply runs in the server instead of the client",
@@ -594,7 +610,8 @@
           "description": "The length of time to wait before giving up on a delete, zero means determine a timeout from the size of the object",
           "name": [
             "--timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, use a schema to validate the input before sending it",
@@ -655,6 +672,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -728,7 +746,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Defaults to the line ending native to your platform",
@@ -767,6 +786,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -816,7 +836,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, keep the managedFields when printing objects in JSON or YAML format",
@@ -877,6 +898,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -988,7 +1010,8 @@
           "description": "The length of time (like 5s, 2m, or 3h, higher than zero) to wait until at least one pod is running",
           "name": [
             "--pod-running-timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Pass stdin to the container",
@@ -1103,7 +1126,8 @@
               "description": "SubResource such as pod/log or deployment/scale",
               "name": [
                 "--subresource"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -1135,7 +1159,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1143,6 +1168,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -1210,7 +1236,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, removes extra permissions added to roles",
@@ -1343,7 +1370,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1351,6 +1379,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -1372,7 +1401,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1381,14 +1411,16 @@
           "description": "The target average CPU utilization (represented as a percent of requested CPU) over all the pods. If it's not specified or negative, a default autoscaling policy will be used",
           "name": [
             "--cpu-percent"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The name of the API generator to use. Currently there is only 1 generator",
           "name": [
             "--generator"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1397,7 +1429,8 @@
           "description": "The upper limit for the number of pods that can be set by the autoscaler. Required",
           "name": [
             "--max"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -1406,14 +1439,16 @@
           "description": "The lower limit for the number of pods that can be set by the autoscaler. If it's not specified or negative, the server will apply a default value",
           "name": [
             "--min"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The name for the newly created object. If not specified, the name of the input resource will be used",
           "name": [
             "--name"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -1446,6 +1481,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -1513,7 +1549,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Update the CSR even if it is already approved",
@@ -1542,6 +1579,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -1609,7 +1647,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Update the CSR even if it is already approved",
@@ -1679,7 +1718,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, dump all namespaces.  If true, --namespaces is ignored",
@@ -1702,7 +1742,8 @@
               "description": "Where to output the files.  If empty or '-' uses stdout, otherwise creates a directory hierarchy in that directory",
               "name": [
                 "--output-directory"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1711,7 +1752,8 @@
               "description": "The length of time (like 5s, 2m, or 3h, higher than zero) to wait until at least one pod is running",
               "name": [
                 "--pod-running-timeout"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, keep the managedFields when printing objects in JSON or YAML format",
@@ -1738,7 +1780,8 @@
           },
           "name": [
             "--kubeconfig"
-          ]
+          ],
+          "requires_separator": "="
         }
       ],
       "subcommands": [
@@ -1901,7 +1944,8 @@
               },
               "name": [
                 "--server"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1911,7 +1955,8 @@
               "description": "Path to certificate authority",
               "name": [
                 "--certificate-authority"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1926,7 +1971,8 @@
               },
               "name": [
                 "--insecure-skip-tls-verify"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1934,7 +1980,8 @@
               },
               "name": [
                 "--tls-server-name"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -1962,7 +2009,8 @@
               },
               "name": [
                 "--cluster"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1970,7 +2018,8 @@
               },
               "name": [
                 "--user"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -1978,7 +2027,8 @@
               },
               "name": [
                 "--namespace"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -2006,7 +2056,8 @@
               "description": "Client cert for user entry",
               "name": [
                 "--client-certificate"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2015,7 +2066,8 @@
               "description": "Client key for user entry",
               "name": [
                 "--client-key"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2024,7 +2076,8 @@
               "description": "Bearer Token for user entry",
               "name": [
                 "--token"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2033,7 +2086,8 @@
               "description": "Username for basic authentication",
               "name": [
                 "--username"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2042,7 +2096,8 @@
               "description": "Password for basic authentication",
               "name": [
                 "--password"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2051,7 +2106,8 @@
               "description": "Auth provider for the user entry in kubeconfig",
               "name": [
                 "--auth-provider"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2060,7 +2116,8 @@
               "description": "'key=value' arguments for the auth provider",
               "name": [
                 "--auth-provider-arg"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Embed client cert/key for the user entry in kubeconfig",
@@ -2075,7 +2132,8 @@
               "description": "API version of the exec credential plugin for the user entry in kubeconfig",
               "name": [
                 "--exec-api-version"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2084,7 +2142,8 @@
               "description": "New arguments for the exec credential plugin command for the user entry in kubeconfig",
               "name": [
                 "--exec-arg"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2093,7 +2152,8 @@
               "description": "Command for the exec credential plugin for the user entry in kubeconfig",
               "name": [
                 "--exec-command"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2102,7 +2162,8 @@
               "description": "'key=value' environment values for the exec credential plugin",
               "name": [
                 "--exec-env"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -2179,7 +2240,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Flatten the resulting kubeconfig file into self-contained output (useful for creating portable kubeconfig files)",
@@ -2231,6 +2293,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -2298,7 +2361,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, convert will NOT try to contact api-server but run locally",
@@ -2311,7 +2375,8 @@
           "description": "Output the formatted object with the given group version (for ex: 'extensions/v1beta1')",
           "name": [
             "--output-version"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, use a schema to validate the input before sending it",
@@ -2354,7 +2419,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -2416,7 +2482,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -2424,6 +2491,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -2499,7 +2567,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Record current kubectl command in the resource annotation. If set to false, do not record the command. If set to true, record the command. If not set, default to updating the existing annotation value only if one already exists",
@@ -2570,7 +2639,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2616,14 +2686,16 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "An aggregation label selector for combining ClusterRoles",
               "name": [
                 "--aggregation-rule"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
@@ -2645,16 +2717,19 @@
                 "name": "Resource Type"
               },
               "description": "Resource that the rule applies to",
+              "is_repeatable": true,
               "name": [
                 "--resource"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "Resource in the white list that the rule applies to, repeat this flag for multiple items",
               "name": [
                 "--resource-name"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -2701,7 +2776,8 @@
               "description": "Verb that applies to the resources contained in the rule",
               "name": [
                 "--verb"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -2736,7 +2812,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2782,7 +2859,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2810,7 +2888,8 @@
               "description": "ClusterRole this ClusterRoleBinding should reference",
               "name": [
                 "--clusterrole"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2818,7 +2897,8 @@
               },
               "name": [
                 "--user"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2883,7 +2963,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -2929,7 +3010,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Append a hash of the configmap to its name",
@@ -2942,27 +3024,33 @@
                 "template": "filepaths"
               },
               "description": "Specify the path to a file to read lines of key=val pairs to create a configmap (i.e. a Docker .env file)",
+              "is_repeatable": true,
               "name": [
                 "--from-env-file"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
                 "template": "filepaths"
               },
               "description": "Key file can be specified using its file path, in which case file basename will be used as configmap key, or optionally with a key and file path, in which case the given key will be used.  Specifying a directory will iterate each named file in the directory whose basename is a valid configmap key",
+              "is_repeatable": true,
               "name": [
                 "--from-file"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
                 "name": "key=value"
               },
               "description": "Specify a key and literal value to insert in configmap (i.e. mykey=somevalue)",
+              "is_repeatable": true,
               "name": [
                 "--from-literal"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -3009,7 +3097,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3055,7 +3144,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3064,7 +3154,8 @@
               "description": "Image name to run",
               "name": [
                 "--image"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3080,7 +3171,8 @@
               "description": "Job's restart policy. supported values: OnFailure, Never",
               "name": [
                 "--restart"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -3136,7 +3228,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3182,7 +3275,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3191,7 +3285,8 @@
               "description": "Image name to run",
               "name": [
                 "--image"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -3238,7 +3333,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3284,7 +3380,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3300,7 +3397,8 @@
               "description": "Ingress Class to be used",
               "name": [
                 "--class"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3309,14 +3407,16 @@
               "description": "Default service for backend, in format of svcname:port",
               "name": [
                 "--default-backend"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "Name of the manager used to track field ownership",
               "name": [
                 "--field-manager"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3325,7 +3425,8 @@
               "description": "Rule in format host/path=service:port[,tls=secretname]. Paths containing the leading character '*' are considered pathType=Prefix. tls argument is optional",
               "name": [
                 "--rule"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, keep the managedFields when printing objects in JSON or YAML format",
@@ -3378,7 +3479,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3424,7 +3526,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3443,7 +3546,8 @@
               "description": "The name of the resource to create a Job from (only cronjob is supported)",
               "name": [
                 "--from"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3452,7 +3556,8 @@
               "description": "Image name to run",
               "name": [
                 "--image"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -3499,7 +3604,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3545,7 +3651,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -3592,7 +3699,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3638,7 +3746,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
@@ -3711,7 +3820,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3757,7 +3867,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3766,7 +3877,8 @@
               "description": "Description is an arbitrary string that usually provides guidelines on when this priority class should be used",
               "name": [
                 "--description"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Global-default specifies whether this PriorityClass should be considered as the default priority",
@@ -3802,7 +3914,8 @@
               "description": "The value of this priority class",
               "name": [
                 "--value"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -3837,7 +3950,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3883,14 +3997,16 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "Name of the manager used to track field ownership",
               "name": [
                 "--field-manager"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -3955,7 +4071,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -4001,7 +4118,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -4016,16 +4134,19 @@
                 "name": "Resource Type"
               },
               "description": "Resource that the rule applies to",
+              "is_repeatable": true,
               "name": [
                 "--resource"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "Resource in the white list that the rule applies to, repeat this flag for multiple items",
               "name": [
                 "--resource-name"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -4060,7 +4181,8 @@
               "description": "Verb that applies to the resources contained in the rule",
               "name": [
                 "--verb"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -4095,7 +4217,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -4141,7 +4264,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -4169,14 +4293,16 @@
               "description": "ClusterRole this RoleBinding should reference",
               "name": [
                 "--clusterrole"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "Groups to bind to the role",
               "name": [
                 "--group"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -4195,7 +4321,8 @@
               "description": "Role this RoleBinding should reference",
               "name": [
                 "--role"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -4210,7 +4337,8 @@
               "description": "Service accounts to bind to the role, in the format <namespace>:<name>",
               "name": [
                 "--serviceaccount"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -4218,7 +4346,8 @@
               },
               "name": [
                 "--username"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, use a schema to validate the input before sending it",
@@ -4263,7 +4392,8 @@
                   "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
                   "name": [
                     "--dry-run"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4309,7 +4439,8 @@
                   "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
                   "name": [
                     "--template"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "Append a hash of the secret to its name",
@@ -4324,7 +4455,8 @@
                   "description": "Email for Docker registry",
                   "name": [
                     "--docker-email"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4333,7 +4465,8 @@
                   "description": "Password for Docker registry authentication",
                   "name": [
                     "--docker-password"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4342,7 +4475,8 @@
                   "description": "Server location for Docker registry",
                   "name": [
                     "--docker-server"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4351,16 +4485,19 @@
                   "description": "Username for Docker registry authentication",
                   "name": [
                     "--docker-username"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
                     "template": "filepaths"
                   },
                   "description": "Key files can be specified using their file path, in which case a default name will be given to them, or optionally with a name and file path, in which case the given name will be used.  Specifying a directory will iterate each named file in the directory that is a valid secret key",
+                  "is_repeatable": true,
                   "name": [
                     "--from-file"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -4407,7 +4544,8 @@
                   "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
                   "name": [
                     "--dry-run"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4453,7 +4591,8 @@
                   "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
                   "name": [
                     "--template"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "Append a hash of the secret to its name",
@@ -4466,27 +4605,33 @@
                     "template": "filepaths"
                   },
                   "description": "Specify the path to a file to read lines of key=val pairs to create a secret (i.e. a Docker .env file)",
+                  "is_repeatable": true,
                   "name": [
                     "--from-env-file"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
                     "template": "filepaths"
                   },
                   "description": "Key files can be specified using their file path, in which case a default name will be given to them, or optionally with a name and file path, in which case the given name will be used.  Specifying a directory will iterate each named file in the directory that is a valid secret key",
+                  "is_repeatable": true,
                   "name": [
                     "--from-file"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
                     "name": "key=value"
                   },
                   "description": "Specify a key and literal value to insert in secret (i.e. mykey=somevalue)",
+                  "is_repeatable": true,
                   "name": [
                     "--from-literal"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -4499,7 +4644,8 @@
                   "description": "The type of secret to create",
                   "name": [
                     "--type"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, use a schema to validate the input before sending it",
@@ -4540,7 +4686,8 @@
                   "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
                   "name": [
                     "--dry-run"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4586,7 +4733,8 @@
                   "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
                   "name": [
                     "--template"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "Append a hash of the secret to its name",
@@ -4601,7 +4749,8 @@
                   "description": "Path to PEM encoded public key certificate",
                   "name": [
                     "--cert"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4610,7 +4759,8 @@
                   "description": "Path to private key associated with given certificate",
                   "name": [
                     "--key"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -4663,7 +4813,8 @@
                   "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
                   "name": [
                     "--dry-run"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4709,7 +4860,8 @@
                   "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
                   "name": [
                     "--template"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4723,7 +4875,8 @@
                   "description": "Assign your own ClusterIP or set to 'None' for a 'headless' service (no loadbalancing)",
                   "name": [
                     "--clusterip"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -4738,7 +4891,8 @@
                   "description": "Port pairs can be specified as '<port>:<targetPort>'",
                   "name": [
                     "--tcp"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, use a schema to validate the input before sending it",
@@ -4779,7 +4933,8 @@
                   "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
                   "name": [
                     "--dry-run"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4825,7 +4980,8 @@
                   "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
                   "name": [
                     "--template"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4849,7 +5005,8 @@
                   "description": "Port pairs can be specified as '<port>:<targetPort>'",
                   "name": [
                     "--tcp"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, use a schema to validate the input before sending it",
@@ -4890,7 +5047,8 @@
                   "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
                   "name": [
                     "--dry-run"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -4936,7 +5094,8 @@
                   "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
                   "name": [
                     "--template"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -4951,7 +5110,8 @@
                   "description": "Port pairs can be specified as '<port>:<targetPort>'",
                   "name": [
                     "--tcp"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, use a schema to validate the input before sending it",
@@ -4992,7 +5152,8 @@
                   "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
                   "name": [
                     "--dry-run"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -5038,7 +5199,8 @@
                   "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
                   "name": [
                     "--template"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "args": {
@@ -5062,7 +5224,8 @@
                   "description": "Port pairs can be specified as '<port>:<targetPort>'",
                   "name": [
                     "--tcp"
-                  ]
+                  ],
+                  "requires_separator": "="
                 },
                 {
                   "description": "If true, use a schema to validate the input before sending it",
@@ -5105,7 +5268,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -5151,7 +5315,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -5220,7 +5385,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -5228,6 +5394,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -5309,7 +5476,8 @@
           "description": "Selector (field query) to filter on, supports '=', '==', and '!='.(e.g. --field-selector key1=value1,key2=value2). The server only supports a limited number of field queries per type",
           "name": [
             "--field-selector"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If present, list the requested object(s) across all namespaces. Namespace in current context is ignored even if specified with --namespace",
@@ -5413,6 +5581,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -5469,6 +5638,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -5548,7 +5718,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -5583,7 +5754,8 @@
           "description": "Period of time in seconds given to each pod to terminate gracefully. If negative, the default value specified in the pod will be used",
           "name": [
             "--grace-period"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Ignore DaemonSet-managed pods",
@@ -5596,7 +5768,8 @@
           "description": "Label selector to filter pods on the node",
           "name": [
             "--pod-selector"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -5612,7 +5785,8 @@
           "description": "The length of time to wait before giving up, zero means infinite",
           "name": [
             "--timeout"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -5655,6 +5829,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -5728,7 +5903,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Record current kubectl command in the resource annotation. If set to false, do not record the command. If set to true, record the command. If not set, default to updating the existing annotation value only if one already exists",
@@ -5787,6 +5963,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -5922,7 +6099,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -5930,6 +6108,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -6011,28 +6190,32 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "ClusterIP to be assigned to the service. Leave empty to auto-allocate, or set to 'None' to create a headless service",
           "name": [
             "--cluster-ip"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Additional external IP address (not managed by Kubernetes) to accept for the service. If this IP is routed to a node, the service can be accessed by this IP in addition to its generated service IP",
           "name": [
             "--external-ip"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The name of the API generator to use. There are 2 generators: 'service/v1' and 'service/v2'. The only difference between them is that service port in v1 is named 'default', while it is left unnamed in v2. Default is 'service/v2'",
           "name": [
             "--generator"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -6040,21 +6223,24 @@
           "name": [
             "-l",
             "--labels"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "IP to assign to the LoadBalancer. If empty, an ephemeral IP will be created and used (cloud-provider specific)",
           "name": [
             "--load-balancer-ip"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The name for the newly created object",
           "name": [
             "--name"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -6068,7 +6254,8 @@
           "description": "The port that the service should serve on. Copied from the resource being exposed, if unspecified",
           "name": [
             "--port"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6087,7 +6274,8 @@
           "description": "The network protocol for the service to be created. Default is 'TCP'",
           "name": [
             "--protocol"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -6100,14 +6288,16 @@
           "description": "If non-empty, set the session affinity for the service to this; legal values: 'None', 'ClientIP'",
           "name": [
             "--session-affinity"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Name or number for the port on the container that the service should direct traffic to. Optional",
           "name": [
             "--target-port"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6129,7 +6319,8 @@
           "description": "Type for this service: ClusterIP, NodePort, LoadBalancer, or ExternalName. Default is 'ClusterIP'",
           "name": [
             "--type"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -6177,7 +6368,8 @@
           "description": "Selector (field query) to filter on, supports '=', '==', and '!='.(e.g. --field-selector key1=value1,key2=value2). The server only supports a limited number of field queries per type",
           "name": [
             "--field-selector"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6185,6 +6377,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -6260,7 +6453,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If present, list the requested object(s) across all namespaces. Namespace in current context is ignored even if specified with --namespace",
@@ -6274,7 +6468,8 @@
           "description": "Return large lists in chunks rather than all at once. Pass 0 to disable. This flag is beta and may change in the future",
           "name": [
             "--chunk-size"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If the requested object does not exist the command will return exit code 0",
@@ -6285,6 +6480,7 @@
         {
           "args": {},
           "description": "Accepts a comma separated list of labels that are going to be presented as columns. Names are case-sensitive. You can also use multiple flag options like -L label1 -L label2",
+          "is_repeatable": true,
           "name": [
             "-L",
             "--label-columns"
@@ -6331,7 +6527,8 @@
           "description": "If non-empty, sort list types using this field specification.  The field specification is expressed as a JSONPath expression (e.g. '{.metadata.name}'). The field in the API resource specified by this JSONPath expression must be an integer or a string",
           "name": [
             "--sort-by"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "After listing/getting the requested object, watch for changes. Uninitialized objects are excluded if no object name is provided",
@@ -6418,24 +6615,28 @@
             "template": "filepaths"
           },
           "description": "A list of environment variables to be used by functions",
+          "is_repeatable": true,
           "name": [
             "--env",
             "-e"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "If set to 'LoadRestrictionsNone', local kustomizations may load files from outside their root. This does, however, break the relocatability of the kustomization",
           "name": [
             "--load-restrictor"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "A list of storage options read from the filesystem",
           "name": [
             "--mount"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Enable network access for functions that declare it",
@@ -6448,7 +6649,8 @@
           "description": "The docker network to run the container in",
           "name": [
             "--network-name"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Reorder the resources just before output. Use 'legacy' to apply a legacy reordering (Namespaces first, Webhooks last, etc). Use 'none' to suppress a final reordering",
@@ -6515,14 +6717,16 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Selector (field query) to filter on, supports '=', '==', and '!='.(e.g. --field-selector key1=value1,key2=value2). The server only supports a limited number of field queries per type",
           "name": [
             "--field-selector"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6530,6 +6734,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -6617,14 +6822,16 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "If non-empty, the annotation update will only succeed if this is the current resource-version for the object. Only valid when specifying a single resource",
           "name": [
             "--resource-version"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Select all resources, including uninitialized ones, in the namespace of the specified resource types",
@@ -6725,21 +6932,24 @@
           "description": "Maximum bytes of logs to return. Defaults to no limit",
           "name": [
             "--limit-bytes"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Specify maximum number of concurrent logs to follow when using by a selector. Defaults to 5",
           "name": [
             "--max-log-requests"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The length of time (like 5s, 2m, or 3h, higher than zero) to wait until at least one pod is running",
           "name": [
             "--pod-running-timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Prefix each log line with the log source (pod name and container name)",
@@ -6759,21 +6969,24 @@
           "description": "Only return logs newer than a relative duration like 5s, 2m, or 3h. Defaults to all logs. Only one of since-time / since may be used",
           "name": [
             "--since"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Only return logs after a specific date (RFC3339). Defaults to all logs. Only one of since-time / since may be used",
           "name": [
             "--since-time"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Lines of recent log file to display. Defaults to -1 with no selector, showing all log lines otherwise 10, if a selector is provided",
           "name": [
             "--tail"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Include timestamps on each line in the log output",
@@ -6840,7 +7053,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6848,6 +7062,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -6927,7 +7142,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -6954,7 +7170,8 @@
           "description": "The type of patch being provided; one of [json merge strategic]",
           "name": [
             "--type"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -7011,7 +7228,8 @@
           "description": "The length of time (like 5s, 2m, or 3h, higher than zero) to wait until at least one pod is running",
           "name": [
             "--pod-running-timeout"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -7024,28 +7242,32 @@
           "description": "Regular expression for hosts that the proxy should accept",
           "name": [
             "--accept-hosts"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Regular expression for paths that the proxy should accept",
           "name": [
             "--accept-paths"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The IP address on which to serve on",
           "name": [
             "--address"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Prefix to serve the proxied API under",
           "name": [
             "--api-prefix"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, disable request filtering in the proxy. This is dangerous, and can leave you vulnerable to XSRF attacks, when used with an accessible port",
@@ -7058,7 +7280,8 @@
           "description": "Keepalive specifies the keep-alive period for an active network connection. Set to 0 to disable keepalive",
           "name": [
             "--keepalive"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -7066,21 +7289,24 @@
           "name": [
             "-p",
             "--port"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Regular expression for HTTP methods that the proxy should reject (example --reject-methods='POST,PUT,PATCH')",
           "name": [
             "--reject-methods"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Regular expression for paths that the proxy should reject. Paths specified here will be rejected even accepted by --accept-paths",
           "name": [
             "--reject-paths"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -7088,7 +7314,8 @@
           "name": [
             "-u",
             "--unix-socket"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -7096,7 +7323,8 @@
           "name": [
             "-w",
             "--www"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -7104,7 +7332,8 @@
           "name": [
             "-P",
             "--www-prefix"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -7136,7 +7365,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -7144,6 +7374,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -7211,7 +7442,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, cascade the deletion of the resources managed by this resource (e.g. Pods created by a ReplicationController).  Default true",
@@ -7230,14 +7462,16 @@
           "description": "Period of time in seconds given to the resource to terminate gracefully. Ignored if negative. Set to 1 for immediate shutdown. Can only be set to 0 when --force is true (force deletion)",
           "name": [
             "--grace-period"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Raw URI to PUT to the server.  Uses the transport specified by the kubeconfig file",
           "name": [
             "--raw"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, the configuration of current object will be saved in its annotation. Otherwise, the annotation will be unchanged. This flag is useful when you want to perform kubectl apply on this object in the future",
@@ -7250,7 +7484,8 @@
           "description": "The length of time to wait before giving up on a delete, zero means determine a timeout from the size of the object",
           "name": [
             "--timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, use a schema to validate the input before sending it",
@@ -7308,6 +7543,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -7375,14 +7611,16 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "See the details, including podTemplate of the revision specified",
               "name": [
                 "--revision"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -7424,6 +7662,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -7491,7 +7730,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -7533,6 +7773,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -7600,7 +7841,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -7642,6 +7884,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -7709,7 +7952,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -7745,6 +7989,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -7773,14 +8018,16 @@
               "description": "Pin to a specific revision for showing its status. Defaults to 0 (last revision)",
               "name": [
                 "--revision"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "The length of time to wait before ending watch, zero means never. Any other values should contain a corresponding time unit (e.g. 1s, 2m, 3h)",
               "name": [
                 "--timeout"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Watch the status of the rollout until it's done",
@@ -7829,6 +8076,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -7870,20 +8118,23 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "name": [
                 "--to_revision"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "The length of time to wait before ending watch, zero means never. Any other values should contain a corresponding time unit (e.g. 1s, 2m, 3h)",
               "name": [
                 "--timeout"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         }
@@ -7908,6 +8159,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -7931,7 +8183,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -8001,14 +8254,16 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "Annotations to apply to the pod",
           "name": [
             "--annotations"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, wait for the Pod to start running, and then attach to the Pod as if 'kubectl attach ...' were called.  Default false, unless '-i/--stdin' is set, in which case the default is true. With '--restart=Never' the exit code of the container process is returned",
@@ -8044,9 +8299,11 @@
         {
           "args": {},
           "description": "Environment variables to set in the container",
+          "is_repeatable": true,
           "name": [
             "--env"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, service is created for the container(s) which are run",
@@ -8065,21 +8322,24 @@
           "description": "Period of time in seconds given to the resource to terminate gracefully. Ignored if negative. Set to 1 for immediate shutdown. Can only be set to 0 when --force is true (force deletion)",
           "name": [
             "--grace-period"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The host port mapping for the container port. To demonstrate a single-machine container",
           "name": [
             "--hostport"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The image for the container to run",
           "name": [
             "--image"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -8094,7 +8354,8 @@
           "name": [
             "-l",
             "--labels"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If the pod is started in interactive mode or with stdin, leave stdin open after the first attach completes. By default, stdin will be closed after the first attach completes",
@@ -8107,28 +8368,32 @@
           "description": "The resource requirement limits for this container.  For example, 'cpu=200m,memory=512Mi'.  Note that server side components may assign limits depending on the server configuration, such as limit ranges",
           "name": [
             "--limits"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "An inline JSON override for the generated object. If this is non-empty, it is used to override the generated object. Requires that the object supply a valid apiVersion field",
           "name": [
             "--overrides"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The length of time (like 5s, 2m, or 3h, higher than zero) to wait until at least one pod is running",
           "name": [
             "--pod-running-timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The port that this container exposes",
           "name": [
             "--port"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, suppress prompt messages",
@@ -8141,7 +8406,8 @@
           "description": "The resource requirement requests for this container.  For example, 'cpu=100m,memory=256Mi'.  Note that server side components may assign requests depending on the server configuration, such as limit ranges",
           "name": [
             "--requests"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -8160,7 +8426,8 @@
           "description": "The restart policy for this Pod.  Legal values [Always, OnFailure, Never].  If set to 'Always' a deployment is created, if set to 'OnFailure' a job is created, if set to 'Never', a regular pod is created. For the latter two --replicas must be 1.  Default 'Always', for CronJobs `Never`",
           "name": [
             "--restart"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If true, delete resources created in this command for attached containers",
@@ -8179,7 +8446,8 @@
           "description": "Service account to set in the pod spec",
           "name": [
             "--serviceaccount"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Keep stdin open on the container(s) in the pod, even if nothing is attached",
@@ -8193,7 +8461,8 @@
           "description": "The length of time to wait before giving up on a delete, zero means determine a timeout from the size of the object",
           "name": [
             "--timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Allocated a TTY for each container in the pod",
@@ -8255,6 +8524,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -8328,7 +8598,8 @@
           "description": "If non-empty, the annotation update will only succeed if this is the current resource-version for the object. Only valid when specifying a single resource",
           "name": [
             "--resource-version"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -8343,7 +8614,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -8363,7 +8635,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Select all resources in the namespace of the specified resource types",
@@ -8376,14 +8649,16 @@
           "description": "Precondition for current size. Requires that the current size of the resource match this value in order to scale",
           "name": [
             "--current-replicas"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The new desired number of replicas. Required",
           "name": [
             "--replicas"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -8459,7 +8734,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -8467,6 +8743,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -8548,7 +8825,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, select all resources in the namespace of the specified resource types",
@@ -8562,29 +8840,34 @@
               "name": [
                 "-c",
                 "--containers"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "Specify a key-value pair for an environment variable to set into each container",
+              "is_repeatable": true,
               "name": [
                 "-e",
                 "--env"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "The name of a resource from which to inject environment variables",
               "name": [
                 "--from"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "Comma-separated list of keys to import from specified resource",
               "name": [
                 "--keys"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "If true, display the environment and any changes in the standard format. this flag will removed when we have kubectl view env",
@@ -8674,7 +8957,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -8682,6 +8966,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -8763,7 +9048,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Record current kubectl command in the resource annotation. If set to false, do not record the command. If set to true, record the command. If not set, default to updating the existing annotation value only if one already exists",
@@ -8836,7 +9122,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -8844,6 +9131,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -8925,7 +9213,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Record current kubectl command in the resource annotation. If set to false, do not record the command. If set to true, record the command. If not set, default to updating the existing annotation value only if one already exists",
@@ -8945,21 +9234,24 @@
               "name": [
                 "-c",
                 "--containers"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "The resource requirement requests for this container.  For example, 'cpu=100m,memory=256Mi'.  Note that server side components may assign requests depending on the server configuration, such as limit ranges",
               "name": [
                 "--limits"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "The resource requirement requests for this container.  For example, 'cpu=100m,memory=256Mi'.  Note that server side components may assign requests depending on the server configuration, such as limit ranges",
               "name": [
                 "--requests"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -9023,7 +9315,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -9031,6 +9324,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -9104,7 +9398,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Record current kubectl command in the resource annotation. If set to false, do not record the command. If set to true, record the command. If not set, default to updating the existing annotation value only if one already exists",
@@ -9117,7 +9412,8 @@
               "description": "If non-empty, the annotation update will only succeed if this is the current resource-version for the object. Only valid when specifying a single resource",
               "name": [
                 "--resource-version"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
@@ -9185,7 +9481,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -9193,6 +9490,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -9266,7 +9564,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Record current kubectl command in the resource annotation. If set to false, do not record the command. If set to true, record the command. If not set, default to updating the existing annotation value only if one already exists",
@@ -9339,7 +9638,8 @@
               "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
               "name": [
                 "--dry-run"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -9347,6 +9647,7 @@
                 "template": "filepaths"
               },
               "description": "Filename, directory, or URL to files identifying the resource",
+              "is_repeatable": true,
               "name": [
                 "-f",
                 "--filename"
@@ -9420,7 +9721,8 @@
               "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
               "name": [
                 "--template"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Record current kubectl command in the resource annotation. If set to false, do not record the command. If set to true, record the command. If not set, default to updating the existing annotation value only if one already exists",
@@ -9439,14 +9741,16 @@
               "description": "Groups to bind to the role",
               "name": [
                 "--group"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {},
               "description": "Service accounts to bind to the role",
               "name": [
                 "--serviceaccount"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         }
@@ -9491,7 +9795,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -9545,7 +9850,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Select all nodes in the cluster",
@@ -9604,7 +9910,8 @@
           "description": "Must be \"none\", \"server\", or \"client\". If client strategy, only print the object that would be sent, without sending it. If server strategy, submit server-side request without persisting the resource",
           "name": [
             "--dry-run"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
@@ -9683,7 +9990,8 @@
           "description": "Selector (field query) to filter on, supports '=', '==', and '!='.(e.g. --field-selector key1=value1,key2=value2). The server only supports a limited number of field queries per type",
           "name": [
             "--field-selector"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -9691,6 +9999,7 @@
             "template": "filepaths"
           },
           "description": "Filename, directory, or URL to files identifying the resource",
+          "is_repeatable": true,
           "name": [
             "-f",
             "--filename"
@@ -9761,7 +10070,8 @@
           "description": "Template string or path to template file to use when -o=go-template, -o=go-template-file. The template format is golang templates [http://golang.org/pkg/text/template/#pkg-overview]",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Select all resources in the namespace of the specified resource types",
@@ -9782,14 +10092,16 @@
           "description": "The condition to wait on: [delete|condition=condition-name]",
           "name": [
             "--for"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {},
           "description": "The length of time to wait before giving up.  Zero means check once and don't wait, negative means wait for a week",
           "name": [
             "--timeout"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     }

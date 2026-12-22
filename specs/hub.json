@@ -51,6 +51,8 @@
         "name": "name=value"
       },
       "description": "Pass a config parameter to the command",
+      "insert_value": "-c {cursor}",
+      "is_repeatable": true,
       "name": [
         "-c"
       ]
@@ -243,6 +245,7 @@
         },
         {
           "description": "Set compression level",
+          "insert_value": "-",
           "name": [
             "-NUM"
           ]
@@ -346,6 +349,7 @@
         },
         {
           "description": "Use the same output mode as git-annotate (Default: off)",
+          "is_repeatable": true,
           "name": [
             "-c"
           ]
@@ -456,12 +460,14 @@
         },
         {
           "description": "Find line copies within and across files",
+          "insert_value": "-C{cursor}",
           "name": [
             "-C"
           ]
         },
         {
           "description": "Find line movements within and across files",
+          "insert_value": "-M{cursor}",
           "name": [
             "-M"
           ]
@@ -471,6 +477,7 @@
             "name": "start,end"
           },
           "description": "Process only line range <start>,<end> or function :<funcname>",
+          "is_repeatable": true,
           "name": [
             "-L"
           ]
@@ -483,7 +490,8 @@
           "description": "Use <n> digits to display object names",
           "name": [
             "--abbrev"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -524,6 +532,7 @@
             "name": "message"
           },
           "description": "Stage all and use given text as commit message",
+          "insert_value": "-am '{cursor}'",
           "name": [
             "-am"
           ]
@@ -589,6 +598,7 @@
             "name": "commit"
           },
           "description": "Like -C, but with -c the editor is invoked, so that the user can further edit",
+          "is_repeatable": true,
           "name": [
             "-c",
             "--reedit-message"
@@ -935,6 +945,7 @@
           "suggestions": [
             {
               "description": "Tells 'git add' to continue adding files when some files cannot be added due to indexing errors. Equivalent to the `--ignore-errors` option of git-add[1]. `add.ignore-errors` is deprecated, as it does not follow the usual naming convention for configuration variables",
+              "hidden": true,
               "name": "add.ignore-errors"
             },
             {
@@ -1075,6 +1086,7 @@
             },
             {
               "description": "Command aliases for the git[1] command wrapper - e.g. after defining `alias.last = cat-file commit HEAD`, the invocation `git last` is equivalent to `git cat-file commit HEAD`. To avoid confusion and troubles with script usage, aliases that hide existing Git commands are ignored. Arguments are split by spaces, the usual shell quoting and escaping is supported. A quote pair or a backslash can be used to quote them",
+              "insert_value": "alias.{cursor}",
               "name": "alias.*"
             },
             {
@@ -1127,26 +1139,32 @@
             },
             {
               "description": "Branch description, can be edited with `git branch --edit-description`. Branch description is automatically added in the format-patch cover letter or request-pull summary",
+              "insert_value": "branch.{cursor}.description",
               "name": "branch.<name>.description"
             },
             {
               "description": "Defines, together with branch.<name>.remote, the upstream branch for the given branch. It tells 'git fetch'/'git pull'/'git rebase' which branch to merge and can also affect 'git push' (see push.default). When in branch <name>, it tells 'git fetch' the default refspec to be marked for merging in FETCH_HEAD. The value is handled like the remote part of a refspec, and must match a ref which is fetched from the remote given by \"branch.<name>.remote\". The merge information is used by 'git pull' (which at first calls 'git fetch') to lookup the default branch for merging. Without this option, 'git pull' defaults to merge the first refspec fetched. Specify multiple values to get an octopus merge. If you wish to setup 'git pull' so that it merges into <name> from another branch in the local repository, you can point branch.<name>.merge to the desired branch, and use the relative path setting `.` (a period) for branch.<name>.remote",
+              "insert_value": "branch.{cursor}.merge",
               "name": "branch.<name>.merge"
             },
             {
               "description": "Sets default options for merging into branch <name>. The syntax and supported options are the same as those of git-merge[1], but option values containing whitespace characters are currently not supported",
+              "insert_value": "branch.{cursor}.mergeOptions",
               "name": "branch.<name>.mergeOptions"
             },
             {
               "description": "When on branch <name>, it overrides `branch.<name>.remote` for pushing. It also overrides `remote.pushDefault` for pushing from branch <name>. When you pull from one place (e.g. your upstream) and push to another place (e.g. your own publishing repository), you would want to set `remote.pushDefault` to specify the remote to push to for all branches, and use this option to override it for a specific branch",
+              "insert_value": "branch.{cursor}.pushRemote",
               "name": "branch.<name>.pushRemote"
             },
             {
               "description": "When true, rebase the branch <name> on top of the fetched branch, instead of merging the default branch from the default remote when \"git pull\" is run. See \"pull.rebase\" for doing this in a non branch-specific manner",
+              "insert_value": "branch.{cursor}.rebase",
               "name": "branch.<name>.rebase"
             },
             {
               "description": "When on branch <name>, it tells 'git fetch' and 'git push' which remote to fetch from/push to. The remote to push to may be overridden with `remote.pushDefault` (for all branches). The remote to push to, for the current branch, may be further overridden by `branch.<name>.pushRemote`. If no remote is configured, or if you are not on any branch and there is more than one remote defined in the repository, it defaults to `origin` for fetching and `remote.pushDefault` for pushing. Additionally, `.` (a period) is the current local repository (a dot-repository), see `branch.<name>.merge`'s final note below",
+              "insert_value": "branch.{cursor}.remote",
               "name": "branch.<name>.remote"
             },
             {
@@ -1163,10 +1181,12 @@
             },
             {
               "description": "Specify the command to invoke the specified browser. The specified command is evaluated in shell with the URLs passed as arguments. (See git-web{litdd}browse[1].)",
+              "insert_value": "browser.{cursor}.cmd",
               "name": "browser.<tool>.cmd"
             },
             {
               "description": "Override the path for the given tool that may be used to browse HTML help (see `-w` option in git-help[1]) or a working repository in gitweb (see git-instaweb[1])",
+              "insert_value": "browser.{cursor}.path",
               "name": "browser.<tool>.path"
             },
             {
@@ -1223,10 +1243,12 @@
             },
             {
               "description": "Use customized color for branch coloration. `<slot>` is one of `current` (the current branch), `local` (a local branch), `remote` (a remote-tracking branch in refs/remotes/), `upstream` (upstream tracking branch), `plain` (other refs)",
+              "insert_value": "color.branch.{cursor}",
               "name": "color.branch.<slot>"
             },
             {
               "description": "Use customized color for 'git log --decorate' output. `<slot>` is one of `branch`, `remoteBranch`, `tag`, `stash` or `HEAD` for local branches, remote-tracking branches, tags, stash and HEAD, respectively and `grafted` for grafted commits",
+              "insert_value": "color.decorate.{cursor}",
               "name": "color.decorate.<slot>"
             },
             {
@@ -1235,6 +1257,7 @@
             },
             {
               "description": "Use customized color for diff colorization. `<slot>` specifies which part of the patch to use the specified color, and is one of `context` (context text - `plain` is a historical synonym), `meta` (metainformation), `frag` (hunk header), 'func' (function in hunk header), `old` (removed lines), `new` (added lines), `commit` (commit headers), `whitespace` (highlighting whitespace errors), `oldMoved` (deleted lines), `newMoved` (added lines), `oldMovedDimmed`, `oldMovedAlternative`, `oldMovedAlternativeDimmed`, `newMovedDimmed`, `newMovedAlternative` `newMovedAlternativeDimmed` (See the '<mode>' setting of '--color-moved' in git-diff[1] for details), `contextDimmed`, `oldDimmed`, `newDimmed`, `contextBold`, `oldBold`, and `newBold` (see git-range-diff[1] for details)",
+              "insert_value": "color.diff.{cursor}",
               "name": "color.diff.<slot>"
             },
             {
@@ -1243,6 +1266,7 @@
             },
             {
               "description": "Use customized color for grep colorization. `<slot>` specifies which part of the line to use the specified color, and is one of",
+              "insert_value": "color.grep.{cursor}",
               "name": "color.grep.<slot>"
             },
             {
@@ -1251,6 +1275,7 @@
             },
             {
               "description": "Use customized color for 'git add --interactive' and 'git clean --interactive' output. `<slot>` may be `prompt`, `header`, `help` or `error`, for four distinct types of normal output from interactive commands",
+              "insert_value": "color.interactive.{cursor}",
               "name": "color.interactive.<slot>"
             },
             {
@@ -1271,6 +1296,7 @@
             },
             {
               "description": "Use customized color for each remote keyword. `<slot>` may be `hint`, `warning`, `success` or `error` which match the corresponding keyword",
+              "insert_value": "color.remote.{cursor}",
               "name": "color.remote.<slot>"
             },
             {
@@ -1283,6 +1309,7 @@
             },
             {
               "description": "Use customized color for status colorization. `<slot>` is one of `header` (the header text of the status message), `added` or `updated` (files which are added but not committed), `changed` (files which are changed but not added in the index), `untracked` (files which are not tracked by Git), `branch` (the current branch), `nobranch` (the color the 'no branch' warning is shown in, defaulting to red), `localBranch` or `remoteBranch` (the local and remote branch names, respectively, when branch and tracking information is displayed in the status short-format), or `unmerged` (files which have unmerged changes)",
+              "insert_value": "color.status.{cursor}",
               "name": "color.status.<slot>"
             },
             {
@@ -1615,46 +1642,57 @@
             },
             {
               "description": "Specify an external helper to be called when a username or password credential is needed; the helper may consult external storage to avoid prompting the user for the credentials. This is normally the name of a credential helper with possible arguments, but may also be an absolute path with arguments or, if preceded by `!`, shell commands",
+              "insert_value": "credential.{cursor}.helper",
               "name": "credential.<url>.helper"
             },
             {
               "description": "When acquiring credentials, consider the \"path\" component of an http or https URL to be important. Defaults to false. See gitcredentials[7] for more information",
+              "insert_value": "credential.{cursor}.useHttpPath",
               "name": "credential.<url>.useHttpPath"
             },
             {
               "description": "If no username is set for a network authentication, use this username by default. See credential.<context>.* below, and gitcredentials[7]",
+              "insert_value": "credential.{cursor}.username",
               "name": "credential.<url>.username"
             },
             {
               "description": "Tell git-credential-cache--daemon to ignore SIGHUP, instead of quitting",
+              "insert_value": "credentialCache.{cursor}.ignoreSIGHUP",
               "name": "credentialCache.<url>.ignoreSIGHUP"
             },
             {
               "description": "The length of time, in milliseconds, for git-credential-store to retry when trying to lock the credentials file. Value 0 means not to retry at all; -1 means to try indefinitely. Default is 1000 (i.e., retry for 1s)",
+              "insert_value": "credentialStore.{cursor}.lockTimeoutMS",
               "name": "credentialStore.<url>.lockTimeoutMS"
             },
             {
               "description": "Set this option to true to make the diff driver treat files as binary. See gitattributes[5] for details",
+              "insert_value": "diff.{cursor}.binary",
               "name": "diff.<driver>.binary"
             },
             {
               "description": "Set this option to true to make the diff driver cache the text conversion outputs. See gitattributes[5] for details",
+              "insert_value": "diff.{cursor}.cachetextconv",
               "name": "diff.<driver>.cachetextconv"
             },
             {
               "description": "The custom diff driver command. See gitattributes[5] for details",
+              "insert_value": "diff.{cursor}.command",
               "name": "diff.<driver>.command"
             },
             {
               "description": "The command that the diff driver should call to generate the text-converted version of a file. The result of the conversion is used to generate a human-readable diff. See gitattributes[5] for details",
+              "insert_value": "diff.{cursor}.textconv",
               "name": "diff.<driver>.textconv"
             },
             {
               "description": "The regular expression that the diff driver should use to split words in a line. See gitattributes[5] for details",
+              "insert_value": "diff.{cursor}.wordRegex",
               "name": "diff.<driver>.wordRegex"
             },
             {
               "description": "The regular expression that the diff driver should use to recognize the hunk header. A built-in pattern may also be used. See gitattributes[5] for details",
+              "insert_value": "diff.{cursor}.xfuncname",
               "name": "diff.<driver>.xfuncname"
             },
             {
@@ -1751,10 +1789,12 @@
             },
             {
               "description": "Specify the command to invoke the specified diff tool. The specified command is evaluated in shell with the following variables available: 'LOCAL' is set to the name of the temporary file containing the contents of the diff pre-image and 'REMOTE' is set to the name of the temporary file containing the contents of the diff post-image",
+              "insert_value": "difftool.{cursor}.cmd",
               "name": "difftool.<tool>.cmd"
             },
             {
               "description": "Override the path for the given tool. This is useful in case your tool is not in the PATH",
+              "insert_value": "difftool.{cursor}.path",
               "name": "difftool.<tool>.path"
             },
             {
@@ -1775,6 +1815,7 @@
             },
             {
               "description": "The config settings that start with `feature.` modify the defaults of a group of other config settings. These groups are created by the Git developer community as recommended defaults and are subject to change. In particular, new config options may be added with different defaults",
+              "insert_value": "feature.{cursor}",
               "name": "feature.*"
             },
             {
@@ -1787,6 +1828,7 @@
             },
             {
               "description": "Acts like `fsck.<msg-id>`, but is used by git-fetch-pack[1] instead of git-fsck[1]. See the `fsck.<msg-id>` documentation for details",
+              "insert_value": "fetch.fsck.{cursor}",
               "name": "fetch.fsck.<msg-id>"
             },
             {
@@ -1835,10 +1877,12 @@
             },
             {
               "description": "The command which is used to convert the content of a worktree file to a blob upon checkin. See gitattributes[5] for details",
+              "insert_value": "filter.{cursor}.clean",
               "name": "filter.<driver>.clean"
             },
             {
               "description": "The command which is used to convert the content of a blob object to a worktree file upon checkout. See gitattributes[5] for details",
+              "insert_value": "filter.{cursor}.smudge",
               "name": "filter.<driver>.smudge"
             },
             {
@@ -1919,6 +1963,7 @@
             },
             {
               "description": "During fsck git may find issues with legacy data which wouldn't be generated by current versions of git, and which wouldn't be sent over the wire if `transfer.fsckObjects` was set. This feature is intended to support working with legacy repositories containing such data",
+              "insert_value": "fsck.{cursor}",
               "name": "fsck.<msg-id>"
             },
             {
@@ -1927,10 +1972,12 @@
             },
             {
               "description": "'git reflog expire' removes reflog entries older than this time; defaults to 90 days. The value \"now\" expires all entries immediately, and \"never\" suppresses expiration altogether. With \"<pattern>\" (e.g. \"refs/stash\") in the middle the setting applies only to the refs that match the <pattern>",
+              "insert_value": "gc.{cursor}.reflogExpire",
               "name": "gc.<pattern>.reflogExpire"
             },
             {
               "description": "'git reflog expire' removes reflog entries older than this time and are not reachable from the current tip; defaults to 30 days. The value \"now\" expires all entries immediately, and \"never\" suppresses expiration altogether. With \"<pattern>\" (e.g. \"refs/stash\") in the middle, the setting applies only to the refs that match the <pattern>",
+              "insert_value": "gc.{cursor}.reflogExpireUnreachable",
               "name": "gc.<pattern>.reflogExpireUnreachable"
             },
             {
@@ -2035,6 +2082,7 @@
             },
             {
               "description": "Use this to customize the program used for the signing format you chose. (see `gpg.program` and `gpg.format`) `gpg.program` can still be used as a legacy synonym for `gpg.openpgp.program`. The default value for `gpg.x509.program` is \"gpgsm\" and `gpg.ssh.program` is \"ssh-keygen\"",
+              "insert_value": "gpg.{cursor}.program",
               "name": "gpg.<format>.program"
             },
             {
@@ -2135,42 +2183,52 @@
             },
             {
               "description": "Request a string argument from the user, and pass it to the tool through the `ARGS` environment variable. Since requesting an argument implies confirmation, the 'confirm' option has no effect if this is enabled. If the option is set to 'true', 'yes', or '1', the dialog uses a built-in generic prompt; otherwise the exact value of the variable is used",
+              "insert_value": "guitool.{cursor}.argPrompt",
               "name": "guitool.<name>.argPrompt"
             },
             {
               "description": "Specifies the shell command line to execute when the corresponding item of the git-gui[1] `Tools` menu is invoked. This option is mandatory for every tool. The command is executed from the root of the working directory, and in the environment it receives the name of the tool as `GIT_GUITOOL`, the name of the currently selected file as 'FILENAME', and the name of the current branch as 'CUR_BRANCH' (if the head is detached, 'CUR_BRANCH' is empty)",
+              "insert_value": "guitool.{cursor}.cmd",
               "name": "guitool.<name>.cmd"
             },
             {
               "description": "Show a confirmation dialog before actually running the tool",
+              "insert_value": "guitool.{cursor}.confirm",
               "name": "guitool.<name>.confirm"
             },
             {
               "description": "Run the tool only if a diff is selected in the GUI. It guarantees that 'FILENAME' is not empty",
+              "insert_value": "guitool.{cursor}.needsFile",
               "name": "guitool.<name>.needsFile"
             },
             {
               "description": "Run the command silently, without creating a window to display its output",
+              "insert_value": "guitool.{cursor}.noConsole",
               "name": "guitool.<name>.noConsole"
             },
             {
               "description": "Don't rescan the working directory for changes after the tool finishes execution",
+              "insert_value": "guitool.{cursor}.noRescan",
               "name": "guitool.<name>.noRescan"
             },
             {
               "description": "Specifies the general prompt string to display at the top of the dialog, before subsections for 'argPrompt' and 'revPrompt'. The default value includes the actual command",
+              "insert_value": "guitool.{cursor}.prompt",
               "name": "guitool.<name>.prompt"
             },
             {
               "description": "Request a single valid revision from the user, and set the `REVISION` environment variable. In other aspects this option is similar to 'argPrompt', and can be used together with it",
+              "insert_value": "guitool.{cursor}.revPrompt",
               "name": "guitool.<name>.revPrompt"
             },
             {
               "description": "Show only unmerged branches in the 'revPrompt' subdialog. This is useful for tools similar to merge or rebase, but not for things like checkout or reset",
+              "insert_value": "guitool.{cursor}.revUnmerged",
               "name": "guitool.<name>.revUnmerged"
             },
             {
               "description": "Specifies the title to use for the prompt dialog. The default is the tool name",
+              "insert_value": "guitool.{cursor}.title",
               "name": "guitool.<name>.title"
             },
             {
@@ -2319,130 +2377,162 @@
             },
             {
               "description": "The pathname of a file containing previously stored cookie lines, which should be used in the Git http session, if they match the server. The file format of the file to read cookies from should be plain HTTP headers or the Netscape/Mozilla cookie file format (see `curl(1)`). NOTE that the file specified with http.cookieFile is used only as input unless http.saveCookies is set",
+              "insert_value": "http.{cursor}.cookieFile",
               "name": "http.<url>.cookieFile"
             },
             {
               "description": "Hostname resolution information that will be used first by libcurl when sending HTTP requests. This information should be in one of the following formats:",
+              "insert_value": "http.{cursor}.curloptResolve",
               "name": "http.<url>.curloptResolve"
             },
             {
               "description": "Control GSSAPI credential delegation. The delegation is disabled by default in libcurl since version 7.21.7. Set parameter to tell the server what it is allowed to delegate when it comes to user credentials. Used with GSS/kerberos. Possible values are:",
+              "insert_value": "http.{cursor}.delegation",
               "name": "http.<url>.delegation"
             },
             {
               "description": "Attempt authentication without seeking a username or password. This can be used to attempt GSS-Negotiate authentication without specifying a username in the URL, as libcurl normally requires a username for authentication",
+              "insert_value": "http.{cursor}.emptyAuth",
               "name": "http.<url>.emptyAuth"
             },
             {
               "description": "Pass an additional HTTP header when communicating with a server. If more than one such entry exists, all of them are added as extra headers. To allow overriding the settings inherited from the system config, an empty value will reset the extra headers to the empty list",
+              "insert_value": "http.{cursor}.extraHeader",
               "name": "http.<url>.extraHeader"
             },
             {
               "description": "Whether git should follow HTTP redirects. If set to `true`, git will transparently follow any redirect issued by a server it encounters. If set to `false`, git will treat all redirects as errors. If set to `initial`, git will follow redirects only for the initial request to a remote, but not for subsequent follow-up HTTP requests. Since git uses the redirected URL as the base for the follow-up requests, this is generally sufficient. The default is `initial`",
+              "insert_value": "http.{cursor}.followRedirects",
               "name": "http.<url>.followRedirects"
             },
             {
               "description": "If the HTTP transfer speed is less than 'http.lowSpeedLimit' for longer than 'http.lowSpeedTime' seconds, the transfer is aborted. Can be overridden by the `GIT_HTTP_LOW_SPEED_LIMIT` and `GIT_HTTP_LOW_SPEED_TIME` environment variables",
+              "insert_value": "http.{cursor}.lowSpeedLimit",
               "name": "http.<url>.lowSpeedLimit"
             },
             {
               "description": "How many HTTP requests to launch in parallel. Can be overridden by the `GIT_HTTP_MAX_REQUESTS` environment variable. Default is 5",
+              "insert_value": "http.{cursor}.maxRequests",
               "name": "http.<url>.maxRequests"
             },
             {
               "description": "The number of curl sessions (counted across slots) to be kept across requests. They will not be ended with curl_easy_cleanup() until http_cleanup() is invoked. If USE_CURL_MULTI is not defined, this value will be capped at 1. Defaults to 1",
+              "insert_value": "http.{cursor}.minSessions",
               "name": "http.<url>.minSessions"
             },
             {
               "description": "A boolean which disables using of EPSV ftp command by curl. This can helpful with some \"poor\" ftp servers which don't support EPSV mode. Can be overridden by the `GIT_CURL_FTP_NO_EPSV` environment variable. Default is false (curl will use EPSV)",
+              "insert_value": "http.{cursor}.noEPSV",
               "name": "http.<url>.noEPSV"
             },
             {
               "description": "Public key of the https service. It may either be the filename of a PEM or DER encoded public key file or a string starting with 'sha256//' followed by the base64 encoded sha256 hash of the public key. See also libcurl 'CURLOPT_PINNEDPUBLICKEY'. git will exit with an error if this option is set but not supported by cURL",
+              "insert_value": "http.{cursor}.pinnedPubkey",
               "name": "http.<url>.pinnedPubkey"
             },
             {
               "description": "Maximum size in bytes of the buffer used by smart HTTP transports when POSTing data to the remote system. For requests larger than this buffer size, HTTP/1.1 and Transfer-Encoding: chunked is used to avoid creating a massive pack file locally. Default is 1 MiB, which is sufficient for most requests",
+              "insert_value": "http.{cursor}.postBuffer",
               "name": "http.<url>.postBuffer"
             },
             {
               "description": "Override the HTTP proxy, normally configured using the 'http_proxy', 'https_proxy', and 'all_proxy' environment variables (see `curl(1)`). In addition to the syntax understood by curl, it is possible to specify a proxy string with a user name but no password, in which case git will attempt to acquire one in the same way it does for other credentials. See gitcredentials[7] for more information. The syntax thus is '[protocol://][user[:password]@]proxyhost[:port]'. This can be overridden on a per-remote basis; see remote.<name>.proxy",
+              "insert_value": "http.{cursor}.proxy",
               "name": "http.<url>.proxy"
             },
             {
               "description": "Set the method with which to authenticate against the HTTP proxy. This only takes effect if the configured proxy string contains a user name part (i.e. is of the form 'user@host' or 'user@host:port'). This can be overridden on a per-remote basis; see `remote.<name>.proxyAuthMethod`. Both can be overridden by the `GIT_HTTP_PROXY_AUTHMETHOD` environment variable. Possible values are:",
+              "insert_value": "http.{cursor}.proxyAuthMethod",
               "name": "http.<url>.proxyAuthMethod"
             },
             {
               "description": "Pathname to the file containing the certificate bundle that should be used to verify the proxy with when using an HTTPS proxy. Can be overridden by the `GIT_PROXY_SSL_CAINFO` environment variable",
+              "insert_value": "http.{cursor}.proxySSLCAInfo",
               "name": "http.<url>.proxySSLCAInfo"
             },
             {
               "description": "The pathname of a file that stores a client certificate to use to authenticate with an HTTPS proxy. Can be overridden by the `GIT_PROXY_SSL_CERT` environment variable",
+              "insert_value": "http.{cursor}.proxySSLCert",
               "name": "http.<url>.proxySSLCert"
             },
             {
               "description": "Enable Git's password prompt for the proxy SSL certificate. Otherwise OpenSSL will prompt the user, possibly many times, if the certificate or private key is encrypted. Can be overridden by the `GIT_PROXY_SSL_CERT_PASSWORD_PROTECTED` environment variable",
+              "insert_value": "http.{cursor}.proxySSLCertPasswordProtected",
               "name": "http.<url>.proxySSLCertPasswordProtected"
             },
             {
               "description": "The pathname of a file that stores a private key to use to authenticate with an HTTPS proxy. Can be overridden by the `GIT_PROXY_SSL_KEY` environment variable",
+              "insert_value": "http.{cursor}.proxySSLKey",
               "name": "http.<url>.proxySSLKey"
             },
             {
               "description": "If set, store cookies received during requests to the file specified by http.cookieFile. Has no effect if http.cookieFile is unset",
+              "insert_value": "http.{cursor}.saveCookies",
               "name": "http.<url>.saveCookies"
             },
             {
               "description": "Used to enforce or disable certificate revocation checks in cURL when http.sslBackend is set to \"schannel\". Defaults to `true` if unset. Only necessary to disable this if Git consistently errors and the message is about checking the revocation status of a certificate. This option is ignored if cURL lacks support for setting the relevant SSL option at runtime",
+              "insert_value": "http.{cursor}.schannelCheckRevoke",
               "name": "http.<url>.schannelCheckRevoke"
             },
             {
               "description": "As of cURL v7.60.0, the Secure Channel backend can use the certificate bundle provided via `http.sslCAInfo`, but that would override the Windows Certificate Store. Since this is not desirable by default, Git will tell cURL not to use that bundle by default when the `schannel` backend was configured via `http.sslBackend`, unless `http.schannelUseSSLCAInfo` overrides this behavior",
+              "insert_value": "http.{cursor}.schannelUseSSLCAInfo",
               "name": "http.<url>.schannelUseSSLCAInfo"
             },
             {
               "description": "Name of the SSL backend to use (e.g. \"openssl\" or \"schannel\"). This option is ignored if cURL lacks support for choosing the SSL backend at runtime",
+              "insert_value": "http.{cursor}.sslBackend",
               "name": "http.<url>.sslBackend"
             },
             {
               "description": "File containing the certificates to verify the peer with when fetching or pushing over HTTPS. Can be overridden by the `GIT_SSL_CAINFO` environment variable",
+              "insert_value": "http.{cursor}.sslCAInfo",
               "name": "http.<url>.sslCAInfo"
             },
             {
               "description": "Path containing files with the CA certificates to verify the peer with when fetching or pushing over HTTPS. Can be overridden by the `GIT_SSL_CAPATH` environment variable",
+              "insert_value": "http.{cursor}.sslCAPath",
               "name": "http.<url>.sslCAPath"
             },
             {
               "description": "File containing the SSL certificate when fetching or pushing over HTTPS. Can be overridden by the `GIT_SSL_CERT` environment variable",
+              "insert_value": "http.{cursor}.sslCert",
               "name": "http.<url>.sslCert"
             },
             {
               "description": "Enable Git's password prompt for the SSL certificate. Otherwise OpenSSL will prompt the user, possibly many times, if the certificate or private key is encrypted. Can be overridden by the `GIT_SSL_CERT_PASSWORD_PROTECTED` environment variable",
+              "insert_value": "http.{cursor}.sslCertPasswordProtected",
               "name": "http.<url>.sslCertPasswordProtected"
             },
             {
               "description": "File containing the SSL private key when fetching or pushing over HTTPS. Can be overridden by the `GIT_SSL_KEY` environment variable",
+              "insert_value": "http.{cursor}.sslKey",
               "name": "http.<url>.sslKey"
             },
             {
               "description": "Attempt to use AUTH SSL/TLS and encrypted data transfers when connecting via regular FTP protocol. This might be needed if the FTP server requires it for security reasons or you wish to connect securely whenever remote FTP server supports it. Default is false since it might trigger certificate verification errors on misconfigured servers",
+              "insert_value": "http.{cursor}.sslTry",
               "name": "http.<url>.sslTry"
             },
             {
               "description": "Whether to verify the SSL certificate when fetching or pushing over HTTPS. Defaults to true. Can be overridden by the `GIT_SSL_NO_VERIFY` environment variable",
+              "insert_value": "http.{cursor}.sslVerify",
               "name": "http.<url>.sslVerify"
             },
             {
               "description": "The SSL version to use when negotiating an SSL connection, if you want to force the default. The available and default version depend on whether libcurl was built against NSS or OpenSSL and the particular configuration of the crypto library in use. Internally this sets the 'CURLOPT_SSL_VERSION' option; see the libcurl documentation for more details on the format of this option and for the ssl version supported. Currently the possible values of this option are:",
+              "insert_value": "http.{cursor}.sslVersion",
               "name": "http.<url>.sslVersion"
             },
             {
               "description": "The HTTP USER_AGENT string presented to an HTTP server. The default value represents the version of the client Git such as git/1.7.1. This option allows you to override this value to a more common value such as Mozilla/4.0. This may be necessary, for instance, if connecting through a firewall that restricts HTTP connections to a set of common USER_AGENT strings (but not including those like git/1.7.1). Can be overridden by the `GIT_HTTP_USER_AGENT` environment variable",
+              "insert_value": "http.{cursor}.userAgent",
               "name": "http.<url>.userAgent"
             },
             {
               "description": "Use the specified HTTP protocol version when communicating with a server. If you want to force the default. The available and default version depend on libcurl. Currently the possible values of this option are:",
+              "insert_value": "http.{cursor}.version",
               "name": "http.<url>.version"
             },
             {
@@ -2491,6 +2581,7 @@
             },
             {
               "description": "Special variables to include other configuration files. See the \"CONFIGURATION FILE\" section in the main git-config[1] documentation, specifically the \"Includes\" and \"Conditional Includes\" subsections",
+              "insert_value": "includeIf.{cursor}.path",
               "name": "includeIf.<condition>.path"
             },
             {
@@ -2611,10 +2702,12 @@
             },
             {
               "description": "This boolean config option controls whether the maintenance task with name `<task>` is run when no `--task` option is specified to `git maintenance run`. These config values are ignored if a `--task` option exists. By default, only `maintenance.gc.enabled` is true",
+              "insert_value": "maintenance.{cursor}.enabled",
               "name": "maintenance.<task>.enabled"
             },
             {
               "description": "This config option controls whether or not the given `<task>` runs during a `git maintenance run --schedule=<frequency>` command. The value must be one of \"hourly\", \"daily\", or \"weekly\"",
+              "insert_value": "maintenance.{cursor}.schedule",
               "name": "maintenance.<task>.schedule"
             },
             {
@@ -2639,10 +2732,12 @@
             },
             {
               "description": "Specify the command to invoke the specified man viewer. The specified command is evaluated in shell with the man page passed as argument. (See git-help[1].)",
+              "insert_value": "man.{cursor}.cmd",
               "name": "man.<tool>.cmd"
             },
             {
               "description": "Override the path for the given tool that may be used to display help in the 'man' format. See git-help[1]",
+              "insert_value": "man.{cursor}.path",
               "name": "man.<tool>.path"
             },
             {
@@ -2651,14 +2746,17 @@
             },
             {
               "description": "Defines the command that implements a custom low-level merge driver. See gitattributes[5] for details",
+              "insert_value": "merge.{cursor}.driver",
               "name": "merge.<driver>.driver"
             },
             {
               "description": "Defines a human-readable name for a custom low-level merge driver. See gitattributes[5] for details",
+              "insert_value": "merge.{cursor}.name",
               "name": "merge.<driver>.name"
             },
             {
               "description": "Names a low-level merge driver to be used when performing an internal merge between common ancestors. See gitattributes[5] for details",
+              "insert_value": "merge.{cursor}.recursive",
               "name": "merge.<driver>.recursive"
             },
             {
@@ -2727,18 +2825,22 @@
             },
             {
               "description": "Specify the command to invoke the specified merge tool. The specified command is evaluated in shell with the following variables available: 'BASE' is the name of a temporary file containing the common base of the files to be merged, if available; 'LOCAL' is the name of a temporary file containing the contents of the file on the current branch; 'REMOTE' is the name of a temporary file containing the contents of the file from the branch being merged; 'MERGED' contains the name of the file to which the merge tool should write the results of a successful merge",
+              "insert_value": "mergetool.{cursor}.cmd",
               "name": "mergetool.<tool>.cmd"
             },
             {
               "description": "Allows the user to override the global `mergetool.hideResolved` value for a specific tool. See `mergetool.hideResolved` for the full description",
+              "insert_value": "mergetool.{cursor}.hideResolved",
               "name": "mergetool.<tool>.hideResolved"
             },
             {
               "description": "Override the path for the given tool. This is useful in case your tool is not in the PATH",
+              "insert_value": "mergetool.{cursor}.path",
               "name": "mergetool.<tool>.path"
             },
             {
               "description": "For a custom merge command, specify whether the exit code of the merge command can be used to determine whether the merge was successful. If this is not set to true then the merge target file timestamp is checked and the merge assumed to have been successful if the file has been updated, otherwise the user is prompted to indicate the success of the merge",
+              "insert_value": "mergetool.{cursor}.trustExitCode",
               "name": "mergetool.<tool>.trustExitCode"
             },
             {
@@ -2775,6 +2877,7 @@
             },
             {
               "description": "Which merge strategy to choose when doing a notes merge into refs/notes/<name>. This overrides the more general \"notes.mergeStrategy\". See the \"NOTES MERGE STRATEGIES\" section in git-notes[1] for more information on the available strategies",
+              "insert_value": "notes.{cursor}.mergeStrategy",
               "name": "notes.<name>.mergeStrategy"
             },
             {
@@ -2787,6 +2890,7 @@
             },
             {
               "description": "When rewriting commits with <command> (currently `amend` or `rebase`) and this variable is set to `true`, Git automatically copies your notes from the original to the rewritten commit. Defaults to `true`, but see \"notes.rewriteRef\" below",
+              "insert_value": "notes.rewrite.{cursor}",
               "name": "notes.rewrite.<command>"
             },
             {
@@ -2867,6 +2971,7 @@
             },
             {
               "description": "This is a deprecated synonym for `repack.writeBitmaps`",
+              "hidden": true,
               "name": "pack.writeBitmaps"
             },
             {
@@ -2875,14 +2980,17 @@
             },
             {
               "description": "If the value is boolean, turns on or off pagination of the output of a particular Git subcommand when writing to a tty. Otherwise, turns on pagination for the subcommand using the pager specified by the value of `pager.<cmd>`. If `--paginate` or `--no-pager` is specified on the command line, it takes precedence over this option. To disable pagination for all commands, set `core.pager` or `GIT_PAGER` to `cat`",
+              "insert_value": "pager.{cursor}",
               "name": "pager.<cmd>"
             },
             {
               "description": "Alias for a --pretty= format string, as specified in git-log[1]. Any aliases defined here can be used just as the built-in pretty formats could. For example, running `git config pretty.changelog \"format:* %H %s\"` would cause the invocation `git log --pretty=changelog` to be equivalent to running `git log \"--pretty=format:* %H %s\"`. Note that an alias with the same name as a built-in format will be silently ignored",
+              "insert_value": "pretty.{cursor}",
               "name": "pretty.<name>"
             },
             {
               "description": "Set a policy to be used by protocol `<name>` with clone/fetch/push commands. See `protocol.allow` above for the available policies",
+              "insert_value": "protocol.{cursor}.allow",
               "name": "protocol.<name>.allow"
             },
             {
@@ -3023,6 +3131,7 @@
             },
             {
               "description": "Acts like `fsck.<msg-id>`, but is used by git-receive-pack[1] instead of git-fsck[1]. See the `fsck.<msg-id>` documentation for details",
+              "insert_value": "receive.fsck.{cursor}",
               "name": "receive.fsck.<msg-id>"
             },
             {
@@ -3063,70 +3172,87 @@
             },
             {
               "description": "The default set of \"refspec\" for git-fetch[1]. See git-fetch[1]",
+              "insert_value": "remote.{cursor}.fetch",
               "name": "remote.<name>.fetch"
             },
             {
               "description": "If true, pushing to this remote will automatically behave as if the `--mirror` option was given on the command line",
+              "insert_value": "remote.{cursor}.mirror",
               "name": "remote.<name>.mirror"
             },
             {
               "description": "The filter that will be applied when fetching from this promisor remote. Changing or clearing this value will only affect fetches for new commits. To fetch associated objects for commits already present in the local object database, use the `--refetch` option of git-fetch[1]",
+              "insert_value": "remote.{cursor}.partialclonefilter",
               "name": "remote.<name>.partialclonefilter"
             },
             {
               "description": "When set to true, this remote will be used to fetch promisor objects",
+              "insert_value": "remote.{cursor}.promisor",
               "name": "remote.<name>.promisor"
             },
             {
               "description": "For remotes that require curl (http, https and ftp), the URL to the proxy to use for that remote. Set to the empty string to disable proxying for that remote",
+              "insert_value": "remote.{cursor}.proxy",
               "name": "remote.<name>.proxy"
             },
             {
               "description": "For remotes that require curl (http, https and ftp), the method to use for authenticating against the proxy in use (probably set in `remote.<name>.proxy`). See `http.proxyAuthMethod`",
+              "insert_value": "remote.{cursor}.proxyAuthMethod",
               "name": "remote.<name>.proxyAuthMethod"
             },
             {
               "description": "When set to true, fetching from this remote by default will also remove any remote-tracking references that no longer exist on the remote (as if the `--prune` option was given on the command line). Overrides `fetch.prune` settings, if any",
+              "insert_value": "remote.{cursor}.prune",
               "name": "remote.<name>.prune"
             },
             {
               "description": "When set to true, fetching from this remote by default will also remove any local tags that no longer exist on the remote if pruning is activated in general via `remote.<name>.prune`, `fetch.prune` or `--prune`. Overrides `fetch.pruneTags` settings, if any",
+              "insert_value": "remote.{cursor}.pruneTags",
               "name": "remote.<name>.pruneTags"
             },
             {
               "description": "The default set of \"refspec\" for git-push[1]. See git-push[1]",
+              "insert_value": "remote.{cursor}.push",
               "name": "remote.<name>.push"
             },
             {
               "description": "The push URL of a remote repository. See git-push[1]",
+              "insert_value": "remote.{cursor}.pushurl",
               "name": "remote.<name>.pushurl"
             },
             {
               "description": "The default program to execute on the remote side when pushing. See option --receive-pack of git-push[1]",
+              "insert_value": "remote.{cursor}.receivepack",
               "name": "remote.<name>.receivepack"
             },
             {
               "description": "If true, this remote will be skipped by default when updating using git-fetch[1] or the `update` subcommand of git-remote[1]",
+              "insert_value": "remote.{cursor}.skipDefaultUpdate",
               "name": "remote.<name>.skipDefaultUpdate"
             },
             {
               "description": "If true, this remote will be skipped by default when updating using git-fetch[1] or the `update` subcommand of git-remote[1]",
+              "insert_value": "remote.{cursor}.skipFetchAll",
               "name": "remote.<name>.skipFetchAll"
             },
             {
               "description": "Setting this value to --no-tags disables automatic tag following when fetching from remote <name>. Setting it to --tags will fetch every tag from remote <name>, even if they are not reachable from remote branch heads. Passing these flags directly to git-fetch[1] can override this setting. See options --tags and --no-tags of git-fetch[1]",
+              "insert_value": "remote.{cursor}.tagOpt",
               "name": "remote.<name>.tagOpt"
             },
             {
               "description": "The default program to execute on the remote side when fetching. See option --upload-pack of git-fetch-pack[1]",
+              "insert_value": "remote.{cursor}.uploadpack",
               "name": "remote.<name>.uploadpack"
             },
             {
               "description": "The URL of a remote repository. See git-fetch[1] or git-push[1]",
+              "insert_value": "remote.{cursor}.url",
               "name": "remote.<name>.url"
             },
             {
               "description": "Setting this to a value <vcs> will cause Git to interact with the remote with the git-remote-<vcs> helper",
+              "insert_value": "remote.{cursor}.vcs",
               "name": "remote.<name>.vcs"
             },
             {
@@ -3135,6 +3261,7 @@
             },
             {
               "description": "The list of remotes which are fetched by \"git remote update <group>\". See git-remote[1]",
+              "insert_value": "remotes.{cursor}",
               "name": "remotes.<group>"
             },
             {
@@ -3191,6 +3318,7 @@
             },
             {
               "description": "Deprecated alias for `sendemail.signedoffbycc`",
+              "hidden": true,
               "name": "sendemail.signedoffcc"
             },
             {
@@ -3219,34 +3347,43 @@
             },
             {
               "description": "To avoid common misconfiguration mistakes, git-send-email[1] will abort with a warning if any configuration options for \"sendmail\" exist. Set this variable to bypass the check",
+              "insert_value": "sendemail.{cursor}.forbidSendmailVariables",
               "name": "sendemail.<identity>.forbidSendmailVariables"
             },
             {
               "description": "Deprecated alias for `sendemail.signedoffbycc`",
+              "hidden": true,
+              "insert_value": "sendemail.{cursor}.signedoffcc",
               "name": "sendemail.<identity>.signedoffcc"
             },
             {
               "description": "Number of messages to be sent per connection, after that a relogin will happen. If the value is 0 or undefined, send all messages in one connection. See also the `--batch-size` option of git-send-email[1]",
+              "insert_value": "sendemail.{cursor}.smtpBatchSize",
               "name": "sendemail.<identity>.smtpBatchSize"
             },
             {
               "description": "See git-send-email[1] for description. Note that this setting is not subject to the 'identity' mechanism",
+              "insert_value": "sendemail.{cursor}.smtpEncryption",
               "name": "sendemail.<identity>.smtpEncryption"
             },
             {
               "description": "Seconds wait before reconnecting to smtp server. See also the `--relogin-delay` option of git-send-email[1]",
+              "insert_value": "sendemail.{cursor}.smtpReloginDelay",
               "name": "sendemail.<identity>.smtpReloginDelay"
             },
             {
               "description": "Path to ca-certificates (either a directory or a single file). Set it to an empty string to disable certificate verification",
+              "insert_value": "sendemail.{cursor}.smtpsslcertpath",
               "name": "sendemail.<identity>.smtpsslcertpath"
             },
             {
               "description": "See git-send-email[1] for description",
+              "insert_value": "sendemail.{cursor}.xmailer",
               "name": "sendemail.<identity>.xmailer"
             },
             {
               "description": "Text editor used by `git rebase -i` for editing the rebase instruction file. The value is meant to be interpreted by the shell when it is used. It can be overridden by the `GIT_SEQUENCE_EDITOR` environment variable. When not configured the default commit message editor is used instead",
+              "insert_value": "sequence.{cursor}.editor",
               "name": "sequence.<identity>.editor"
             },
             {
@@ -3323,26 +3460,32 @@
             },
             {
               "description": "Boolean value indicating if the submodule is of interest to git commands. This config option takes precedence over the submodule.active config option. See gitsubmodules[7] for details",
+              "insert_value": "submodule.{cursor}.active",
               "name": "submodule.<name>.active"
             },
             {
               "description": "The remote branch name for a submodule, used by `git submodule update --remote`. Set this option to override the value found in the `.gitmodules` file. See git-submodule[1] and gitmodules[5] for details",
+              "insert_value": "submodule.{cursor}.branch",
               "name": "submodule.<name>.branch"
             },
             {
               "description": "This option can be used to control recursive fetching of this submodule. It can be overridden by using the --[no-]recurse-submodules command-line option to \"git fetch\" and \"git pull\". This setting will override that from in the gitmodules[5] file",
+              "insert_value": "submodule.{cursor}.fetchRecurseSubmodules",
               "name": "submodule.<name>.fetchRecurseSubmodules"
             },
             {
               "description": "Defines under what circumstances \"git status\" and the diff family show a submodule as modified. When set to \"all\", it will never be considered modified (but it will nonetheless show up in the output of status and commit when it has been staged), \"dirty\" will ignore all changes to the submodules work tree and takes only differences between the HEAD of the submodule and the commit recorded in the superproject into account. \"untracked\" will additionally let submodules with modified tracked files in their work tree show up. Using \"none\" (the default when this option is not set) also shows submodules that have untracked files in their work tree as changed. This setting overrides any setting made in .gitmodules for this submodule, both settings can be overridden on the command line by using the \"--ignore-submodules\" option. The 'git submodule' commands are not affected by this setting",
+              "insert_value": "submodule.{cursor}.ignore",
               "name": "submodule.<name>.ignore"
             },
             {
               "description": "The method by which a submodule is updated by 'git submodule update', which is the only affected command, others such as 'git checkout --recurse-submodules' are unaffected. It exists for historical reasons, when 'git submodule' was the only command to interact with submodules; settings like `submodule.active` and `pull.rebase` are more specific. It is populated by `git submodule init` from the gitmodules[5] file. See description of 'update' command in git-submodule[1]",
+              "insert_value": "submodule.{cursor}.update",
               "name": "submodule.<name>.update"
             },
             {
               "description": "The URL for a submodule. This variable is copied from the .gitmodules file to the git config via 'git submodule init'. The user can change the configured URL before obtaining the submodule via 'git submodule update'. If neither submodule.<name>.active or submodule.active are set, the presence of this variable is used as a fallback to indicate whether the submodule is of interest to git commands. See git-submodule[1] and gitmodules[5] for details",
+              "insert_value": "submodule.{cursor}.url",
               "name": "submodule.<name>.url"
             },
             {
@@ -3487,6 +3630,7 @@
             },
             {
               "description": "Explicitly allow or ban the object filter corresponding to `<filter>`, where `<filter>` may be one of: `blob:none`, `blob:limit`, `object:type`, `tree`, `sparse:oid`, or `combine`. If using combined filters, both `combine` and all of the nested filter kinds must be allowed. Defaults to `uploadpackfilter.allow`",
+              "insert_value": "uploadpackfilter.{cursor}.allow",
               "name": "uploadpackfilter.<filter>.allow"
             },
             {
@@ -3499,10 +3643,12 @@
             },
             {
               "description": "Any URL that starts with this value will be rewritten to start, instead, with <base>. In cases where some site serves a large number of repositories, and serves them with multiple access methods, and some users need to use different access methods, this feature allows people to specify any of the equivalent URLs and have Git automatically rewrite the URL to the best alternative for the particular user, even for a never-before-seen repository on the site. When more than one insteadOf strings match a given URL, the longest match is used",
+              "insert_value": "url.{cursor}.insteadOf",
               "name": "url.<base>.insteadOf"
             },
             {
               "description": "Any URL that starts with this value will not be pushed to; instead, it will be rewritten to start with <base>, and the resulting URL will be pushed to. In cases where some site serves a large number of repositories, and serves them with multiple access methods, some of which do not allow push, this feature allows people to specify a pull-only URL and have Git automatically use an appropriate URL to push, even for a never-before-seen repository on the site. When more than one pushInsteadOf strings match a given URL, the longest match is used. If a remote has an explicit pushurl, Git will ignore this setting for that remote",
+              "insert_value": "url.{cursor}.pushInsteadOf",
               "name": "url.<base>.pushInsteadOf"
             },
             {
@@ -3515,6 +3661,7 @@
             },
             {
               "description": "Deprecated alias for `versionsort.suffix`. Ignored if `versionsort.suffix` is set",
+              "hidden": true,
               "name": "versionsort.prereleaseSuffix"
             },
             {
@@ -3544,10 +3691,12 @@
             "suggestions": [
               {
                 "description": "Set config for username",
+                "insert_value": "user.name '{cursor}'",
                 "name": "user.name"
               },
               {
                 "description": "Set config for email",
+                "insert_value": "user.email '{cursor}'",
                 "name": "user.email"
               }
             ]
@@ -3977,6 +4126,7 @@
             ]
           },
           "description": "Use the given merge strategy. If there is no -s option git merge-recursive is used instead. This implies --merge. Because git rebase replays each commit from the working branch on top of the <upstream> branch using the given strategy, using the ours strategy simply empties all patches from the <branch>, which makes little sense",
+          "is_repeatable": true,
           "name": [
             "-s",
             "--strategy"
@@ -4207,6 +4357,7 @@
             "name": "cmd"
           },
           "description": "Append 'exec <cmd>' after each line creating a commit in the final history. <cmd> will be interpreted as one or more shell commands. Any command that fails will interrupt the rebase, with exit code 1. You may execute several commands by either using one instance of --exec with several commands: git rebase -i --exec 'cmd1 && cmd2 && ...' or by giving more than one --exec: git rebase -i --exec 'cmd1' --exec 'cmd2' --exec ... If --autosquash is used, 'exec' lines will not be appended for the intermediate commits, and will only appear at the end of each squash/fixup series. This uses the --interactive machinery internally, but it can be run without an explicit --interactive",
+          "insert_value": "-x '{cursor}'",
           "name": [
             "-x",
             "--exec"
@@ -4398,7 +4549,8 @@
           "description": "Override the executable bit of the added files. The executable bit is only changed in the index, the files on disk are left unchanged",
           "name": [
             "--chmod"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -4564,7 +4716,8 @@
           "description": "Override the executable bit of the added files. The executable bit is only changed in the index, the files on disk are left unchanged",
           "name": [
             "--chmod"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -4838,6 +4991,7 @@
             "name": "pattern"
           },
           "description": "Use the given exclude pattern in addition to the standard ignore rules",
+          "is_repeatable": true,
           "name": [
             "-e",
             "--exclude"
@@ -5011,7 +5165,8 @@
           "description": "This option is equivalent to the <repository> argument. If both are specified, the command-line argument takes precedence",
           "name": [
             "--repo"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "For every branch that is up to date or successfully pushed, add upstream (tracking) reference, used by argument-less git-pull(1) and other commands",
@@ -5078,7 +5233,8 @@
           "description": "May be used to make sure all submodule commits used by the revisions to be pushed are available on a remote-tracking branch. If check is used Git will verify that all submodule commits that changed in the revisions to be pushed are available on at least one remote of the submodule. If any commits are missing the push will be aborted and exit with non-zero status. If on-demand is used all submodules that changed in the revisions to be pushed will be pushed. If on-demand was not able to push all necessary revisions it will also be aborted and exit with non-zero status. If only is used all submodules will be recursively pushed while the superproject is left unpushed. A value of no or using --no-recurse-submodules can be used to override the push.recurseSubmodules configuration variable when no submodule recursion is required",
           "name": [
             "--recurse-submodules"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Turn on the pre-push hook. The default is --verify, giving the hook a chance to prevent the push. With",
@@ -5111,6 +5267,7 @@
             "name": "option"
           },
           "description": "Transmit the given string to the server, which passes them to the pre-receive as well as the post-receive hook. The given string must not contain a NUL or LF character. When multiple --push-option=<option> are given, they are all sent to the other side in the order listed on the command line. When no --push-option=<option> is given from the command line, the values of configuration variable push.pushOption are used instead",
+          "is_repeatable": true,
           "name": [
             "-o",
             "--push-option"
@@ -5196,6 +5353,7 @@
             ]
           },
           "description": "Fetch the remote’s copy of current branch and rebases it into the local copy",
+          "is_dangerous": true,
           "name": [
             "--rebase",
             "-r"
@@ -5256,7 +5414,8 @@
           "description": "This option determines how the merge message will be cleaned up before committing. See git-commit[1] for more details. In addition, if the <mode> is given a value of scissors, scissors will be appended to MERGE_MSG before being passed on to the commit machinery in the case of a merge conflict",
           "name": [
             "--cleanup"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "When possible resolve the merge as a fast-forward (only update the branch pointer to match the merged branch; do not create a merge commit). When not possible (when the merged-in history is not a descendant of the current history), create a merge commit",
@@ -5525,7 +5684,8 @@
           "description": "Limit fetching to the specified number of commits from the tip of each remote branch history",
           "name": [
             "--depth"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -5534,7 +5694,8 @@
           "description": "Similar to --depth, except it specifies the number of commits from the current shallow boundary instead of from the tip of each remote branch history",
           "name": [
             "--deepen"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -5543,7 +5704,8 @@
           "description": "Deepen or shorten the history of a shallow repository to include all reachable commits after <date>",
           "name": [
             "--shallow-since"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -5552,7 +5714,8 @@
           "description": "Deepen or shorten the history of a shallow repository to exclude commits reachable from a specified remote branch or tag. This option can be specified multiple times",
           "name": [
             "--shallow-exclude"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If the source repository is shallow, fetch as much as possible so that the current repository has the same history as the source repository",
@@ -5589,7 +5752,8 @@
           "description": "By default, Git will report, to the server, commits reachable from all local refs to find common commits in an attempt to reduce the size of the to-be-received packfile",
           "name": [
             "--negotiation-tip"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Show what would be done, without making any changes",
@@ -5638,7 +5802,8 @@
           "description": "When fetching refs listed on the command line, use the specified refspec (can be given more than once) to map the refs to remote-tracking branches, instead of the values of remote.*.fetch configuration variables for the remote repository",
           "name": [
             "--refmap"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "By default, tags that point at objects that are downloaded from the remote repository are fetched and stored locally. This option disables this automatic tag following",
@@ -5666,7 +5831,8 @@
           "description": "When fetching refs listed on the command line, use the specified refspec (can be given more than once) to map the refs to remote-tracking branches, instead of the values of remote.*.fetch configuration variables for the remote repository",
           "name": [
             "--recurse-submodules"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Disable recursive fetching of submodules (this has the same effect as using the --recurse-submodules=no option)",
@@ -5790,6 +5956,7 @@
           },
           {
             "description": "A specific number of commits",
+            "insert_value": "HEAD~",
             "name": "HEAD~<N>"
           }
         ]
@@ -5841,7 +6008,8 @@
           "description": "Generate a diffstat",
           "name": [
             "--stat"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -5904,6 +6072,7 @@
           },
           {
             "description": "A specific number of commits",
+            "insert_value": "HEAD~",
             "name": "HEAD~<N>"
           }
         ]
@@ -5936,6 +6105,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--mixed"
+          ],
           "description": "Mark removed paths as intent-to-add",
           "name": [
             "-N"
@@ -5949,6 +6121,9 @@
         },
         {
           "description": "Be quiet, only report errors",
+          "exclusive_on": [
+            "--no-quiet"
+          ],
           "name": [
             "-q",
             "--quiet"
@@ -5956,6 +6131,10 @@
         },
         {
           "description": "Inverse of --quiet",
+          "exclusive_on": [
+            "-q",
+            "--quiet"
+          ],
           "name": [
             "--no-quiet"
           ]
@@ -5976,9 +6155,13 @@
           "description": "Pathspec is passed in file <file> instead of commandline args",
           "name": [
             "--pathspec-from-file"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
+          "depends_on": [
+            "--pathspec-from-file"
+          ],
           "description": "Pathspec elements are separated with NUL character",
           "name": [
             "--pathspec-file-nul"
@@ -6022,6 +6205,7 @@
             },
             {
               "description": "A specific number of commits",
+              "insert_value": "HEAD~",
               "name": "HEAD~<N>"
             }
           ]
@@ -6053,6 +6237,7 @@
             },
             {
               "description": "A specific number of commits",
+              "insert_value": "HEAD~",
               "name": "HEAD~<N>"
             }
           ]
@@ -6115,9 +6300,11 @@
             "name": "pattern"
           },
           "description": "Search for commits with a commit message that matches <pattern>",
+          "is_repeatable": true,
           "name": [
             "--grep"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6126,7 +6313,8 @@
           "description": "Search for commits by a particular author",
           "name": [
             "--author"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -6205,7 +6393,8 @@
               "description": "Create fetch or push mirror",
               "name": [
                 "--mirror"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -6495,7 +6684,8 @@
           "description": "Limit fetching to the specified number of commits from the tip of each remote branch history",
           "name": [
             "--depth"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6504,7 +6694,8 @@
           "description": "Similar to --depth, except it specifies the number of commits from the current shallow boundary instead of from the tip of each remote branch history",
           "name": [
             "--deepen"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6513,7 +6704,8 @@
           "description": "Deepen or shorten the history of a shallow repository to include all reachable commits after <date>",
           "name": [
             "--shallow-since"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6522,7 +6714,8 @@
           "description": "Deepen or shorten the history of a shallow repository to exclude commits reachable from a specified remote branch or tag. This option can be specified multiple times",
           "name": [
             "--shallow-exclude"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If the source repository is shallow, fetch as much as possible so that the current repository has the same history as the source repository",
@@ -6559,7 +6752,8 @@
           "description": "By default, Git will report, to the server, commits reachable from all local refs to find common commits in an attempt to reduce the size of the to-be-received packfile",
           "name": [
             "--negotiation-tip"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Show what would be done, without making any changes",
@@ -6653,7 +6847,8 @@
           "description": "When fetching refs listed on the command line, use the specified refspec (can be given more than once) to map the refs to remote-tracking branches, instead of the values of remote.*.fetch configuration variables for the remote repository",
           "name": [
             "--refmap"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "By default, tags that point at objects that are downloaded from the remote repository are fetched and stored locally. This option disables this automatic tag following",
@@ -6681,7 +6876,8 @@
           "description": "When fetching refs listed on the command line, use the specified refspec (can be given more than once) to map the refs to remote-tracking branches, instead of the values of remote.*.fetch configuration variables for the remote repository",
           "name": [
             "--recurse-submodules"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6712,7 +6908,8 @@
           "description": "Prepend <path> to paths printed in informative messages such as ”Fetching submodule foo\". This option is used internally when recursing over submodules",
           "name": [
             "--submodule-prefix"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -6730,7 +6927,8 @@
           "description": "This option is used internally to temporarily provide a non-negative default value for the --recurse-submodules option",
           "name": [
             "--recurse-submodules-default"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "By default git fetch refuses to update the head which corresponds to the current branch. This flag disables the check. This is purely for the internal use for git pull to communicate with git fetch, and unless you are implementing your own Porcelain you are not supposed to use it",
@@ -6860,6 +7058,7 @@
                 "name": "message"
               },
               "description": "Use the given <msg> as the stash message",
+              "insert_value": "-m {cursor}",
               "name": [
                 "-m",
                 "--message"
@@ -7113,6 +7312,7 @@
             }
           ],
           "description": "Creates and checks out a new branch named",
+          "insert_value": "branch {cursor}",
           "name": "branch"
         },
         {
@@ -7156,6 +7356,7 @@
                 "name": "message"
               },
               "description": "Use the given <msg> as the stash message",
+              "insert_value": "-m {cursor}",
               "name": [
                 "-m",
                 "--message"
@@ -7221,6 +7422,7 @@
         },
         {
           "description": "Automatically setup .git/objects/info/alternates to share the objects with the source repository",
+          "is_dangerous": true,
           "name": [
             "-s",
             "--shared"
@@ -7283,7 +7485,8 @@
           "description": "Transmit the given string to the server when communicating using protocol version 2. The given string must not contain a NUL or LF character. The server’s handling of server options, including unknown ones, is server-specific. When multiple --server-option=<option> are given, they are all sent to the other side in the order listed on the command line",
           "name": [
             "--server-option"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "No checkout of HEAD is performed after the clone is complete",
@@ -7311,7 +7514,8 @@
           "description": "Use the partial clone feature and request that the server sends a subset of reachable objects according to a given object filter. When using --filter, the supplied <filter-spec> is used for the partial clone filter. For example, --filter=blob:none will filter out all blobs (file contents) until needed by Git. Also, --filter=blob:limit=<size> will filter out all blobs of size at least <size>. For more details on filter specifications, see the --filter option in git-rev-list[1]",
           "name": [
             "--filter"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Set up a mirror of the source repository. This implies --bare. Compared to --bare, --mirror not only maps local branches of the source to local branches of the target, it maps all refs (including remote-tracking branches, notes etc.) and sets up a refspec configuration such that all these refs are overwritten by a git remote update in the target repository",
@@ -7356,13 +7560,15 @@
           "description": "Specify the directory from which templates will be used",
           "name": [
             "--template"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
             "name": "key=value"
           },
           "description": "Set a configuration variable in the newly-created repository; this takes effect immediately after the repository is initialized, but before the remote history is fetched or any files checked out. The key is in the same format as expected by git-config[1] (e.g., core.eol=true). If multiple values are given for the same key, each value will be written to the config file. This makes it safe, for example, to add additional fetch refspecs to the origin remote. Due to limitations of the current implementation, some configuration variables do not take effect until after the initial fetch and checkout. Configuration variables known to not take effect are: remote.<name>.mirror and remote.<name>.tagOpt. Use the corresponding --mirror and --no-tags options instead",
+          "is_repeatable": true,
           "name": [
             "-c",
             "--config"
@@ -7384,7 +7590,8 @@
           "description": "Create a shallow clone with a history after the specified time",
           "name": [
             "--shallow-since"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -7393,7 +7600,8 @@
           "description": "Create a shallow clone with a history, excluding commits reachable from a specified remote branch or tag. This option can be specified multiple times",
           "name": [
             "--shallow-exclude"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Clone only the history leading to the tip of a single branch, either specified by the --branch option or the primary branch remote’s HEAD points at. Further fetches into the resulting repository will only update the remote-tracking branch for the branch this option was used for the initial cloning. If the HEAD at the remote did not point at any branch when --single-branch clone was made, no remote-tracking branch is created",
@@ -7465,7 +7673,8 @@
           "description": "Instead of placing the cloned repository where it is supposed to be, place the cloned repository at the specified directory, then make a filesystem-agnostic Git symbolic link to there. The result is Git repository can be separated from working tree",
           "name": [
             "--separate-git-dir"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -7728,6 +7937,7 @@
                 },
                 {
                   "description": "A specific number of commits",
+                  "insert_value": "HEAD~",
                   "name": "HEAD~<N>"
                 }
               ]
@@ -7773,6 +7983,7 @@
                 },
                 {
                   "description": "A specific number of commits",
+                  "insert_value": "HEAD~",
                   "name": "HEAD~<N>"
                 }
               ]
@@ -7868,6 +8079,7 @@
               },
               {
                 "description": "A specific number of commits",
+                "insert_value": "HEAD~",
                 "name": "HEAD~<N>"
               }
             ]
@@ -7902,6 +8114,7 @@
               },
               {
                 "description": "A specific number of commits",
+                "insert_value": "HEAD~",
                 "name": "HEAD~<N>"
               }
             ]
@@ -7937,6 +8150,7 @@
               },
               {
                 "description": "A specific number of commits",
+                "insert_value": "HEAD~",
                 "name": "HEAD~<N>"
               }
             ]
@@ -7972,6 +8186,7 @@
               },
               {
                 "description": "A specific number of commits",
+                "insert_value": "HEAD~",
                 "name": "HEAD~<N>"
               }
             ]
@@ -8029,6 +8244,7 @@
               },
               {
                 "description": "A specific number of commits",
+                "insert_value": "HEAD~",
                 "name": "HEAD~<N>"
               }
             ]
@@ -8063,6 +8279,7 @@
               },
               {
                 "description": "A specific number of commits",
+                "insert_value": "HEAD~",
                 "name": "HEAD~<N>"
               }
             ]
@@ -8120,6 +8337,10 @@
       "options": [
         {
           "description": "List both remote-tracking and local branches",
+          "exclusive_on": [
+            "-r",
+            "--remotes"
+          ],
           "name": [
             "-a",
             "--all"
@@ -8223,6 +8444,7 @@
         },
         {
           "description": "Copy a branch and its reflog",
+          "is_repeatable": true,
           "name": [
             "-c",
             "--copy"
@@ -8287,12 +8509,18 @@
         },
         {
           "description": "List branches in columns [=<style>]",
+          "exclusive_on": [
+            "--no-column"
+          ],
           "name": [
             "--column"
           ]
         },
         {
           "description": "Doesn't display branch listing in columns",
+          "exclusive_on": [
+            "--column"
+          ],
           "name": [
             "--no-column"
           ]
@@ -8333,6 +8561,10 @@
         },
         {
           "description": "Lists or deletes (if used with -d) the remote-tracking branches",
+          "exclusive_on": [
+            "-a",
+            "--all"
+          ],
           "name": [
             "-r",
             "--remotes"
@@ -8346,6 +8578,7 @@
         },
         {
           "description": "Shows sha1 and commit subject line for each head, along with relationship to upstream branch when in list mode. If given twice, prints the path of the linked worktree and the name of the upstream branch",
+          "is_repeatable": 2,
           "name": [
             "-v",
             "--verbose"
@@ -8363,12 +8596,18 @@
             "name": "Number"
           },
           "description": "Shows the shortest prefix that is at least <n> hexdigits long that uniquely refers the object",
+          "exclusive_on": [
+            "--no-abbrev"
+          ],
           "name": [
             "--abbrev"
           ]
         },
         {
           "description": "Displays the full sha1s in the output listing",
+          "exclusive_on": [
+            "--abbrev"
+          ],
           "name": [
             "--no-abbrev"
           ]
@@ -8405,6 +8644,9 @@
             }
           ],
           "description": "When creating a new branch, set up 'upstream' configuration",
+          "exclusive_on": [
+            "--no-track"
+          ],
           "name": [
             "-t",
             "--track"
@@ -8429,6 +8671,10 @@
             }
           ],
           "description": "Do not set up 'upstream' configuration, even if the branch.autoSetupMerge configuration variable is true",
+          "exclusive_on": [
+            "--track",
+            "-t"
+          ],
           "name": [
             "--no-track"
           ]
@@ -8533,12 +8779,18 @@
             ]
           },
           "description": "Color branches to highlight current, local, and remote-tracking branches",
+          "exclusive_on": [
+            "--no-color"
+          ],
           "name": [
             "--color"
           ]
         },
         {
           "description": "Turns off branch colors",
+          "exclusive_on": [
+            "--color"
+          ],
           "name": [
             "--no-color"
           ]
@@ -8572,6 +8824,7 @@
             },
             {
               "description": "Do not interpret more arguments as options",
+              "hidden": true,
               "name": "--"
             }
           ]
@@ -8720,7 +8973,8 @@
           "description": "The same as --merge option above, but changes the way the conflicting hunks are presented, overriding the merge.conflictStyle configuration variable. Possible values are 'merge' (default) and 'diff3' (in addition to what is shown by 'merge' style, shows the original contents)",
           "name": [
             "--conflict"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Interactively select hunks in the difference between the <tree-ish> (or the index, if unspecified) and the working tree",
@@ -8914,6 +9168,9 @@
             "name": "keyid"
           },
           "description": "GPG-sign commits",
+          "exclusive_on": [
+            "--no-gpg-sign"
+          ],
           "name": [
             "-S",
             "--gpg-sign"
@@ -8921,6 +9178,10 @@
         },
         {
           "description": "Useful to countermand both commit.gpgSign configuration variable, and earlier --gpg-sign",
+          "exclusive_on": [
+            "-S",
+            "--gpg-sign"
+          ],
           "name": [
             "--no-gpg-sign"
           ]
@@ -9040,12 +9301,18 @@
         },
         {
           "description": "Allow the rerere mechanism to update the index with the result of auto-conflict resolution if possible",
+          "exclusive_on": [
+            "--no-rerere-autoupdate"
+          ],
           "name": [
             "--rerere-autoupdate"
           ]
         },
         {
           "description": "Do not allow the rerere mechanism to update the index with the result of auto-conflict resolution if possible",
+          "exclusive_on": [
+            "--rerere-autoupdate"
+          ],
           "name": [
             "--no-rerere-autoupdate"
           ]
@@ -9107,6 +9374,7 @@
                 "name": "name"
               },
               "description": "It sets the submodule’s name to the given string instead of defaulting to its path",
+              "insert_value": "--name '{cursor}'",
               "name": [
                 "--name"
               ]
@@ -9563,7 +9831,8 @@
           "description": "This option determines how the merge message will be cleaned up before committing. See git-commit[1] for more details. In addition, if the <mode> is given a value of scissors, scissors will be appended to MERGE_MSG before being passed on to the commit machinery in the case of a merge conflict",
           "name": [
             "--cleanup"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "When possible resolve the merge as a fast-forward (only update the branch pointer to match the merged branch; do not create a merge commit). When not possible (when the merged-in history is not a descendant of the current history), create a merge commit",
@@ -9953,6 +10222,7 @@
             "name": "message"
           },
           "description": "Tag message",
+          "insert_value": "-m '{cursor}'",
           "name": [
             "-m",
             "--message"
@@ -9984,6 +10254,7 @@
               },
               {
                 "description": "A specific number of commits",
+                "insert_value": "HEAD~",
                 "name": "HEAD~<N>"
               }
             ]
@@ -10071,6 +10342,9 @@
         },
         {
           "description": "When restoring paths from the index, check out stage #2 (ours) for unmerged paths",
+          "exclusive_on": [
+            "--theirs"
+          ],
           "name": [
             "-2",
             "--ours"
@@ -10078,6 +10352,9 @@
         },
         {
           "description": "When re out paths from the index, check out stage #3 (theirs) for unmerged paths",
+          "exclusive_on": [
+            "--ours"
+          ],
           "name": [
             "-3",
             "--theirs"
@@ -10109,6 +10386,12 @@
         },
         {
           "description": "When restoring files on the working tree from the index, do not abort the operation if there are unmerged entries",
+          "exclusive_on": [
+            "--ours",
+            "--theirs",
+            "--merge",
+            "--conflict"
+          ],
           "name": [
             "--ignore-unmerged"
           ]
@@ -10121,24 +10404,36 @@
         },
         {
           "description": "If <pathspec> names an active submodule and the restore location includes the working tree, the submodule will only be updated if this option is given, in which case its working tree will be restored to the commit recorded in the superproject, and any local modifications overwritten",
+          "exclusive_on": [
+            "--no-recurse-submodules"
+          ],
           "name": [
             "--recurse-submodules"
           ]
         },
         {
           "description": "Submodules working trees will not be updated",
+          "exclusive_on": [
+            "--recurse-submodules"
+          ],
           "name": [
             "--no-recurse-submodules"
           ]
         },
         {
           "description": "In overlay mode, the command never removes files when restoring",
+          "exclusive_on": [
+            "--no-overlay"
+          ],
           "name": [
             "--overlay"
           ]
         },
         {
           "description": "In no-overlay mode, tracked files that do not appear in the --source tree are removed, to make them match <tree> exactly",
+          "exclusive_on": [
+            "--overlay"
+          ],
           "name": [
             "--no-overlay"
           ]
@@ -10235,6 +10530,7 @@
             }
           ],
           "description": "Create a new branch named <new-branch> starting at <start-point> before switching to the branch",
+          "is_repeatable": true,
           "name": [
             "-c",
             "--create"
@@ -10293,6 +10589,7 @@
         },
         {
           "description": "An alias for --discard-changes",
+          "is_dangerous": true,
           "name": [
             "-f",
             "--force"
@@ -10300,6 +10597,7 @@
         },
         {
           "description": "Proceed even if the index or the working tree differs from HEAD. Both the index and working tree are restored to match the switching target",
+          "is_dangerous": true,
           "name": [
             "--discard-changes"
           ]
@@ -10379,6 +10677,9 @@
             }
           ],
           "description": "When creating a new branch, set up 'upstream' configuration",
+          "exclusive_on": [
+            "--no-track"
+          ],
           "name": [
             "-t",
             "--track"
@@ -10403,6 +10704,10 @@
             }
           ],
           "description": "Do not set up 'upstream' configuration, even if the branch.autoSetupMerge configuration variable is true",
+          "exclusive_on": [
+            "--track",
+            "-t"
+          ],
           "name": [
             "--no-track"
           ]
@@ -10424,12 +10729,18 @@
         },
         {
           "description": "Updates the content of all active submodules according to the commit recorded in the superproject",
+          "exclusive_on": [
+            "--no-recurse-submodules"
+          ],
           "name": [
             "--recurse-submodules"
           ]
         },
         {
           "description": "Submodules working trees will not be updated",
+          "exclusive_on": [
+            "--recurse-submodules"
+          ],
           "name": [
             "--no-recurse-submodules"
           ]
@@ -10629,6 +10940,7 @@
             "name": "path"
           },
           "description": "Don't apply changes matching the given path",
+          "is_repeatable": true,
           "name": [
             "--exclude"
           ]
@@ -10859,7 +11171,8 @@
           "description": "Remap all the path requests as relative to the given path",
           "name": [
             "--base-path"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "If --base-path is enabled and repo lookup fails, with this option git daemon will attempt to lookup without prefixing the base path. This is useful for switching to --base-path usage, while still allowing the old paths",
@@ -10874,7 +11187,8 @@
           "description": "To support virtual hosting, an interpolated path template can be used to dynamically construct alternate paths. The template supports %H for the target hostname as supplied by the client but converted to all lowercase, %CH for the canonical hostname, %IP for the server’s IP address, %P for the port number, and %D for the absolute path of the named repository. After interpolation, the path is validated against the directory whitelist",
           "name": [
             "--interpolated-path"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Allow pulling from all directories that look like Git repositories (have the objects and refs subdirectories), even if they do not have the git-daemon-export-ok file",
@@ -10884,6 +11198,11 @@
         },
         {
           "description": "Have the server run as an inetd service",
+          "exclusive_on": [
+            "--pid-file",
+            "--user",
+            "--group"
+          ],
           "name": [
             "--inetd"
           ]
@@ -10895,7 +11214,8 @@
           "description": "Listen on a specific IP address or hostname. IP addresses can be either an IPv4 address or an IPv6 address if supported. If IPv6 is not supported, then --listen=hostname is also not supported and --listen must be given an IPv4 address. Can be given more than once. Incompatible with --inetd option",
           "name": [
             "--listen"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -10904,7 +11224,8 @@
           "description": "Listen on an alternative port. Incompatible with --inetd option",
           "name": [
             "--port"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -10913,7 +11234,8 @@
           "description": "Timeout (in seconds) between the moment the connection is established and the client request is received (typically a rather low value, since that should be basically immediate)",
           "name": [
             "--init-timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -10922,7 +11244,8 @@
           "description": "Maximum number of concurrent clients, defaults to 32. Set it to zero for no limit",
           "name": [
             "--max-connections"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Short for --log-destination=syslog",
@@ -10951,7 +11274,8 @@
           "description": "Send log messages to the specified destination. Note that this option does not imply --verbose, thus by default only error conditions will be logged. The default destination is syslog if --inetd or --detach is specified, otherwise stderr",
           "name": [
             "--log-destination"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -10961,7 +11285,8 @@
           "description": "Allow ~user notation to be used in requests. When specified with no parameter, requests to git://host/~alice/foo is taken as a request to access foo repository in the home directory of user alice. If --user-path=some-path is specified, the same request is taken as a request to access the some-path/foo repository in the home directory of user alice",
           "name": [
             "--user-path"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Log details about the incoming connections and requested files",
@@ -10981,21 +11306,32 @@
             "template": "filepaths"
           },
           "description": "Save the process id in the provided file",
+          "exclusive_on": [
+            "--inetd"
+          ],
           "name": [
             "--pid-file"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
             "name": "user"
           },
           "description": "Change daemon’s uid and gid before entering the service loop. When only --user is given without --group, the primary group ID for the user is used. The values of the option are given to getpwnam(3) and getgrnam(3) and numeric IDs are not supported",
+          "exclusive_on": [
+            "--inetd"
+          ],
           "name": [
             "--user"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Change daemon’s gid before entering the service loop. The value of this option is given to getgrnam(3) and numeric IDs are not supported",
+          "exclusive_on": [
+            "--inetd"
+          ],
           "name": [
             "--group"
           ]
@@ -11021,7 +11357,8 @@
           "description": "Enable the service site-wide per default",
           "name": [
             "--enable"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -11044,7 +11381,8 @@
           "description": "Disable the service site-wide per default. Note that a service disabled site-wide can still be enabled per repository if it is marked overridable and the repository enables the service with a configuration item",
           "name": [
             "--disable"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -11067,7 +11405,8 @@
           "description": "Allow overriding the site-wide default with per repository configuration. By default, all the services may be overridden",
           "name": [
             "--allow-override"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -11090,16 +11429,23 @@
           "description": "Forbid overriding the site-wide default with per repository configuration. By default, all the services may be overridden",
           "name": [
             "--forbid-override"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "When informative errors are turned on, git-daemon will report more verbose errors to the client, differentiating conditions like \"no such repository\" from \"repository not exported\". This is more convenient for clients, but may leak information about the existence of unexported repositories. When informative errors are not enabled, all errors report \"access denied\" to the client",
+          "exclusive_on": [
+            "--no-informative-errors"
+          ],
           "name": [
             "--informative-errors"
           ]
         },
         {
           "description": "Turn off informative errors. This option is the default. See --informative-errors for more information",
+          "exclusive_on": [
+            "--informative-errors"
+          ],
           "name": [
             "--no-informative-errors"
           ]
@@ -11112,7 +11458,8 @@
           "description": "Every time a client connects, first run an external command specified by the <path> with service name (e.g. \"upload-pack\"), path to the repository, hostname (%H), canonical hostname (%CH), IP address (%IP), and TCP port (%P) as its command-line arguments. The external command can decide to decline the service by exiting with a non-zero status (or to allow it by exiting with a zero status). It can also look at the $REMOTE_ADDR and $REMOTE_PORT environment variables to learn about the requestor when making this decision.\n\nThe external command can optionally write a single line to its standard output to be sent to the requestor as an error message when it declines the service",
           "name": [
             "--access-hook"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     }

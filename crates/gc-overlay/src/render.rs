@@ -5,7 +5,7 @@ use gc_suggest::{FileStatus, Suggestion};
 use gc_terminal::TerminalProfile;
 
 use crate::ansi;
-use crate::icons::IconSet;
+use crate::icons::{IconSet, DANGER_ICON};
 use crate::layout;
 use crate::types::{OverlayState, PopupLayout};
 use crate::util::{display_text, truncate_with_ellipsis};
@@ -27,6 +27,7 @@ pub struct PopupTheme {
     pub git_staged_on: Vec<u8>,
     pub git_untracked_on: Vec<u8>,
     pub git_conflicted_on: Vec<u8>,
+    pub danger_on: Vec<u8>,
     pub borders: bool,
     pub spinner: bool,
     pub show_provider_errors: bool,
@@ -51,6 +52,7 @@ impl Default for PopupTheme {
             git_staged_on: b"\x1b[38;5;2m".to_vec(),
             git_untracked_on: b"\x1b[38;5;6m".to_vec(),
             git_conflicted_on: b"\x1b[38;5;1m\x1b[1m".to_vec(),
+            danger_on: b"\x1b[1;38;2;243;139;168m".to_vec(),
             borders: false,
             spinner: true,
             show_provider_errors: false,
@@ -874,6 +876,21 @@ pub(crate) fn sanitize_display_text(text: &str) -> String {
     text.chars().filter(|c| !c.is_control()).collect()
 }
 
+/// Write the gutter in front of a suggestion, `theme.icons.cols()` columns wide.
+fn write_gutter(buf: &mut Vec<u8>, s: &Suggestion, is_selected: bool, theme: &PopupTheme) {
+    if !s.is_dangerous {
+        buf.extend_from_slice(theme.icons.gutter(s.kind).as_bytes());
+        return;
+    }
+    let (before, after) = theme.icons.danger_padding();
+    buf.extend_from_slice(before.as_bytes());
+    buf.extend_from_slice(&theme.danger_on);
+    let _ = write!(buf, "{DANGER_ICON}");
+    ansi::reset(buf);
+    restore_base_style(buf, is_selected, theme);
+    buf.extend_from_slice(after.as_bytes());
+}
+
 /// Re-enable the row's base text style after an `ansi::reset` inside
 /// `format_item`. Selected rows get `selected_on` (reverse video); unselected
 /// rows get `item_text_on` when a custom style is configured.
@@ -1060,7 +1077,7 @@ fn format_item(
     is_selected: bool,
     theme: &PopupTheme,
 ) {
-    buf.extend_from_slice(theme.icons.gutter(s.kind).as_bytes());
+    write_gutter(buf, s, is_selected, theme);
     let gutter_cols = theme.icons.cols();
 
     let total_width = width as usize;
@@ -3247,5 +3264,23 @@ mod tests {
         assert_eq!(width(IconSet::nerd(&[])), 4 + 24 + 1);
         assert_eq!(width(IconSet::ascii(&[])), 3 + 24 + 1);
         assert_eq!(width(IconSet::none()), 1 + 24 + 1);
+    }
+
+    #[test]
+    fn a_dangerous_suggestion_is_marked_and_the_row_style_restored() {
+        let theme = PopupTheme {
+            danger_on: b"<danger>".to_vec(),
+            selected_on: b"<sel>".to_vec(),
+            ..Default::default()
+        };
+        let s = Suggestion {
+            text: "--force".into(),
+            is_dangerous: true,
+            ..Default::default()
+        };
+        let mut buf = Vec::new();
+        format_item(&mut buf, &s, 20, true, &theme);
+        let out = String::from_utf8(buf).unwrap();
+        assert!(out.starts_with(" <danger>!\x1b[0m<sel> --force"), "{out:?}");
     }
 }

@@ -18,6 +18,9 @@
     },
     {
       "description": "List all the rules",
+      "exclusive_on": [
+        "-T"
+      ],
       "name": [
         "--list-rules",
         "-L"
@@ -25,6 +28,9 @@
     },
     {
       "description": "List all the tags and the rules they cover",
+      "exclusive_on": [
+        "-L"
+      ],
       "name": [
         "--list-tags",
         "-T"
@@ -68,6 +74,7 @@
     },
     {
       "description": "Quieter, reduce verbosity, can be specified twice",
+      "is_repeatable": 2,
       "name": [
         "-q"
       ]
@@ -147,6 +154,7 @@
     },
     {
       "description": "Increase verbosity level (-vv for more)",
+      "is_repeatable": 2,
       "name": [
         "-v"
       ]

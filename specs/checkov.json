@@ -36,13 +36,22 @@
       ]
     },
     {
+      "depends_on": [
+        "--bc-api-key"
+      ],
       "description": "Do not fetch Bridgecrew platform IDs and guidelines for the checkov output report. Note: this prevents Bridgecrew platform check IDs from being used anywhere in the CLI",
       "name": [
         "--no-guide"
       ]
     },
     {
+      "depends_on": [
+        "--bc-api-key"
+      ],
       "description": "Print Bridgecrew platform IDs (BC...) instead of Checkov IDs (CKV...), if the check exists in the platform",
+      "exclusive_on": [
+        "--no-guide"
+      ],
       "name": [
         "--output-bc-ids"
       ]
@@ -53,6 +62,9 @@
         "template": "folders"
       },
       "description": "IaC root directory (can not be used together with --file)",
+      "exclusive_on": [
+        "--file"
+      ],
       "name": [
         "--directory",
         "-d"
@@ -83,6 +95,7 @@
         ]
       },
       "description": "Report output format. Add multiple outputs by using the flag multiple times (-o sarif -o cli)",
+      "is_repeatable": true,
       "name": [
         "--output",
         "-o"
@@ -214,6 +227,9 @@
         "template": "filepaths"
       },
       "description": "IaC file(can not be used together with --directory)",
+      "exclusive_on": [
+        "--directory"
+      ],
       "name": [
         "--file",
         "-f"
@@ -225,6 +241,10 @@
         "template": "filepaths"
       },
       "description": "Path (file or directory) to skip, using regular expression logic, relative to current working directory. Word boundaries are not implicit; i.e., specifying 'dir1' will skip any directory or subdirectory named 'dir1'. Ignored with -f. Can be specified multiple times",
+      "exclusive_on": [
+        "--file"
+      ],
+      "is_repeatable": true,
       "name": [
         "--skip-path"
       ]
@@ -259,6 +279,7 @@
         "name": "EXTERNAL_CHECKS_DIR"
       },
       "description": "Directory for custom checks to be loaded. Can be repeated",
+      "is_repeatable": true,
       "name": [
         "--external-checks-dir"
       ]
@@ -276,6 +297,9 @@
       "args": {
         "name": "DOCKER_IMAGE"
       },
+      "depends_on": [
+        "--bc-api-key"
+      ],
       "description": "Scan docker images by name or ID. Only works with --bc-api-key flag",
       "name": [
         "--docker-image"
@@ -308,6 +332,9 @@
         ],
         "name": "BRANCH"
       },
+      "depends_on": [
+        "--bc-api-key"
+      ],
       "description": "Selected branch of the persisted repository. Only has effect when using the --bc-api-key flag",
       "name": [
         "--branch",
@@ -315,18 +342,27 @@
       ]
     },
     {
+      "depends_on": [
+        "--bc-api-key"
+      ],
       "description": "Do not download fixed resource templates from Bridgecrew. Only has an effect when using the --bc-api-key flag",
       "name": [
         "--skip-fixes"
       ]
     },
     {
+      "depends_on": [
+        "--bc-api-key"
+      ],
       "description": "Do not download preconfigured suppressions from the Bridgecrew platform. Code comment suppressions will still be honored. Only has an effect when using the --bc-api-key flag",
       "name": [
         "--skip-suppressions"
       ]
     },
     {
+      "depends_on": [
+        "--bc-api-key"
+      ],
       "description": "Do not download custom policies configured in the Bridgecrew platform. Only has an effect when using the --bc-api-key flag",
       "name": [
         "--skip-policy-download"
@@ -345,7 +381,13 @@
       "args": {
         "name": "VAR_FILE"
       },
+      "depends_on": [
+        "--directory"
+      ],
       "description": "Variable files to load in addition to the default files (see https://www.terraform.io/docs/language/values/variables.html#variable-definitions-tfvars-files). Currently only supported for source Terraform (.tf file), and Helm chart scans. Requires using --directory, NOT --file",
+      "exclusive_on": [
+        "--file"
+      ],
       "name": [
         "--var-file"
       ]
@@ -382,6 +424,9 @@
       "args": {
         "name": "REPO_ROOT_FOR_PLAN_ENRICHMENT"
       },
+      "depends_on": [
+        "--file"
+      ],
       "description": "Directory containing the hcl code used to generate a given plan file. Use with -f FILE",
       "name": [
         "--repo-root-for-plan-enrichment"
@@ -401,6 +446,9 @@
       "args": {
         "name": "CONFIG_FILE"
       },
+      "depends_on": [
+        "--directory"
+      ],
       "description": "Takes the current command line args and writes them out to a config file at the given path",
       "name": [
         "--create-config"
@@ -413,6 +461,9 @@
       ]
     },
     {
+      "depends_on": [
+        "--directory"
+      ],
       "description": "Save all current results to a '.checkov.baseline' file so future runs will only flag new findings. Works only with `--directory` flag",
       "name": [
         "--create-baseline"
@@ -483,6 +534,7 @@
         "name": "SKIP_CVE_PACKAGE"
       },
       "description": "Ignore specific open source package when SCA scanning for CVEs in package dependencies. Can be used multiple times to skip multiple packages",
+      "is_repeatable": true,
       "name": [
         "--skip-cve-package"
       ]
@@ -500,6 +552,9 @@
       "args": {
         "name": "SUPPORT"
       },
+      "depends_on": [
+        "--bc-api-key"
+      ],
       "description": "Enable debug logs and upload the logs to the server",
       "name": [
         "--support"
@@ -661,6 +716,9 @@
       "args": {
         "name": "BLOCK_LIST_SECRET_SCAN"
       },
+      "depends_on": [
+        "--repo-root-for-plan-enrichment"
+      ],
       "description": "List of files to filter out from the secret scanner",
       "name": [
         "--block-list-secret-scan"

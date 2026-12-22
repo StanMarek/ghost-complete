@@ -11,6 +11,9 @@
     },
     {
       "description": "Set the verbose level of output",
+      "exclusive_on": [
+        "--no-verbose"
+      ],
       "name": [
         "-V",
         "--verbose"
@@ -18,6 +21,9 @@
     },
     {
       "description": "Do not set the verbose level of output",
+      "exclusive_on": [
+        "--verbose"
+      ],
       "name": [
         "--no-verbose"
       ]
@@ -251,6 +257,9 @@
       "options": [
         {
           "description": "Report 'unmanaged' or rogue files in the gem repository",
+          "exclusive_on": [
+            "--no-alien"
+          ],
           "name": [
             "-a",
             "--alien"
@@ -258,42 +267,63 @@
         },
         {
           "description": "Report 'managed' or rogue files in the gem repository",
+          "exclusive_on": [
+            "--alien"
+          ],
           "name": [
             "--no-alien"
           ]
         },
         {
           "description": "Clean up uninstalled gems and broken specifications",
+          "exclusive_on": [
+            "--no-doctor"
+          ],
           "name": [
             "--doctor"
           ]
         },
         {
           "description": "Do not clean up uninstalled gems and broken specifications",
+          "exclusive_on": [
+            "--doctor"
+          ],
           "name": [
             "--no-doctor"
           ]
         },
         {
           "description": "Do not remove files, only report what would be removed",
+          "exclusive_on": [
+            "--no-dry-run"
+          ],
           "name": [
             "--dry-run"
           ]
         },
         {
           "description": "Remove files",
+          "exclusive_on": [
+            "--dry-run"
+          ],
           "name": [
             "--no-dry-run"
           ]
         },
         {
           "description": "Check installed gems for problems",
+          "exclusive_on": [
+            "--no-gems"
+          ],
           "name": [
             "--gems"
           ]
         },
         {
           "description": "Check not installed gems for problems",
+          "exclusive_on": [
+            "--gems"
+          ],
           "name": [
             "--no-gems"
           ]
@@ -340,6 +370,9 @@
         },
         {
           "description": "Check development dependencies while uninstalling (default: true)",
+          "exclusive_on": [
+            "--no-check-development"
+          ],
           "name": [
             "-D",
             "--check-development"
@@ -347,18 +380,27 @@
         },
         {
           "description": "Do not check development dependencies while uninstalling",
+          "exclusive_on": [
+            "--check-development"
+          ],
           "name": [
             "--no-check-development"
           ]
         },
         {
           "description": "Cleanup in user’s home directory instead of GEM_HOME",
+          "exclusive_on": [
+            "--no-user-install"
+          ],
           "name": [
             "--user-install"
           ]
         },
         {
           "description": "Cleanup in GEM_HOME instead of user’s home directory",
+          "exclusive_on": [
+            "--user-install"
+          ],
           "name": [
             "--no-user-install"
           ]
@@ -413,6 +455,9 @@
         },
         {
           "description": "Only return files in the Gem’s lib_dirs",
+          "exclusive_on": [
+            "--no-lib-only"
+          ],
           "name": [
             "-l",
             "--lib-only"
@@ -420,30 +465,45 @@
         },
         {
           "description": "Not only return files in the Gem’s lib_dirs",
+          "exclusive_on": [
+            "--lib-only"
+          ],
           "name": [
             "--no-lib-only"
           ]
         },
         {
           "description": "Don’t include installed path prefix",
+          "exclusive_on": [
+            "--no-prefix"
+          ],
           "name": [
             "--prefix"
           ]
         },
         {
           "description": "Include installed path prefix",
+          "exclusive_on": [
+            "--prefix"
+          ],
           "name": [
             "--no-prefix"
           ]
         },
         {
           "description": "Show only the gem install dir",
+          "exclusive_on": [
+            "--no-show-install-dir"
+          ],
           "name": [
             "--show-install-dir"
           ]
         },
         {
           "description": "Do not show only the gem install dir",
+          "exclusive_on": [
+            "--show-install-dir"
+          ],
           "name": [
             "--no-show-install-dir"
           ]
@@ -481,18 +541,27 @@
         },
         {
           "description": "Allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--no-prerelease"
+          ],
           "name": [
             "--prerelease"
           ]
         },
         {
           "description": "Do not allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--prerelease"
+          ],
           "name": [
             "--no-prerelease"
           ]
         },
         {
           "description": "Include reverse dependencies in the output",
+          "exclusive_on": [
+            "--no-reverse-dependencies"
+          ],
           "name": [
             "-R",
             "--reverse-dependencies"
@@ -500,6 +569,9 @@
         },
         {
           "description": "Do not include reverse dependencies in the output",
+          "exclusive_on": [
+            "--reverse-dependencies"
+          ],
           "name": [
             "--no-reverse-dependencies"
           ]
@@ -512,6 +584,10 @@
         },
         {
           "description": "Restrict operations to the LOCAL domain",
+          "exclusive_on": [
+            "--remote",
+            "--both"
+          ],
           "name": [
             "-l",
             "--local"
@@ -519,6 +595,10 @@
         },
         {
           "description": "Restrict operations to the REMOTE domain",
+          "exclusive_on": [
+            "--local",
+            "--both"
+          ],
           "name": [
             "-r",
             "--remote"
@@ -526,6 +606,10 @@
         },
         {
           "description": "Allow LOCAL and REMOTE operations",
+          "exclusive_on": [
+            "--remote",
+            "--local"
+          ],
           "name": [
             "-b",
             "--both"
@@ -566,6 +650,9 @@
             "name": "URL"
           },
           "description": "Use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--no-http-proxy"
+          ],
           "name": [
             "-p",
             "--http-proxy"
@@ -573,6 +660,9 @@
         },
         {
           "description": "Do not use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--http-proxy"
+          ],
           "name": [
             "--no-http-proxy"
           ]
@@ -653,24 +743,36 @@
         },
         {
           "description": "Allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--no-prerelease"
+          ],
           "name": [
             "--prerelease"
           ]
         },
         {
           "description": "Do not allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--prerelease"
+          ],
           "name": [
             "--no-prerelease"
           ]
         },
         {
           "description": "Suggest alternates when gems are not found",
+          "exclusive_on": [
+            "--no-suggestions"
+          ],
           "name": [
             "--suggestions"
           ]
         },
         {
           "description": "Do not suggest alternates when gems are not found",
+          "exclusive_on": [
+            "--suggestions"
+          ],
           "name": [
             "--no-suggestions"
           ]
@@ -710,6 +812,9 @@
             "name": "URL"
           },
           "description": "Use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--no-http-proxy"
+          ],
           "name": [
             "-p",
             "--http-proxy"
@@ -717,6 +822,9 @@
         },
         {
           "description": "Do not use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--http-proxy"
+          ],
           "name": [
             "--no-http-proxy"
           ]
@@ -736,16 +844,23 @@
           "name": [
             "-d",
             "--directory"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Generate indexes for RubyGems (always true)",
+          "exclusive_on": [
+            "--no-modern"
+          ],
           "name": [
             "--modern"
           ]
         },
         {
           "description": "Do not generate indexes for RubyGems",
+          "exclusive_on": [
+            "--modern"
+          ],
           "name": [
             "--no-modern"
           ]
@@ -778,6 +893,9 @@
       "options": [
         {
           "description": "Equivalent to --no-installed",
+          "exclusive_on": [
+            "--installed"
+          ],
           "name": [
             "-I"
           ]
@@ -798,18 +916,27 @@
         },
         {
           "description": "Allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--no-prerelease"
+          ],
           "name": [
             "--prerelease"
           ]
         },
         {
           "description": "Do not allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--prerelease"
+          ],
           "name": [
             "--no-prerelease"
           ]
         },
         {
           "description": "Check for installed gem",
+          "exclusive_on": [
+            "--no-installed"
+          ],
           "name": [
             "-i",
             "--installed"
@@ -817,6 +944,9 @@
         },
         {
           "description": "Check for not installed gem",
+          "exclusive_on": [
+            "--installed"
+          ],
           "name": [
             "-I",
             "--no-installed"
@@ -835,12 +965,18 @@
         },
         {
           "description": "Display only gem names",
+          "exclusive_on": [
+            "--no-versions"
+          ],
           "name": [
             "--versions"
           ]
         },
         {
           "description": "Display not only gem names",
+          "exclusive_on": [
+            "--versions"
+          ],
           "name": [
             "--no-versions"
           ]
@@ -857,6 +993,9 @@
       "options": [
         {
           "description": "Fail if unable to satisfy a dependency",
+          "exclusive_on": [
+            "--no-strict"
+          ],
           "name": [
             "-s",
             "--strict"
@@ -864,6 +1003,9 @@
         },
         {
           "description": "Do not fail if unable to satisfy a dependency",
+          "exclusive_on": [
+            "--strict"
+          ],
           "name": [
             "--no-strict"
           ]
@@ -956,19 +1098,29 @@
             ],
             "name": "GEMNAME"
           },
+          "depends_on": [
+            "--all"
+          ],
           "description": "Restore all installed gems to pristine condition",
           "name": [
             "--skip"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Restore gems with extensions in addition to regular gems",
+          "exclusive_on": [
+            "--no-extensions"
+          ],
           "name": [
             "--extensions"
           ]
         },
         {
           "description": "Do not restore gems with extensions in addition to regular gems",
+          "exclusive_on": [
+            "--extensions"
+          ],
           "name": [
             "--no-extensions"
           ]
@@ -987,6 +1139,9 @@
         },
         {
           "description": "Rewrite executables with a shebang of /usr/bin/env",
+          "exclusive_on": [
+            "--no-env-shebang"
+          ],
           "name": [
             "-E",
             "--env-shebang"
@@ -994,6 +1149,9 @@
         },
         {
           "description": "Do not rewrite executables with a shebang of /usr/bin/env",
+          "exclusive_on": [
+            "--env-shebang"
+          ],
           "name": [
             "--no-env-shebang"
           ]
@@ -1050,12 +1208,18 @@
         },
         {
           "description": "Equivalent to --no-installed",
+          "exclusive_on": [
+            "--installed"
+          ],
           "name": [
             "-I"
           ]
         },
         {
           "description": "Display detailed information of gem(s)",
+          "exclusive_on": [
+            "--no-details"
+          ],
           "name": [
             "-d",
             "--details"
@@ -1063,6 +1227,9 @@
         },
         {
           "description": "Do not display detailed information of gem(s)",
+          "exclusive_on": [
+            "--details"
+          ],
           "name": [
             "--no-details"
           ]
@@ -1083,18 +1250,27 @@
         },
         {
           "description": "Allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--no-prerelease"
+          ],
           "name": [
             "--prerelease"
           ]
         },
         {
           "description": "Do not allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--prerelease"
+          ],
           "name": [
             "--no-prerelease"
           ]
         },
         {
           "description": "Check for installed gem",
+          "exclusive_on": [
+            "--no-installed"
+          ],
           "name": [
             "-i",
             "--installed"
@@ -1102,6 +1278,9 @@
         },
         {
           "description": "Check for not installed gem",
+          "exclusive_on": [
+            "--installed"
+          ],
           "name": [
             "-I",
             "--no-installed"
@@ -1120,18 +1299,28 @@
         },
         {
           "description": "Display only gem names",
+          "exclusive_on": [
+            "--no-versions"
+          ],
           "name": [
             "--versions"
           ]
         },
         {
           "description": "Display not only gem names",
+          "exclusive_on": [
+            "--versions"
+          ],
           "name": [
             "--no-versions"
           ]
         },
         {
           "description": "Restrict operations to the LOCAL domain",
+          "exclusive_on": [
+            "--remote",
+            "--both"
+          ],
           "name": [
             "-l",
             "--local"
@@ -1139,6 +1328,10 @@
         },
         {
           "description": "Restrict operations to the REMOTE domain",
+          "exclusive_on": [
+            "--local",
+            "--both"
+          ],
           "name": [
             "-r",
             "--remote"
@@ -1146,6 +1339,10 @@
         },
         {
           "description": "Allow LOCAL and REMOTE operations",
+          "exclusive_on": [
+            "--remote",
+            "--local"
+          ],
           "name": [
             "-b",
             "--both"
@@ -1186,6 +1383,9 @@
             "name": "URL"
           },
           "description": "Use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--no-http-proxy"
+          ],
           "name": [
             "-p",
             "--http-proxy"
@@ -1193,6 +1393,9 @@
         },
         {
           "description": "Do not use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--http-proxy"
+          ],
           "name": [
             "--no-http-proxy"
           ]
@@ -1226,36 +1429,54 @@
         },
         {
           "description": "Generate RDoc HTML",
+          "exclusive_on": [
+            "--no-rdoc"
+          ],
           "name": [
             "--rdoc"
           ]
         },
         {
           "description": "Do not generate RDoc HTML",
+          "exclusive_on": [
+            "--rdoc"
+          ],
           "name": [
             "--no-rdoc"
           ]
         },
         {
           "description": "Generate RI data",
+          "exclusive_on": [
+            "--no-ri"
+          ],
           "name": [
             "--ri"
           ]
         },
         {
           "description": "Do not generate RI data",
+          "exclusive_on": [
+            "--ri"
+          ],
           "name": [
             "--no-ri"
           ]
         },
         {
           "description": "Overwrite installed documents",
+          "exclusive_on": [
+            "--no-overwrite"
+          ],
           "name": [
             "--overwrite"
           ]
         },
         {
           "description": "Do not overwrite installed documents",
+          "exclusive_on": [
+            "--overwrite"
+          ],
           "name": [
             "--no-overwrite"
           ]
@@ -1284,12 +1505,18 @@
       "options": [
         {
           "description": "Equivalent to --no-installed",
+          "exclusive_on": [
+            "--installed"
+          ],
           "name": [
             "-I"
           ]
         },
         {
           "description": "Display detailed information of gem(s)",
+          "exclusive_on": [
+            "--no-details"
+          ],
           "name": [
             "-d",
             "--details"
@@ -1297,6 +1524,9 @@
         },
         {
           "description": "Do not display detailed information of gem(s)",
+          "exclusive_on": [
+            "--details"
+          ],
           "name": [
             "--no-details"
           ]
@@ -1317,18 +1547,27 @@
         },
         {
           "description": "Allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--no-prerelease"
+          ],
           "name": [
             "--prerelease"
           ]
         },
         {
           "description": "Do not allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--prerelease"
+          ],
           "name": [
             "--no-prerelease"
           ]
         },
         {
           "description": "Check for installed gem",
+          "exclusive_on": [
+            "--no-installed"
+          ],
           "name": [
             "-i",
             "--installed"
@@ -1336,6 +1575,9 @@
         },
         {
           "description": "Check for not installed gem",
+          "exclusive_on": [
+            "--installed"
+          ],
           "name": [
             "-I",
             "--no-installed"
@@ -1354,18 +1596,28 @@
         },
         {
           "description": "Display only gem names",
+          "exclusive_on": [
+            "--no-versions"
+          ],
           "name": [
             "--versions"
           ]
         },
         {
           "description": "Display not only gem names",
+          "exclusive_on": [
+            "--versions"
+          ],
           "name": [
             "--no-versions"
           ]
         },
         {
           "description": "Restrict operations to the LOCAL domain",
+          "exclusive_on": [
+            "--remote",
+            "--both"
+          ],
           "name": [
             "-l",
             "--local"
@@ -1373,6 +1625,10 @@
         },
         {
           "description": "Restrict operations to the REMOTE domain",
+          "exclusive_on": [
+            "--local",
+            "--both"
+          ],
           "name": [
             "-r",
             "--remote"
@@ -1380,6 +1636,10 @@
         },
         {
           "description": "Allow LOCAL and REMOTE operations",
+          "exclusive_on": [
+            "--remote",
+            "--local"
+          ],
           "name": [
             "-b",
             "--both"
@@ -1420,6 +1680,9 @@
             "name": "URL"
           },
           "description": "Use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--no-http-proxy"
+          ],
           "name": [
             "-p",
             "--http-proxy"
@@ -1427,6 +1690,9 @@
         },
         {
           "description": "Do not use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--http-proxy"
+          ],
           "name": [
             "--no-http-proxy"
           ]
@@ -1512,6 +1778,9 @@
         },
         {
           "description": "Do not show any confirmation prompts and behave as if 'yes' was always answered",
+          "exclusive_on": [
+            "--no-force"
+          ],
           "name": [
             "-f",
             "--force"
@@ -1519,6 +1788,9 @@
         },
         {
           "description": "Show any confirmation prompts and behave as if 'yes' was always answered",
+          "exclusive_on": [
+            "--force"
+          ],
           "name": [
             "--no-force"
           ]
@@ -1530,6 +1802,9 @@
             "name": "URL"
           },
           "description": "Use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--no-http-proxy"
+          ],
           "name": [
             "-p",
             "--http-proxy"
@@ -1537,6 +1812,9 @@
         },
         {
           "description": "Do not use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--http-proxy"
+          ],
           "name": [
             "--no-http-proxy"
           ]
@@ -1590,12 +1868,18 @@
         },
         {
           "description": "Allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--no-prerelease"
+          ],
           "name": [
             "--prerelease"
           ]
         },
         {
           "description": "Do not allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--prerelease"
+          ],
           "name": [
             "--no-prerelease"
           ]
@@ -1656,7 +1940,8 @@
           "description": "Target directory for unpacking",
           "name": [
             "--target"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Unpack the gem specification",
@@ -1880,6 +2165,9 @@
       "options": [
         {
           "description": "Display detailed information of gem(s)",
+          "exclusive_on": [
+            "--no-details"
+          ],
           "name": [
             "-d",
             "--details"
@@ -1887,12 +2175,18 @@
         },
         {
           "description": "Do not display detailed information of gem(s)",
+          "exclusive_on": [
+            "--details"
+          ],
           "name": [
             "--no-details"
           ]
         },
         {
           "description": "[Deprecated] Update local source cache",
+          "exclusive_on": [
+            "--no-update-sources"
+          ],
           "name": [
             "-u",
             "--update-sources"
@@ -1900,6 +2194,9 @@
         },
         {
           "description": "[Deprecated] Do not update local source cache",
+          "exclusive_on": [
+            "--update-sources"
+          ],
           "name": [
             "--no-update-sources"
           ]
@@ -1920,18 +2217,27 @@
         },
         {
           "description": "Allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--no-prerelease"
+          ],
           "name": [
             "--prerelease"
           ]
         },
         {
           "description": "Do not allow prerelease versions of a gem",
+          "exclusive_on": [
+            "--prerelease"
+          ],
           "name": [
             "--no-prerelease"
           ]
         },
         {
           "description": "Check for installed gem",
+          "exclusive_on": [
+            "--no-installed"
+          ],
           "name": [
             "-i",
             "--installed"
@@ -1939,6 +2245,9 @@
         },
         {
           "description": "Check for not installed gem",
+          "exclusive_on": [
+            "--installed"
+          ],
           "name": [
             "-I",
             "--no-installed"
@@ -1957,18 +2266,28 @@
         },
         {
           "description": "Display only gem names",
+          "exclusive_on": [
+            "--no-versions"
+          ],
           "name": [
             "--versions"
           ]
         },
         {
           "description": "Display not only gem names",
+          "exclusive_on": [
+            "--versions"
+          ],
           "name": [
             "--no-versions"
           ]
         },
         {
           "description": "Restrict operations to the LOCAL domain",
+          "exclusive_on": [
+            "--remote",
+            "--both"
+          ],
           "name": [
             "-l",
             "--local"
@@ -1976,6 +2295,10 @@
         },
         {
           "description": "Restrict operations to the REMOTE domain",
+          "exclusive_on": [
+            "--local",
+            "--both"
+          ],
           "name": [
             "-r",
             "--remote"
@@ -1983,6 +2306,10 @@
         },
         {
           "description": "Allow LOCAL and REMOTE operations",
+          "exclusive_on": [
+            "--remote",
+            "--local"
+          ],
           "name": [
             "-b",
             "--both"
@@ -2023,6 +2350,9 @@
             "name": "URL"
           },
           "description": "Use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--no-http-proxy"
+          ],
           "name": [
             "-p",
             "--http-proxy"
@@ -2030,6 +2360,9 @@
         },
         {
           "description": "Do not use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--http-proxy"
+          ],
           "name": [
             "--no-http-proxy"
           ]
@@ -2136,6 +2469,9 @@
             "name": "URL"
           },
           "description": "Use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--no-http-proxy"
+          ],
           "name": [
             "-p",
             "--http-proxy"
@@ -2143,6 +2479,9 @@
         },
         {
           "description": "Do not use HTTP proxy for remote operations",
+          "exclusive_on": [
+            "--http-proxy"
+          ],
           "name": [
             "--no-http-proxy"
           ]
@@ -2481,6 +2820,9 @@
         },
         {
           "description": "Suggest alternates when gems are not found",
+          "exclusive_on": [
+            "--no-suggestions"
+          ],
           "name": [
             "--suggestions"
           ]

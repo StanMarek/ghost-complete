@@ -4,6 +4,7 @@
     "suggestions": [
       {
         "description": "Read from stdin",
+        "hidden": true,
         "name": "-"
       }
     ],
@@ -74,6 +75,10 @@
       "args": {
         "name": "lines"
       },
+      "depends_on": [
+        "--syntax",
+        "--csv"
+      ],
       "description": "Display first LINES of the file",
       "name": [
         "-h",
@@ -84,6 +89,10 @@
       "args": {
         "name": "lines"
       },
+      "depends_on": [
+        "--syntax",
+        "--csv"
+      ],
       "description": "Display last LINES of the file",
       "name": [
         "-t",
@@ -146,12 +155,18 @@
       ]
     },
     {
+      "depends_on": [
+        "--print"
+      ],
       "description": "Enable soft wrapping of text",
       "name": [
         "--soft"
       ]
     },
     {
+      "depends_on": [
+        "--panel"
+      ],
       "description": "Expand to full width",
       "name": [
         "-e",
@@ -212,6 +227,9 @@
         ],
         "name": "style"
       },
+      "depends_on": [
+        "--rule"
+      ],
       "description": "Set rule style to STYLE",
       "name": [
         "--rule-style"
@@ -221,6 +239,9 @@
       "args": {
         "name": "character"
       },
+      "depends_on": [
+        "--rule"
+      ],
       "description": "Use CHARACTER to generate a line with --rule",
       "name": [
         "--rule-char"
@@ -293,6 +314,9 @@
         ],
         "name": "style"
       },
+      "depends_on": [
+        "--panel"
+      ],
       "description": "Set the panel style to STYLE",
       "name": [
         "-S",

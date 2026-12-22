@@ -31,6 +31,10 @@
       ]
     },
     {
+      "depends_on": [
+        "--unstable",
+        "--fmt"
+      ],
       "description": "Run --fmt in 'check' mode",
       "name": [
         "--check"
@@ -153,6 +157,9 @@
           }
         ]
       },
+      "depends_on": [
+        "--dump"
+      ],
       "description": "Specify the format for dumping the justfile",
       "name": [
         "--dump-format"
@@ -172,6 +179,9 @@
       ]
     },
     {
+      "depends_on": [
+        "--unstable"
+      ],
       "description": "Format and overwrite the justfile",
       "name": [
         "--fmt"
@@ -179,6 +189,9 @@
     },
     {
       "description": "Highlight echoed recipe lines in bold",
+      "exclusive_on": [
+        "--no-highlight"
+      ],
       "name": [
         "--highlight"
       ]
@@ -233,6 +246,9 @@
     },
     {
       "description": "Don't highlight echoed recipe lines",
+      "exclusive_on": [
+        "--highlight"
+      ],
       "name": [
         "--no-highlight"
       ]
@@ -356,6 +372,9 @@
       "args": {
         "template": "folders"
       },
+      "depends_on": [
+        "--justfile"
+      ],
       "description": "Use this as the working directory",
       "name": [
         "-d",

@@ -24,6 +24,10 @@
       "args": {
         "name": "username:password"
       },
+      "depends_on": [
+        "-c",
+        "--connect"
+      ],
       "description": "Add basic HTTP authentication header (--connect only)",
       "name": [
         "--auth"
@@ -33,6 +37,10 @@
       "args": {
         "name": "ca"
       },
+      "depends_on": [
+        "-c",
+        "--connect"
+      ],
       "description": "Specify a Certificate Authority (--connect only)",
       "name": [
         "--ca"
@@ -42,6 +50,10 @@
       "args": {
         "name": "cert"
       },
+      "depends_on": [
+        "-c",
+        "--connect"
+      ],
       "description": "Specify a Client SSL Certificate (--connect only)",
       "name": [
         "--cert"
@@ -60,6 +72,10 @@
       "args": {
         "name": "key"
       },
+      "depends_on": [
+        "-c",
+        "--connect"
+      ],
       "description": "Specify a Client SSL Certificate's key (--connect only)",
       "name": [
         "--key"
@@ -69,6 +85,10 @@
       "args": {
         "name": "num"
       },
+      "depends_on": [
+        "-c",
+        "--connect"
+      ],
       "description": "Maximum number of redirects allowed (--connect only) (default: 10)",
       "name": [
         "--max-redirects"
@@ -84,6 +104,10 @@
       "args": {
         "name": "passphrase"
       },
+      "depends_on": [
+        "-c",
+        "--connect"
+      ],
       "description": "Specify a Client SSL Certificate Key's passphrase (--connect only). If you don't provide a value, it will be prompted for",
       "name": [
         "--passphrase"
@@ -108,6 +132,10 @@
       "args": {
         "name": "header:value"
       },
+      "depends_on": [
+        "-c",
+        "--connect"
+      ],
       "description": "Set an HTTP header. Repeat to set multiple (--connect only) (default: [])",
       "name": [
         "-H",
@@ -115,6 +143,10 @@
       ]
     },
     {
+      "depends_on": [
+        "-c",
+        "--connect"
+      ],
       "description": "Follow redirects (--connect only)",
       "name": [
         "-L",

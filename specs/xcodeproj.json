@@ -75,9 +75,11 @@
             "name": "KEY"
           },
           "description": "A key to ignore in the comparison. Can be specified multiple times",
+          "is_repeatable": true,
           "name": [
             "--ignore"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -112,7 +114,8 @@
           "description": "YAML output format",
           "name": [
             "--format"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -144,7 +147,8 @@
           "description": "The position of the groups when sorting. If no option is specified sorting will interleave groups and files",
           "name": [
             "--group-option"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },

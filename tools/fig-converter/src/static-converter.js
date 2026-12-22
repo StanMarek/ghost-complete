@@ -90,6 +90,8 @@ function convertSubcommand(figSub) {
     result.priority = figSub.priority;
   }
 
+  addListingFields(result, figSub, [result.name]);
+
   // Recurse into nested subcommands
   if (figSub.subcommands && Array.isArray(figSub.subcommands)) {
     result.subcommands = convertSubcommands(figSub.subcommands);
@@ -133,12 +135,45 @@ function convertOption(figOpt) {
     result.priority = figOpt.priority;
   }
 
+  addListingFields(result, figOpt, result.name);
+
+  // `true`, or how many times the option may be given
+  if (figOpt.isRepeatable === true || figOpt.isRepeatable > 1) {
+    result.is_repeatable = figOpt.isRepeatable;
+  }
+  if (Array.isArray(figOpt.exclusiveOn) && figOpt.exclusiveOn.length > 0) {
+    result.exclusive_on = normalizeNameArray(figOpt.exclusiveOn);
+  }
+  if (Array.isArray(figOpt.dependsOn) && figOpt.dependsOn.length > 0) {
+    result.depends_on = normalizeNameArray(figOpt.dependsOn);
+  }
+
   // Convert option args
   if (figOpt.args !== undefined) {
     result.args = convertArgs(figOpt.args);
+
+    // Fig: true means "="
+    const separator = figOpt.requiresSeparator || figOpt.requiresEquals;
+    if (separator) {
+      result.requires_separator = typeof separator === 'string' ? separator : '=';
+    }
   }
 
   return result;
+}
+
+/**
+ * Copy the fields that decide how a subcommand, option or suggestion is
+ * listed and inserted.
+ */
+function addListingFields(result, fig, names) {
+  if (typeof fig.insertValue === 'string') {
+    // Fig presses Enter for a trailing newline. Accepting must not run the line.
+    const insertValue = fig.insertValue.replace(/[\r\n]+$/, '');
+    if (insertValue && !names.includes(insertValue)) result.insert_value = insertValue;
+  }
+  if (fig.isDangerous) result.is_dangerous = true;
+  if (fig.hidden) result.hidden = true;
 }
 
 /**
@@ -312,6 +347,8 @@ function convertSuggestion(figSug) {
   if (figSug.description) {
     result.description = String(figSug.description);
   }
+
+  addListingFields(result, figSug, [result.name]);
 
   // Strip icon (Ghost Complete uses kind chars, not icons)
 

@@ -100,6 +100,7 @@
             "name": "stringArray"
           },
           "description": "Define additional environment variables for the Qodana container (you can use the flag multiple times). CLI is not reading full host environment variables and does not pass it to the Qodana container for security reasons",
+          "is_repeatable": true,
           "name": [
             "-e",
             "--env"
@@ -176,6 +177,7 @@
             "name": "stringArray"
           },
           "description": "Set a JVM property to be used while running Qodana using the --property property.name=value1,value2,...,valueN notation",
+          "insert_value": "--property {cursor}=",
           "name": [
             "--property"
           ]
@@ -278,6 +280,7 @@
             "name": "string"
           },
           "description": "Define additional volumes for the Qodana container (you can use the flag multiple times)",
+          "is_repeatable": true,
           "name": [
             "-v",
             "--volume"

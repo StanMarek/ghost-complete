@@ -289,6 +289,7 @@
         "name": "macro>=<value"
       },
       "description": "Define <macro> to <value> (or 1 if <value> omitted)",
+      "is_repeatable": true,
       "name": [
         "-D"
       ]
@@ -3841,6 +3842,7 @@
         "template": "filepaths"
       },
       "description": "Include file before parsing",
+      "is_repeatable": true,
       "name": [
         "-include"
       ]
@@ -3924,6 +3926,7 @@
         "template": "folders"
       },
       "description": "Add directory to SYSTEM include search path",
+      "is_repeatable": true,
       "name": [
         "-isystem"
       ]
@@ -3978,6 +3981,7 @@
         "template": "folders"
       },
       "description": "Add directory to include search path",
+      "is_repeatable": true,
       "name": [
         "-I"
       ]
@@ -3999,6 +4003,7 @@
         "template": "folders"
       },
       "description": "Add directory to library search path",
+      "is_repeatable": true,
       "name": [
         "-L"
       ]
@@ -5542,6 +5547,7 @@
         "name": "macro"
       },
       "description": "Undefine macro <macro>",
+      "is_repeatable": true,
       "name": [
         "-U"
       ]
@@ -5669,6 +5675,7 @@
         "name": "arg"
       },
       "description": "Pass <arg> to the linker",
+      "is_repeatable": true,
       "name": [
         "-Xlinker"
       ]
@@ -5771,7 +5778,8 @@
       "description": "Language standard to compile for",
       "name": [
         "-std"
-      ]
+      ],
+      "requires_separator": "="
     }
   ]
 }

@@ -210,6 +210,7 @@
         "template": "filepaths"
       },
       "description": "Searches for patterns from the given file, with one pattern per line",
+      "is_repeatable": true,
       "name": [
         "-f",
         "--file"
@@ -254,12 +255,17 @@
         "name": "GLOB"
       },
       "description": "Includes or excludes files and directories for searching that match the given glob",
+      "is_repeatable": true,
       "name": [
         "-g",
         "--glob"
       ]
     },
     {
+      "depends_on": [
+        "-g",
+        "--glob"
+      ],
       "description": "Processes glob patterns given with the -g/--glob flag",
       "name": [
         "--glob-case-insensitive"
@@ -287,6 +293,7 @@
         ]
       },
       "description": "Includes or excludes files and directories for searching that match given the glob",
+      "is_repeatable": true,
       "name": [
         "--iglob"
       ]
@@ -298,6 +305,7 @@
         "template": "filepaths"
       },
       "description": "Specifies a path to one or more .gitignore format rules files",
+      "is_repeatable": true,
       "name": [
         "--ignore-file"
       ]
@@ -606,6 +614,7 @@
         "name": "GLOB"
       },
       "description": "Only files that match the given set of globs will be handed to the command specified by the `--pre flag`",
+      "is_repeatable": true,
       "name": [
         "--pre-glob"
       ]
@@ -645,6 +654,7 @@
         "name": "Pattern"
       },
       "description": "A pattern to search for",
+      "is_repeatable": true,
       "name": [
         "-e",
         "--regexp"
@@ -770,6 +780,7 @@
         "name": "Type"
       },
       "description": "Only searches files matching TYPE",
+      "is_repeatable": true,
       "name": [
         "-t",
         "--type"
@@ -781,6 +792,7 @@
         "name": "Type Spec"
       },
       "description": "Add a new glob for a particular file type",
+      "is_repeatable": true,
       "name": [
         "--type-add"
       ]
@@ -807,6 +819,7 @@
         "name": "type"
       },
       "description": "Do not search files matching type",
+      "is_repeatable": true,
       "name": [
         "-T",
         "--type-not"
@@ -814,6 +827,7 @@
     },
     {
       "description": "Reduce the level of smart searching, increase by adding `u`s, ex: -uuu",
+      "is_repeatable": true,
       "name": [
         "-u",
         "--unrestricted"

@@ -4,12 +4,18 @@
   "options": [
     {
       "description": "Prints internal representation, can be combined with any command to get more information",
+      "exclusive_on": [
+        "--no-debug"
+      ],
       "name": [
         "--debug"
       ]
     },
     {
       "description": "Prints internal representation, can be combined with any command to get more information",
+      "exclusive_on": [
+        "--debug"
+      ],
       "name": [
         "--no-debug"
       ]
@@ -148,12 +154,18 @@
     },
     {
       "description": "Don't print version warning message if there's a new available version. You can use TB_VERSION_WARNING envar",
+      "exclusive_on": [
+        "--no-version-warning"
+      ],
       "name": [
         "--version-warning"
       ]
     },
     {
       "description": "Don't print version warning message if there's a new available version. You can use TB_VERSION_WARNING envar",
+      "exclusive_on": [
+        "--version-warning"
+      ],
       "name": [
         "--no-version-warning"
       ]
@@ -274,12 +286,18 @@
       "options": [
         {
           "description": "Format files before doing the diff, default is True so both files match the format",
+          "exclusive_on": [
+            "--no-fmt"
+          ],
           "name": [
             "--fmt"
           ]
         },
         {
           "description": "Format files before doing the diff, default is True so both files match the format",
+          "exclusive_on": [
+            "--fmt"
+          ],
           "name": [
             "--no-fmt"
           ]
@@ -448,6 +466,7 @@
               "name": "text"
             }
           ],
+          "is_repeatable": true,
           "name": [
             "--workspace_map"
           ]
@@ -462,6 +481,7 @@
             }
           ],
           "description": "Add a workspace path to the list of external workspaces, usage: --workspace name path/to/folder",
+          "is_repeatable": true,
           "name": [
             "--workspace"
           ]
@@ -608,12 +628,18 @@
         },
         {
           "description": "Enable/Disable output checking, enabled by default",
+          "exclusive_on": [
+            "--no-check"
+          ],
           "name": [
             "--check"
           ]
         },
         {
           "description": "Enable/Disable output checking, enabled by default",
+          "exclusive_on": [
+            "--check"
+          ],
           "name": [
             "--no-check"
           ]
@@ -706,6 +732,7 @@
               "name": "text"
             }
           ],
+          "is_repeatable": true,
           "name": [
             "--workspace_map"
           ]
@@ -720,6 +747,7 @@
             }
           ],
           "description": "Add a workspace path to the list of external workspaces, usage: --workspace name path/to/folder",
+          "is_repeatable": true,
           "name": [
             "--workspace"
           ]
@@ -856,12 +884,18 @@
         },
         {
           "description": "Show query stats",
+          "exclusive_on": [
+            "--no-stats"
+          ],
           "name": [
             "--stats"
           ]
         },
         {
           "description": "Show query stats",
+          "exclusive_on": [
+            "--stats"
+          ],
           "name": [
             "--no-stats"
           ]

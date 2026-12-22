@@ -30,6 +30,7 @@
         "name": "command"
       },
       "description": "Specifies that psql is to execute the given command string, command. This option can be repeated and combined in any order with the -f option. When either -c or -f is specified, psql does not read commands from standard input; instead it terminates after processing all the -c and -f options in sequence",
+      "is_repeatable": true,
       "name": [
         "-c",
         "--command"
@@ -71,6 +72,7 @@
         "template": "filepaths"
       },
       "description": "Read commands from the file filename, rather than standard input. This option can be repeated and combined in any order with the -c option. When either -c or -f is specified, psql does not read commands from standard input; instead it terminates after processing all the -c and -f options in sequence. Except for that, this option is largely equivalent to the meta-command i. If filename is - (hyphen), then standard input is read until an EOF indication or q meta-command. This can be used to intersperse interactive input with input from files. Note however that Readline is not used in this case (much as if -n had been specified). Using this option is subtly different from writing psql < filename. In general, both will do what you expect, but using -f enables some nice features such as error messages with line numbers. There is also a slight chance that using this option will reduce the start-up overhead. On the other hand, the variant using the shell's input redirection is (in theory) guaranteed to yield exactly the same output you would have received had you entered everything by hand",
+      "is_repeatable": true,
       "name": [
         "-f",
         "--file"
@@ -154,6 +156,7 @@
         "name": "assignment"
       },
       "description": "Specifies printing options, in the style of \\pset. Note that here you have to separate name and value with an equal sign instead of a space. For example, to set the output format to LaTeX, you could write -P format=latex",
+      "is_repeatable": true,
       "name": [
         "-P",
         "--pset"
@@ -222,6 +225,7 @@
         "name": "username"
       },
       "description": "Perform a variable assignment, like the set meta-command. Note that you must separate name and value, if any, by an equal sign on the command line. To unset a variable, leave off the equal sign. To set a variable with an empty value, use the equal sign but leave off the value. These assignments are done during command line processing, so variables that reflect connection state will get overwritten later",
+      "is_repeatable": true,
       "name": [
         "-v",
         "--set",

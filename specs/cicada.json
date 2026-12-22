@@ -33,6 +33,7 @@
             "name": "secret"
           },
           "description": "Name of the secret to use, these come from environment variables",
+          "is_repeatable": true,
           "name": [
             "-s",
             "--secret"
@@ -45,6 +46,7 @@
             "template": "filepaths"
           },
           "description": "Load a custom .env file",
+          "is_repeatable": true,
           "name": [
             "--dotenv"
           ]
@@ -56,6 +58,7 @@
             "template": "filepaths"
           },
           "description": "Load secrets from a json file",
+          "is_repeatable": true,
           "name": [
             "--secrets-json"
           ]
@@ -67,6 +70,8 @@
             "template": "filepaths"
           },
           "description": "A custom dockerfile to load the cicada bin from",
+          "hidden": true,
+          "is_repeatable": true,
           "name": [
             "--cicada-dockerfile"
           ]
@@ -85,6 +90,7 @@
             ]
           },
           "description": "The OCI backend to use",
+          "is_repeatable": true,
           "name": [
             "--oci-backend"
           ]
@@ -120,6 +126,7 @@
         }
       ],
       "description": "Run a step in a cicada workflow",
+      "hidden": true,
       "name": "step",
       "options": [
         {
@@ -242,6 +249,7 @@
     },
     {
       "description": "Check for common issues",
+      "hidden": true,
       "name": "doctor",
       "options": [
         {
@@ -258,6 +266,7 @@
             ]
           },
           "description": "The OCI backend to use",
+          "is_repeatable": true,
           "name": [
             "--oci-backend"
           ]
@@ -273,6 +282,7 @@
     },
     {
       "description": "Debug commands",
+      "hidden": true,
       "name": "debug",
       "options": [
         {
@@ -301,6 +311,7 @@
                 ]
               },
               "description": "The OCI backend to use",
+              "is_repeatable": true,
               "name": [
                 "--oci-backend"
               ]
@@ -340,6 +351,7 @@
                 ]
               },
               "description": "The OCI backend to use",
+              "is_repeatable": true,
               "name": [
                 "--oci-backend"
               ]
@@ -376,6 +388,7 @@
                 ]
               },
               "description": "The OCI backend to use",
+              "is_repeatable": true,
               "name": [
                 "--oci-backend"
               ]
@@ -426,6 +439,7 @@
         },
         {
           "description": "Run a step in a cicada workflow",
+          "hidden": true,
           "name": "step"
         },
         {
@@ -454,10 +468,12 @@
         },
         {
           "description": "Check for common issues",
+          "hidden": true,
           "name": "doctor"
         },
         {
           "description": "Debug commands",
+          "hidden": true,
           "name": "debug",
           "subcommands": [
             {

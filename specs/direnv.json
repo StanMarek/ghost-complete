@@ -36,6 +36,7 @@
         "name": "PATH_TO_RC"
       },
       "description": "Grants direnv to load the given .envrc",
+      "is_dangerous": true,
       "name": "allow"
     },
     {
@@ -49,6 +50,7 @@
         "name": "PATH_TO_RC"
       },
       "description": "Revokes the authorization of a given .envrc",
+      "is_dangerous": true,
       "name": "deny"
     },
     {
@@ -127,10 +129,12 @@
     },
     {
       "description": "Removes old allowed files",
+      "is_dangerous": true,
       "name": "prune"
     },
     {
       "description": "Triggers an env reload",
+      "is_dangerous": true,
       "name": "reload"
     },
     {

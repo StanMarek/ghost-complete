@@ -111,6 +111,9 @@ impl FileStatus {
     }
 }
 
+/// Marks the cursor's place in [`Suggestion::insert_value`].
+pub const CURSOR_PLACEHOLDER: &str = "{cursor}";
+
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Suggestion {
     pub text: String,
@@ -131,6 +134,13 @@ pub struct Suggestion {
     /// description in step.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_status: Option<FileStatus>,
+    /// Text to insert instead of `text`. `{cursor}` marks where the cursor
+    /// goes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub insert_value: Option<String>,
+    /// Destructive: marked in the popup and never run by `accept_and_enter`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub is_dangerous: bool,
 }
 
 impl Suggestion {
@@ -155,6 +165,13 @@ impl Suggestion {
         };
         self.file_status = status;
     }
+
+    /// Whether accepting it may also run the line. Not when it is
+    /// destructive, nor when it inserts something the popup didn't show,
+    /// which often still lacks a value.
+    pub fn may_run_on_accept(&self) -> bool {
+        !self.is_dangerous && self.insert_value.is_none()
+    }
 }
 
 impl Default for Suggestion {
@@ -177,6 +194,8 @@ impl Default for Suggestion {
             match_indices: Vec::new(),
             priority: None,
             file_status: None,
+            insert_value: None,
+            is_dangerous: false,
         }
     }
 }

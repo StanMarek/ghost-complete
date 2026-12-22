@@ -53,6 +53,7 @@
         "template": "filepaths"
       },
       "description": "Send cookies from string/file",
+      "is_repeatable": true,
       "name": [
         "-b",
         "--cookie"
@@ -74,6 +75,8 @@
         "name": "data"
       },
       "description": "HTTP POST data",
+      "insert_value": "-d '{cursor}'",
+      "is_repeatable": true,
       "name": [
         "-d",
         "--data"
@@ -109,6 +112,7 @@
         "name": "content"
       },
       "description": "Specify multipart MIME data",
+      "is_repeatable": true,
       "name": [
         "-F",
         "--form"
@@ -158,6 +162,7 @@
         ]
       },
       "description": "Pass custom header(s) to server",
+      "is_repeatable": true,
       "name": [
         "-H",
         "--header"
@@ -252,6 +257,7 @@
     },
     {
       "description": "Make next URL use its separate set of options",
+      "is_repeatable": true,
       "name": [
         "-:",
         "--next"
@@ -270,6 +276,7 @@
         "template": "filepaths"
       },
       "description": "Write to file instead of stdout",
+      "is_repeatable": true,
       "name": [
         "-o",
         "--output"
@@ -308,6 +315,7 @@
     },
     {
       "description": "Send command(s) to server before transfer",
+      "is_repeatable": true,
       "name": [
         "-Q",
         "--quote"
@@ -342,6 +350,7 @@
     },
     {
       "description": "Write output to a file named as the remote file",
+      "is_repeatable": true,
       "name": [
         "-O",
         "--remote-name"
@@ -474,6 +483,7 @@
         "template": "filepaths"
       },
       "description": "Transfer local FILE to destination",
+      "is_repeatable": true,
       "name": [
         "-T",
         "--upload-file"
@@ -642,6 +652,7 @@
         "name": "HOST1:PORT1:HOST2:PORT2"
       },
       "description": "Connect to host",
+      "is_repeatable": true,
       "name": [
         "--connect-to"
       ]
@@ -673,6 +684,7 @@
         "name": "data"
       },
       "description": "HTTP POST ASCII data",
+      "is_repeatable": true,
       "name": [
         "--data-ascii"
       ]
@@ -682,6 +694,7 @@
         "name": "data"
       },
       "description": "HTTP POST binary data",
+      "is_repeatable": true,
       "name": [
         "--data-binary"
       ]
@@ -691,6 +704,7 @@
         "name": "data"
       },
       "description": "HTTP POST data, '@' allowed",
+      "is_repeatable": true,
       "name": [
         "--data-raw"
       ]
@@ -700,6 +714,7 @@
         "name": "data"
       },
       "description": "HTTP POST data url encoded",
+      "is_repeatable": true,
       "name": [
         "--data-urlencode"
       ]
@@ -851,6 +866,7 @@
         "name": "string"
       },
       "description": "Specify multipart MIME data",
+      "is_repeatable": true,
       "name": [
         "--form-string"
       ]
@@ -1378,6 +1394,7 @@
         ]
       },
       "description": "Pass custom header(s) to proxy",
+      "is_repeatable": true,
       "name": [
         "--proxy-header"
       ]
@@ -1545,6 +1562,7 @@
         "name": "host:port:address[,address]..."
       },
       "description": "Resolve the host+port to this address",
+      "is_repeatable": true,
       "name": [
         "--resolve"
       ]
@@ -1847,6 +1865,7 @@
         "name": "url"
       },
       "description": "URL to work with",
+      "is_repeatable": true,
       "name": [
         "--url"
       ]

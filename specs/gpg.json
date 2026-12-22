@@ -18,6 +18,9 @@
         "template": "filepaths"
       },
       "description": "Read options from file",
+      "exclusive_on": [
+        "--no-options"
+      ],
       "name": [
         "--options"
       ]
@@ -74,18 +77,30 @@
         "name": "name"
       },
       "description": "Use name as default recipient",
+      "exclusive_on": [
+        "--no-default-recipient",
+        "--default-recipient-self"
+      ],
       "name": [
         "--default-recipient"
       ]
     },
     {
       "description": "Use the default key as default recipient",
+      "exclusive_on": [
+        "--default-recipient",
+        "--no-default-recipient"
+      ],
       "name": [
         "--default-recipient-self"
       ]
     },
     {
       "description": "Reset --default-recipient and --default-recipient-self",
+      "exclusive_on": [
+        "--default-recipient",
+        "--default-recipient-self"
+      ],
       "name": [
         "--no-default-recipient"
       ]
@@ -95,18 +110,27 @@
         "name": "name"
       },
       "description": "Same as --recipient but this one is intended for in the options file",
+      "exclusive_on": [
+        "--no-encrypt-to"
+      ],
       "name": [
         "--encrypt-to"
       ]
     },
     {
       "description": "Disable the use of all --encrypt-to keys",
+      "exclusive_on": [
+        "--encrypt-to"
+      ],
       "name": [
         "--no-encrypt-to"
       ]
     },
     {
       "description": "Give more information during processing",
+      "exclusive_on": [
+        "--no-verbose"
+      ],
       "name": [
         "-v",
         "--verbose"
@@ -174,6 +198,9 @@
     },
     {
       "description": "Use batch mode",
+      "exclusive_on": [
+        "--no-batch"
+      ],
       "name": [
         "--batch"
       ]
@@ -186,18 +213,27 @@
     },
     {
       "description": "Disable batch mode",
+      "exclusive_on": [
+        "--batch"
+      ],
       "name": [
         "--no-batch"
       ]
     },
     {
       "description": "Assume \"yes\" on most questions",
+      "exclusive_on": [
+        "--no"
+      ],
       "name": [
         "--yes"
       ]
     },
     {
       "description": "Assume \"no\" on most questions",
+      "exclusive_on": [
+        "--yes"
+      ],
       "name": [
         "--no"
       ]
@@ -274,17 +310,26 @@
     },
     {
       "description": "Assume that the arguments are already given as UTF8",
+      "exclusive_on": [
+        "--no-utf8-strings"
+      ],
       "name": [
         "--utf8-strings"
       ]
     },
     {
+      "exclusive_on": [
+        "--utf8-strings"
+      ],
       "name": [
         "--no-utf8-strings"
       ]
     },
     {
       "description": "Shortcut for \"--options /dev/null\"",
+      "exclusive_on": [
+        "--options"
+      ],
       "name": [
         "--no-options"
       ]
@@ -334,6 +379,10 @@
     },
     {
       "description": "Do not write comment packets",
+      "exclusive_on": [
+        "--comment",
+        "--default-comment"
+      ],
       "name": [
         "--no-comment"
       ]
@@ -343,12 +392,20 @@
         "name": "string"
       },
       "description": "Use string as comment string in clear text signatures",
+      "exclusive_on": [
+        "--no-comment",
+        "--default-comment"
+      ],
       "name": [
         "--comment"
       ]
     },
     {
       "description": "Force to write the standard comment string",
+      "exclusive_on": [
+        "--no-comment",
+        "--comment"
+      ],
       "name": [
         "--default-comment"
       ]
@@ -667,18 +724,30 @@
     },
     {
       "description": "Do not release the lock until the process terminates",
+      "exclusive_on": [
+        "--lock-multiple",
+        "--lock-never"
+      ],
       "name": [
         "--lock-once"
       ]
     },
     {
       "description": "Release the locks every time one is no longer needed",
+      "exclusive_on": [
+        "--lock-once",
+        "--lock-never"
+      ],
       "name": [
         "--lock-multiple"
       ]
     },
     {
       "description": "Disable locking entirely",
+      "exclusive_on": [
+        "--lock-once",
+        "--lock-multiple"
+      ],
       "name": [
         "--lock-never"
       ]
@@ -691,6 +760,9 @@
     },
     {
       "description": "Reset verbose level to 0",
+      "exclusive_on": [
+        "--verbose"
+      ],
       "name": [
         "--no-verbose"
       ]

@@ -59,12 +59,18 @@
     },
     {
       "description": "Don't show progress updates",
+      "exclusive_on": [
+        "--ci-progress"
+      ],
       "name": [
         "--no-progress"
       ]
     },
     {
       "description": "Show updates every 30 seconds without clearing terminal screen (implicit with --ci)",
+      "exclusive_on": [
+        "--no-progress"
+      ],
       "name": [
         "--ci-progress"
       ]
@@ -99,12 +105,18 @@
         },
         {
           "description": "Run `trunk check sample` without prompting",
+          "exclusive_on": [
+            "--nocheck-sample"
+          ],
           "name": [
             "--check-sample"
           ]
         },
         {
           "description": "Do not run `trunk check sample` post-init",
+          "exclusive_on": [
+            "--check-sample"
+          ],
           "name": [
             "--nocheck-sample"
           ]

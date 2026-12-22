@@ -27,6 +27,7 @@
     },
     {
       "description": "Override individual configuration options",
+      "is_repeatable": true,
       "name": [
         "-o",
         "--override"
@@ -77,12 +78,20 @@
       "args": {
         "name": "INSTANCE_GROUP"
       },
+      "depends_on": [
+        "-1",
+        "--single-instance"
+      ],
       "description": "Kitty will open a new window in an existing instance and quit immediately",
       "name": [
         "--instance-group"
       ]
     },
     {
+      "depends_on": [
+        "-1",
+        "--single-instance"
+      ],
       "description": "The new window will not quit till the newly opened window is closed",
       "name": [
         "--wait-for-single-instance-window-close"
@@ -584,6 +593,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--place"
+          ],
           "description": "Images that are smaller than the specified area to be scaled up to use as much of the specified area as possible",
           "name": [
             "--scale-up"
@@ -689,6 +701,9 @@
           "args": {
             "name": "TIMEOUT"
           },
+          "depends_on": [
+            "--detect-support"
+          ],
           "description": "How long to wait for detection to complete before aborting",
           "name": [
             "--detection-timeout"
@@ -747,6 +762,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--place"
+          ],
           "description": "Images that are smaller than the specified area to be scaled up to use as much of the specified area as possible",
           "name": [
             "--scale-up"
@@ -852,6 +870,9 @@
           "args": {
             "name": "TIMEOUT"
           },
+          "depends_on": [
+            "--detect-support"
+          ],
           "description": "How long to wait for detection to complete before aborting",
           "name": [
             "--detection-timeout"
@@ -931,6 +952,9 @@
               ]
             },
             {
+              "depends_on": [
+                "--place"
+              ],
               "description": "Images that are smaller than the specified area to be scaled up to use as much of the specified area as possible",
               "name": [
                 "--scale-up"
@@ -1036,6 +1060,9 @@
               "args": {
                 "name": "TIMEOUT"
               },
+              "depends_on": [
+                "--detect-support"
+              ],
               "description": "How long to wait for detection to complete before aborting",
               "name": [
                 "--detection-timeout"
@@ -1350,6 +1377,10 @@
               ]
             },
             {
+              "depends_on": [
+                "-g",
+                "--glob"
+              ],
               "description": "Processes glob patterns given with the -g/--glob flag",
               "name": [
                 "--glob-case-insensitive"
@@ -2080,6 +2111,7 @@
                 "template": "filepaths"
               },
               "description": "Selects a file from which the identity (private key) for public key authentication is read",
+              "is_repeatable": true,
               "name": [
                 "-i"
               ]
@@ -2118,6 +2150,7 @@
             },
             {
               "description": "Places the ssh client into ``master'' mode for connection sharing",
+              "is_repeatable": true,
               "name": [
                 "-M"
               ]
@@ -2368,6 +2401,7 @@
                 ]
               },
               "description": "Can be used to give options in the format used in the configuration file",
+              "is_repeatable": true,
               "name": [
                 "-o"
               ]
@@ -2423,6 +2457,7 @@
             },
             {
               "description": "Force pseudo-tty allocation",
+              "is_repeatable": true,
               "name": [
                 "-t"
               ]
@@ -2435,6 +2470,7 @@
             },
             {
               "description": "Verbose mode.  Causes ssh to print debugging messages about its progress",
+              "is_repeatable": 3,
               "name": [
                 "-v"
               ]

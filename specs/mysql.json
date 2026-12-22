@@ -286,6 +286,7 @@
         "name": "command"
       },
       "description": "SQL statement to execute after connecting",
+      "insert_value": "{cursor}'",
       "name": [
         "--init-command"
       ]
@@ -558,6 +559,7 @@
     },
     {
       "description": "Silent mode.  Produce less output. This option can be given multiple times to produce less and less output",
+      "is_repeatable": true,
       "name": [
         "-s",
         "--silent"

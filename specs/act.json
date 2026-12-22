@@ -20,6 +20,7 @@
         "name": "container-cap-add"
       },
       "description": "Kernel capabilities to add to the workflow containers (e.g. --container-cap-add SYS_PTRACE)",
+      "is_repeatable": true,
       "name": [
         "--container-cap-add"
       ]
@@ -29,6 +30,7 @@
         "name": "container-cap-drop"
       },
       "description": "Kernel capabilities to remove from the workflow containers (e.g. --container-cap-drop SYS_PTRACE)",
+      "is_repeatable": true,
       "name": [
         "--container-cap-drop"
       ]
@@ -53,6 +55,7 @@
         "name": "env"
       },
       "description": "Env to make available to actions with optional value (e.g. --env myenv=foo or --env myenv)",
+      "is_repeatable": true,
       "name": [
         "--env"
       ]
@@ -96,6 +99,7 @@
         "name": "platform"
       },
       "description": "Custom image to use per platform (e.g. -P ubuntu-18.04=nektos/act-environments-ubuntu:18.04)",
+      "is_repeatable": true,
       "name": [
         "--platform",
         "-P"
@@ -147,6 +151,7 @@
         "name": "secret"
       },
       "description": "Secret to make available to actions with optional value (e.g. -s mysecret=foo or -s mysecret)",
+      "is_repeatable": true,
       "name": [
         "--secret",
         "-s"

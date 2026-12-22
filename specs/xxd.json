@@ -28,6 +28,14 @@
     },
     {
       "description": "Switch to bits (binary digits) dump, rather than hexdump",
+      "exclusive_on": [
+        "-postscript",
+        "-plain",
+        "-ps",
+        "-p",
+        "-r",
+        "-i"
+      ],
       "name": [
         "-bits",
         "-b"
@@ -52,6 +60,14 @@
     },
     {
       "description": "Change the character encoding in the righthand column from ASCII to EBCDIC",
+      "exclusive_on": [
+        "-postscript",
+        "-plain",
+        "-ps",
+        "-p",
+        "-r",
+        "-i"
+      ],
       "name": [
         "-EBCDIC",
         "-E"
@@ -75,6 +91,12 @@
     },
     {
       "description": "Output in C include file style",
+      "exclusive_on": [
+        "-EBCDIC",
+        "-E",
+        "-bits",
+        "-b"
+      ],
       "name": [
         "-include",
         "-i"
@@ -111,6 +133,12 @@
     },
     {
       "description": "Output in postscript continuous hexdump style",
+      "exclusive_on": [
+        "-EBCDIC",
+        "-E",
+        "-bits",
+        "-b"
+      ],
       "name": [
         "-postscript",
         "-plain",
@@ -120,6 +148,12 @@
     },
     {
       "description": "Reverse operation: convert (or patch) hexdump into binary",
+      "exclusive_on": [
+        "-EBCDIC",
+        "-E",
+        "-bits",
+        "-b"
+      ],
       "name": [
         "-revert",
         "-r"

@@ -90,12 +90,18 @@
           "options": [
             {
               "description": "Allow credentials (token/cookie) to be sent from this origin",
+              "exclusive_on": [
+                "--no-credentials"
+              ],
               "name": [
                 "--credentials"
               ]
             },
             {
               "description": "Disallow credentials (token/cookie) to be sent from this origin",
+              "exclusive_on": [
+                "--credentials"
+              ],
               "name": [
                 "--no-credentials"
               ]
@@ -108,6 +114,7 @@
             "name": "origin"
           },
           "description": "Delete an existing CORS-origin from your project",
+          "is_dangerous": true,
           "name": "delete"
         },
         {
@@ -141,6 +148,7 @@
               "args": {
                 "name": "alias-name"
               },
+              "is_dangerous": true,
               "name": "delete"
             },
             {
@@ -218,6 +226,9 @@
               "args": {
                 "name": "offset"
               },
+              "depends_on": [
+                "--list"
+              ],
               "description": "Start position in the list of jobs. Default 0. With --list",
               "name": [
                 "--offset"
@@ -227,6 +238,9 @@
               "args": {
                 "name": "limit"
               },
+              "depends_on": [
+                "--list"
+              ],
               "description": "Maximum number of jobs returned. Default 10. Maximum 1000. With --list",
               "name": [
                 "--limit"
@@ -265,6 +279,7 @@
             "name": "datasetName"
           },
           "description": "Delete a dataset within your project",
+          "is_dangerous": true,
           "name": "delete"
         },
         {
@@ -503,6 +518,7 @@
             "name": "id"
           },
           "description": "Delete a document by ID",
+          "is_dangerous": true,
           "name": "delete",
           "options": [
             {
@@ -708,6 +724,7 @@
             "name": "name"
           },
           "description": "Delete a hook within your project",
+          "is_dangerous": true,
           "name": "delete"
         },
         {
@@ -834,6 +851,9 @@
             "name": "name"
           },
           "description": "Optionally select a coupon for a new project (cannot be used with --project-plan)",
+          "exclusive_on": [
+            "--project-plan"
+          ],
           "name": [
             "--coupon"
           ]

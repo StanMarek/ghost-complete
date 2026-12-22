@@ -51,19 +51,40 @@
       ]
     },
     {
+      "depends_on": [
+        "-R"
+      ],
       "description": "If the -R option is specified, symbolic links on the command line are followed",
+      "exclusive_on": [
+        "-L",
+        "-P"
+      ],
       "name": [
         "-H"
       ]
     },
     {
+      "depends_on": [
+        "-R"
+      ],
       "description": "If the -R option is specified, all symbolic links are followed",
+      "exclusive_on": [
+        "-H",
+        "-P"
+      ],
       "name": [
         "-L"
       ]
     },
     {
+      "depends_on": [
+        "-R"
+      ],
       "description": "If the -R option is specified, no symbolic links are followed",
+      "exclusive_on": [
+        "-H",
+        "-L"
+      ],
       "name": [
         "-P"
       ]

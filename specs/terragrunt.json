@@ -282,7 +282,8 @@
           "description": "Lock the state file when locking is supported. Defaults to true",
           "name": [
             "-lock"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -299,7 +300,8 @@
           "description": "Delete the workspace even if its state is not empty. Defaults to false",
           "name": [
             "-force"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -308,7 +310,8 @@
           "description": "Duration to retry a state lock. Default 0s",
           "name": [
             "-lock-timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -325,7 +328,8 @@
           "description": "Ask for input for variables if not directly set",
           "name": [
             "-input"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Disables output with coloring",
@@ -899,7 +903,8 @@
           "description": "Update the state prior to checking for differences",
           "name": [
             "-refresh"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -908,10 +913,12 @@
           "description": "Path to the state file. Defaults to 'terraform.tfstate'. Ignored when remote state is used",
           "name": [
             "-state"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "A Resource Address to target. This flag can be used multiple times",
+          "is_repeatable": true,
           "name": [
             "-target"
           ]
@@ -921,6 +928,8 @@
             "name": "foo=bar"
           },
           "description": "Set a variable in the Terraform configuration. This flag can be set multiple times",
+          "insert_value": "-var {cursor}",
+          "is_repeatable": true,
           "name": [
             "-var"
           ]
@@ -932,7 +941,8 @@
           "description": "Set variables in the Terraform configuration from a variable file",
           "name": [
             "-var-file"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -949,7 +959,8 @@
           "description": "Lock the state file when locking is supported. Defaults to true",
           "name": [
             "-lock"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -966,7 +977,8 @@
           "description": "Delete the workspace even if its state is not empty. Defaults to false",
           "name": [
             "-force"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -975,7 +987,8 @@
           "description": "Duration to retry a state lock. Default 0s",
           "name": [
             "-lock-timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -992,7 +1005,8 @@
           "description": "Ask for input for variables if not directly set",
           "name": [
             "-input"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Disables output with coloring",
@@ -4934,7 +4948,8 @@
           "description": "Disables Terraform's default behavior of attempting to take a read/write lock on the state for the duration of the operation if set to false. Defaults to true",
           "name": [
             "-lock"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -4943,7 +4958,8 @@
           "description": "Unless locking is disabled with -lock=false, instructs Terraform to retry acquiring a lock for a period of time before returning an error. The duration syntax is a number followed by a time unit letter, such as 3s for three seconds",
           "name": [
             "-lock-timeout"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -5732,6 +5748,7 @@
             "name": "workspace name"
           },
           "description": "Create a new workspace",
+          "insert_value": "new '{cursor}'",
           "name": "new",
           "options": [
             {
@@ -5768,7 +5785,8 @@
               "description": "Path to an existing state file to initialize the state of this environment",
               "name": [
                 "-state"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Show this help output, or the help for a specified subcommand",
@@ -6580,7 +6598,8 @@
               "description": "Lock the state file when locking is supported. Defaults to true",
               "name": [
                 "-lock"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -6597,7 +6616,8 @@
               "description": "Delete the workspace even if its state is not empty. Defaults to false",
               "name": [
                 "-force"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -6606,7 +6626,8 @@
               "description": "Duration to retry a state lock. Default 0s",
               "name": [
                 "-lock-timeout"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "args": {
@@ -6623,7 +6644,8 @@
               "description": "Ask for input for variables if not directly set",
               "name": [
                 "-input"
-              ]
+              ],
+              "requires_separator": "="
             },
             {
               "description": "Disables output with coloring",

@@ -4,12 +4,14 @@
   "options": [
     {
       "description": "If true, adds the file directory to the header of the log messages",
+      "hidden": true,
       "name": [
         "--add-dir-header"
       ]
     },
     {
       "description": "Log to standard error as well as files",
+      "hidden": true,
       "name": [
         "--alsologtostderr"
       ]
@@ -43,6 +45,7 @@
         "name": "kube-as-group"
       },
       "description": "Group to impersonate for the operation, this flag can be repeated to specify multiple groups",
+      "is_repeatable": true,
       "name": [
         "--kube-as-group"
       ]
@@ -114,6 +117,7 @@
         "name": "log-backtrace-at"
       },
       "description": "When logging hits line file:N, emit a stack trace",
+      "hidden": true,
       "name": [
         "--log-backtrace-at"
       ]
@@ -124,6 +128,7 @@
         "template": "filepaths"
       },
       "description": "If non-empty, write log files in this directory",
+      "hidden": true,
       "name": [
         "--log-dir"
       ]
@@ -134,6 +139,7 @@
         "template": "filepaths"
       },
       "description": "If non-empty, use this log file",
+      "hidden": true,
       "name": [
         "--log-file"
       ]
@@ -143,12 +149,14 @@
         "name": "log-file-max-size"
       },
       "description": "Defines the maximum size a log file can grow to. Unit is megabytes. If the value is 0, the maximum file size is unlimited",
+      "hidden": true,
       "name": [
         "--log-file-max-size"
       ]
     },
     {
       "description": "Log to standard error instead of files",
+      "hidden": true,
       "name": [
         "--logtostderr"
       ]
@@ -165,6 +173,7 @@
     },
     {
       "description": "If true, only write logs to their native severity level (vs also writing to each lower severity level)",
+      "hidden": true,
       "name": [
         "--one-output"
       ]
@@ -201,12 +210,14 @@
     },
     {
       "description": "If true, avoid header prefixes in the log messages",
+      "hidden": true,
       "name": [
         "--skip-headers"
       ]
     },
     {
       "description": "If true, avoid headers when opening log files",
+      "hidden": true,
       "name": [
         "--skip-log-headers"
       ]
@@ -216,6 +227,7 @@
         "name": "stderrthreshold"
       },
       "description": "Logs at or above this threshold go to stderr",
+      "hidden": true,
       "name": [
         "--stderrthreshold"
       ]
@@ -225,6 +237,7 @@
         "name": "v"
       },
       "description": "Number for the log level verbosity",
+      "hidden": true,
       "name": [
         "--v",
         "-v"
@@ -235,6 +248,7 @@
         "name": "vmodule"
       },
       "description": "Comma-separated list of pattern=N settings for file-filtered logging",
+      "hidden": true,
       "name": [
         "--vmodule"
       ]
@@ -700,6 +714,7 @@
             "name": "post-renderer-args"
           },
           "description": "An argument to the post-renderer (can specify multiple)",
+          "is_repeatable": true,
           "name": [
             "--post-renderer-args"
           ]
@@ -730,6 +745,7 @@
             "name": "set"
           },
           "description": "Set values on the command line (can specify multiple or separate values with commas: key1=val1,key2=val2)",
+          "is_repeatable": true,
           "name": [
             "--set"
           ]
@@ -740,6 +756,7 @@
             "template": "filepaths"
           },
           "description": "Set values from respective files specified via the command line (can specify multiple or separate values with commas: key1=path1,key2=path2)",
+          "is_repeatable": true,
           "name": [
             "--set-file"
           ]
@@ -749,6 +766,7 @@
             "name": "set-string"
           },
           "description": "Set STRING values on the command line (can specify multiple or separate values with commas: key1=val1,key2=val2)",
+          "is_repeatable": true,
           "name": [
             "--set-string"
           ]
@@ -783,6 +801,7 @@
             "template": "filepaths"
           },
           "description": "Specify values in a YAML file or a URL (can specify multiple)",
+          "is_repeatable": true,
           "name": [
             "--values",
             "-f"
@@ -832,6 +851,7 @@
             "name": "set"
           },
           "description": "Set values on the command line (can specify multiple or separate values with commas: key1=val1,key2=val2)",
+          "is_repeatable": true,
           "name": [
             "--set"
           ]
@@ -842,6 +862,7 @@
             "template": "filepaths"
           },
           "description": "Set values from respective files specified via the command line (can specify multiple or separate values with commas: key1=path1,key2=path2)",
+          "is_repeatable": true,
           "name": [
             "--set-file"
           ]
@@ -851,6 +872,7 @@
             "name": "set-string"
           },
           "description": "Set STRING values on the command line (can specify multiple or separate values with commas: key1=val1,key2=val2)",
+          "is_repeatable": true,
           "name": [
             "--set-string"
           ]
@@ -867,6 +889,7 @@
             "template": "filepaths"
           },
           "description": "Specify values in a YAML file or a URL (can specify multiple)",
+          "is_repeatable": true,
           "name": [
             "--values",
             "-f"
@@ -2255,6 +2278,7 @@
             "name": "api-versions"
           },
           "description": "Kubernetes api versions used for Capabilities.APIVersions",
+          "is_repeatable": true,
           "name": [
             "--api-versions",
             "-a"
@@ -2433,6 +2457,7 @@
             "name": "post-renderer-args"
           },
           "description": "An argument to the post-renderer (can specify multiple)",
+          "is_repeatable": true,
           "name": [
             "--post-renderer-args"
           ]
@@ -2469,6 +2494,7 @@
             "name": "set"
           },
           "description": "Set values on the command line (can specify multiple or separate values with commas: key1=val1,key2=val2)",
+          "is_repeatable": true,
           "name": [
             "--set"
           ]
@@ -2479,6 +2505,7 @@
             "template": "filepaths"
           },
           "description": "Set values from respective files specified via the command line (can specify multiple or separate values with commas: key1=path1,key2=path2)",
+          "is_repeatable": true,
           "name": [
             "--set-file"
           ]
@@ -2488,6 +2515,7 @@
             "name": "set-string"
           },
           "description": "Set STRING values on the command line (can specify multiple or separate values with commas: key1=val1,key2=val2)",
+          "is_repeatable": true,
           "name": [
             "--set-string"
           ]
@@ -2497,6 +2525,7 @@
             "name": "show-only"
           },
           "description": "Only show manifests rendered from the given templates",
+          "is_repeatable": true,
           "name": [
             "--show-only",
             "-s"
@@ -2544,6 +2573,7 @@
             "template": "filepaths"
           },
           "description": "Specify values in a YAML file or a URL (can specify multiple)",
+          "is_repeatable": true,
           "name": [
             "--values",
             "-f"
@@ -2587,6 +2617,7 @@
             "name": "filter"
           },
           "description": "Specify tests by attribute (currently \"name\") using attribute=value syntax or '!attribute=value' to exclude a test (can specify multiple or separate values with commas: name=test1,name=test2)",
+          "is_repeatable": true,
           "name": [
             "--filter"
           ]
@@ -2833,12 +2864,14 @@
             "name": "post-renderer-args"
           },
           "description": "An argument to the post-renderer (can specify multiple)",
+          "is_repeatable": true,
           "name": [
             "--post-renderer-args"
           ]
         },
         {
           "description": "Performs pods restart for the resource if applicable",
+          "hidden": true,
           "name": [
             "--recreate-pods"
           ]
@@ -2875,6 +2908,7 @@
             "name": "set"
           },
           "description": "Set values on the command line (can specify multiple or separate values with commas: key1=val1,key2=val2)",
+          "is_repeatable": true,
           "name": [
             "--set"
           ]
@@ -2885,6 +2919,7 @@
             "template": "filepaths"
           },
           "description": "Set values from respective files specified via the command line (can specify multiple or separate values with commas: key1=path1,key2=path2)",
+          "is_repeatable": true,
           "name": [
             "--set-file"
           ]
@@ -2894,6 +2929,7 @@
             "name": "set-string"
           },
           "description": "Set STRING values on the command line (can specify multiple or separate values with commas: key1=val1,key2=val2)",
+          "is_repeatable": true,
           "name": [
             "--set-string"
           ]
@@ -2928,6 +2964,7 @@
             "template": "filepaths"
           },
           "description": "Specify values in a YAML file or a URL (can specify multiple)",
+          "is_repeatable": true,
           "name": [
             "--values",
             "-f"
@@ -2984,6 +3021,7 @@
       "options": [
         {
           "description": "Display client version information",
+          "hidden": true,
           "name": [
             "--client",
             "-c"

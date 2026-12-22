@@ -198,6 +198,9 @@
       "args": {
         "name": "password"
       },
+      "depends_on": [
+        "--username"
+      ],
       "description": "Specifies a password with which to authenticate to a MongoDB database that uses authentication",
       "name": [
         "--password",
@@ -298,6 +301,9 @@
         "name": "field1,field2,..."
       },
       "description": "Specify a comma separated list of field names when importing CSV or TSV files that do not have field names in the first (i.e. header) line of the file",
+      "exclusive_on": [
+        "--fieldFile"
+      ],
       "name": [
         "--fields",
         "-f"
@@ -319,6 +325,10 @@
         "name": "filename"
       },
       "description": "Specify a file containing a comma separated list of field names when importing CSV or TSV files that do not have field names in the first (i.e. header) line of the file",
+      "exclusive_on": [
+        "--fields",
+        "-f"
+      ],
       "name": [
         "--fieldFile"
       ]

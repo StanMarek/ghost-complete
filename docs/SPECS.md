@@ -53,7 +53,9 @@ Stages:
    (declarative transform fingerprints, including Fig helper recovery through
    `helper-registry.json` / `helper-matcher.js`) and
    [`native-map.js`](../tools/fig-converter/src/native-map.js) (script →
-   native provider lookup). Run `npm --prefix tools/fig-converter test` when
+   native provider lookup).
+   [`option-fixups.json`](../tools/fig-converter/src/option-fixups.json) marks
+   options as repeatable or dangerous where Fig doesn't. Run `npm --prefix tools/fig-converter test` when
    touching converter logic — the Rust `cargo test` suite does not cover it.
 3. **`specs/*.json`** — committed, pretty-printed output. Snapshot-diff CI gate
    guards against silent large-scale regeneration drift.

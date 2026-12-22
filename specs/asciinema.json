@@ -55,30 +55,36 @@
             "name": "command"
           },
           "description": "Specify command to record, defaults to $SHELL",
+          "insert_value": "-c='{cursor}'",
           "name": [
             "-c",
             "--command"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
             "name": "variables"
           },
           "description": "List of environment variables to capture",
+          "insert_value": "-c='{cursor}'",
           "name": [
             "-e",
             "--env"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
             "name": "title"
           },
           "description": "Specify the title of the asciicast",
+          "insert_value": "-t='{cursor}'",
           "name": [
             "-t",
             "--title"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -88,7 +94,8 @@
           "name": [
             "-i",
             "--idle-time-limit"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -97,7 +104,8 @@
           "description": "Override terminal columns for recorded process",
           "name": [
             "--cols"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -106,7 +114,8 @@
           "description": "Override terminal rows for recorded process",
           "name": [
             "--rows"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Answer “yes” to all prompts (e.g. upload confirmation)",
@@ -147,7 +156,8 @@
           "name": [
             "-i",
             "--idle-time-linit"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {
@@ -158,7 +168,8 @@
           "name": [
             "-s",
             "--speed"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },

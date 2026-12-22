@@ -53,6 +53,10 @@ fn ascii_icon(kind: SuggestionKind) -> &'static str {
     }
 }
 
+/// Shown instead of the icon of a destructive suggestion, whatever the icon
+/// set. ASCII, so it survives any font.
+pub(crate) const DANGER_ICON: char = '!';
+
 /// The gutter in front of every suggestion: its icon and the spaces around it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct IconSet {
@@ -127,6 +131,14 @@ impl IconSet {
             .map_or(" ", |(_, gutter)| gutter)
     }
 
+    /// What goes before and after [`DANGER_ICON`] to make a gutter as wide as
+    /// the others. Without icons the marker takes the only column.
+    pub(crate) fn danger_padding(&self) -> (&'static str, String) {
+        let width = UnicodeWidthStr::width(self.gutter(SuggestionKind::Flag));
+        let before = if width >= 3 { " " } else { "" };
+        (before, " ".repeat(width - before.len() - 1))
+    }
+
     /// Display columns to reserve for the gutter; see [`Self::build`] for why
     /// it can be more than the gutter's text measures.
     pub fn cols(&self) -> usize {
@@ -166,6 +178,22 @@ mod tests {
         let icons = IconSet::none();
         assert_eq!(icons.cols(), 1);
         assert_eq!(icons.gutter(SuggestionKind::Flag), " ");
+    }
+
+    #[test]
+    fn the_danger_gutter_is_as_wide_as_the_others() {
+        let all_empty = KINDS.map(|kind| (kind, ""));
+        for icons in [
+            IconSet::nerd(&[]),
+            IconSet::ascii(&[]),
+            IconSet::ascii(&[(SuggestionKind::Flag, "\u{1F6A9}")]),
+            IconSet::ascii(&all_empty),
+            IconSet::none(),
+        ] {
+            let (before, after) = icons.danger_padding();
+            let width = UnicodeWidthStr::width(icons.gutter(SuggestionKind::Flag));
+            assert_eq!(before.len() + 1 + after.len(), width);
+        }
     }
 
     #[test]

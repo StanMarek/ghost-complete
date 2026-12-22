@@ -105,18 +105,25 @@
     },
     {
       "description": "Turn off certificate checking for https requests (may be needed from behind a proxy server)",
+      "is_dangerous": true,
       "name": [
         "--insecure"
       ]
     },
     {
       "description": "Override automatic detection of xz support and enable use of xz compressed node downloads",
+      "exclusive_on": [
+        "--no-use-xz"
+      ],
       "name": [
         "--use-xz"
       ]
     },
     {
       "description": "Override automatic detection of xz support and disable use of xz compressed node downloads",
+      "exclusive_on": [
+        "--use-xz"
+      ],
       "name": [
         "--no-use-xz"
       ]
@@ -383,6 +390,7 @@
         {
           "args": {},
           "description": "Evaluate script",
+          "insert_value": "-e '{cursor}'",
           "name": [
             "-e",
             "--eval=..."
@@ -400,11 +408,16 @@
             "template": "filepaths"
           },
           "description": "Specify a watch directory or file",
+          "is_repeatable": true,
           "name": [
             "--watch-path"
           ]
         },
         {
+          "depends_on": [
+            "--watch",
+            "--watch-path"
+          ],
           "description": "Disable the clearing of the console when watch mode restarts the process",
           "name": [
             "--watch-preserve-output"
@@ -416,6 +429,7 @@
             "template": "filepaths"
           },
           "description": "Specify a file containing environment variables",
+          "is_repeatable": true,
           "name": [
             "--env-file"
           ]
@@ -463,7 +477,8 @@
           "description": "Activate inspector on host:port (default: 127.0.0.1:9229)",
           "name": [
             "--inspect"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "description": "Follows symlinks to directories when examining source code and templates for translation strings",

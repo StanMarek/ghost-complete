@@ -7,6 +7,7 @@
         "name": "api-url"
       },
       "description": "API url",
+      "hidden": true,
       "name": [
         "--api-url"
       ]
@@ -99,6 +100,7 @@
                 "name": "docker-hub-access-token"
               },
               "description": "DockerHub access token to use to build and deploy the app",
+              "hidden": true,
               "name": [
                 "--docker-hub-access-token"
               ]
@@ -108,6 +110,7 @@
                 "name": "docker-hub-username"
               },
               "description": "DockerHub username to use to build and deploy the app",
+              "hidden": true,
               "name": [
                 "--docker-hub-username"
               ]
@@ -142,12 +145,14 @@
                 "name": "spec"
               },
               "description": "Deployment specification version to use to build and deploy the app",
+              "hidden": true,
               "name": [
                 "--spec"
               ]
             },
             {
               "description": "Prints more logging messages",
+              "hidden": true,
               "name": [
                 "--verbose"
               ]
@@ -410,6 +415,7 @@
                 "name": "config"
               },
               "description": "Environment configuration based on type and provider (e.g.: --config aws_access_key_id=my_access_key --config aws_secret_access_key=my_access_secret)",
+              "is_repeatable": true,
               "name": [
                 "--config",
                 "-c"
@@ -487,6 +493,7 @@
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
               "name": [
                 "--yolo"
               ]
@@ -506,6 +513,7 @@
                 "name": "config"
               },
               "description": "Updated environment configuration based on type and provider (e.g.: --config aws_access_key_id=my_access_key --config aws_secret_access_key=my_access_secret)",
+              "is_repeatable": true,
               "name": [
                 "--config",
                 "-c"
@@ -709,6 +717,7 @@
             },
             {
               "description": "Alias to --types",
+              "hidden": true,
               "name": [
                 "--type"
               ]
@@ -738,6 +747,7 @@
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
               "name": [
                 "--yolo"
               ]
@@ -757,6 +767,7 @@
             },
             {
               "description": "Skip confirmation",
+              "hidden": true,
               "name": [
                 "--yolo"
               ]

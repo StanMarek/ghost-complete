@@ -140,7 +140,8 @@
       "description": "OpenCL language standard to compile for",
       "name": [
         "-cl-std"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "OpenCL only. This option is added for compatibility with OpenCL 1.0",
@@ -194,7 +195,8 @@
       "description": "Include PTX for the following GPU architecture (e.g. sm_35) or 'all'. May be specified more than once",
       "name": [
         "--cuda-include-ptx"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable device-side debug info generation. Disables ptxas optimizations",
@@ -215,7 +217,8 @@
       "description": "CUDA installation path",
       "name": [
         "--cuda-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -290,6 +293,7 @@
         "name": "macro"
       },
       "description": "=<value> Define <macro> to <value> (or 1 if <value> omitted)",
+      "is_repeatable": true,
       "name": [
         "-D"
       ]
@@ -385,7 +389,8 @@
       "description": "Does nothing; API notes are no longer cached separately from modules",
       "name": [
         "-fapinotes-cache-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable module-based external API notes support",
@@ -400,7 +405,8 @@
       "description": "Specify the Swift version to use when filtering API notes",
       "name": [
         "-fapinotes-swift-version"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable external API notes support",
@@ -449,7 +455,8 @@
       "description": "Place each function's basic blocks in unique sections (ELF Only) : all | labels | none | list=<file>",
       "name": [
         "-fbasic-block-sections"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable the 'blocks' language feature",
@@ -476,7 +483,8 @@
       "description": "Use the last modification time of <file> as the build session timestamp",
       "name": [
         "-fbuild-session-file"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -485,7 +493,8 @@
       "description": "Time when the current build session started",
       "name": [
         "-fbuild-session-timestamp"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Load the clang builtins module map file",
@@ -579,7 +588,8 @@
       "description": "Instrument control-flow architecture protection",
       "name": [
         "-fcf-protection"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable C++ builtin type char8_t",
@@ -594,7 +604,8 @@
       "description": "Attempt to match the ABI of Clang <version>",
       "name": [
         "-fclang-abi-compat"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable colors in diagnostics",
@@ -609,7 +620,8 @@
       "description": "Treat each comma separated argument in <arg> as a documentation comment block command",
       "name": [
         "-fcomment-block-commands"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Place uninitialized global variables in a common block",
@@ -655,7 +667,8 @@
       "description": "Generate instrumented code to collect context sensitive execution counts into <directory>/default.profraw (overridden by LLVM_PROFILE_FILE env var)",
       "name": [
         "-fcs-profile-generate"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use approximate transcendental functions",
@@ -703,7 +716,8 @@
       "description": "Default DWARF version to use, if a -g option caused DWARF debug info to be produced",
       "name": [
         "-fdebug-default-version"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Emit extra debug info to make sample profile more accurate",
@@ -724,7 +738,8 @@
       "description": "Remap file source paths in debug info",
       "name": [
         "-fdebug-prefix-map"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use DWARF base address selection entries in .debug_ranges",
@@ -769,7 +784,8 @@
       "description": "Prevent optimization remarks from being output if they do not have at least this profile count. Use 'auto' to apply the threshold from profile summary",
       "name": [
         "-fdiagnostics-hotness-threshold"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Print fix-its in machine parseable form",
@@ -881,7 +897,8 @@
       "description": "Embed LLVM bitcode",
       "name": [
         "-fembed-bitcode"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Emit all declarations, even if unused",
@@ -943,7 +960,8 @@
       "description": "Remap file source paths in debug info and predefined preprocessor macros",
       "name": [
         "-ffile-prefix-map"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use separate accesses for consecutive bitfield runs with legal widths and alignments",
@@ -1191,7 +1209,8 @@
       "description": "Form fused FP ops (e.g. FMAs): fast (fuses across statements disregarding pragmas) | on (only fuses in the same statement unless dictated by pragmas) | off (never fuses) | fast-honor-pragmas (fuses across statements unless diectated by pragmas). Default is 'fast' for CUDA, 'fast-honor-pragmas' for HIP, and 'on' otherwise",
       "name": [
         "-ffp-contract"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1200,7 +1219,8 @@
       "description": "Specifies the exception behavior of floating-point operations",
       "name": [
         "-ffp-exception-behavior"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1209,7 +1229,8 @@
       "description": "Controls the semantics of floating-point calculations",
       "name": [
         "-ffp-model"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Assert that the compilation takes place in a freestanding environment",
@@ -1259,7 +1280,8 @@
       "description": "Sets various macros to claim compatibility with the given GCC version (default is 4.2.1)",
       "name": [
         "-fgnuc-version"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Allow device side init function in HIP",
@@ -1363,7 +1385,8 @@
       "description": "Enable implicit vector bit-casts",
       "name": [
         "-flax-vector-conversions"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use the legacy pass manager in LLVM",
@@ -1378,7 +1401,8 @@
       "description": "Controls the backend parallelism of -flto=thin (default of 0 means the number of threads will be derived from the number of CPUs detected)",
       "name": [
         "-flto-jobs"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1396,7 +1420,8 @@
       "description": "Set LTO mode to either 'full' or 'thin'",
       "name": [
         "-flto"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1405,7 +1430,8 @@
       "description": "Remap file source paths in predefined preprocessor macros",
       "name": [
         "-fmacro-prefix-map"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Require math functions to indicate errors by setting errno",
@@ -1420,7 +1446,8 @@
       "description": "Max total number of preprocessed tokens for -Wmax-tokens",
       "name": [
         "-fmax-tokens"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1429,7 +1456,8 @@
       "description": "Specify the maximum alignment to enforce on pointers lacking an explicit alignment",
       "name": [
         "-fmax-type-align"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1439,7 +1467,8 @@
       "description": "Enable heap memory profiling and dump results into <directory>",
       "name": [
         "-fmemory-profile"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Allow merging of constants",
@@ -1454,7 +1483,8 @@
       "description": "Format message diagnostics so that they fit within N columns",
       "name": [
         "-fmessage-length"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "[<name>=]<file> Specify the mapping of module name to precompiled module file, or load a module file if name is omitted",
@@ -1469,7 +1499,8 @@
       "description": "Load this module map file",
       "name": [
         "-fmodule-map-file"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1478,7 +1509,8 @@
       "description": "Specify the name of the module to build",
       "name": [
         "-fmodule-name"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1488,7 +1520,8 @@
       "description": "Specify the module cache path",
       "name": [
         "-fmodules-cache-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Require declaration of modules used within a module",
@@ -1509,7 +1542,8 @@
       "description": "Ignore the definition of the given macro when building and loading modules",
       "name": [
         "-fmodules-ignore-macro"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1518,7 +1552,8 @@
       "description": "Specify the interval (in seconds) after which a module file will be considered unused",
       "name": [
         "-fmodules-prune-after"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1527,7 +1562,8 @@
       "description": "Specify the interval (in seconds) between attempts to prune the module cache",
       "name": [
         "-fmodules-prune-interval"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Search even non-imported modules to resolve references",
@@ -1588,7 +1624,8 @@
       "description": "Dot-separated value representing the Microsoft compiler version number to report in _MSC_VER (0 = don't define it (default))",
       "name": [
         "-fms-compatibility-version"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable full Microsoft Visual C++ compatibility",
@@ -1609,7 +1646,8 @@
       "description": "Microsoft compiler version number to report in _MSC_VER (0 = don't define it (default))",
       "name": [
         "-fmsc-version"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -1618,7 +1656,8 @@
       "description": "Specifies the largest alignment guaranteed by '::operator new(size_t)'",
       "name": [
         "-fnew-alignment"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Do not follow the AAPCS standard requirement stating that volatile bit-field width is dictated by the field container type. (ARM only)",
@@ -2283,7 +2322,8 @@
       "description": "Disable specified features of coverage instrumentation for Sanitizers",
       "name": [
         "-fno-sanitize-coverage"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Disable origins tracking in MemorySanitizer",
@@ -2309,7 +2349,8 @@
       "description": "Disable recovery for specified sanitizers",
       "name": [
         "-fno-sanitize-recover"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Disable sanitizer statistics gathering",
@@ -2343,7 +2384,8 @@
       "description": "Disable trapping for sanitizers",
       "name": [
         "-fno-sanitize-trap"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "name": [
@@ -2637,7 +2679,8 @@
       "description": "Specify the target Objective-C runtime kind and version",
       "name": [
         "-fobjc-runtime"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable ARC-style weak references in Objective-C",
@@ -2658,7 +2701,8 @@
       "description": "Specify comma-separated list of triples OpenMP offloading targets to be supported",
       "name": [
         "-fopenmp-targets"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Parse OpenMP pragmas and generate parallel code",
@@ -2673,7 +2717,8 @@
       "description": "Specify the output name of the file containing the optimization remarks. Implies -fsave-optimization-record. On Darwin platforms, this cannot be used with multiple -arch <arch> options",
       "name": [
         "-foptimization-record-file"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -2682,7 +2727,8 @@
       "description": "Only include passes which match a specified regular expression in the generated optimization record (by default, include all passes)",
       "name": [
         "-foptimization-record-passes"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Generate instrumented code to collect order file into default.profraw file (overridden by '=' form of option or LLVM_PROFILE_FILE env var)",
@@ -2697,7 +2743,8 @@
       "description": "Specify the default maximum struct packing alignment",
       "name": [
         "-fpack-struct"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Recognize and construct Pascal-style string literals",
@@ -2712,7 +2759,8 @@
       "description": "Load pass plugin from a dynamic shared object file (only with new pass manager)",
       "name": [
         "-fpass-plugin"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -2721,7 +2769,8 @@
       "description": "Generate M NOPs before function entry and N-M NOPs after function entry",
       "name": [
         "-fpatchable-function-entry"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Override the default ABI to return all structs on the stack",
@@ -2765,7 +2814,8 @@
       "description": "Load the named plugin (dynamic shared object)",
       "name": [
         "-fplugin"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Look up implicit modules in the prebuilt module path",
@@ -2781,7 +2831,8 @@
       "description": "Specify the prebuilt module path",
       "name": [
         "-fprebuilt-module-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "name": [
@@ -2795,7 +2846,8 @@
       "description": "Save subprocess statistics to the given file",
       "name": [
         "-fproc-stat-report"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {},
@@ -2816,7 +2868,8 @@
       "description": "Instrument only functions from files where names don't match all the regexes separated by a semi-colon",
       "name": [
         "-fprofile-exclude-files"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -2825,7 +2878,8 @@
       "description": "Instrument only functions from files where names match any regex separated by a semi-colon",
       "name": [
         "-fprofile-filter-files"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -2835,7 +2889,8 @@
       "description": "Generate instrumented code to collect execution counts into <directory>/default.profraw (overridden by LLVM_PROFILE_FILE env var)",
       "name": [
         "-fprofile-generate"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -2846,7 +2901,8 @@
       "description": "Generate instrumented code to collect execution counts into <file> (overridden by LLVM_PROFILE_FILE env var)",
       "name": [
         "-fprofile-instr-generate"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -2855,7 +2911,8 @@
       "description": "Use instrumentation data for profile-guided optimization",
       "name": [
         "-fprofile-instr-use"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -2864,7 +2921,8 @@
       "description": "Use the remappings described in <file> to match the profile data against names in the program",
       "name": [
         "-fprofile-remapping-file"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Specifies that the sample profile is accurate",
@@ -2879,7 +2937,8 @@
       "description": "Enable sample-based profile guided optimizations",
       "name": [
         "-fprofile-sample-use"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -2888,7 +2947,8 @@
       "description": "Set update method of profile counters (atomic,prefer-atomic,single)",
       "name": [
         "-fprofile-update"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -2897,7 +2957,8 @@
       "description": "Use instrumentation data for profile-guided optimization. If pathname is a directory, it reads from <pathname>/default.profdata. Otherwise, it reads from file <pathname>",
       "name": [
         "-fprofile-use"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Emit pseudo probes for sample profiler",
@@ -2912,7 +2973,8 @@
       "description": "Pointer Authentication ABI version",
       "name": [
         "-fptrauth-abi-version"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable traps on authentication failures",
@@ -2969,7 +3031,8 @@
       "description": "Authentication mode for ObjC isa field. Full auth if unspecified",
       "name": [
         "-fptrauth-objc-isa-mode"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable signing and authentication of Objective-C object's 'isa' field",
@@ -3076,7 +3139,8 @@
       "description": "Level of field padding for AddressSanitizer",
       "name": [
         "-fsanitize-address-field-padding"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable linker dead stripping of globals in AddressSanitizer",
@@ -3109,7 +3173,8 @@
       "description": "Path to blacklist file for sanitizers",
       "name": [
         "-fsanitize-blacklist"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Make the jump table addresses canonical in the symbol table",
@@ -3136,7 +3201,8 @@
       "description": "Restrict sanitizer coverage instrumentation exclusively to modules and functions that match the provided special case list, except the blocked ones",
       "name": [
         "-fsanitize-coverage-allowlist"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3145,7 +3211,8 @@
       "description": "Deprecated, use -fsanitize-coverage-blocklist= instead",
       "name": [
         "-fsanitize-coverage-blacklist"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3154,7 +3221,8 @@
       "description": "Disable sanitizer coverage instrumentation for modules and functions that match the provided special case list, even the allowed ones",
       "name": [
         "-fsanitize-coverage-blocklist"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3163,7 +3231,8 @@
       "description": "Deprecated, use -fsanitize-coverage-allowlist= instead",
       "name": [
         "-fsanitize-coverage-whitelist"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3172,7 +3241,8 @@
       "description": "Specify the type of coverage instrumentation for Sanitizers",
       "name": [
         "-fsanitize-coverage"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3181,7 +3251,8 @@
       "description": "Select the HWAddressSanitizer ABI to target (interceptor or platform, default interceptor). This option is currently unused",
       "name": [
         "-fsanitize-hwaddress-abi"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3191,7 +3262,8 @@
       "description": "Enable origins tracking in MemorySanitizer",
       "name": [
         "-fsanitize-memory-track-origins"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable use-after-destroy detection in MemorySanitizer",
@@ -3211,7 +3283,8 @@
       "description": "Enable recovery for specified sanitizers",
       "name": [
         "-fsanitize-recover"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable sanitizer statistics gathering",
@@ -3226,7 +3299,8 @@
       "description": "Path to system blacklist file for sanitizers",
       "name": [
         "-fsanitize-system-blacklist"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable atomic operations instrumentation in ThreadSanitizer (default)",
@@ -3253,7 +3327,8 @@
       "description": "Enable trapping for sanitizers",
       "name": [
         "-fsanitize-trap"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3262,7 +3337,8 @@
       "description": "Strip (or keep only, if negative) a given number of path components when emitting check metadata",
       "name": [
         "-fsanitize-undefined-strip-path-components"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3271,7 +3347,8 @@
       "description": "Turn on runtime checks for various forms of undefined or suspicious behavior. See user manual for available checks",
       "name": [
         "-fsanitize"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3281,7 +3358,8 @@
       "description": "Generate an optimization record file in a specific format",
       "name": [
         "-fsave-optimization-record"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use SEH style exceptions",
@@ -3318,7 +3396,8 @@
       "description": "Which overload candidates to show when overload resolution fails: best|all; defaults to all",
       "name": [
         "-fshow-overloads"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Char is signed",
@@ -3473,7 +3552,8 @@
       "description": "Write minimized bitcode to <file> for the ThinLTO thin link only",
       "name": [
         "-fthin-link-bitcode"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3482,7 +3562,8 @@
       "description": "Perform ThinLTO importing using provided function summary index",
       "name": [
         "-fthinlto-index"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "name": [
@@ -3496,7 +3577,8 @@
       "description": "(For new pass manager) \"per-pass\": one report for each pass; \"per-pass-run\": one report for each pass invocation",
       "name": [
         "-ftime-report"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3505,7 +3587,8 @@
       "description": "Minimum time granularity (in microseconds) traced by time profiler",
       "name": [
         "-ftime-trace-granularity"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Turn on time profiler. Generates JSON file based on output filename",
@@ -3520,7 +3603,8 @@
       "description": "Issue call to specified function rather than a trap instruction",
       "name": [
         "-ftrap-function"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3529,7 +3613,8 @@
       "description": "Specify the function to be called on overflow",
       "name": [
         "-ftrapv-handler"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Trap on integer overflow",
@@ -3550,7 +3635,8 @@
       "description": "Stop initializing trivial automatic stack variables after the specified number of instances",
       "name": [
         "-ftrivial-auto-var-init-stop-after"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3559,7 +3645,8 @@
       "description": "Initialize trivial automatic stack variables: uninitialized (default) | pattern",
       "name": [
         "-ftrivial-auto-var-init"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use unique names for basic block sections (ELF Only)",
@@ -3613,7 +3700,8 @@
       "description": "Use the given vector functions library",
       "name": [
         "-fveclib"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable the loop vectorization passes",
@@ -3640,7 +3728,8 @@
       "description": "The visibility for dllexport definitions [-fvisibility-from-dllstorageclass]",
       "name": [
         "-fvisibility-dllexport"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3649,7 +3738,8 @@
       "description": "The visibility for dllimport external declarations [-fvisibility-from-dllstorageclass]",
       "name": [
         "-fvisibility-externs-dllimport"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3658,7 +3748,8 @@
       "description": "The visibility for external declarations without an explicit DLL dllstorageclass [-fvisibility-from-dllstorageclass]",
       "name": [
         "-fvisibility-externs-nodllstorageclass"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Set the visibility of symbols in the generated code from their DLL storage class",
@@ -3697,7 +3788,8 @@
       "description": "The visibility for defintiions without an explicit DLL export class [-fvisibility-from-dllstorageclass]",
       "name": [
         "-fvisibility-nodllstorageclass"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3706,7 +3798,8 @@
       "description": "Set the default symbol visibility for all global declarations",
       "name": [
         "-fvisibility"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use WebAssembly style exceptions",
@@ -3751,7 +3844,8 @@
       "description": "DEPRECATED: Filename defining the whitelist for imbuing the 'always instrument' XRay attribute",
       "name": [
         "-fxray-always-instrument"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3760,7 +3854,8 @@
       "description": "Filename defining the list of functions/types for imbuing XRay attributes",
       "name": [
         "-fxray-attr-list"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3769,7 +3864,8 @@
       "description": "Only instrument 1 of N groups",
       "name": [
         "-fxray-function-groups"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "name": [
@@ -3789,7 +3885,8 @@
       "description": "Sets the minimum function size to instrument with XRay",
       "name": [
         "-fxray-instruction-threshold"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3798,7 +3895,8 @@
       "description": "Select which XRay instrumentation points to emit. Options: all, none, function-entry, function-exit, function, custom. Default is 'all'. 'function' includes both 'function-entry' and 'function-exit'",
       "name": [
         "-fxray-instrumentation-bundle"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Generate XRay instrumentation sleds on function entry and exit",
@@ -3819,7 +3917,8 @@
       "description": "List of modes to link in by default into XRay instrumented binaries",
       "name": [
         "-fxray-modes"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3828,7 +3927,8 @@
       "description": "DEPRECATED: Filename defining the whitelist for imbuing the 'never instrument' XRay attribute",
       "name": [
         "-fxray-never-instrument"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3837,7 +3937,8 @@
       "description": "When using -fxray-function-groups, select which group of functions to instrument. Valid range is 0 to fxray-function-groups - 1",
       "name": [
         "-fxray-selected-function-group"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "name": [
@@ -3855,6 +3956,7 @@
         "name": "value"
       },
       "description": "Add directory to framework include search path",
+      "is_repeatable": true,
       "name": [
         "-F"
       ]
@@ -3866,7 +3968,8 @@
       "description": "Use the gcc toolchain at the given directory",
       "name": [
         "--gcc-toolchain"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Emit type record hashes in a .debug$H section",
@@ -3973,7 +4076,8 @@
       "description": "Instrument device library for HIP, which is a LLVM bitcode containing __cyg_profile_func_enter and __cyg_profile_func_exit",
       "name": [
         "--gpu-instrument-lib"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3982,7 +4086,8 @@
       "description": "Default max threads per block for kernel launch bounds for HIP",
       "name": [
         "--gpu-max-threads-per-block"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -3991,7 +4096,8 @@
       "description": "Set DWARF fission mode to either 'split' or 'single'",
       "name": [
         "-gsplit-dwarf"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -4000,7 +4106,8 @@
       "description": "DWARF debug sections compression type",
       "name": [
         "-gz"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -4036,7 +4143,8 @@
       "description": "HIP device library",
       "name": [
         "--hip-device-lib"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Link clang-offload-bundler bundles for HIP",
@@ -4051,7 +4159,8 @@
       "description": "HIP version in the format of major.minor.patch",
       "name": [
         "--hip-version"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Show header includes and nesting depth",
@@ -4132,6 +4241,7 @@
         "name": "file"
       },
       "description": "Include file before parsing",
+      "is_repeatable": true,
       "name": [
         "-include"
       ]
@@ -4224,6 +4334,7 @@
         "template": "folders"
       },
       "description": "Add directory to SYSTEM include search path",
+      "is_repeatable": true,
       "name": [
         "-isystem"
       ]
@@ -4273,6 +4384,7 @@
         "template": "folders"
       },
       "description": "Add directory to include search path. If there are multiple -I options, these directories are searched in the order they are given before the standard system directories are searched. If the same directory is in the SYSTEM include search paths, for example if also specified with -isystem, the -I option will be ignored",
+      "is_repeatable": true,
       "name": [
         "-I"
       ]
@@ -4284,7 +4396,8 @@
       "description": "Path to libomptarget-nvptx libraries",
       "name": [
         "--libomptarget-nvptx-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -4292,6 +4405,7 @@
         "template": "folders"
       },
       "description": "Add directory to library search path",
+      "is_repeatable": true,
       "name": [
         "-L"
       ]
@@ -4311,7 +4425,8 @@
       },
       "name": [
         "-mabi"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable SVR4-style position-independent code (Mips only)",
@@ -4332,7 +4447,8 @@
       "description": "Specify the boundary's size to align branches",
       "name": [
         "-malign-branch-boundary"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -4341,7 +4457,8 @@
       "description": "Specify types of branches to align",
       "name": [
         "-malign-branch"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Align doubles to two words in structs (x86 only)",
@@ -4362,7 +4479,8 @@
       "description": "Enforce targets of indirect branches and function returns",
       "name": [
         "-mbranch-protection"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Align selected branches (fused, jcc, jmp) within 32-byte boundary",
@@ -4389,7 +4507,8 @@
       },
       "name": [
         "-mcmodel"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Allow use of CMSE (Armv8-M Security Extensions)",
@@ -4410,7 +4529,8 @@
       "description": "Specify code object ABI version. Defaults to 3. (AMDGPU only)",
       "name": [
         "-mcode-object-version"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Allow use of CRC instructions (ARM/Mips only)",
@@ -4431,7 +4551,8 @@
       "description": "Force double to be 32 bits or 64 bits",
       "name": [
         "-mdouble"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Write a depfile containing user and system headers",
@@ -4473,7 +4594,8 @@
       "description": "Execution model (WebAssembly only)",
       "name": [
         "-mexec-model"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Disallow generation of data access to code sections (ARM only)",
@@ -4551,7 +4673,8 @@
       "description": "Select straight-line speculation hardening scope",
       "name": [
         "-mharden-sls"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -4560,7 +4683,8 @@
       "description": "Set Hexagon Vector Length",
       "name": [
         "-mhvx-length"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -4570,7 +4694,8 @@
       "description": "Enable Hexagon Vector eXtensions",
       "name": [
         "-mhvx"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use Intel MCU ABI",
@@ -4603,7 +4728,8 @@
       "description": "Change indirect jump instructions to inhibit speculation",
       "name": [
         "-mindirect-jump"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -4612,7 +4738,8 @@
       "description": "Set iOS deployment target",
       "name": [
         "-mios-version-min"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -4681,7 +4808,8 @@
       "description": "Set Mac OS X deployment target",
       "name": [
         "-mmacosx-version-min"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable the generation of 4-operand madd.s, madd.d and related instructions",
@@ -5032,7 +5160,8 @@
       "description": "Specify maximum number of prefixes to use for padding",
       "name": [
         "-mpad-max-prefix-size"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use copy relocations support for PIE builds",
@@ -5047,7 +5176,8 @@
       "description": "Specifies preferred vector width for auto-vectorization. Defaults to 'none' which allows target specific decisions",
       "name": [
         "-mprefer-vector-width"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Create phony target for each dependency (other than main file)",
@@ -5119,7 +5249,8 @@
       "description": "Select return address signing scope",
       "name": [
         "-msign-return-address"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5128,7 +5259,8 @@
       "description": "Put global and static data smaller than the limit into a special section",
       "name": [
         "-msmall-data-limit"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Use software floating point",
@@ -5148,7 +5280,8 @@
       "description": "Set the stack alignment",
       "name": [
         "-mstack-alignment"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable stack probes",
@@ -5163,7 +5296,8 @@
       "description": "Set the stack probe size",
       "name": [
         "-mstack-probe-size"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5172,7 +5306,8 @@
       "description": "Use the given offset for addressing the stack-protector guard",
       "name": [
         "-mstack-protector-guard-offset"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5181,7 +5316,8 @@
       "description": "Use the given reg for addressing the stack-protector guard",
       "name": [
         "-mstack-protector-guard-reg"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5190,7 +5326,8 @@
       "description": "Use the given guard (global, tls) for addressing the stack-protector guard",
       "name": [
         "-mstack-protector-guard"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Force realign the stack at entry to every function",
@@ -5205,7 +5342,8 @@
       "description": "Specify the size in bits of an SVE vector register. Defaults to the vector length agnostic value of \"scalable\". (AArch64 only)",
       "name": [
         "-msve-vector-bits"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Return small structs in registers (PPC32 only)",
@@ -5235,7 +5373,8 @@
       "description": "Specify bit size of immediate TLS offsets (AArch64 ELF only): 12 (for 4KB) | 24 (for 16MB, default) | 32 (for 4GB) | 48 (for 256TB, needs -mcmodel=large)",
       "name": [
         "-mtls-size"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5244,7 +5383,8 @@
       "description": "Thread pointer access method (AArch32/AArch64 only)",
       "name": [
         "-mtp"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5253,7 +5393,8 @@
       "description": "Only supported on X86 and RISC-V. Otherwise accepted for compatibility with GCC",
       "name": [
         "-mtune"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5301,7 +5442,8 @@
       "description": "Do not include PTX for the following GPU architecture (e.g. sm_35) or 'all'. May be specified more than once",
       "name": [
         "--no-cuda-include-ptx"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Don't error out if the detected version of the CUDA install is too low for the requested CUDA gpu architecture",
@@ -5316,7 +5458,8 @@
       "description": "Remove CUDA/HIP offloading device architecture (e.g. sm_35, gfx906) from the list of devices to compile for. 'all' resets the list to its default value",
       "name": [
         "--no-offload-arch"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "name": [
@@ -5330,7 +5473,8 @@
       "description": "Treat all #include paths starting with <prefix> as not including a system header",
       "name": [
         "--no-system-header-prefix"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Disable builtin #include directories",
@@ -5459,7 +5603,8 @@
       "description": "Only modify files with a filename contained in the provided directory path",
       "name": [
         "-objcmt-whitelist-dir-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Treat source input files as Objective-C inputs",
@@ -5474,7 +5619,8 @@
       "description": "CUDA offloading device architecture (e.g. sm_35), or HIP offloading target ID in the form of a device architecture followed by target ID features delimited by a colon. Each target ID feature is a pre-defined string followed by a plus or minus sign (e.g. gfx908:xnack+:sramecc-). May be specified more than once",
       "name": [
         "--offload-arch"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5516,7 +5662,8 @@
       "description": "Print the full library path of <file>",
       "name": [
         "-print-file-name"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Enable Objective-C Ivar layout bitmap print trace",
@@ -5537,7 +5684,8 @@
       "description": "Print the full program path of <name>",
       "name": [
         "-print-prog-name"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Print the resource directory pathname",
@@ -5582,7 +5730,8 @@
       "description": "Path to ptxas (used for compiling CUDA code)",
       "name": [
         "--ptxas-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Disable linemarker output in -E mode",
@@ -5633,7 +5782,8 @@
       "description": "ROCm device library path. Alternative to rocm-path",
       "name": [
         "--rocm-device-lib-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5642,7 +5792,8 @@
       "description": "ROCm installation path, used for finding and automatically linking required bitcode libraries",
       "name": [
         "--rocm-path"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5651,7 +5802,8 @@
       "description": "Report transformation analysis from optimization passes whose name matches the given POSIX regular expression",
       "name": [
         "-Rpass-analysis"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5660,7 +5812,8 @@
       "description": "Report missed transformations by optimization passes whose name matches the given POSIX regular expression",
       "name": [
         "-Rpass-missed"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5669,7 +5822,8 @@
       "description": "Report transformations performed by optimization passes whose name matches the given POSIX regular expression",
       "name": [
         "-Rpass"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5678,7 +5832,8 @@
       "description": "Compiler runtime library to use",
       "name": [
         "-rtlib"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {},
@@ -5695,7 +5850,8 @@
       "description": "Save llvm statistics",
       "name": [
         "-save-stats"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5705,7 +5861,8 @@
       "description": "Save intermediate compilation results",
       "name": [
         "-save-temps"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5751,7 +5908,8 @@
       "description": "C++ standard library to use",
       "name": [
         "-stdlib"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5760,7 +5918,8 @@
       "description": "SYCL language standard to compile for",
       "name": [
         "-sycl-std"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5769,7 +5928,8 @@
       "description": "Treat all #include paths starting with <prefix> as including a system header",
       "name": [
         "--system-header-prefix"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "description": "Only run preprocess and compilation steps",
@@ -5793,7 +5953,8 @@
       "description": "Generate code for the given target",
       "name": [
         "--target"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
@@ -5862,13 +6023,15 @@
       "description": "Unwind library to use",
       "name": [
         "-unwindlib"
-      ]
+      ],
+      "requires_separator": "="
     },
     {
       "args": {
         "name": "macro"
       },
       "description": "Undefine macro <macro>",
+      "is_repeatable": true,
       "name": [
         "-U"
       ]
@@ -6020,6 +6183,7 @@
         "name": "arg"
       },
       "description": "Pass <arg> to the linker",
+      "is_repeatable": true,
       "name": [
         "-Xlinker"
       ]
@@ -6231,7 +6395,8 @@
       "description": "Language standard to compile for",
       "name": [
         "-std"
-      ]
+      ],
+      "requires_separator": "="
     }
   ]
 }

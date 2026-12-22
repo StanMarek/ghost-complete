@@ -532,6 +532,9 @@
     },
     {
       "description": "Constrains testing by specifying tests to include, and excluding other tests",
+      "exclusive_on": [
+        "-skip-testing"
+      ],
       "name": [
         "-only-testing"
       ]
@@ -541,12 +544,19 @@
         "name": "Test Identifier"
       },
       "description": "Constrains testing by specifying tests to include, and excluding other tests",
+      "exclusive_on": [
+        "-skip-testing"
+      ],
+      "insert_value": "-only-testing:{cursor}",
       "name": [
         "-only-testing:"
       ]
     },
     {
       "description": "Constrains testing by specifying tests to exclude, but including other tests",
+      "exclusive_on": [
+        "-only-testing"
+      ],
       "name": [
         "-skip-testing"
       ]
@@ -556,6 +566,10 @@
         "name": "Test Identifier"
       },
       "description": "Constrains testing by specifying tests to exclude, but including other tests",
+      "exclusive_on": [
+        "-only-testing"
+      ],
+      "insert_value": "-skip-testing:{cursor}",
       "name": [
         "-skip-testing:"
       ]

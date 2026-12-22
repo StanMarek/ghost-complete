@@ -54,12 +54,18 @@
       "options": [
         {
           "description": "Enable Truffle to send usage data to Google Analytics",
+          "exclusive_on": [
+            "--disable-analytics"
+          ],
           "name": [
             "--enable-analytics"
           ]
         },
         {
           "description": "Disable Truffle's ability to send usage data to Google Analytics",
+          "exclusive_on": [
+            "--enable-analytics"
+          ],
           "name": [
             "--disable-analytics"
           ]
@@ -182,18 +188,30 @@
         },
         {
           "description": "Allows the debugger to compile Solidity test contracts. Implies --compile-all",
+          "exclusive_on": [
+            "--compile-all",
+            "--compile-none"
+          ],
           "name": [
             "--compile-tests"
           ]
         },
         {
           "description": "Forces the debugger to recompile all contracts, even when it would otherwise judge doing so unnecessary. Compilation results are not saved",
+          "exclusive_on": [
+            "--compile-tests",
+            "--compile-none"
+          ],
           "name": [
             "--compile-all"
           ]
         },
         {
           "description": "Forces the debugger not to recompile contracts, even when it would otherwise judge it necessary. This option is dangerous and may cause errors. Please only use this if you are sure a recompilation is not necessary",
+          "exclusive_on": [
+            "--compile-tests",
+            "--compile-all"
+          ],
           "name": [
             "--compile-none"
           ]
@@ -349,6 +367,7 @@
       "options": [
         {
           "description": "Initialize project regardless of the current working directory's state. Be careful, this could overwrite existing files that have name conflicts",
+          "is_dangerous": true,
           "name": [
             "--force"
           ]
@@ -560,6 +579,7 @@
       "options": [
         {
           "description": "Unbox project in the current directory regardless of its state. Be careful, this will potentially overwrite files that exist in the directory",
+          "is_dangerous": true,
           "name": [
             "--force"
           ]

@@ -273,6 +273,8 @@ pub(crate) fn build_popup_theme(
             .map_err(|e| anyhow::anyhow!("invalid theme.feedback_empty: {e}"))?,
         feedback_error_on: parse_style(&resolved.feedback_error)
             .map_err(|e| anyhow::anyhow!("invalid theme.feedback_error: {e}"))?,
+        danger_on: parse_style(&resolved.danger)
+            .map_err(|e| anyhow::anyhow!("invalid theme.danger: {e}"))?,
         match_highlight_on: parse_style(&resolved.match_highlight)
             .map_err(|e| anyhow::anyhow!("invalid theme.match_highlight: {e}"))?,
         item_text_on: parse_style(&resolved.item_text)

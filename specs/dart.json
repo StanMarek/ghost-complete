@@ -60,12 +60,18 @@
         },
         {
           "description": "Treat warning level issues as fatal (defaults to on)",
+          "exclusive_on": [
+            "--no-fatal-warnings"
+          ],
           "name": [
             "--fatal-warnings"
           ]
         },
         {
           "description": "Do not treat warning level issues as fatal (defaults to on)",
+          "exclusive_on": [
+            "--fatal-warnings"
+          ],
           "name": [
             "--no-fatal-warnings"
           ]
@@ -520,12 +526,18 @@
         },
         {
           "description": "Run 'pub get' after the project has been created. Default to on",
+          "exclusive_on": [
+            "--no-pub"
+          ],
           "name": [
             "--pub"
           ]
         },
         {
           "description": "Do not run 'pub get' after the project has been created. Default to on",
+          "exclusive_on": [
+            "--pub"
+          ],
           "name": [
             "--no-pub"
           ]
@@ -795,12 +807,18 @@
         },
         {
           "description": "Show and interactive preview of the proposed null safety changes in a browser window. (defaults to on)",
+          "exclusive_on": [
+            "--no-web-preview"
+          ],
           "name": [
             "--web-preview"
           ]
         },
         {
           "description": "Do not show and interactive preview of the proposed null safety changes in a browser window. (defaults to off)",
+          "exclusive_on": [
+            "--web-preview"
+          ],
           "name": [
             "--no-web-preview"
           ]
@@ -863,12 +881,18 @@
         },
         {
           "description": "Print debugging information when an error occurs",
+          "exclusive_on": [
+            "--no-trace"
+          ],
           "name": [
             "--trace"
           ]
         },
         {
           "description": "Do not print debugging information when an error occurs",
+          "exclusive_on": [
+            "--trace"
+          ],
           "name": [
             "--no-trace"
           ]
@@ -942,12 +966,18 @@
             },
             {
               "description": "Use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--no-offline"
+              ],
               "name": [
                 "--offline"
               ]
             },
             {
               "description": "Do not use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--offline"
+              ],
               "name": [
                 "--no-offline"
               ]
@@ -961,12 +991,18 @@
             },
             {
               "description": "Precompile executables in immediate dependencies",
+              "exclusive_on": [
+                "--no-precompile"
+              ],
               "name": [
                 "--precompile"
               ]
             },
             {
               "description": "Do not precompile executables in immediate dependencies",
+              "exclusive_on": [
+                "--precompile"
+              ],
               "name": [
                 "--no-precompile"
               ]
@@ -1064,12 +1100,18 @@
             },
             {
               "description": "Include dev dependencies. (defaults to on)",
+              "exclusive_on": [
+                "--no-dev"
+              ],
               "name": [
                 "--dev"
               ]
             },
             {
               "description": "Do not include dev dependencies. (defaults to off)",
+              "exclusive_on": [
+                "--dev"
+              ],
               "name": [
                 "--no-dev"
               ]
@@ -1095,12 +1137,18 @@
             },
             {
               "description": "Use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--no-offline"
+              ],
               "name": [
                 "--offline"
               ]
             },
             {
               "description": "Do not use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--offline"
+              ],
               "name": [
                 "--no-offline"
               ]
@@ -1127,12 +1175,18 @@
             },
             {
               "description": "Use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--no-offline"
+              ],
               "name": [
                 "--offline"
               ]
             },
             {
               "description": "Do not use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--offline"
+              ],
               "name": [
                 "--no-offline"
               ]
@@ -1146,12 +1200,18 @@
             },
             {
               "description": "Precompile executables in immediate dependencies",
+              "exclusive_on": [
+                "--no-precompile"
+              ],
               "name": [
                 "--precompile"
               ]
             },
             {
               "description": "Do not precompile executables in immediate dependencies",
+              "exclusive_on": [
+                "--precompile"
+              ],
               "name": [
                 "--no-precompile"
               ]
@@ -1273,12 +1333,18 @@
                 },
                 {
                   "description": "Enable assert statements",
+                  "exclusive_on": [
+                    "--no-enable-asserts"
+                  ],
                   "name": [
                     "--enable-asserts"
                   ]
                 },
                 {
                   "description": "Do not enable assert statements",
+                  "exclusive_on": [
+                    "--enable-asserts"
+                  ],
                   "name": [
                     "--no-enable-asserts"
                   ]
@@ -1294,12 +1360,18 @@
                 },
                 {
                   "description": "Override the default null safety execution mode",
+                  "exclusive_on": [
+                    "--no-sound-null-safety"
+                  ],
                   "name": [
                     "--sound-null-safety"
                   ]
                 },
                 {
                   "description": "Do not override the default null safety execution mode",
+                  "exclusive_on": [
+                    "--sound-null-safety"
+                  ],
                   "name": [
                     "--no-sound-null-safety"
                   ]
@@ -1347,24 +1419,36 @@
             },
             {
               "description": "Color the the output. Defaults to color when connected to a terminal, and no-color otherwise",
+              "exclusive_on": [
+                "--no-color"
+              ],
               "name": [
                 "--color"
               ]
             },
             {
               "description": "Do not color the output. Defaults to color when connected to a terminal, and no-color otherwise",
+              "exclusive_on": [
+                "--color"
+              ],
               "name": [
                 "--no-color"
               ]
             },
             {
               "description": "Show resolutions with 'dependency_overrides'. (defaults to on)",
+              "exclusive_on": [
+                "--no-dependency-overrides"
+              ],
               "name": [
                 "--dependency-overrides"
               ]
             },
             {
               "description": "Do not show resolutions with 'dependency_overrides'. (defaults to on)",
+              "exclusive_on": [
+                "--dependency-overrides"
+              ],
               "name": [
                 "--no-dependency-overrides"
               ]
@@ -1394,24 +1478,36 @@
             },
             {
               "description": "Include prereleases in latest version. (defaults to on in --mode=null-safety)",
+              "exclusive_on": [
+                "--no-prereleases"
+              ],
               "name": [
                 "--prereleases"
               ]
             },
             {
               "description": "Do not include prereleases in latest version. (defaults to off in --mode=null-safety)",
+              "exclusive_on": [
+                "--prereleases"
+              ],
               "name": [
                 "--no-prereleases"
               ]
             },
             {
               "description": "Include dependencies that are already fulfilling --mode",
+              "exclusive_on": [
+                "--no-show-all"
+              ],
               "name": [
                 "--show-all"
               ]
             },
             {
               "description": "Do not include dependencies that are already fulfilling --mode",
+              "exclusive_on": [
+                "--show-all"
+              ],
               "name": [
                 "--no-show-all"
               ]
@@ -1465,12 +1561,18 @@
             },
             {
               "description": "Use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--no-offline"
+              ],
               "name": [
                 "--offline"
               ]
             },
             {
               "description": "Do not use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--offline"
+              ],
               "name": [
                 "--no-offline"
               ]
@@ -1484,12 +1586,18 @@
             },
             {
               "description": "Precompile executables in immediate dependencies",
+              "exclusive_on": [
+                "--no-precompile"
+              ],
               "name": [
                 "--precompile"
               ]
             },
             {
               "description": "Do not precompile executables in immediate dependencies",
+              "exclusive_on": [
+                "--precompile"
+              ],
               "name": [
                 "--no-precompile"
               ]
@@ -1509,12 +1617,18 @@
             },
             {
               "description": "Use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--no-offline"
+              ],
               "name": [
                 "--offline"
               ]
             },
             {
               "description": "Do not use cached packages instead of accessing the network",
+              "exclusive_on": [
+                "--offline"
+              ],
               "name": [
                 "--no-offline"
               ]
@@ -1528,12 +1642,18 @@
             },
             {
               "description": "Precompile executables in immediate dependencies",
+              "exclusive_on": [
+                "--no-precompile"
+              ],
               "name": [
                 "--precompile"
               ]
             },
             {
               "description": "Do not precompile executables in immediate dependencies",
+              "exclusive_on": [
+                "--precompile"
+              ],
               "name": [
                 "--no-precompile"
               ]
@@ -1613,48 +1733,72 @@
         },
         {
           "description": "Pause isolates when an unhandled exception is encountered when running with --enable-vm-service",
+          "exclusive_on": [
+            "--no-pause-isolates-on-unhandled-exceptions"
+          ],
           "name": [
             "--pause-isolates-on-unhandled-exceptions"
           ]
         },
         {
           "description": "Do not pause isolates when an unhandled exception is encountered when running with --enable-vm-service",
+          "exclusive_on": [
+            "--pause-isolates-on-unhandled-exceptions"
+          ],
           "name": [
             "--no-pause-isolates-on-unhandled-exceptions"
           ]
         },
         {
           "description": "Print a warning when an isolate pauses with no attahed debugger when running with --enable-vm-service",
+          "exclusive_on": [
+            "--no-warn-on-pause-with-no-debugger"
+          ],
           "name": [
             "--warn-on-pause-with-no-debugger"
           ]
         },
         {
           "description": "Do not print a warning when an isolate pauses with no attahed debugger when running with --enable-vm-service",
+          "exclusive_on": [
+            "--warn-on-pause-with-no-debugger"
+          ],
           "name": [
             "--no-warn-on-pause-with-no-debugger"
           ]
         },
         {
           "description": "Pause isolates on start when running with --enable-vm-service",
+          "exclusive_on": [
+            "--no-pause-isolates-on-start"
+          ],
           "name": [
             "--pause-isolates-on-start"
           ]
         },
         {
           "description": "Do not pause isolates on start when running with --enable-vm-service",
+          "exclusive_on": [
+            "--pause-isolates-on-start"
+          ],
           "name": [
             "--no-pause-isolates-on-start"
           ]
         },
         {
           "description": "Enable assert statements",
+          "exclusive_on": [
+            "--no-enable-asserts"
+          ],
           "name": [
             "--enable-asserts"
           ]
         },
         {
           "description": "Do not enable assert statements",
+          "exclusive_on": [
+            "--enable-asserts"
+          ],
           "name": [
             "--no-enable-asserts"
           ]

@@ -20,6 +20,7 @@
             },
             {
               "name": ["-i", "--image"],
+              "is_repeatable": true,
               "description": "Image(s) to attach",
               "args": {
                 "name": "file",
@@ -195,6 +196,7 @@
         },
         {
           "name": ["-c", "--config"],
+          "is_repeatable": true,
           "description": "Override config value (key=value)",
           "args": {
             "name": "key=value"
@@ -202,6 +204,7 @@
         },
         {
           "name": ["-i", "--image"],
+          "is_repeatable": true,
           "description": "Image(s) to attach to initial prompt",
           "args": {
             "name": "file",
@@ -245,6 +248,7 @@
         },
         {
           "name": ["--add-dir"],
+          "is_repeatable": true,
           "description": "Additional writable directories",
           "args": {
             "name": "dir",
@@ -294,6 +298,7 @@
         },
         {
           "name": ["-c", "--config"],
+          "is_repeatable": true,
           "description": "Override config value (key=value)",
           "args": {
             "name": "key=value"
@@ -364,6 +369,7 @@
           "options": [
             {
               "name": ["--env"],
+              "is_repeatable": true,
               "description": "Environment variables for stdio servers (KEY=VALUE)",
               "args": {
                 "name": "KEY=VALUE"
@@ -540,6 +546,7 @@
         },
         {
           "name": ["-i", "--image"],
+          "is_repeatable": true,
           "description": "Image(s) to attach",
           "args": {
             "name": "file",
@@ -621,6 +628,7 @@
         },
         {
           "name": ["-i", "--image"],
+          "is_repeatable": true,
           "description": "Image(s) to attach",
           "args": {
             "name": "file",
@@ -726,6 +734,7 @@
           "options": [
             {
               "name": ["--env"],
+              "is_repeatable": true,
               "description": "Target environment identifier",
               "args": {
                 "name": "env_id"
@@ -771,6 +780,7 @@
           "options": [
             {
               "name": ["--env"],
+              "is_repeatable": true,
               "description": "Filter by environment",
               "args": {
                 "name": "env_id"
@@ -862,6 +872,7 @@
   "options": [
     {
       "name": ["-c", "--config"],
+      "is_repeatable": true,
       "description": "Override config value from config.toml (key=value)",
       "args": {
         "name": "key=value"
@@ -869,6 +880,7 @@
     },
     {
       "name": ["--enable"],
+      "is_repeatable": true,
       "description": "Enable a feature flag",
       "args": {
         "name": "feature"
@@ -876,6 +888,7 @@
     },
     {
       "name": ["--disable"],
+      "is_repeatable": true,
       "description": "Disable a feature flag",
       "args": {
         "name": "feature"
@@ -883,6 +896,7 @@
     },
     {
       "name": ["-i", "--image"],
+      "is_repeatable": true,
       "description": "Image(s) to attach to initial prompt",
       "args": {
         "name": "file",
@@ -964,6 +978,7 @@
     },
     {
       "name": ["--add-dir"],
+      "is_repeatable": true,
       "description": "Additional writable directories",
       "args": {
         "name": "dir",

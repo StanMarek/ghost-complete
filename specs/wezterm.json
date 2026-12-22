@@ -9,6 +9,9 @@
         "template": "filepaths"
       },
       "description": "Specify the configuration file to use, overrides the normal configuration file resolution",
+      "exclusive_on": [
+        "-n"
+      ],
       "name": [
         "--config-file"
       ]
@@ -20,6 +23,7 @@
         "name": "name=value"
       },
       "description": "Override specific configuration values",
+      "is_repeatable": true,
       "name": [
         "--config"
       ]
@@ -140,6 +144,7 @@
             "name": "name=value"
           },
           "description": "Override specific SSH configuration options. `wezterm ssh` is able to parse some (but not all!) options from your `~/.ssh/config` and `/etc/ssh/ssh_config` files. This command line switch allows you to override or otherwise specify ssh_config style options",
+          "is_repeatable": true,
           "name": [
             "-o",
             "--ssh-option"
@@ -290,6 +295,9 @@
             "name": "text"
           },
           "description": "Explain which fonts are used to render the supplied text string",
+          "exclusive_on": [
+            "--list-system"
+          ],
           "name": [
             "--text"
           ]
@@ -487,6 +495,9 @@
             },
             {
               "description": "Create tab in a new window, rather than the window currently containing the pane",
+              "exclusive_on": [
+                "--window-id"
+              ],
               "name": [
                 "--new-window"
               ]
@@ -536,6 +547,9 @@
                 "name": "percent"
               },
               "description": "Specify the number of cells that the new split should have, expressed as a percentage of the available space",
+              "exclusive_on": [
+                "--cells"
+              ],
               "name": [
                 "--percent"
               ]
@@ -557,36 +571,65 @@
                 "name": "move-pane-id"
               },
               "description": "Instead of spawning a new command, move the specified pane into the newly created split",
+              "exclusive_on": [
+                "--cwd"
+              ],
               "name": [
                 "--move-pane-id"
               ]
             },
             {
               "description": "Equivalent to `--right`. If neither this nor any other direction is specified, the default is equivalent to `--bottom`",
+              "exclusive_on": [
+                "--left",
+                "--right",
+                "--top",
+                "--bottom"
+              ],
               "name": [
                 "--horizontal"
               ]
             },
             {
               "description": "Split horizontally, with the new pane on the left",
+              "exclusive_on": [
+                "--right",
+                "--top",
+                "--bottom"
+              ],
               "name": [
                 "--left"
               ]
             },
             {
               "description": "Split horizontally, with the new pane on the right",
+              "exclusive_on": [
+                "--left",
+                "--top",
+                "--bottom"
+              ],
               "name": [
                 "--right"
               ]
             },
             {
               "description": "Split vertically, with the new pane on the top",
+              "exclusive_on": [
+                "--left",
+                "--right",
+                "--bottom"
+              ],
               "name": [
                 "--top"
               ]
             },
             {
               "description": "Split vertically, with the new pane on the bottom",
+              "exclusive_on": [
+                "--left",
+                "--right",
+                "--top"
+              ],
               "name": [
                 "--bottom"
               ]
@@ -641,6 +684,10 @@
                 "name": "window-id"
               },
               "description": "Specify the window into which to spawn a tab. If omitted, the window associated with the current pane is used. Cannot be used with `--workspace` or `--new-window`",
+              "exclusive_on": [
+                "--workspace",
+                "--new-window"
+              ],
               "name": [
                 "--window-id"
               ]
@@ -661,6 +708,9 @@
                 "isOptional": true,
                 "name": "workspace"
               },
+              "depends_on": [
+                "--new-window"
+              ],
               "description": "When creating a new window, override the default workspace name with the provided name.  The default name is \"default\"",
               "name": [
                 "--workspace"

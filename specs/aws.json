@@ -377603,6 +377603,7 @@
                 "name": "string"
               },
               "description": "[EC2-VPC] A secondary private IP address for the network interface or instance. You can specify this multiple times to assign multiple secondary IP addresses.  If you want additional private IP addresses but do not need a specific address, use the --secondary-private-ip-address-count option",
+              "is_repeatable": true,
               "name": [
                 "--secondary-private-ip-addresses"
               ]
@@ -378844,6 +378845,7 @@
                 "name": "list"
               },
               "description": "The secondary private IP addresses to unassign from the network interface. You can specify this option multiple times to unassign more than one IP address",
+              "is_repeatable": true,
               "name": [
                 "--private-ip-addresses"
               ]

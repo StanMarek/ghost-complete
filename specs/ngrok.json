@@ -502,6 +502,9 @@
         },
         {
           "description": "Start all tunnels in the configuration file",
+          "exclusive_on": [
+            "--none"
+          ],
           "name": [
             "--all",
             "-all"
@@ -509,6 +512,9 @@
         },
         {
           "description": "Start running no tunnels",
+          "exclusive_on": [
+            "--all"
+          ],
           "name": [
             "--none",
             "-none"

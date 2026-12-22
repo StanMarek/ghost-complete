@@ -24,6 +24,9 @@
       "args": {
         "name": "min"
       },
+      "depends_on": [
+        "--cache"
+      ],
       "description": "Cache expiration in minutes. Only works with --cache. (default: 10)",
       "name": [
         "--cacheExpiration"
@@ -34,6 +37,9 @@
         "name": "path",
         "template": "filepaths"
       },
+      "depends_on": [
+        "--cache"
+      ],
       "description": "Filepath for the cache file. Only works with --cache. (default: \"~/.ncu-cache.json\")",
       "name": [
         "--cacheFile"

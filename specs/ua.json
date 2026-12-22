@@ -25,7 +25,8 @@
           "description": "Provide a file with configuration options",
           "name": [
             "--attach-config"
-          ]
+          ],
+          "requires_separator": "="
         }
       ]
     },
@@ -48,6 +49,7 @@
     },
     {
       "description": "Remove Ubuntu Pro from this machine",
+      "is_dangerous": true,
       "name": "detach"
     },
     {
@@ -152,7 +154,8 @@
           "description": "Output format",
           "name": [
             "--format"
-          ]
+          ],
+          "requires_separator": "="
         },
         {
           "args": {

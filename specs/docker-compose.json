@@ -44,6 +44,7 @@
         "template": "filepaths"
       },
       "description": "Compose configuration files",
+      "is_repeatable": true,
       "name": [
         "--file",
         "-f"
@@ -51,6 +52,7 @@
     },
     {
       "description": "Do not print ANSI control characters (DEPRECATED)",
+      "hidden": true,
       "name": [
         "--no-ansi"
       ]
@@ -70,6 +72,7 @@
         "name": "profile"
       },
       "description": "Specify a profile to enable",
+      "is_repeatable": true,
       "name": [
         "--profile"
       ]
@@ -96,6 +99,7 @@
     },
     {
       "description": "Show more output",
+      "hidden": true,
       "name": [
         "--verbose"
       ]
@@ -105,6 +109,7 @@
         "name": "workdir"
       },
       "description": "DEPRECATED! USE --project-directory INSTEAD. Specify an alternate working directory (default: the path of the, first specified, Compose file)",
+      "hidden": true,
       "name": [
         "--workdir"
       ]
@@ -145,18 +150,21 @@
             "name": "key=value"
           },
           "description": "Set build-time variables for services",
+          "is_repeatable": true,
           "name": [
             "--build-arg"
           ]
         },
         {
           "description": "Compress the build context using gzip. DEPRECATED",
+          "hidden": true,
           "name": [
             "--compress"
           ]
         },
         {
           "description": "Always remove intermediate containers. DEPRECATED",
+          "hidden": true,
           "name": [
             "--force-rm"
           ]
@@ -166,6 +174,7 @@
             "name": "memory"
           },
           "description": "Set memory limit for the build container. Not supported on buildkit yet",
+          "hidden": true,
           "name": [
             "--memory",
             "-m"
@@ -179,12 +188,14 @@
         },
         {
           "description": "Do not remove intermediate containers after a successful build. DEPRECATED",
+          "hidden": true,
           "name": [
             "--no-rm"
           ]
         },
         {
           "description": "Build images in parallel. DEPRECATED",
+          "hidden": true,
           "name": [
             "--parallel"
           ]
@@ -359,6 +370,7 @@
       "options": [
         {
           "description": "Copy to all the containers of the service",
+          "hidden": true,
           "name": [
             "--all"
           ]
@@ -534,6 +546,7 @@
             "name": "key=value"
           },
           "description": "Set environment variables",
+          "is_repeatable": true,
           "name": [
             "--env",
             "-e"
@@ -550,6 +563,7 @@
         },
         {
           "description": "Keep STDIN open even if not attached",
+          "hidden": true,
           "name": [
             "--interactive",
             "-i"
@@ -570,6 +584,7 @@
         },
         {
           "description": "Allocate a pseudo-TTY",
+          "hidden": true,
           "name": [
             "--tty",
             "-t"
@@ -944,6 +959,7 @@
             ]
           },
           "description": "Filter services by status. Values: [paused | restarting | removing | running | dead | created | exited]",
+          "is_repeatable": true,
           "name": [
             "--status"
           ]
@@ -983,12 +999,14 @@
         },
         {
           "description": "DEPRECATED disable parallel pulling",
+          "hidden": true,
           "name": [
             "--no-parallel"
           ]
         },
         {
           "description": "DEPRECATED pull multiple images in parallel",
+          "hidden": true,
           "name": [
             "--parallel"
           ]
@@ -1081,6 +1099,7 @@
       "options": [
         {
           "description": "Deprecated - no effect",
+          "hidden": true,
           "name": [
             "--all",
             "-a"
@@ -1153,6 +1172,7 @@
             "name": "env"
           },
           "description": "Set environment variables",
+          "is_repeatable": true,
           "name": [
             "--env",
             "-e"
@@ -1170,6 +1190,7 @@
             "name": "label"
           },
           "description": "Add or override a label",
+          "is_repeatable": true,
           "name": [
             "--label",
             "-l"
@@ -1202,6 +1223,7 @@
             "name": "publish"
           },
           "description": "Publish a container's port(s) to the host",
+          "is_repeatable": true,
           "name": [
             "--publish",
             "-p"
@@ -1227,6 +1249,7 @@
         },
         {
           "description": "Allocate a pseudo-TTY",
+          "hidden": true,
           "name": [
             "--tty",
             "-t"
@@ -1253,6 +1276,7 @@
             "name": "volume"
           },
           "description": "Bind mount a volume",
+          "is_repeatable": true,
           "name": [
             "--volume",
             "-v"
@@ -1395,6 +1419,7 @@
             "name": "attach"
           },
           "description": "Attach to service output",
+          "is_repeatable": true,
           "name": [
             "--attach"
           ]
@@ -1493,6 +1518,7 @@
             "name": "scale"
           },
           "description": "Scale SERVICE to NUM instances. Overrides the `scale` setting in the Compose file if present",
+          "is_repeatable": true,
           "name": [
             "--scale"
           ]

@@ -38,6 +38,12 @@
   "options": [
     {
       "description": "Data items from the command line are serialized as a JSON object. The Content-Type and Accept headers are set to application/json",
+      "exclusive_on": [
+        "--form",
+        "-f",
+        "--multipart",
+        "--boundary"
+      ],
       "name": [
         "--json",
         "-j"
@@ -45,6 +51,12 @@
     },
     {
       "description": "FData items from the command line are serialized as form fields.\nThe Content-Type is set to application/x-www-form-urlencoded (if not\nspecified). The presence of any file fields results in a\nmultipart/form-data request",
+      "exclusive_on": [
+        "--json",
+        "-j",
+        "--multipart",
+        "--boundary"
+      ],
       "name": [
         "--form",
         "-f"
@@ -52,12 +64,24 @@
     },
     {
       "description": "Similar to --form, but always sends a multipart/form-data request (i.e., even without files)",
+      "exclusive_on": [
+        "--json",
+        "-j",
+        "--form",
+        "-f",
+        "--boundary"
+      ],
       "name": [
         "--multipart"
       ]
     },
     {
       "description": "Specify a custom boundary string for multipart/form-data requests. Has effect only together with --form",
+      "exclusive_on": [
+        "--json",
+        "-j",
+        "--multipart"
+      ],
       "name": [
         "--boundary"
       ]
@@ -218,12 +242,18 @@
     },
     {
       "description": "Disables all sorting while formatting output",
+      "exclusive_on": [
+        "--sorted"
+      ],
       "name": [
         "--unsorted"
       ]
     },
     {
       "description": "Re-enables all sorting options while formatting output",
+      "exclusive_on": [
+        "--unsorted"
+      ],
       "name": [
         "--sorted"
       ]
@@ -247,6 +277,7 @@
         ]
       },
       "description": "Controls output formatting",
+      "is_repeatable": true,
       "name": [
         "--format-options"
       ]

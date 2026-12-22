@@ -100,6 +100,7 @@
             "name": "build-arg"
           },
           "description": "Set build-time variables",
+          "is_repeatable": true,
           "name": [
             "--build-arg"
           ]
@@ -109,6 +110,7 @@
             "name": "cache-from"
           },
           "description": "Cache source images",
+          "is_repeatable": true,
           "name": [
             "--cache-from"
           ]
@@ -152,6 +154,7 @@
             "name": "secret"
           },
           "description": "Secret files exposed to the build. Format: id=mysecret,src=/local/secret",
+          "is_repeatable": true,
           "name": [
             "--secret"
           ]
@@ -1029,6 +1032,7 @@
                 "name": "members"
               },
               "description": "Members of the namespace, it can the username or email",
+              "is_repeatable": true,
               "name": [
                 "--members",
                 "-m"
@@ -1333,6 +1337,7 @@
                 "name": "var"
               },
               "description": "Set a pipeline variable (can be set more than once)",
+              "is_repeatable": true,
               "name": [
                 "--var",
                 "-v"
@@ -1563,6 +1568,7 @@
                 "name": "var"
               },
               "description": "Set a pipeline variable (can be set more than once)",
+              "is_repeatable": true,
               "name": [
                 "--var",
                 "-v"
@@ -1920,6 +1926,7 @@
                 "name": "file"
               },
               "description": "Path to the stack manifest files. If more than one is passed the latest will overwrite the fields from the previous",
+              "is_repeatable": true,
               "name": [
                 "--file",
                 "-f"
@@ -2013,6 +2020,7 @@
                 "name": "file"
               },
               "description": "Path to the stack manifest file",
+              "is_repeatable": true,
               "name": [
                 "--file",
                 "-f"
@@ -2082,6 +2090,7 @@
                 "name": "file"
               },
               "description": "Path to the stack manifest files. If more than one is passed the latest will overwrite the fields from the previous",
+              "is_repeatable": true,
               "name": [
                 "--file",
                 "-f"
@@ -3087,6 +3096,7 @@
                     "name": "members"
                   },
                   "description": "Members of the namespace, it can the username or email",
+                  "is_repeatable": true,
                   "name": [
                     "--members",
                     "-m"
@@ -3351,6 +3361,7 @@
                     "name": "var"
                   },
                   "description": "Set a pipeline variable (can be set more than once)",
+                  "is_repeatable": true,
                   "name": [
                     "--var",
                     "-v"
@@ -3581,6 +3592,7 @@
                     "name": "var"
                   },
                   "description": "Set a pipeline variable (can be set more than once)",
+                  "is_repeatable": true,
                   "name": [
                     "--var",
                     "-v"
@@ -3837,6 +3849,7 @@
                     "name": "file"
                   },
                   "description": "Path to the stack manifest files. If more than one is passed the latest will overwrite the fields from the previous",
+                  "is_repeatable": true,
                   "name": [
                     "--file",
                     "-f"
@@ -3930,6 +3943,7 @@
                     "name": "file"
                   },
                   "description": "Path to the stack manifest file",
+                  "is_repeatable": true,
                   "name": [
                     "--file",
                     "-f"
@@ -3999,6 +4013,7 @@
                     "name": "file"
                   },
                   "description": "Path to the stack manifest files. If more than one is passed the latest will overwrite the fields from the previous",
+                  "is_repeatable": true,
                   "name": [
                     "--file",
                     "-f"

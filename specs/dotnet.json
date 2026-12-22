@@ -1373,6 +1373,7 @@
             }
           ],
           "description": "The dotnet nuget delete command deletes or unlists a package from the server. For nuget.org, the action is to unlist the package",
+          "is_dangerous": true,
           "name": "delete",
           "options": [
             {
@@ -2522,6 +2523,7 @@
             },
             {
               "description": "Indicate that the current signature should be overwritten. By default the command will fail if the package already has a signature",
+              "is_dangerous": true,
               "name": [
                 "--overwrite"
               ]
@@ -3380,6 +3382,7 @@
             "name": "manifest"
           },
           "description": "The package store manifest file is an XML file that contains the list of packages to store. The format of the manifest file is compatible with the SDK-style project format. So, a project file that references the desired packages can be used with the -m|--manifest option to store assemblies in the runtime package store",
+          "is_repeatable": true,
           "name": [
             "-m",
             "--manifest"
@@ -3792,6 +3795,9 @@
             },
             {
               "description": "Specifies that the installation is user wide. Can't be combined with the --tool-path option. Omitting both --global and --tool-path specifies a local tool installation",
+              "exclusive_on": [
+                "--tool-path"
+              ],
               "name": [
                 "-g",
                 "--global"
@@ -3811,6 +3817,10 @@
             },
             {
               "description": "Update the tool and the local tool manifest. Can't be combined with the --global option or the --tool-path option",
+              "exclusive_on": [
+                "--global",
+                "--tool-path"
+              ],
               "name": [
                 "--local"
               ]
@@ -3880,6 +3890,9 @@
           "options": [
             {
               "description": "Lists user-wide global tools. Can't be combined with the --tool-path option. Omitting both --global and --tool-path lists local tools",
+              "exclusive_on": [
+                "--tool-path"
+              ],
               "name": [
                 "-g",
                 "--global"
@@ -3887,12 +3900,19 @@
             },
             {
               "description": "Lists local tools for the current directory. Can't be combined with the --global or --tool-path options. Omitting both --global and --tool-path lists local tools even if --local is not specified",
+              "exclusive_on": [
+                "--global",
+                "--tool-path"
+              ],
               "name": [
                 "--local"
               ]
             },
             {
               "description": "Specifies a custom location where to find global tools. PATH can be absolute or relative. Can't be combined with the --global option. Omitting both --global and --tool-path lists local tools",
+              "exclusive_on": [
+                "--global"
+              ],
               "name": [
                 "--tool-path"
               ]
@@ -4051,6 +4071,9 @@
           "options": [
             {
               "description": "Specifies that the tool to be removed is from a user-wide installation. Can't be combined with the --tool-path option. Omitting both --global and --tool-path specifies that the tool to be removed is a local tool",
+              "exclusive_on": [
+                "--tool-path"
+              ],
               "name": [
                 "-g",
                 "--global"
@@ -4058,6 +4081,9 @@
             },
             {
               "description": "Specifies the location where to uninstall the tool. PATH can be absolute or relative. Can't be combined with the --global option. Omitting both --global and --tool-path specifies that the tool to be removed is a local tool",
+              "exclusive_on": [
+                "--global"
+              ],
               "name": [
                 "--tool-path"
               ]
@@ -4121,6 +4147,9 @@
             },
             {
               "description": "Specifies that the installation is user wide. Can't be combined with the --tool-path option. Omitting both --global and --tool-path specifies a local tool installation",
+              "exclusive_on": [
+                "--tool-path"
+              ],
               "name": [
                 "-g",
                 "--global"
@@ -4140,6 +4169,10 @@
             },
             {
               "description": "Update the tool and the local tool manifest. Can't be combined with the --global option or the --tool-path option",
+              "exclusive_on": [
+                "--global",
+                "--tool-path"
+              ],
               "name": [
                 "--local"
               ]

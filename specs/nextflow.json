@@ -19,6 +19,7 @@
         "name": "custom Java system property"
       },
       "description": "Set JVM properties",
+      "insert_value": "-D{cursor}",
       "name": [
         "-D"
       ]
@@ -518,7 +519,8 @@
           "description": "Add the specified variable to execution environment. Syntax: -e.key=value (Default: {})",
           "name": [
             "-e"
-          ]
+          ],
+          "requires_separator": "."
         },
         {
           "args": {
@@ -637,7 +639,8 @@
           "description": "Set process options. Syntax: -process.key=value (Default: {}",
           "name": [
             "-process"
-          ]
+          ],
+          "requires_separator": "."
         },
         {
           "args": {
@@ -1158,6 +1161,7 @@
             "name": "key=value"
           },
           "description": "Add the specified variable to execution environment. Syntax: -e.key=value (Default: {})",
+          "insert_value": "-e.{cursor}",
           "name": [
             "-e."
           ]
@@ -1252,6 +1256,7 @@
             "name": "key=value"
           },
           "description": "Set process options. Syntax: -process.key=value (Default: {}",
+          "insert_value": "-process.{cursor}",
           "name": [
             "-process."
           ]
@@ -1526,6 +1531,7 @@
             "name": "secret name and value"
           },
           "description": "Allows creating creating a new secret or overriding an existing one e.g. nextflow secrets set FOO \"Hello world\"",
+          "is_dangerous": true,
           "name": [
             "set"
           ]
@@ -1550,6 +1556,7 @@
             "name": "secret name"
           },
           "description": "Allows deleting an existing secret e.g. nextflow secrets delete FOO",
+          "is_dangerous": true,
           "name": [
             "delete"
           ]

@@ -33,6 +33,7 @@
         "template": "filepaths"
       },
       "description": "Read FILE as a makefile",
+      "is_repeatable": true,
       "name": [
         "--file",
         "-f",
@@ -45,6 +46,7 @@
         "template": "folders"
       },
       "description": "Change to DIRECTORY before doing anything",
+      "is_repeatable": true,
       "name": [
         "-C",
         "--directory"
@@ -175,6 +177,7 @@
         "template": "folders"
       },
       "description": "Search directory for included makefiles",
+      "is_repeatable": true,
       "name": [
         "-I",
         "--include-dir"
@@ -197,6 +200,7 @@
         "template": "filepaths"
       },
       "description": "Consider file to be very old and don't remake it",
+      "is_repeatable": true,
       "name": [
         "-o",
         "--old-file"
@@ -214,6 +218,7 @@
         "template": "filepaths"
       },
       "description": "Consider file to be infinitely new",
+      "is_repeatable": true,
       "name": [
         "-W",
         "--what-if",

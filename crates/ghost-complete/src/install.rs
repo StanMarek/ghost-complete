@@ -118,6 +118,7 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # git_staged = \"fg:2\"
 # git_untracked = \"fg:6\"
 # git_conflicted = \"fg:1 bold\"
+# danger = \"bold fg:#f38ba8\"
 
 # [theme.icons]  # Replace single icons; at most 2 columns wide, \"\" leaves the icon out
 # command = \">\"

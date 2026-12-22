@@ -139,6 +139,7 @@ pub fn render_preview(frame: &mut Frame, app: &App, area: Rect) {
     let match_highlight_style = parse_ratatui_style(&resolved.match_highlight);
     let item_text_style = parse_ratatui_style(&resolved.item_text);
     let scrollbar_style = parse_ratatui_style(&resolved.scrollbar);
+    let danger_style = parse_ratatui_style(&resolved.danger);
     let border_style = parse_ratatui_style(&resolved.border);
 
     // Build popup frame from sample suggestions
@@ -205,12 +206,14 @@ pub fn render_preview(frame: &mut Frame, app: &App, area: Rect) {
                                 SpanStyle::MatchHighlight => {
                                     selected_style.patch(match_highlight_style)
                                 }
+                                SpanStyle::Danger => selected_style.patch(danger_style),
                                 _ => selected_style,
                             }
                         } else {
                             match styled_span.style {
                                 SpanStyle::Plain | SpanStyle::Gutter => base_style,
                                 SpanStyle::MatchHighlight => match_highlight_style,
+                                SpanStyle::Danger => danger_style,
                                 SpanStyle::Description => description_style,
                                 SpanStyle::Scrollbar => scrollbar_style,
                                 SpanStyle::Border => border_style,

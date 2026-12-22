@@ -6,7 +6,7 @@
 mod context;
 mod tokenizer;
 
-pub use context::{is_assignment, parse_command_context, CommandContext};
+pub use context::{attached_value_start, is_assignment, parse_command_context, CommandContext};
 pub use tokenizer::{tokenize, QuoteState, Token, TokenizeResult};
 
 /// Convert a character offset to a byte offset within a UTF-8 string.

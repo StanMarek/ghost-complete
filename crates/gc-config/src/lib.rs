@@ -641,6 +641,9 @@ pub struct ThemeConfig {
     pub git_untracked: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub git_conflicted: Option<String>,
+    /// Marker of destructive suggestions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub danger: Option<String>,
     pub icons: IconOverrides,
 }
 
@@ -667,6 +670,7 @@ pub struct ResolvedTheme {
     pub git_staged: String,
     pub git_untracked: String,
     pub git_conflicted: String,
+    pub danger: String,
 }
 
 impl ThemeConfig {
@@ -721,6 +725,7 @@ impl ThemeConfig {
         validate_opt_style("theme.git_staged", self.git_staged.as_deref())?;
         validate_opt_style("theme.git_untracked", self.git_untracked.as_deref())?;
         validate_opt_style("theme.git_conflicted", self.git_conflicted.as_deref())?;
+        validate_opt_style("theme.danger", self.danger.as_deref())?;
         self.icons.validate()
     }
 
@@ -764,6 +769,7 @@ impl ThemeConfig {
             git_staged: self.git_staged.clone().unwrap_or(base.git_staged),
             git_untracked: self.git_untracked.clone().unwrap_or(base.git_untracked),
             git_conflicted: self.git_conflicted.clone().unwrap_or(base.git_conflicted),
+            danger: self.danger.clone().unwrap_or(base.danger),
         })
     }
 }
@@ -857,6 +863,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:2".into(),
             git_untracked: "fg:6".into(),
             git_conflicted: "fg:1 bold".into(),
+            danger: "bold fg:#f38ba8".into(),
         },
         "light" => ResolvedTheme {
             selected: "fg:#1e1e2e bg:#dce0e8 bold".into(),
@@ -872,6 +879,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:#40a02b".into(),
             git_untracked: "fg:#179299".into(),
             git_conflicted: "fg:#d20f39 bold".into(),
+            danger: "bold fg:#d20f39".into(),
         },
         "catppuccin" => ResolvedTheme {
             selected: "fg:#cdd6f4 bg:#585b70 bold".into(),
@@ -887,6 +895,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:#a6e3a1".into(),
             git_untracked: "fg:#94e2d5".into(),
             git_conflicted: "fg:#f38ba8 bold".into(),
+            danger: "bold fg:#f38ba8".into(),
         },
         "material-darker" => ResolvedTheme {
             selected: "fg:#eeffff bg:#424242 bold".into(),
@@ -902,6 +911,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:#c3e88d".into(),
             git_untracked: "fg:#89ddff".into(),
             git_conflicted: "fg:#ff5370 bold".into(),
+            danger: "bold fg:#ff5370".into(),
         },
         // The "night" variant
         "tokyonight" => ResolvedTheme {
@@ -918,6 +928,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:#9ece6a".into(),
             git_untracked: "fg:#7dcfff".into(),
             git_conflicted: "fg:#f7768e bold".into(),
+            danger: "bold fg:#f7768e".into(),
         },
         // Dark mode
         "gruvbox" => ResolvedTheme {
@@ -934,6 +945,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:#b8bb26".into(),
             git_untracked: "fg:#83a598".into(),
             git_conflicted: "fg:#fb4934 bold".into(),
+            danger: "bold fg:#fb4934".into(),
         },
         // 616e88 is nord-vim's comment colour; nord3 is too dark to read
         "nord" => ResolvedTheme {
@@ -950,6 +962,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:#a3be8c".into(),
             git_untracked: "fg:#88c0d0".into(),
             git_conflicted: "fg:#bf616a bold".into(),
+            danger: "bold fg:#bf616a".into(),
         },
         // The main variant
         "rose-pine" => ResolvedTheme {
@@ -966,6 +979,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:#9ccfd8".into(),
             git_untracked: "fg:#c4a7e7".into(),
             git_conflicted: "fg:#eb6f92 bold".into(),
+            danger: "bold fg:#eb6f92".into(),
         },
         // The classic palette
         "dracula" => ResolvedTheme {
@@ -982,6 +996,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:#50fa7b".into(),
             git_untracked: "fg:#8be9fd".into(),
             git_conflicted: "fg:#ff5555 bold".into(),
+            danger: "bold fg:#ff5555".into(),
         },
         // The dark variant
         "solarized" => ResolvedTheme {
@@ -998,6 +1013,7 @@ pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_staged: "fg:#859900".into(),
             git_untracked: "fg:#2aa198".into(),
             git_conflicted: "fg:#dc322f bold".into(),
+            danger: "bold fg:#dc322f".into(),
         },
         _ => bail!(
             "unknown theme preset: {:?} (valid: {})",
@@ -1113,6 +1129,7 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "theme.git_staged",
         "theme.git_untracked",
         "theme.git_conflicted",
+        "theme.danger",
         // [theme.icons]
         "theme.icons.command",
         "theme.icons.subcommand",

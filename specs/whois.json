@@ -29,6 +29,9 @@
         "name": "TLD"
       },
       "description": "Equivalent to '-h TLD.whois-servers.net', where 'TLD' is this option's argument",
+      "exclusive_on": [
+        "-h"
+      ],
       "name": [
         "-c"
       ]
@@ -50,6 +53,9 @@
         "name": "hostname"
       },
       "description": "Use the specified host instead of the default (host name or IP)",
+      "exclusive_on": [
+        "-c"
+      ],
       "name": [
         "-h"
       ]

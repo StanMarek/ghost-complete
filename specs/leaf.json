@@ -25,12 +25,18 @@
     },
     {
       "description": "Force ANSI output",
+      "exclusive_on": [
+        "--no-ansi"
+      ],
       "name": [
         "--ansi"
       ]
     },
     {
       "description": "Disable ANSI output",
+      "exclusive_on": [
+        "--ansi"
+      ],
       "name": [
         "--no-ansi"
       ]
@@ -44,6 +50,7 @@
     },
     {
       "description": "Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug",
+      "is_repeatable": 3,
       "name": [
         "-v",
         "--verbose"

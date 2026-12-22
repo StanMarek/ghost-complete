@@ -4,6 +4,9 @@
   "options": [
     {
       "description": "Back to the local JDK for running the bazel server and instead exits",
+      "exclusive_on": [
+        "--noautodetect_server_javabase"
+      ],
       "name": [
         "--autodetect_server_javabase"
       ]
@@ -16,24 +19,36 @@
     },
     {
       "description": "Run as just a client process without a server",
+      "exclusive_on": [
+        "--nobatch"
+      ],
       "name": [
         "--batch"
       ]
     },
     {
       "description": "Run with a server",
+      "exclusive_on": [
+        "--batch"
+      ],
       "name": [
         "--nobatch"
       ]
     },
     {
       "description": "Only on Linux; use 'batch' CPU scheduling for Bazel",
+      "exclusive_on": [
+        "--nobatch_cpu_scheduling"
+      ],
       "name": [
         "--batch_cpu_scheduling"
       ]
     },
     {
       "description": "Only on Linux; Bazel does not perform a system call",
+      "exclusive_on": [
+        "--batch_cpu_scheduling"
+      ],
       "name": [
         "--nobatch_cpu_scheduling"
       ]
@@ -50,24 +65,36 @@
     },
     {
       "description": "Wait for a running command to complete",
+      "exclusive_on": [
+        "--noblock_for_lock"
+      ],
       "name": [
         "--block_for_lock"
       ]
     },
     {
       "description": "Bazel does not wait for a running command to complete, but instead exits immediately",
+      "exclusive_on": [
+        "--block_for_lock"
+      ],
       "name": [
         "--noblock_for_lock"
       ]
     },
     {
       "description": "Log debug information from the client to stderr. Changing this option will not cause the server to restart",
+      "exclusive_on": [
+        "--noclient_debug"
+      ],
       "name": [
         "--client_debug"
       ]
     },
     {
       "description": "Don't log debug information from the client to stderr",
+      "exclusive_on": [
+        "--client_debug"
+      ],
       "name": [
         "--noclient_debug"
       ]
@@ -83,12 +110,18 @@
     },
     {
       "description": "Changed the expansion of --config flags to be done in-place",
+      "exclusive_on": [
+        "--noexpand_configs_in_place"
+      ],
       "name": [
         "--expand_configs_in_place"
       ]
     },
     {
       "description": "--config flags in a fixed point expansion between normal rc options and command-line specified options",
+      "exclusive_on": [
+        "--expand_configs_in_place"
+      ],
       "name": [
         "--noexpand_configs_in_place"
       ]
@@ -105,36 +138,54 @@
     },
     {
       "description": "Look for the home bazelrc file at $HOME/.bazelrc",
+      "exclusive_on": [
+        "--nohome_rc"
+      ],
       "name": [
         "--home_rc"
       ]
     },
     {
       "description": "Don't look for the home bazelrc file at $HOME/.bazelrc",
+      "exclusive_on": [
+        "--home_rc"
+      ],
       "name": [
         "--nohome_rc"
       ]
     },
     {
       "description": "Run System.gc() when the server is idle",
+      "exclusive_on": [
+        "--noidle_server_tasks"
+      ],
       "name": [
         "--idle_server_tasks"
       ]
     },
     {
       "description": "Don't run System.gc() when the server is idle",
+      "exclusive_on": [
+        "--idle_server_tasks"
+      ],
       "name": [
         "--noidle_server_tasks"
       ]
     },
     {
       "description": "Disables all rc files, regardless of the values of other rc-modifying flags, even if these flags come later in the list of startup options",
+      "exclusive_on": [
+        "--noignore_all_rc_files"
+      ],
       "name": [
         "--ignore_all_rc_files"
       ]
     },
     {
       "description": "Enables all rc files",
+      "exclusive_on": [
+        "--ignore_all_rc_files"
+      ],
       "name": [
         "--noignore_all_rc_files"
       ]
@@ -223,12 +274,18 @@
     },
     {
       "description": "If true, the command can be preempted if another command is started",
+      "exclusive_on": [
+        "--nopreemptible"
+      ],
       "name": [
         "--preemptible"
       ]
     },
     {
       "description": "If true, the command can be preempted if another command is started",
+      "exclusive_on": [
+        "--preemptible"
+      ],
       "name": [
         "--nopreemptible"
       ]
@@ -245,72 +302,108 @@
     },
     {
       "description": "Linux only. If max_idle_secs is set and the build server has been idle for a while, shut down the server when the system is low on free RAM",
+      "exclusive_on": [
+        "--noshutdown_on_low_sys_mem"
+      ],
       "name": [
         "--shutdown_on_low_sys_mem"
       ]
     },
     {
       "description": "Linux only. Don't shut down the server when the system is low on free RAM",
+      "exclusive_on": [
+        "--shutdown_on_low_sys_mem"
+      ],
       "name": [
         "--noshutdown_on_low_sys_mem"
       ]
     },
     {
       "description": "Look for the system-wide bazelrc",
+      "exclusive_on": [
+        "--nosystem_rc"
+      ],
       "name": [
         "--system_rc"
       ]
     },
     {
       "description": "Don't look for the system-wide bazelrc",
+      "exclusive_on": [
+        "--system_rc"
+      ],
       "name": [
         "--nosystem_rc"
       ]
     },
     {
       "description": "Raises the soft coredump limit to the hard limit to make coredumps of the server (including the JVM) and the client possible under common conditions",
+      "exclusive_on": [
+        "--nounlimit_coredumps"
+      ],
       "name": [
         "--unlimit_coredumps"
       ]
     },
     {
       "description": "Don't raise the soft coredump limit to the hard limit to make coredumps of the server (including the JVM) and the client possible under common conditions",
+      "exclusive_on": [
+        "--unlimit_coredumps"
+      ],
       "name": [
         "--nounlimit_coredumps"
       ]
     },
     {
       "description": "Use the operating system's file watch service for local changes instead of scanning every file for a change",
+      "exclusive_on": [
+        "--nowatchfs"
+      ],
       "name": [
         "--watchfs"
       ]
     },
     {
       "description": "Scan every file for a change",
+      "exclusive_on": [
+        "--watchfs"
+      ],
       "name": [
         "--nowatchfs"
       ]
     },
     {
       "description": "Real symbolic links will be created on Windows instead of file copying",
+      "exclusive_on": [
+        "--nowindows_enable_symlinks"
+      ],
       "name": [
         "--windows_enable_symlinks"
       ]
     },
     {
       "description": "Real symbolic links will be created via file copying",
+      "exclusive_on": [
+        "--windows_enable_symlinks"
+      ],
       "name": [
         "--nowindows_enable_symlinks"
       ]
     },
     {
       "description": "Look for the workspace bazelrc file at $workspace/.bazelrc",
+      "exclusive_on": [
+        "--noworkspace_rc"
+      ],
       "name": [
         "--workspace_rc"
       ]
     },
     {
       "description": "Don't look for the workspace bazelrc file at $workspace/.bazelrc",
+      "exclusive_on": [
+        "--workspace_rc"
+      ],
       "name": [
         "--noworkspace_rc"
       ]

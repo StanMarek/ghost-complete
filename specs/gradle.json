@@ -56,24 +56,36 @@
     },
     {
       "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+      "exclusive_on": [
+        "--no-build-cache"
+      ],
       "name": [
         "--build-cache"
       ]
     },
     {
       "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+      "exclusive_on": [
+        "--build-cache"
+      ],
       "name": [
         "--no-build-cache"
       ]
     },
     {
       "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+      "exclusive_on": [
+        "--configure-on-demand"
+      ],
       "name": [
         "--configure-on-demand"
       ]
     },
     {
       "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+      "exclusive_on": [
+        "--configure-on-demand"
+      ],
       "name": [
         "--no-configure-on-demand"
       ]
@@ -89,12 +101,18 @@
     },
     {
       "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+      "exclusive_on": [
+        "--no-parallel"
+      ],
       "name": [
         "--parallel"
       ]
     },
     {
       "description": "Disables --parallel",
+      "exclusive_on": [
+        "--parallel"
+      ],
       "name": [
         "--no-parallel"
       ]
@@ -130,24 +148,36 @@
     },
     {
       "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+      "exclusive_on": [
+        "--no-watch-fs"
+      ],
       "name": [
         "--watch-fs"
       ]
     },
     {
       "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+      "exclusive_on": [
+        "--watch-fs"
+      ],
       "name": [
         "--no-watch-fs"
       ]
     },
     {
       "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+      "exclusive_on": [
+        "--no-daemon"
+      ],
       "name": [
         "--daemon"
       ]
     },
     {
       "description": "Disables --daemon",
+      "exclusive_on": [
+        "--daemon"
+      ],
       "name": [
         "--no-daemon"
       ]
@@ -371,6 +401,7 @@
     },
     {
       "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+      "is_dangerous": true,
       "name": [
         "--no-rebuild"
       ]
@@ -530,24 +561,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -563,12 +606,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -604,24 +653,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -845,6 +906,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -1004,24 +1066,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -1037,12 +1111,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -1078,24 +1158,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -1319,6 +1411,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -1478,24 +1571,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -1511,12 +1616,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -1552,24 +1663,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -1793,6 +1916,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -1952,24 +2076,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -1985,12 +2121,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -2026,24 +2168,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -2267,6 +2421,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -2426,24 +2581,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -2459,12 +2626,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -2500,24 +2673,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -2741,6 +2926,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -2915,24 +3101,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -2948,12 +3146,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -2989,24 +3193,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -3230,6 +3446,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -3397,24 +3614,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -3430,12 +3659,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -3471,24 +3706,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -3712,6 +3959,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -3871,24 +4119,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -3904,12 +4164,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -3945,24 +4211,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -4186,6 +4464,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -4345,24 +4624,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -4378,12 +4669,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -4419,24 +4716,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -4660,6 +4969,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -4819,24 +5129,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -4852,12 +5174,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -4893,24 +5221,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -5134,6 +5474,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -5293,24 +5634,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -5326,12 +5679,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -5367,24 +5726,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -5608,6 +5979,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -5795,24 +6167,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -5828,12 +6212,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -5869,24 +6259,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -6110,6 +6512,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -6313,24 +6716,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -6346,12 +6761,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -6387,24 +6808,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -6628,6 +7061,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]
@@ -6805,24 +7239,36 @@
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--no-build-cache"
+          ],
           "name": [
             "--build-cache"
           ]
         },
         {
           "description": "Toggles the Gradle build cache. Gradle will try to reuse outputs from previous builds. Default is off",
+          "exclusive_on": [
+            "--build-cache"
+          ],
           "name": [
             "--no-build-cache"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--configure-on-demand"
           ]
         },
         {
           "description": "Toggles Configure-on-demand. Only relevant projects are configured in this build run. Default is off",
+          "exclusive_on": [
+            "--configure-on-demand"
+          ],
           "name": [
             "--no-configure-on-demand"
           ]
@@ -6838,12 +7284,18 @@
         },
         {
           "description": "Build projects in parallel. For limitations of this option, see Parallel Project Execution. Default is off",
+          "exclusive_on": [
+            "--no-parallel"
+          ],
           "name": [
             "--parallel"
           ]
         },
         {
           "description": "Disables --parallel",
+          "exclusive_on": [
+            "--parallel"
+          ],
           "name": [
             "--no-parallel"
           ]
@@ -6879,24 +7331,36 @@
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--no-watch-fs"
+          ],
           "name": [
             "--watch-fs"
           ]
         },
         {
           "description": "Toggles watching the file system. When enabled Gradle re-uses information it collects about the file system between builds. Enabled by default on operating systems where Gradle supports this feature",
+          "exclusive_on": [
+            "--watch-fs"
+          ],
           "name": [
             "--no-watch-fs"
           ]
         },
         {
           "description": "Use the Gradle Daemon to run the build. Starts the daemon if not running or existing daemon busy. Default is on",
+          "exclusive_on": [
+            "--no-daemon"
+          ],
           "name": [
             "--daemon"
           ]
         },
         {
           "description": "Disables --daemon",
+          "exclusive_on": [
+            "--daemon"
+          ],
           "name": [
             "--no-daemon"
           ]
@@ -7120,6 +7584,7 @@
         },
         {
           "description": "Do not rebuild project dependencies. Useful for debugging and fine-tuning buildSrc, but can lead to wrong results. Use with caution",
+          "is_dangerous": true,
           "name": [
             "--no-rebuild"
           ]

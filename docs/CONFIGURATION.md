@@ -48,7 +48,7 @@ Controls the popup appearance.
 | `preview_branches` | bool | `true` | With `preview`, show the last commit of git branches. |
 | `tab_accepts_top` | bool | `false` | When `true`, the accept key (Tab) accepts the top-ranked suggestion even when you haven't navigated yet, instead of forwarding a literal tab to the shell. Restores the Fig/Kiro "type, glance, Tab" flow without the extra arrow-key press. Only the `accept` action is affected: with the default bindings the `accept_and_enter` action (Enter) is a separate binding and still runs the command line, so a stray Enter never silently accepts the top suggestion. (If you rebind the `accept` action itself onto Enter, Enter becomes the accept key and will accept the top item.) |
 | `wrap_navigation` | bool | `false` | When `true`, moving up from the first suggestion (or with nothing selected) selects the last one, and moving down from the last selects the first. When `false`, up on the first suggestion clears the selection and down on the last does nothing. Page movement never wraps. |
-| `icons` | string | `"nerd"` | Icons in front of the suggestions. `"nerd"` needs a [Nerd Font](https://www.nerdfonts.com/); `"ascii"` uses plain characters that every font has; `"none"` removes the icon column. Replace single icons with [`[theme.icons]`](#themeicons). |
+| `icons` | string | `"nerd"` | Icons in front of the suggestions. `"nerd"` needs a [Nerd Font](https://www.nerdfonts.com/); `"ascii"` uses plain characters that every font has; `"none"` removes the icon column. Destructive suggestions show `!` instead of an icon in every mode. Replace single icons with [`[theme.icons]`](#themeicons). |
 
 ```toml
 [popup]
@@ -209,7 +209,7 @@ Customize keyboard shortcuts. Each value is a key name, or an array of key names
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `accept` | string or string[] | `"tab"` | Accept the selected suggestion |
-| `accept_and_enter` | string or string[] | `"enter"` | Accept and execute |
+| `accept_and_enter` | string or string[] | `"enter"` | Accept and execute. A destructive suggestion (marked `!`), or one that inserts more than the popup shows, such as `-m '…'`, is only inserted |
 | `accept_common_prefix` | string or string[] | `[]` | Insert the longest prefix shared by the listed suggestions that start with the typed word, like zsh's own completion. Fuzzy matches that don't start with the word, and history entries, are ignored. Does nothing when there is no more to insert. |
 | `accept_word` | string or string[] | `[]` | Insert only the next word of the selected suggestion, or of the top one when nothing is selected. A path advances one directory at a time (`src/`, then `src/bin/`), a history entry one argument at a time. Press it again to continue with the same suggestion; once all of it is typed, the key accepts it like `accept`. |
 | `dismiss` | string or string[] | `"escape"` | Dismiss the popup |
@@ -279,6 +279,7 @@ Customize popup colors and styles. Values are space-separated SGR token strings.
 | `git_staged` | string | (from preset) | Style for the description of a staged file |
 | `git_untracked` | string | (from preset) | Style for the description of an untracked file |
 | `git_conflicted` | string | (from preset) | Style for the description of a file with merge conflicts |
+| `danger` | string | (from preset) | Style for the `!` that marks destructive suggestions such as `git push --force` |
 
 ```toml
 [theme]
@@ -290,18 +291,18 @@ feedback_error = "dim fg:#d20f39"
 
 #### Presets
 
-| Preset | Selected | Description | Match Highlight | Item Text | Scrollbar | Border | Feedback Error |
-|--------|----------|-------------|-----------------|-----------|-----------|--------|----------------|
-| `dark` | `reverse` | `dim` | `bold` | *(none)* | `dim` | `dim` | `dim fg:#f38ba8` |
-| `light` | `fg:#1e1e2e bg:#dce0e8 bold` | `fg:#6c6f85` | `fg:#d20f39 bold` | *(none)* | `fg:#9ca0b0` | `fg:#9ca0b0` | `dim fg:#d20f39` |
-| `catppuccin` | `fg:#cdd6f4 bg:#585b70 bold` | `fg:#6c7086` | `fg:#f9e2af bold` | *(none)* | `fg:#585b70` | `fg:#585b70` | `dim fg:#f38ba8` |
-| `material-darker` | `fg:#eeffff bg:#424242 bold` | `fg:#616161` | `fg:#ffcb6b bold` | *(none)* | `fg:#424242` | `fg:#424242` | `dim fg:#ff5370` |
-| `tokyonight` | `fg:#c0caf5 bg:#283457 bold` | `fg:#565f89` | `fg:#ff9e64 bold` | *(none)* | `fg:#3b4261` | `fg:#3b4261` | `dim fg:#f7768e` |
-| `gruvbox` | `fg:#ebdbb2 bg:#504945 bold` | `fg:#928374` | `fg:#fabd2f bold` | *(none)* | `fg:#665c54` | `fg:#665c54` | `dim fg:#fb4934` |
-| `nord` | `fg:#eceff4 bg:#434c5e bold` | `fg:#616e88` | `fg:#88c0d0 bold` | *(none)* | `fg:#4c566a` | `fg:#4c566a` | `dim fg:#bf616a` |
-| `rose-pine` | `fg:#e0def4 bg:#403d52 bold` | `fg:#6e6a86` | `fg:#f6c177 bold` | *(none)* | `fg:#524f67` | `fg:#524f67` | `dim fg:#eb6f92` |
-| `dracula` | `fg:#f8f8f2 bg:#44475a bold` | `fg:#6272a4` | `fg:#f1fa8c bold` | *(none)* | `fg:#6272a4` | `fg:#6272a4` | `dim fg:#ff5555` |
-| `solarized` | `fg:#93a1a1 bg:#073642 bold` | `fg:#586e75` | `fg:#b58900 bold` | *(none)* | `fg:#586e75` | `fg:#586e75` | `dim fg:#dc322f` |
+| Preset | Selected | Description | Match Highlight | Item Text | Scrollbar | Border | Feedback Error | Danger |
+|--------|----------|-------------|-----------------|-----------|-----------|--------|----------------|--------|
+| `dark` | `reverse` | `dim` | `bold` | *(none)* | `dim` | `dim` | `dim fg:#f38ba8` | `bold fg:#f38ba8` |
+| `light` | `fg:#1e1e2e bg:#dce0e8 bold` | `fg:#6c6f85` | `fg:#d20f39 bold` | *(none)* | `fg:#9ca0b0` | `fg:#9ca0b0` | `dim fg:#d20f39` | `bold fg:#d20f39` |
+| `catppuccin` | `fg:#cdd6f4 bg:#585b70 bold` | `fg:#6c7086` | `fg:#f9e2af bold` | *(none)* | `fg:#585b70` | `fg:#585b70` | `dim fg:#f38ba8` | `bold fg:#f38ba8` |
+| `material-darker` | `fg:#eeffff bg:#424242 bold` | `fg:#616161` | `fg:#ffcb6b bold` | *(none)* | `fg:#424242` | `fg:#424242` | `dim fg:#ff5370` | `bold fg:#ff5370` |
+| `tokyonight` | `fg:#c0caf5 bg:#283457 bold` | `fg:#565f89` | `fg:#ff9e64 bold` | *(none)* | `fg:#3b4261` | `fg:#3b4261` | `dim fg:#f7768e` | `bold fg:#f7768e` |
+| `gruvbox` | `fg:#ebdbb2 bg:#504945 bold` | `fg:#928374` | `fg:#fabd2f bold` | *(none)* | `fg:#665c54` | `fg:#665c54` | `dim fg:#fb4934` | `bold fg:#fb4934` |
+| `nord` | `fg:#eceff4 bg:#434c5e bold` | `fg:#616e88` | `fg:#88c0d0 bold` | *(none)* | `fg:#4c566a` | `fg:#4c566a` | `dim fg:#bf616a` | `bold fg:#bf616a` |
+| `rose-pine` | `fg:#e0def4 bg:#403d52 bold` | `fg:#6e6a86` | `fg:#f6c177 bold` | *(none)* | `fg:#524f67` | `fg:#524f67` | `dim fg:#eb6f92` | `bold fg:#eb6f92` |
+| `dracula` | `fg:#f8f8f2 bg:#44475a bold` | `fg:#6272a4` | `fg:#f1fa8c bold` | *(none)* | `fg:#6272a4` | `fg:#6272a4` | `dim fg:#ff5555` | `bold fg:#ff5555` |
+| `solarized` | `fg:#93a1a1 bg:#073642 bold` | `fg:#586e75` | `fg:#b58900 bold` | *(none)* | `fg:#586e75` | `fg:#586e75` | `dim fg:#dc322f` | `bold fg:#dc322f` |
 
 | Preset | Git Modified | Git Staged | Git Untracked | Git Conflicted |
 |--------|--------------|------------|---------------|----------------|

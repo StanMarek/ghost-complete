@@ -232,7 +232,8 @@
               },
               "name": [
                 "--app"
-              ]
+              ],
+              "requires_separator": "="
             }
           ]
         },
@@ -814,42 +815,63 @@
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "Specify if this tunnel is running as a SOCK5 Server This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: false) [$TUNNEL_SOCKS]",
           "name": [
             "--socks5"
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "HTTP proxy timeout for establishing a new connection This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 30s)",
           "name": [
             "--proxy-connect-timeout"
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "HTTP proxy timeout for completing a TLS handshake This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 10s)",
           "name": [
             "--proxy-tls-timeout"
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "HTTP proxy TCP keepalive duration This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 30s)",
           "name": [
             "--proxy-tcp-keepalive"
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "HTTP proxy should disable \"happy eyeballs\" for IPv4/v6 fallback This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: false)",
           "name": [
             "--proxy-no-happy-eyeballs"
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "HTTP proxy maximum keepalive connection pool size This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 100)",
           "name": [
             "--proxy-keepalive-connections"
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "HTTP proxy timeout for closing an idle connection This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 1m30s)",
           "name": [
             "--proxy-keepalive-timeout"
@@ -868,12 +890,18 @@
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "Sets the HTTP Host header for the local webserver. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress [$TUNNEL_HTTP_HOST_HEADER]",
           "name": [
             "--http-host-header"
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "Hostname on the origin server certificate. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress [$TUNNEL_ORIGIN_SERVER_NAME]",
           "name": [
             "--origin-server-name"
@@ -891,18 +919,27 @@
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "Path to the CA for the certificate of your origin. This option should be used only if your certificate is not signed by Cloudflare. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress [$TUNNEL_ORIGIN_CA_POOL]",
           "name": [
             "--origin-ca-pool"
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "Disables TLS verification of the certificate presented by your origin. Will allow any certificate from the origin to be accepted. Note: The connection from your machine to Cloudflare's Edge is still encrypted. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: false) [$NO_TLS_VERIFY]",
           "name": [
             "--no-tls-verify"
           ]
         },
         {
+          "depends_on": [
+            "--url"
+          ],
           "description": "Disables chunked transfer encoding; useful if you are running a WSGI server. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: false) [$TUNNEL_NO_CHUNKED_ENCODING]",
           "name": [
             "--no-chunked-encoding"
@@ -2028,42 +2065,63 @@
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "Specify if this tunnel is running as a SOCK5 Server This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: false) [$TUNNEL_SOCKS]",
               "name": [
                 "--socks5"
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "HTTP proxy timeout for establishing a new connection This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 30s)",
               "name": [
                 "--proxy-connect-timeout"
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "HTTP proxy timeout for completing a TLS handshake This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 10s)",
               "name": [
                 "--proxy-tls-timeout"
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "HTTP proxy TCP keepalive duration This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 30s)",
               "name": [
                 "--proxy-tcp-keepalive"
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "HTTP proxy should disable \"happy eyeballs\" for IPv4/v6 fallback This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: false)",
               "name": [
                 "--proxy-no-happy-eyeballs"
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "HTTP proxy maximum keepalive connection pool size This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 100)",
               "name": [
                 "--proxy-keepalive-connections"
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "HTTP proxy timeout for closing an idle connection This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: 1m30s)",
               "name": [
                 "--proxy-keepalive-timeout"
@@ -2082,12 +2140,18 @@
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "Sets the HTTP Host header for the local webserver. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress [$TUNNEL_HTTP_HOST_HEADER]",
               "name": [
                 "--http-host-header"
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "Hostname on the origin server certificate. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress [$TUNNEL_ORIGIN_SERVER_NAME]",
               "name": [
                 "--origin-server-name"
@@ -2105,18 +2169,27 @@
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "Path to the CA for the certificate of your origin. This option should be used only if your certificate is not signed by Cloudflare. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress [$TUNNEL_ORIGIN_CA_POOL]",
               "name": [
                 "--origin-ca-pool"
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "Disables TLS verification of the certificate presented by your origin. Will allow any certificate from the origin to be accepted. Note: The connection from your machine to Cloudflare's Edge is still encrypted. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: false) [$NO_TLS_VERIFY]",
               "name": [
                 "--no-tls-verify"
               ]
             },
             {
+              "depends_on": [
+                "--url"
+              ],
               "description": "Disables chunked transfer encoding; useful if you are running a WSGI server. This flag only takes effect if you define your origin with --url and if you do not use ingress rules. The recommended way is to rely on ingress rules and define this property under `originRequest` as per https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/configuration/configuration-file/ingress (default: false) [$TUNNEL_NO_CHUNKED_ENCODING]",
               "name": [
                 "--no-chunked-encoding"

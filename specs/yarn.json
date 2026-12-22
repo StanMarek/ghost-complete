@@ -1007,6 +1007,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--latest"
+          ],
           "description": "Install exact version",
           "name": [
             "-E",
@@ -2984,6 +2987,9 @@
               ]
             },
             {
+              "depends_on": [
+                "--latest"
+              ],
               "description": "Install exact version. Only used when --latest is specified",
               "name": [
                 "-E",
@@ -3008,6 +3014,9 @@
               ]
             },
             {
+              "depends_on": [
+                "--latest"
+              ],
               "description": "Install most recent release with the same major version. Only used when --latest is specified",
               "name": [
                 "-C",
@@ -6021,6 +6030,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--latest"
+          ],
           "description": "Install exact version. Only used when --latest is specified",
           "name": [
             "-E",
@@ -6045,6 +6057,9 @@
           ]
         },
         {
+          "depends_on": [
+            "--latest"
+          ],
           "description": "Install most recent release with the same major version. Only used when --latest is specified",
           "name": [
             "-C",
@@ -6927,6 +6942,7 @@
             "name": "version",
             "suggestions": [
               {
+                "insert_value": "from sources",
                 "name": "from-sources"
               },
               {

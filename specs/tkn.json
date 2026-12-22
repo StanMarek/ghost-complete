@@ -24,6 +24,7 @@
             "name": "context"
           },
           "description": "Name of the kubeconfig context to use (default: kubectl config current-context)",
+          "hidden": true,
           "name": [
             "--context",
             "-c"
@@ -34,6 +35,7 @@
             "name": "kubeconfig"
           },
           "description": "Kubectl config file (default: $HOME/.kube/config)",
+          "hidden": true,
           "name": [
             "--kubeconfig",
             "-k"
@@ -44,6 +46,7 @@
             "name": "namespace"
           },
           "description": "Namespace to use (default: from $KUBECONFIG)",
+          "hidden": true,
           "name": [
             "--namespace",
             "-n"
@@ -58,6 +61,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -161,6 +165,7 @@
                 "name": "filenames"
               },
               "description": "List of fully-qualified file paths containing YAML or JSON defined Tekton objects to include in this bundle",
+              "is_repeatable": true,
               "name": [
                 "--filenames",
                 "-f"
@@ -258,6 +263,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -350,6 +356,7 @@
             "name": "namespace"
           },
           "description": "Namespace to use (default: from $KUBECONFIG)",
+          "hidden": true,
           "name": [
             "--namespace",
             "-n"
@@ -364,6 +371,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -597,6 +605,7 @@
                 "name": "inputresource"
               },
               "description": "Pass the input resource name and ref as name=ref",
+              "is_repeatable": true,
               "name": [
                 "--inputresource",
                 "-i"
@@ -607,6 +616,7 @@
                 "name": "labels"
               },
               "description": "Pass labels as label=value",
+              "is_repeatable": true,
               "name": [
                 "--labels",
                 "-l"
@@ -633,6 +643,7 @@
                 "name": "outputresource"
               },
               "description": "Pass the output resource name and ref as name=ref",
+              "is_repeatable": true,
               "name": [
                 "--outputresource",
                 "-o"
@@ -643,6 +654,7 @@
                 "name": "param"
               },
               "description": "Pass the param as key=value for string type, or key=value1,value2,... for array type",
+              "is_repeatable": true,
               "name": [
                 "--param",
                 "-p"
@@ -717,6 +729,7 @@
                 "name": "workspace"
               },
               "description": "Pass one or more workspaces to map to the corresponding physical volumes",
+              "is_repeatable": true,
               "name": [
                 "--workspace",
                 "-w"
@@ -759,6 +772,7 @@
             "name": "namespace"
           },
           "description": "Namespace to use (default: from $KUBECONFIG)",
+          "hidden": true,
           "name": [
             "--namespace",
             "-n"
@@ -773,6 +787,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -980,6 +995,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -1477,6 +1493,7 @@
                 "name": "categories"
               },
               "description": "Accepts a comma separated list of categories",
+              "is_repeatable": true,
               "name": [
                 "--categories"
               ]
@@ -1486,6 +1503,7 @@
                 "name": "kinds"
               },
               "description": "Accepts a comma separated list of kinds",
+              "is_repeatable": true,
               "name": [
                 "--kinds"
               ]
@@ -1524,6 +1542,7 @@
                 "name": "platforms"
               },
               "description": "Accepts a comma separated list of platforms",
+              "is_repeatable": true,
               "name": [
                 "--platforms"
               ]
@@ -1533,6 +1552,7 @@
                 "name": "tags"
               },
               "description": "Accepts a comma separated list of tags",
+              "is_repeatable": true,
               "name": [
                 "--tags"
               ]
@@ -1639,6 +1659,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -1993,6 +2014,7 @@
                 "name": "labels"
               },
               "description": "Pass labels as label=value",
+              "is_repeatable": true,
               "name": [
                 "--labels",
                 "-l"
@@ -2020,6 +2042,7 @@
                 "name": "param"
               },
               "description": "Pass the param as key=value for string type, or key=value1,value2,... for array type",
+              "is_repeatable": true,
               "name": [
                 "--param",
                 "-p"
@@ -2057,6 +2080,7 @@
                 "name": "resource"
               },
               "description": "Pass the resource name and ref as name=ref",
+              "is_repeatable": true,
               "name": [
                 "--resource",
                 "-r"
@@ -2089,6 +2113,7 @@
                 "name": "task-serviceaccount"
               },
               "description": "Pass the service account corresponding to the task",
+              "is_repeatable": true,
               "name": [
                 "--task-serviceaccount"
               ]
@@ -2107,6 +2132,7 @@
                 "name": "timeout"
               },
               "description": "Timeout for PipelineRun",
+              "hidden": true,
               "name": [
                 "--timeout"
               ]
@@ -2131,6 +2157,7 @@
                 "name": "workspace"
               },
               "description": "Pass one or more workspaces to map to the corresponding physical volumes",
+              "is_repeatable": true,
               "name": [
                 "--workspace",
                 "-w"
@@ -2247,6 +2274,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -2606,6 +2634,7 @@
                 "name": "task"
               },
               "description": "Show logs for mentioned Tasks only",
+              "is_repeatable": true,
               "name": [
                 "--task",
                 "-t"
@@ -2668,6 +2697,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -2928,6 +2958,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -3248,6 +3279,7 @@
                 "name": "inputresource"
               },
               "description": "Pass the input resource name and ref as name=ref",
+              "is_repeatable": true,
               "name": [
                 "--inputresource",
                 "-i"
@@ -3258,6 +3290,7 @@
                 "name": "labels"
               },
               "description": "Pass labels as label=value",
+              "is_repeatable": true,
               "name": [
                 "--labels",
                 "-l"
@@ -3284,6 +3317,7 @@
                 "name": "outputresource"
               },
               "description": "Pass the output resource name and ref as name=ref",
+              "is_repeatable": true,
               "name": [
                 "--outputresource",
                 "-o"
@@ -3294,6 +3328,7 @@
                 "name": "param"
               },
               "description": "Pass the param as key=value for string type, or key=value1,value2,... for array type",
+              "is_repeatable": true,
               "name": [
                 "--param",
                 "-p"
@@ -3368,6 +3403,7 @@
                 "name": "workspace"
               },
               "description": "Pass one or more workspaces to map to the corresponding physical volumes",
+              "is_repeatable": true,
               "name": [
                 "--workspace",
                 "-w"
@@ -3484,6 +3520,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -3838,6 +3875,7 @@
                 "name": "step"
               },
               "description": "Show logs for mentioned steps only",
+              "is_repeatable": true,
               "name": [
                 "--step",
                 "-s"
@@ -3901,6 +3939,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -4111,6 +4150,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]
@@ -4332,6 +4372,7 @@
         },
         {
           "description": "Disable colouring (default: false)",
+          "hidden": true,
           "name": [
             "--nocolour"
           ]

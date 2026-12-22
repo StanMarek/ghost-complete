@@ -101,6 +101,51 @@ describe('convertSpec', () => {
     assert.deepStrictEqual(result.options[1].name, ['--quiet']);
   });
 
+  it('keeps how options interact and insert', () => {
+    const { options } = convertSpec({
+      name: 'git',
+      options: [
+        { name: '-v', isRepeatable: 3 },
+        { name: '-e', isRepeatable: true },
+        { name: '-q', isRepeatable: false, exclusiveOn: ['-v'], dependsOn: [] },
+        { name: '--squash', dependsOn: ['--merge'], hidden: true },
+        { name: ['-f', '--force'], isDangerous: true, insertValue: '--force' },
+        { name: ['-m', '--message'], insertValue: "-m '{cursor}'", args: { name: 'msg' } },
+        { name: '--color', requiresSeparator: true, args: { name: 'when' } },
+        { name: '--define', requiresSeparator: ':', args: { name: 'kv' } },
+        { name: '--equals', requiresEquals: true, args: { name: 'x' } },
+        { name: '--no-arg', requiresSeparator: true },
+      ],
+    });
+    assert.deepStrictEqual(options, [
+      { name: ['-v'], is_repeatable: 3 },
+      { name: ['-e'], is_repeatable: true },
+      { name: ['-q'], exclusive_on: ['-v'] },
+      { name: ['--squash'], hidden: true, depends_on: ['--merge'] },
+      { name: ['-f', '--force'], is_dangerous: true },
+      { name: ['-m', '--message'], insert_value: "-m '{cursor}'", args: { name: 'msg' } },
+      { name: ['--color'], args: { name: 'when' }, requires_separator: '=' },
+      { name: ['--define'], args: { name: 'kv' }, requires_separator: ':' },
+      { name: ['--equals'], args: { name: 'x' }, requires_separator: '=' },
+      { name: ['--no-arg'] },
+    ]);
+  });
+
+  it('keeps listing fields of subcommands and suggestions', () => {
+    const result = convertSpec({
+      name: 'tool',
+      subcommands: [{ name: 'wipe', isDangerous: true, hidden: true, insertValue: 'wipe {cursor}' }],
+      args: { suggestions: [{ name: 'alias.*', insertValue: 'alias.{cursor}', hidden: false }, { name: 'go', insertValue: 'run\n' }, { name: 'enter', insertValue: '\n' }] },
+    });
+    assert.deepStrictEqual(result, {
+      name: 'tool',
+      subcommands: [
+        { name: 'wipe', insert_value: 'wipe {cursor}', is_dangerous: true, hidden: true },
+      ],
+      args: { suggestions: [{ name: 'alias.*', insert_value: 'alias.{cursor}' }, { name: 'go', insert_value: 'run' }, { name: 'enter' }] },
+    });
+  });
+
   it('converts option with args', () => {
     const result = convertSpec({
       name: 'test',
