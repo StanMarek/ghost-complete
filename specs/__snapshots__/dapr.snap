@@ -38,7 +38,13 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "yaml",
+                "yml"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "config"
@@ -145,7 +151,13 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "yaml",
+                    "yml"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "config"
@@ -1164,6 +1176,10 @@
           ]
         },
         {
+          "aliases": [
+            "rnc",
+            "renew-certificate"
+          ],
           "description": "Rotates the Dapr root certificate on your Kubernetes cluster",
           "name": "renew-cert",
           "options": [
@@ -1456,7 +1472,13 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "yaml",
+                    "yml"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "config"
@@ -1607,7 +1629,13 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "yaml",
+                    "yml"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "run-file"
@@ -1699,7 +1727,13 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "yaml",
+                    "yml"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "run-file"
@@ -1958,6 +1992,10 @@
               "name": "export"
             },
             {
+              "aliases": [
+                "rnc",
+                "renew-certificate"
+              ],
               "description": "Rotates the Dapr root certificate on your Kubernetes cluster",
               "name": "renew-cert"
             }

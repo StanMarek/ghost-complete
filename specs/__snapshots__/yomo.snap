@@ -32,7 +32,12 @@
         "description": "The .go file to build",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "go"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": ".go file"
@@ -58,7 +63,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "mod"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "module"
@@ -76,7 +86,12 @@
         "description": "The .wasm file to run",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "wasm"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": ".wasm file"

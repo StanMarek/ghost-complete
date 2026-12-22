@@ -15,7 +15,13 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "equals": [
+                ".sublime-project",
+                ".sublime-workspace"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "project"

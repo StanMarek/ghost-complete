@@ -3,7 +3,10 @@
     {
       "generators": [
         {
-          "requires_js": true
+          "path_filter": {
+            "matches": "\\.[mc]?[jt]sx?$"
+          },
+          "template": "filepaths"
         },
         {
           "cache": {
@@ -101,6 +104,9 @@
   ],
   "subcommands": [
     {
+      "aliases": [
+        "create"
+      ],
       "args": [
         {
           "description": "Package from @bun-examples, GitHub repo, or local file",
@@ -230,7 +236,17 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "cjs",
+                "js",
+                "jsx",
+                "mjs",
+                "ts",
+                "tsx"
+              ]
+            },
+            "template": "filepaths"
           },
           {
             "cache": {
@@ -245,6 +261,9 @@
       "name": "run"
     },
     {
+      "aliases": [
+        "install"
+      ],
       "description": "Install dependencies for a package.json",
       "name": "i",
       "options": [
@@ -432,6 +451,9 @@
       ]
     },
     {
+      "aliases": [
+        "add"
+      ],
       "args": {
         "generators": [
           {
@@ -633,6 +655,9 @@
       ]
     },
     {
+      "aliases": [
+        "remove"
+      ],
       "args": {
         "generators": [
           {
@@ -834,11 +859,24 @@
       ]
     },
     {
+      "aliases": [
+        "bun"
+      ],
       "args": {
         "description": "Entrypoint to bundle. If multiple entrypoints provided, must specify --outdir",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "cjs",
+                "js",
+                "jsx",
+                "mjs",
+                "ts",
+                "tsx"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isVariadic": true,

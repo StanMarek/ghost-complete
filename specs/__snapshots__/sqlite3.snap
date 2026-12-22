@@ -2,7 +2,15 @@
   "args": {
     "generators": [
       {
-        "requires_js": true
+        "path_filter": {
+          "extensions": [
+            "db",
+            "sql",
+            "sqlite",
+            "sqlite3"
+          ]
+        },
+        "template": "filepaths"
       }
     ],
     "name": "FILENAME"
@@ -65,7 +73,15 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "db",
+                "sql",
+                "sqlite",
+                "sqlite3"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "FILENAME"

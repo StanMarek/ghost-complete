@@ -3533,6 +3533,9 @@
       ]
     },
     {
+      "aliases": [
+        "cs"
+      ],
       "description": "Connect to and manage codespaces",
       "name": "codespace",
       "subcommands": [
@@ -3635,7 +3638,12 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "json"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ]
               },

@@ -66,7 +66,15 @@
             "description": "Where to output the result. Should end in .rbxm, .rbxl, .rbxmx, or .rbxlx",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "rbxl",
+                    "rbxlx",
+                    "rbxm",
+                    "rbxmx"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "OUTPUT"
@@ -164,7 +172,15 @@
             "description": "Where to output the sourcemap. Omit this to use stdout instead of writing to a file. Should end in .json",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "rbxl",
+                    "rbxlx",
+                    "rbxm",
+                    "rbxmx"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "OUTPUT"

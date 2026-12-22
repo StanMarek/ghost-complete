@@ -50,6 +50,9 @@
   ],
   "subcommands": [
     {
+      "aliases": [
+        "book:check"
+      ],
       "description": "Check that you have all the pre-requisites locally to code while reading the \"Symfony: The Fast Track\" book",
       "name": "book:check-requirements"
     },
@@ -58,6 +61,10 @@
       "name": "book:checkout"
     },
     {
+      "aliases": [
+        "cloud:clearcache",
+        "cloud:cc"
+      ],
       "description": "Clear the CLI cache",
       "name": "cloud:clear-cache"
     },
@@ -82,6 +89,10 @@
       "name": "cloud:activity:get"
     },
     {
+      "aliases": [
+        "cloud:activities",
+        "cloud:act"
+      ],
       "description": "Get a list of activities for an environment or project",
       "name": "cloud:activity:list"
     },
@@ -102,6 +113,9 @@
       "name": "cloud:auth:api-token-login"
     },
     {
+      "aliases": [
+        "cloud:login"
+      ],
       "description": "Log in to Platform.sh via a browse",
       "name": "cloud:auth:browser-login"
     },
@@ -110,18 +124,35 @@
       "name": "cloud:auth:info"
     },
     {
+      "aliases": [
+        "cloud:logout"
+      ],
       "description": "Log out of Platform.sh",
       "name": "cloud:auth:logout"
     },
     {
+      "aliases": [
+        "cloud:backup",
+        "cloud:snapshot:create",
+        "cloud:environment:backup"
+      ],
       "description": "Make a backup of an environment",
       "name": "cloud:backup:create"
     },
     {
+      "aliases": [
+        "cloud:backups",
+        "cloud:snapshots",
+        "cloud:snapshot:list"
+      ],
       "description": "List available backups of an environment",
       "name": "cloud:backup:list"
     },
     {
+      "aliases": [
+        "cloud:environment:restore",
+        "cloud:snapshot:restore"
+      ],
       "description": "Restore an environment backup",
       "name": "cloud:backup:restore"
     },
@@ -138,6 +169,10 @@
       "name": "cloud:certificate:get"
     },
     {
+      "aliases": [
+        "cloud:certificates",
+        "cloud:certs"
+      ],
       "description": "List project certificates",
       "name": "cloud:certificate:list"
     },
@@ -146,10 +181,17 @@
       "name": "cloud:commit:get"
     },
     {
+      "aliases": [
+        "cloud:commits"
+      ],
       "description": "List commits",
       "name": "cloud:commit:list"
     },
     {
+      "aliases": [
+        "cloud:sql-dump",
+        "cloud-environment:sql-dump"
+      ],
       "description": "Create a local dump of the remote database",
       "name": "cloud:db:dump"
     },
@@ -158,6 +200,10 @@
       "name": "cloud:db:size"
     },
     {
+      "aliases": [
+        "cloud:sql",
+        "cloud:environment:sql"
+      ],
       "description": "Run SQL on the remote database",
       "name": "cloud:db:sql"
     },
@@ -174,6 +220,9 @@
       "name": "cloud:domain:get"
     },
     {
+      "aliases": [
+        "cloud:domains"
+      ],
       "description": "Get a list of all domains",
       "name": "cloud:domain:list"
     },
@@ -186,26 +235,44 @@
       "name": "coud:environment:activate"
     },
     {
+      "aliases": [
+        "cloud:branch"
+      ],
       "description": "Branch an environment",
       "name": "cloud:environment:branch"
     },
     {
+      "aliases": [
+        "cloud:checkout"
+      ],
       "description": "Check out an environment",
       "name": "cloud:environment:checkout"
     },
     {
+      "aliases": [
+        "environment:debug"
+      ],
       "description": "Debug an environment by switching Symfony to the debug mode temporarily",
       "name": "cloud:environment:debug"
     },
     {
+      "aliases": [
+        "cloud:environment:deactivate"
+      ],
       "description": "Delete one or more environments",
       "name": "cloud:environment:delete"
     },
     {
+      "aliases": [
+        "cloud:httpaccess"
+      ],
       "description": "Update HTTP access settings for an environment",
       "name": "cloud:environment:http-access"
     },
     {
+      "aliases": [
+        "cloud:environment:metadata"
+      ],
       "description": "Read or set properties for an environment",
       "name": "cloud:environment:info"
     },
@@ -214,46 +281,83 @@
       "name": "cloud:environment:init"
     },
     {
+      "aliases": [
+        "cloud:environments",
+        "cloud:env"
+      ],
       "description": "Get a list of environments",
       "name": "cloud:environment:list"
     },
     {
+      "aliases": [
+        "cloud:log",
+        "cloud:logs"
+      ],
       "description": "Read an environment's logs",
       "name": "cloud:environment:logs"
     },
     {
+      "aliases": [
+        "cloud:merge"
+      ],
       "description": "Merge an environment",
       "name": "cloud:environment:merge"
     },
     {
+      "aliases": [
+        "cloud:push",
+        "deploy",
+        "cloud:deploy"
+      ],
       "description": "Push code to an environment",
       "name": "cloud:environment:push"
     },
     {
+      "aliases": [
+        "cloud:redeploy"
+      ],
       "description": "Redeploy an environment",
       "name": "cloud:environment:redeploy"
     },
     {
+      "aliases": [
+        "cloud:relationships"
+      ],
       "description": "Show an environment's relationships",
       "name": "cloud:environment:relationships"
     },
     {
+      "aliases": [
+        "cloud:scp"
+      ],
       "description": "Copy files to and from current environment using scp",
       "name": "cloud:environment:scp"
     },
     {
+      "aliases": [
+        "cloud:ssh"
+      ],
       "description": "SSH to the current environment",
       "name": "cloud:environment:ssh"
     },
     {
+      "aliases": [
+        "cloud:sync"
+      ],
       "description": "Synchronize an environment's code and/or data from its parent",
       "name": "cloud:environment:synchronize"
     },
     {
+      "aliases": [
+        "cloud:url"
+      ],
       "description": "Get the public URLs of an environment",
       "name": "cloud:environment:url"
     },
     {
+      "aliases": [
+        "cloud:xdebug"
+      ],
       "description": "Open a tunnel to Xdebug on the environment",
       "name": "cloud:environment:xdebug"
     },
@@ -262,6 +366,10 @@
       "name": "cloud:integration:activity:get"
     },
     {
+      "aliases": [
+        "cloud:i:act",
+        "cloud:integration:activities"
+      ],
       "description": "Get a list of activities for an integration",
       "name": "cloud:integration:activity:list"
     },
@@ -282,6 +390,9 @@
       "name": "cloud:integration:get"
     },
     {
+      "aliases": [
+        "cloud:integrations"
+      ],
       "description": "View a list of project integration(s)",
       "name": "cloud:integration:list"
     },
@@ -298,6 +409,9 @@
       "name": "cloud:mount:download"
     },
     {
+      "aliases": [
+        "cloud:mounts"
+      ],
       "description": "Get a list of mounts",
       "name": "cloud:mount:list"
     },
@@ -330,10 +444,17 @@
       "name": "cloud:organization:info"
     },
     {
+      "aliases": [
+        "cloud:orgs",
+        "cloud:organizations"
+      ],
       "description": "List organizations",
       "name": "cloud:organization:list"
     },
     {
+      "aliases": [
+        "cloud:organization:subscriptions"
+      ],
       "description": "List subscriptions within an organization",
       "name": "cloud:organization:subscription:list"
     },
@@ -350,6 +471,9 @@
       "name": "cloud:organization:user:get"
     },
     {
+      "aliases": [
+        "cloud:organization:users"
+      ],
       "description": "List organization users",
       "name": "cloud:organization:user:list"
     },
@@ -362,6 +486,9 @@
       "name": "cloud:project:clear-build-cache"
     },
     {
+      "aliases": [
+        "cloud:create"
+      ],
       "description": "Create a new project",
       "name": "cloud:project:create"
     },
@@ -370,14 +497,24 @@
       "name": "cloud:project:delete"
     },
     {
+      "aliases": [
+        "cloud:get"
+      ],
       "description": "Clone a project locally",
       "name": "cloud:project:get"
     },
     {
+      "aliases": [
+        "cloud:project:metadata"
+      ],
       "description": "Read or set properties for a project",
       "name": "cloud:project:info"
     },
     {
+      "aliases": [
+        "cloud:projects",
+        "cloud:pro"
+      ],
       "description": "Get a list of all active projects",
       "name": "cloud:project:list"
     },
@@ -394,6 +531,9 @@
       "name": "cloud:repo:ls"
     },
     {
+      "aliases": [
+        "cloud:read"
+      ],
       "description": "Read a directory or file in the project repository",
       "name": "cloud:repo:read"
     },
@@ -402,30 +542,52 @@
       "name": "cloud:route:get"
     },
     {
+      "aliases": [
+        "cloud:routes",
+        "cloud:environment:routes"
+      ],
       "description": "List all routes for an environment",
       "name": "cloud:route:list"
     },
     {
+      "aliases": [
+        "cloud:services"
+      ],
       "description": "List services in the project",
       "name": "cloud:service:list"
     },
     {
+      "aliases": [
+        "cloud:mongodump"
+      ],
       "description": "Create a binary archive dump of data from MongoDB",
       "name": "cloud:service:mongo:dump"
     },
     {
+      "aliases": [
+        "cloud:mongoexport"
+      ],
       "description": "Export data from MongoDB",
       "name": "cloud:service:mongo:export"
     },
     {
+      "aliases": [
+        "cloud:mongorestore"
+      ],
       "description": "Restore a binary archive dump of data into MongoDB",
       "name": "cloud:service:mongo:restore"
     },
     {
+      "aliases": [
+        "cloud:mongo"
+      ],
       "description": "Use the MongoDB shell",
       "name": "cloud:service:mongo:shell"
     },
     {
+      "aliases": [
+        "cloud:redis"
+      ],
       "description": "Access the Redis CLI",
       "name": "cloud:service:redis-cli"
     },
@@ -442,6 +604,9 @@
       "name": "cloud:ssh-key:delete"
     },
     {
+      "aliases": [
+        "cloud:ssh-keys"
+      ],
       "description": "Get a list of SSH keys in your accountt",
       "name": "cloud:ssh-key:list"
     },
@@ -458,6 +623,9 @@
       "name": "cloud:tunnel:info"
     },
     {
+      "aliases": [
+        "cloud:tunnels"
+      ],
       "description": "List SSH tunnels",
       "name": "cloud:tunnel:list"
     },
@@ -478,10 +646,17 @@
       "name": "cloud:user:delete"
     },
     {
+      "aliases": [
+        "cloud:vget"
+      ],
       "description": "View a user's role(s)",
       "name": "cloud:user:get"
     },
     {
+      "aliases": [
+        "cloud:variables",
+        "cloud:var"
+      ],
       "description": "List project users",
       "name": "cloud:user:list"
     },
@@ -510,18 +685,33 @@
       "name": "cloud:variable:update"
     },
     {
+      "aliases": [
+        "cloud:workers"
+      ],
       "description": "Get a list of all deployed workers",
       "name": "cloud:worker:list"
     },
     {
+      "aliases": [
+        "check-requirements",
+        "check:req"
+      ],
       "description": "Checks requirements for running Symfony and gives useful recommendations to optimize PHP for Symfony",
       "name": "local:check:requirements"
     },
     {
+      "aliases": [
+        "security:check",
+        "check:security",
+        "local:security:check"
+      ],
       "description": "Check security issues in project dependencies",
       "name": "local:check:security"
     },
     {
+      "aliases": [
+        "new"
+      ],
       "description": "Create a new Symfony project",
       "name": "local:new"
     },
@@ -534,62 +724,108 @@
       "name": "local:php:refresh"
     },
     {
+      "aliases": [
+        "proxy:domain:attach"
+      ],
       "description": "Attach a local domain for the proxy",
       "name": "local:proxy:domain:attach"
     },
     {
+      "aliases": [
+        "proxy:domain:detach"
+      ],
       "description": "Detach domains from the proxy",
       "name": "local:proxy:domain:detach"
     },
     {
+      "aliases": [
+        "proxy:start"
+      ],
       "description": "Start the local proxy server (local domains support)",
       "name": "local:proxy:start"
     },
     {
+      "aliases": [
+        "proxy:status"
+      ],
       "description": "Get the local proxy server status",
       "name": "local:proxy:status"
     },
     {
+      "aliases": [
+        "proxy:stop"
+      ],
       "description": "Stop the local proxy server",
       "name": "local:proxy:stop"
     },
     {
+      "aliases": [
+        "run"
+      ],
       "description": "Run a program with environment variables set depending on the current context",
       "name": "local:run"
     },
     {
+      "aliases": [
+        "server:ca:install"
+      ],
       "description": "Create a local Certificate Authority for serving HTTPS",
       "name": "local:server:ca:install"
     },
     {
+      "aliases": [
+        "server:ca:uninstall"
+      ],
       "description": "Uninstall the local Certificate Authority",
       "name": "local:server:ca:uninstall"
     },
     {
+      "aliases": [
+        "server:list"
+      ],
       "description": "List all configured local web servers",
       "name": "local:server:list"
     },
     {
+      "aliases": [
+        "server:log"
+      ],
       "description": "Display local web server logs",
       "name": "local:server:log"
     },
     {
+      "aliases": [
+        "server:prod"
+      ],
       "description": "Switch a project to use Symfony's production environment",
       "name": "local:server:prod"
     },
     {
+      "aliases": [
+        "server:start",
+        "serve"
+      ],
       "description": "Run a local web server",
       "name": "local:server:start"
     },
     {
+      "aliases": [
+        "server:status"
+      ],
       "description": "Get the local web server status",
       "name": "local:server:status"
     },
     {
+      "aliases": [
+        "server:stop"
+      ],
       "description": "Stop the local web server",
       "name": "local:server:stop"
     },
     {
+      "aliases": [
+        "var:expose-from-tunnel"
+      ],
       "description": "Expose tunnel service environment variables locally",
       "name": "local:var:expose-from-tunnel"
     },
@@ -606,14 +842,24 @@
       "name": "open:local:webmail"
     },
     {
+      "aliases": [
+        "init"
+      ],
       "description": "Initialize a new project using templates",
       "name": "project:init"
     },
     {
+      "aliases": [
+        "help",
+        "list"
+      ],
       "description": "Display help for a command or a category of commands",
       "name": "self:help"
     },
     {
+      "aliases": [
+        "version"
+      ],
       "description": "Display the application version",
       "name": "self:version"
     },

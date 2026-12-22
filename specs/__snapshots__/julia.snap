@@ -2,7 +2,12 @@
   "args": {
     "generators": [
       {
-        "requires_js": true
+        "path_filter": {
+          "extensions": [
+            "jl"
+          ]
+        },
+        "template": "filepaths"
       }
     ],
     "isOptional": true,
@@ -57,7 +62,14 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "dll",
+                "dylib",
+                "so"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "system image"
@@ -166,7 +178,12 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "jl"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "julia script"

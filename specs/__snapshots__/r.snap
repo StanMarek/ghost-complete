@@ -214,7 +214,12 @@
         "description": "File to run",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "R"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "file"
@@ -251,7 +256,12 @@
               "description": "A file with R code to be executed",
               "generators": [
                 {
-                  "requires_js": true
+                  "path_filter": {
+                    "extensions": [
+                      "R"
+                    ]
+                  },
+                  "template": "filepaths"
                 }
               ],
               "name": "infile"
@@ -297,7 +307,20 @@
             "description": "Source files to be compiled",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "M",
+                    "c",
+                    "cc",
+                    "cpp",
+                    "f",
+                    "f90",
+                    "f95",
+                    "m",
+                    "mm"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "isVariadic": true,
@@ -327,7 +350,20 @@
             "description": "The object files to be included in the shared object/DLL",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "M",
+                    "c",
+                    "cc",
+                    "cpp",
+                    "f",
+                    "f90",
+                    "f95",
+                    "m",
+                    "mm"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "isVariadic": true,
@@ -983,7 +1019,16 @@
             "description": "Packages to check",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "tar",
+                    "tar.gz",
+                    "tar.xz",
+                    "tgz",
+                    "tzr.bz2"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "isVariadic": true,
@@ -1331,7 +1376,12 @@
             "description": "R doc file to convert",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "Rd"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "file"
@@ -1609,7 +1659,12 @@
             "description": "R doc file to convert",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "Rd"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "file"

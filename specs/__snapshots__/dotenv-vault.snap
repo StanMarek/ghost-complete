@@ -88,7 +88,10 @@
           "description": "Set input filename. Defaults to .env for development and .env.{environment} for other environments",
           "generators": [
             {
-              "requires_js": true
+              "path_filter": {
+                "matches": "^\\.env.*$"
+              },
+              "template": "filepaths"
             }
           ],
           "isOptional": true,
@@ -129,7 +132,10 @@
           "description": "Set input filename. Defaults to .env for development and .env.{environment} for other environments",
           "generators": [
             {
-              "requires_js": true
+              "path_filter": {
+                "matches": "^\\.env.*$"
+              },
+              "template": "filepaths"
             }
           ],
           "isOptional": true,
@@ -170,7 +176,10 @@
           "description": "Set input filename. Defaults to .env for development and .env.{environment} for other environments",
           "generators": [
             {
-              "requires_js": true
+              "path_filter": {
+                "matches": "^\\.env.*$"
+              },
+              "template": "filepaths"
             }
           ],
           "isOptional": true,

@@ -3,7 +3,13 @@
     "description": "To launch a class file",
     "generators": [
       {
-        "requires_js": true
+        "path_filter": {
+          "extensions": [
+            "class",
+            "java"
+          ]
+        },
+        "template": "filepaths"
       }
     ],
     "name": "mainclass"
@@ -15,7 +21,12 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "jar"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "JAR file"

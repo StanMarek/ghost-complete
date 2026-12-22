@@ -370,7 +370,12 @@
             "description": "Configuration file in standard property list format",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "plist"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "configuration"

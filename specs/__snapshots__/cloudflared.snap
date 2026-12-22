@@ -166,6 +166,9 @@
           "name": "uninstall"
         },
         {
+          "aliases": [
+            "h"
+          ],
           "description": "Shows a list of commands or help for one command",
           "name": "help"
         }
@@ -710,6 +713,9 @@
           ]
         },
         {
+          "aliases": [
+            "h"
+          ],
           "description": "Shows a list of commands or help for one command",
           "name": "help"
         }
@@ -728,7 +734,13 @@
             "description": "Config file",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "yaml",
+                    "yml"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "value"
@@ -1220,7 +1232,13 @@
                 "description": "Config file",
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "yaml",
+                        "yml"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "value"
@@ -1503,6 +1521,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "args": {
                     "isOptional": true,
                     "isVariadic": true,
@@ -1787,7 +1808,13 @@
                 "description": "Config file in YAML",
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "yaml",
+                        "yml"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "value"
@@ -2132,7 +2159,13 @@
                 "description": "Config file",
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "yaml",
+                        "yml"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "value"
@@ -2410,7 +2443,13 @@
                 "description": "Config file",
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "yaml",
+                        "yml"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "value"
@@ -2630,7 +2669,13 @@
                 "description": "Config file",
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "yaml",
+                        "yml"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "value"
@@ -2812,7 +2857,13 @@
                 "description": "Config file",
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "yaml",
+                        "yml"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "value"
@@ -2994,7 +3045,13 @@
                 "description": "Config file",
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "yaml",
+                        "yml"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "value"
@@ -3164,6 +3221,9 @@
           ]
         },
         {
+          "aliases": [
+            "h"
+          ],
           "description": "Shows a list of commands or help for one command",
           "name": "help"
         }

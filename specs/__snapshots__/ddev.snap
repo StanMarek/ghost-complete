@@ -720,6 +720,10 @@
       ]
     },
     {
+      "aliases": [
+        "dbg",
+        "debug"
+      ],
       "description": "A collection of debugging commands",
       "name": "d",
       "subcommands": [
@@ -837,10 +841,18 @@
       ]
     },
     {
+      "aliases": [
+        "st",
+        "status",
+        "describe"
+      ],
       "description": "Get a detailed description of a running ddev project",
       "name": "desc"
     },
     {
+      "aliases": [
+        "exec"
+      ],
       "description": "Execute a shell command in the container for a service. Uses the web service by default",
       "name": ".",
       "options": [
@@ -1034,6 +1046,10 @@
       ]
     },
     {
+      "aliases": [
+        "ls",
+        "list"
+      ],
       "description": "List projects",
       "name": "l",
       "options": [
@@ -1121,6 +1137,9 @@
           "name": "reset"
         },
         {
+          "aliases": [
+            "status"
+          ],
           "description": "Shows mutagen sync status",
           "name": "st",
           "options": [
@@ -1148,6 +1167,10 @@
       ]
     },
     {
+      "aliases": [
+        "stop-containers",
+        "pause"
+      ],
       "description": "Uses 'docker stop' to pause/stop the containers belonging to a project",
       "name": "sc",
       "options": [
@@ -1161,6 +1184,9 @@
       ]
     },
     {
+      "aliases": [
+        "poweroff"
+      ],
       "description": "Completely stop all projects and containers",
       "name": "powerdown"
     },
@@ -1285,6 +1311,9 @@
       ]
     },
     {
+      "aliases": [
+        "start"
+      ],
       "description": "Start a ddev project",
       "name": "add",
       "options": [
@@ -1312,6 +1341,10 @@
       ]
     },
     {
+      "aliases": [
+        "rm",
+        "stop"
+      ],
       "description": "Stop and remove the containers of a project. Does not lose or harm anything unless you add --remove-data",
       "name": "remove",
       "options": [
@@ -1411,6 +1444,10 @@
           ]
         },
         {
+          "aliases": [
+            "dbg",
+            "debug"
+          ],
           "description": "A collection of debugging commands",
           "name": "d",
           "subcommands": [
@@ -1483,10 +1520,18 @@
           ]
         },
         {
+          "aliases": [
+            "st",
+            "status",
+            "describe"
+          ],
           "description": "Get a detailed description of a running ddev project",
           "name": "desc"
         },
         {
+          "aliases": [
+            "exec"
+          ],
           "description": "Execute a shell command in the container for a service. Uses the web service by default",
           "name": "."
         },
@@ -1511,6 +1556,10 @@
           "name": "import-files"
         },
         {
+          "aliases": [
+            "ls",
+            "list"
+          ],
           "description": "List projects",
           "name": "l"
         },
@@ -1531,6 +1580,9 @@
               "name": "reset"
             },
             {
+              "aliases": [
+                "status"
+              ],
               "description": "Shows mutagen sync status",
               "name": "st"
             },
@@ -1541,10 +1593,17 @@
           ]
         },
         {
+          "aliases": [
+            "stop-containers",
+            "pause"
+          ],
           "description": "Uses 'docker stop' to pause/stop the containers belonging to a project",
           "name": "sc"
         },
         {
+          "aliases": [
+            "poweroff"
+          ],
           "description": "Completely stop all projects and containers",
           "name": "powerdown"
         },
@@ -1587,10 +1646,17 @@
           "name": "ssh"
         },
         {
+          "aliases": [
+            "start"
+          ],
           "description": "Start a ddev project",
           "name": "add"
         },
         {
+          "aliases": [
+            "rm",
+            "stop"
+          ],
           "description": "Stop and remove the containers of a project. Does not lose or harm anything unless you add --remove-data",
           "name": "remove"
         },

@@ -6,6 +6,10 @@
       "name": "npm",
       "subcommands": [
         {
+          "aliases": [
+            "i",
+            "add"
+          ],
           "args": {
             "generators": [
               {
@@ -201,6 +205,9 @@
           ]
         },
         {
+          "aliases": [
+            "run-script"
+          ],
           "args": {
             "description": "Script to run from your package.json",
             "generators": [
@@ -308,6 +315,9 @@
           "name": "access"
         },
         {
+          "aliases": [
+            "login"
+          ],
           "description": "Add a registry user account",
           "name": "adduser",
           "options": [
@@ -490,6 +500,9 @@
           ]
         },
         {
+          "aliases": [
+            "issues"
+          ],
           "args": {
             "generators": [
               {
@@ -564,6 +577,10 @@
           ]
         },
         {
+          "aliases": [
+            "clean-install",
+            "install-clean"
+          ],
           "description": "Install a project with a clean slate",
           "name": "ci",
           "options": [
@@ -638,6 +655,9 @@
           "name": "completion"
         },
         {
+          "aliases": [
+            "c"
+          ],
           "description": "Manage the npm configuration files",
           "name": "config",
           "subcommands": [
@@ -719,6 +739,9 @@
           "name": "create"
         },
         {
+          "aliases": [
+            "ddp"
+          ],
           "description": "Reduce duplication in the package tree",
           "name": "dedupe"
         },
@@ -742,6 +765,9 @@
           "name": "dist-tag"
         },
         {
+          "aliases": [
+            "home"
+          ],
           "args": {
             "generators": [
               {
@@ -957,6 +983,9 @@
           ]
         },
         {
+          "aliases": [
+            "list"
+          ],
           "args": {
             "isVariadic": true,
             "name": "[@scope]/pkg"
@@ -1285,6 +1314,9 @@
           ]
         },
         {
+          "aliases": [
+            "author"
+          ],
           "description": "Manage package owners",
           "name": "owner",
           "subcommands": [
@@ -1953,6 +1985,9 @@
           ]
         },
         {
+          "aliases": [
+            "rb"
+          ],
           "args": {
             "name": "[<@scope>/]<pkg>[@<version>]"
           },
@@ -2116,6 +2151,11 @@
           ]
         },
         {
+          "aliases": [
+            "s",
+            "se",
+            "find"
+          ],
           "args": {
             "isVariadic": true,
             "name": "search terms"
@@ -2525,6 +2565,10 @@
           ]
         },
         {
+          "aliases": [
+            "tst",
+            "t"
+          ],
           "description": "Test a package",
           "name": "test",
           "options": [
@@ -2700,6 +2744,9 @@
           ]
         },
         {
+          "aliases": [
+            "rm"
+          ],
           "args": {
             "generators": [
               {
@@ -3108,6 +3155,10 @@
           ]
         },
         {
+          "aliases": [
+            "upgrade",
+            "up"
+          ],
           "description": "Update a package",
           "name": "update",
           "options": [
@@ -3301,6 +3352,11 @@
           ]
         },
         {
+          "aliases": [
+            "v",
+            "info",
+            "show"
+          ],
           "description": "View registry info",
           "name": "view",
           "options": [
@@ -3461,7 +3517,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "json"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "JSON File"
@@ -3991,7 +4052,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "json"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "JSON File"
@@ -4217,7 +4283,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "json"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "JSON File"
@@ -4369,7 +4440,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "json"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "JSON File"
@@ -4556,7 +4632,12 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "json"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "JSON File"

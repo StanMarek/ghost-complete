@@ -319,6 +319,10 @@
       ]
     },
     {
+      "aliases": [
+        "dependencies",
+        "dependency"
+      ],
       "description": "Manage a chart's dependencies",
       "name": "dep",
       "subcommands": [
@@ -351,6 +355,9 @@
           ]
         },
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List the dependencies for the given chart",
           "name": "ls",
           "options": [
@@ -366,6 +373,9 @@
           ]
         },
         {
+          "aliases": [
+            "update"
+          ],
           "description": "Update charts/ based on the contents of Chart.yaml",
           "name": "up",
           "options": [
@@ -507,6 +517,9 @@
       ]
     },
     {
+      "aliases": [
+        "history"
+      ],
       "description": "Fetch release history",
       "name": "hist",
       "options": [
@@ -868,6 +881,9 @@
       ]
     },
     {
+      "aliases": [
+        "list"
+      ],
       "description": "List releases",
       "name": "ls",
       "options": [
@@ -1089,6 +1105,9 @@
       "name": "plugin",
       "subcommands": [
         {
+          "aliases": [
+            "install"
+          ],
           "description": "Install one or more Helm plugins",
           "name": "add",
           "options": [
@@ -1104,20 +1123,33 @@
           ]
         },
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List installed Helm plugins",
           "name": "ls"
         },
         {
+          "aliases": [
+            "remove",
+            "uninstall"
+          ],
           "description": "Uninstall one or more Helm plugins",
           "name": "rm"
         },
         {
+          "aliases": [
+            "update"
+          ],
           "description": "Update one or more Helm plugins",
           "name": "up"
         }
       ]
     },
     {
+      "aliases": [
+        "pull"
+      ],
       "description": "Download a chart from a repository and (optionally) unpack it in local directory",
       "name": "fetch",
       "options": [
@@ -1426,6 +1458,9 @@
           ]
         },
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List chart repositories",
           "name": "ls",
           "options": [
@@ -1442,10 +1477,16 @@
           ]
         },
         {
+          "aliases": [
+            "remove"
+          ],
           "description": "Remove one or more chart repositories",
           "name": "rm"
         },
         {
+          "aliases": [
+            "update"
+          ],
           "description": "Update information of available charts locally from chart repositories",
           "name": "up",
           "options": [
@@ -1630,6 +1671,9 @@
       ]
     },
     {
+      "aliases": [
+        "show"
+      ],
       "description": "Show information of a chart",
       "name": "inspect",
       "subcommands": [
@@ -2565,6 +2609,11 @@
       ]
     },
     {
+      "aliases": [
+        "delete",
+        "un",
+        "uninstall"
+      ],
       "description": "Uninstall a release",
       "name": "del",
       "options": [
@@ -2988,6 +3037,10 @@
           "name": "create"
         },
         {
+          "aliases": [
+            "dependencies",
+            "dependency"
+          ],
           "description": "Manage a chart's dependencies",
           "name": "dep",
           "subcommands": [
@@ -2996,10 +3049,16 @@
               "name": "build"
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List the dependencies for the given chart",
               "name": "ls"
             },
             {
+              "aliases": [
+                "update"
+              ],
               "description": "Update charts/ based on the contents of Chart.yaml",
               "name": "up"
             }
@@ -3036,6 +3095,9 @@
           ]
         },
         {
+          "aliases": [
+            "history"
+          ],
           "description": "Fetch release history",
           "name": "hist"
         },
@@ -3048,6 +3110,9 @@
           "name": "lint"
         },
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List releases",
           "name": "ls"
         },
@@ -3060,24 +3125,40 @@
           "name": "plugin",
           "subcommands": [
             {
+              "aliases": [
+                "install"
+              ],
               "description": "Install one or more Helm plugins",
               "name": "add"
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List installed Helm plugins",
               "name": "ls"
             },
             {
+              "aliases": [
+                "remove",
+                "uninstall"
+              ],
               "description": "Uninstall one or more Helm plugins",
               "name": "rm"
             },
             {
+              "aliases": [
+                "update"
+              ],
               "description": "Update one or more Helm plugins",
               "name": "up"
             }
           ]
         },
         {
+          "aliases": [
+            "pull"
+          ],
           "description": "Download a chart from a repository and (optionally) unpack it in local directory",
           "name": "fetch"
         },
@@ -3112,14 +3193,23 @@
               "name": "index"
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List chart repositories",
               "name": "ls"
             },
             {
+              "aliases": [
+                "remove"
+              ],
               "description": "Remove one or more chart repositories",
               "name": "rm"
             },
             {
+              "aliases": [
+                "update"
+              ],
               "description": "Update information of available charts locally from chart repositories",
               "name": "up"
             }
@@ -3148,6 +3238,9 @@
           ]
         },
         {
+          "aliases": [
+            "show"
+          ],
           "description": "Show information of a chart",
           "name": "inspect",
           "subcommands": [
@@ -3186,6 +3279,11 @@
           "name": "test"
         },
         {
+          "aliases": [
+            "delete",
+            "un",
+            "uninstall"
+          ],
           "description": "Uninstall a release",
           "name": "del"
         },

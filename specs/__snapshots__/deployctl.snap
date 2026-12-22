@@ -22,7 +22,19 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "js",
+                "jsx",
+                "mjs",
+                "mjsx",
+                "mts",
+                "mtsx",
+                "ts",
+                "tsx"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "entrypoint"

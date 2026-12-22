@@ -2,7 +2,12 @@
   "args": {
     "generators": [
       {
-        "requires_js": true
+        "path_filter": {
+          "extensions": [
+            "dll"
+          ]
+        },
+        "template": "filepaths"
       }
     ],
     "isOptional": true,
@@ -414,6 +419,9 @@
           ]
         },
         {
+          "aliases": [
+            "--install"
+          ],
           "args": {
             "description": "The dotnet new --install command installs a template package from the PATH or NUGET_ID provided",
             "generators": [
@@ -443,6 +451,9 @@
           ]
         },
         {
+          "aliases": [
+            "--uninstall"
+          ],
           "args": {
             "name": "id"
           },
@@ -464,7 +475,12 @@
         "description": "Specifies the project file. If not specified, the command searches the current directory for one",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -551,7 +567,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "csproj"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "isVariadic": true,
@@ -579,7 +600,13 @@
         "description": "The project or solution file to operate on. If not specified, the command searches the current directory for one. If more than one solution or project is found, an error is thrown",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj",
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -704,7 +731,12 @@
         "description": "Specifies the project file. If not specified, the command searches the current directory for one",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -723,7 +755,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "csproj"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "ref"
@@ -738,7 +775,13 @@
         "description": "The project or solution file to build. If a project or solution file isn't specified, MSBuild searches the current working directory for a file that has a file extension that ends in either proj or sln and uses that file",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj",
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -958,7 +1001,13 @@
         "description": "The MSBuild project or solution to clean. If a project or solution file is not specified, MSBuild searches the current working directory for a file that has a file extension that ends in proj or sln, and uses that file",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj",
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -1058,7 +1107,13 @@
         "description": "The MSBuild project or solution to run code formatting on. If a project or solution file is not specified, MSBuild searches the current working directory for a file that has a file extension that ends in proj or sln, and uses that file",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj",
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -1194,7 +1249,16 @@
         "description": "The project or solution file to operate on. If not specified, the command searches the current directory for one. If more than one solution or project is found, an error is thrown",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "equals": [
+                "global.json",
+                "project.json"
+              ],
+              "extensions": [
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -1252,7 +1316,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "csproj"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "file"
@@ -1394,7 +1463,12 @@
             "description": "Specifies the file path to the package to be pushed",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "nupkg"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "root"
@@ -1508,7 +1582,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -1599,7 +1678,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -1628,7 +1712,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -1649,7 +1738,12 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "equals": [
+                        "nuget.config"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "file"
@@ -1699,7 +1793,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -1728,7 +1827,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -1809,7 +1913,12 @@
             "description": "Specifies the file path to the package(s) to be verified. Multiple position arguments can be passed in to verify multiple packages",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "nupkg"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "package-path"
@@ -1873,7 +1982,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -1920,7 +2034,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -1971,7 +2090,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -2034,7 +2158,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -2103,7 +2232,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -2166,7 +2300,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -2231,7 +2370,12 @@
                   "args": {
                     "generators": [
                       {
-                        "requires_js": true
+                        "path_filter": {
+                          "equals": [
+                            "nuget.config"
+                          ]
+                        },
+                        "template": "filepaths"
                       }
                     ],
                     "name": "file"
@@ -2285,7 +2429,12 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "pfx"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "path"
@@ -2436,7 +2585,13 @@
         "description": "The project or solution to pack. It's either a path to a csproj, vbproj, or fsproj file, or to a solution file or directory. If not specified, the command searches the current directory for a project or solution file",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj",
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "project"
@@ -2579,7 +2734,13 @@
         "description": "The project or solution to publish",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj",
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -2782,7 +2943,13 @@
         "description": "Optional path to the project file to restore",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj",
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -2794,7 +2961,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "equals": [
+                    "nuget.config"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "file"
@@ -3123,7 +3295,12 @@
         "description": "The solution file to use. If this argument is omitted, the command searches the current directory for one. If it finds no solution file or multiple solution files, the command fails",
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -3192,7 +3369,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "csproj"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "manifest"
@@ -3289,7 +3471,14 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "csproj",
+                "dll",
+                "sln"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "name": "PROJECT | SOLUTION | DIRECTORY | DLL"
@@ -3484,7 +3673,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "runsettings"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "file"
@@ -3566,7 +3760,12 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "equals": [
+                        "nuget.config"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "file"
@@ -3708,7 +3907,12 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "equals": [
+                        "nuget.config"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "file"
@@ -3885,7 +4089,12 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "equals": [
+                        "nuget.config"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "file"

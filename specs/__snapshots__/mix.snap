@@ -90,7 +90,12 @@
       "args": {
         "generators": [
           {
-            "requires_js": true
+            "path_filter": {
+              "extensions": [
+                "exs"
+              ]
+            },
+            "template": "filepaths"
           }
         ],
         "isOptional": true,
@@ -125,7 +130,12 @@
             "description": "The file|pattern to execute",
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "exs"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "file|pattern"
@@ -140,7 +150,12 @@
           "args": {
             "generators": [
               {
-                "requires_js": true
+                "path_filter": {
+                  "extensions": [
+                    "exs"
+                  ]
+                },
+                "template": "filepaths"
               }
             ],
             "name": "file|pattern"

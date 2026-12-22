@@ -23,6 +23,9 @@
       "name": "auth",
       "subcommands": [
         {
+          "aliases": [
+            "setup"
+          ],
           "args": {
             "isOptional": true,
             "name": "access-token"
@@ -70,6 +73,9 @@
           ]
         },
         {
+          "aliases": [
+            "ls"
+          ],
           "description": "List config variables",
           "name": "list"
         },
@@ -158,10 +164,16 @@
       ]
     },
     {
+      "aliases": [
+        "db"
+      ],
       "description": "Manage preview database",
       "name": "database",
       "subcommands": [
         {
+          "aliases": [
+            "ca"
+          ],
           "args": {
             "generators": [
               {
@@ -208,6 +220,9 @@
           ]
         },
         {
+          "aliases": [
+            "c"
+          ],
           "args": [
             {
               "name": "database-name"
@@ -271,6 +286,10 @@
           ]
         },
         {
+          "aliases": [
+            "delete",
+            "d"
+          ],
           "args": {
             "generators": [
               {
@@ -301,6 +320,9 @@
           ]
         },
         {
+          "aliases": [
+            "u"
+          ],
           "args": {
             "generators": [
               {
@@ -331,6 +353,9 @@
           ]
         },
         {
+          "aliases": [
+            "ds"
+          ],
           "description": "Destroy the database server",
           "name": "destroy",
           "options": [
@@ -343,6 +368,9 @@
           ]
         },
         {
+          "aliases": [
+            "s"
+          ],
           "description": "Create a preview database server",
           "name": "setup",
           "options": [
@@ -463,16 +491,25 @@
           ]
         },
         {
+          "aliases": [
+            "ls"
+          ],
           "description": "List preview databases",
           "name": "list"
         }
       ]
     },
     {
+      "aliases": [
+        "chat"
+      ],
       "description": "Open the Snaplet Discord chat window in your browser",
       "name": "discord"
     },
     {
+      "aliases": [
+        "docs"
+      ],
       "description": "Opens the Snaplet Documentation in your browser",
       "name": "documentation"
     },
@@ -513,10 +550,17 @@
       ]
     },
     {
+      "aliases": [
+        "dev"
+      ],
       "description": "Start a database proxy",
       "name": "proxy"
     },
     {
+      "aliases": [
+        "gen",
+        "generate"
+      ],
       "description": "Populates an empty database with generated data",
       "name": "seed",
       "options": [
@@ -539,10 +583,16 @@
       ]
     },
     {
+      "aliases": [
+        "ss"
+      ],
       "description": "Manage snapshots",
       "name": "snapshot",
       "subcommands": [
         {
+          "aliases": [
+            "c"
+          ],
           "args": {
             "isOptional": true,
             "name": "destination-path",
@@ -635,6 +685,9 @@
           ]
         },
         {
+          "aliases": [
+            "ls"
+          ],
           "description": "List all snapshots",
           "name": "list",
           "options": [
@@ -651,6 +704,9 @@
           ]
         },
         {
+          "aliases": [
+            "r"
+          ],
           "args": {
             "generators": [
               {
@@ -731,6 +787,9 @@
           ]
         },
         {
+          "aliases": [
+            "upload"
+          ],
           "args": {
             "generators": [
               {
@@ -777,6 +836,9 @@
           ]
         },
         {
+          "aliases": [
+            "s"
+          ],
           "args": {
             "isOptional": true,
             "name": "destination-path",
@@ -825,10 +887,17 @@
       ]
     },
     {
+      "aliases": [
+        "subsetting"
+      ],
       "description": "Manage subsetting",
       "name": "subset",
       "subcommands": [
         {
+          "aliases": [
+            "configure",
+            "config"
+          ],
           "description": "Configure subsetting",
           "name": "setup"
         }

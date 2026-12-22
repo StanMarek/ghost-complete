@@ -42,6 +42,9 @@
           "name": "set"
         },
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List available profiles",
           "name": "ls",
           "options": [
@@ -58,6 +61,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Return a specific profile",
           "name": "get",
           "options": [
@@ -74,10 +80,16 @@
           ]
         },
         {
+          "aliases": [
+            "rename"
+          ],
           "description": "Rename a profile",
           "name": "mv"
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a profile",
           "name": "rm",
           "options": [
@@ -248,10 +260,16 @@
       ]
     },
     {
+      "aliases": [
+        "projects"
+      ],
       "description": "Project operations",
       "name": "project",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List projects",
           "name": "ls",
           "options": [
@@ -341,6 +359,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a project",
           "name": "rm",
           "options": [
@@ -353,6 +374,10 @@
           ]
         },
         {
+          "aliases": [
+            "get",
+            "describe"
+          ],
           "description": "Describe a project",
           "name": "show",
           "options": [
@@ -369,10 +394,20 @@
           ]
         },
         {
+          "aliases": [
+            "api-keys",
+            "apiKey",
+            "apikey",
+            "api-key",
+            "apiKeys"
+          ],
           "description": "Manage API Keys for your project",
           "name": "apikeys",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List API Keys for your project",
               "name": "ls",
               "options": [
@@ -459,6 +494,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete an API Key for your project",
               "name": "rm",
               "options": [
@@ -480,6 +518,9 @@
               ]
             },
             {
+              "aliases": [
+                "assign"
+              ],
               "description": "Assign an API Key to a project",
               "name": "update",
               "options": [
@@ -516,10 +557,16 @@
           ]
         },
         {
+          "aliases": [
+            "users"
+          ],
           "description": "Manage users for a project",
           "name": "user",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List all users for a project",
               "name": "ls",
               "options": [
@@ -563,6 +610,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete user from a project",
               "name": "rm",
               "options": [
@@ -586,10 +636,16 @@
           ]
         },
         {
+          "aliases": [
+            "teams"
+          ],
           "description": "Teams operations",
           "name": "team",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Get all teams in a project",
               "name": "ls",
               "options": [
@@ -667,6 +723,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete team from a project",
               "name": "rm",
               "options": [
@@ -688,6 +747,9 @@
               ]
             },
             {
+              "aliases": [
+                "update"
+              ],
               "description": "Update roles for a team in a project",
               "name": "updates",
               "options": [
@@ -724,10 +786,16 @@
           ]
         },
         {
+          "aliases": [
+            "invitations"
+          ],
           "description": "Invitation operations",
           "name": "invitation",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Retrieves all pending invitations to the specified project",
               "name": "ls",
               "options": [
@@ -762,6 +830,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Retrieve details for one pending invitation to the specified project",
               "name": "get",
               "options": [
@@ -787,6 +858,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Deletes one pending invitation to the specified project",
               "name": "rm",
               "options": [
@@ -808,6 +882,9 @@
               ]
             },
             {
+              "aliases": [
+                "invite"
+              ],
               "description": "Invites one user to the project that you specify",
               "name": "create",
               "options": [
@@ -851,6 +928,9 @@
               ]
             },
             {
+              "aliases": [
+                "update"
+              ],
               "description": "Updates one pending invitation by invitationId or email to the project that you specify",
               "name": "updates",
               "options": [
@@ -898,10 +978,18 @@
       ]
     },
     {
+      "aliases": [
+        "orgs",
+        "org",
+        "organizations"
+      ],
       "description": "Organization operations",
       "name": "organization",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List organizations",
           "name": "ls",
           "options": [
@@ -951,6 +1039,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Describe an organizations",
           "name": "show",
           "options": [
@@ -983,6 +1074,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete an organization",
           "name": "rm",
           "options": [
@@ -995,10 +1089,20 @@
           ]
         },
         {
+          "aliases": [
+            "api-keys",
+            "apiKey",
+            "apikey",
+            "api-key",
+            "apiKeys"
+          ],
           "description": "Organization API Keys operations",
           "name": "apikeys",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List API Keys for your organization",
               "name": "ls",
               "options": [
@@ -1042,6 +1146,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Get a specific Organization API Key",
               "name": "show",
               "options": [
@@ -1067,6 +1174,9 @@
               ]
             },
             {
+              "aliases": [
+                "assign"
+              ],
               "description": "Update an Organization API Key",
               "name": "updates",
               "options": [
@@ -1153,6 +1263,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete an Organization API Key",
               "name": "rm",
               "options": [
@@ -1174,10 +1287,22 @@
               ]
             },
             {
+              "aliases": [
+                "access-lists",
+                "accessList",
+                "accesslist",
+                "access-list",
+                "whitelists",
+                "whitelist",
+                "accessLists"
+              ],
               "description": "Manage the IP access list for your API Key",
               "name": "accesslists",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List IP access list entries for your API Key",
                   "name": "ls",
                   "options": [
@@ -1273,6 +1398,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete an IP access list from your API Key",
                   "name": "rm",
                   "options": [
@@ -1307,10 +1435,16 @@
           ]
         },
         {
+          "aliases": [
+            "users"
+          ],
           "description": "Users operations",
           "name": "user",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List users in a organization",
               "name": "ls",
               "options": [
@@ -1356,10 +1490,16 @@
           ]
         },
         {
+          "aliases": [
+            "invitations"
+          ],
           "description": "Invitation operations",
           "name": "invitation",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Retrieves all pending invitations to the specified organization",
               "name": "ls",
               "options": [
@@ -1394,6 +1534,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Retrieve details for one pending invitation to the specified organization",
               "name": "get",
               "options": [
@@ -1419,6 +1562,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Deletes one pending invitation to the specified organization",
               "name": "rm",
               "options": [
@@ -1440,6 +1586,9 @@
               ]
             },
             {
+              "aliases": [
+                "update"
+              ],
               "description": "Updates one pending invitation by invitationId or email to the project that you specify",
               "name": "updates",
               "options": [
@@ -1483,6 +1632,9 @@
               ]
             },
             {
+              "aliases": [
+                "invite"
+              ],
               "description": "Invites one user to the organization that you specify",
               "name": "create",
               "options": [
@@ -1530,10 +1682,20 @@
       ]
     },
     {
+      "aliases": [
+        "global-api-keys",
+        "globalApiKey",
+        "globalapikey",
+        "global-api-key",
+        "globalApiKeys"
+      ],
       "description": "Global API Keys operations",
       "name": "globalapikeys",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List Global API Keys",
           "name": "ls",
           "options": [
@@ -1568,6 +1730,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Get a specific Global API Key",
           "name": "show",
           "options": [
@@ -1652,6 +1817,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a Global API Key",
           "name": "rm",
           "options": [
@@ -1666,10 +1834,26 @@
       ]
     },
     {
+      "aliases": [
+        "global-access-lists",
+        "globalAccessList",
+        "globalaccesslist",
+        "global-access-list",
+        "globalWhitelists",
+        "globalwhitelists",
+        "global-whitelists",
+        "globalWhitelist",
+        "globalwhitelist",
+        "global-whitelist",
+        "globalAccessLists"
+      ],
       "description": "Manage IP access list for Global API Key",
       "name": "globalaccesslists",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List Atlas IP access list entries for Global API Key",
           "name": "ls",
           "options": [
@@ -1704,6 +1888,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Return one Global IP access list entry",
           "name": "show",
           "options": [
@@ -1754,6 +1941,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete an IP access list from Global API Key",
           "name": "rm",
           "options": [
@@ -1768,6 +1958,9 @@
       ]
     },
     {
+      "aliases": [
+        "users"
+      ],
       "description": "Users operations",
       "name": "user",
       "subcommands": [
@@ -1869,6 +2062,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Get a user by username or id",
           "name": "get",
           "options": [
@@ -1903,6 +2099,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete an Ops Manager user",
           "name": "rm",
           "options": [
@@ -1917,10 +2116,16 @@
       ]
     },
     {
+      "aliases": [
+        "teams"
+      ],
       "description": "Teams operations",
       "name": "team",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "Get all teams in an organization",
           "name": "ls",
           "options": [
@@ -1964,6 +2169,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Get a team in an organization",
           "name": "get",
           "options": [
@@ -2041,10 +2249,16 @@
           ]
         },
         {
+          "aliases": [
+            "users"
+          ],
           "description": "Users operations",
           "name": "user",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List users of a team",
               "name": "ls",
               "options": [
@@ -2113,6 +2327,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete user from a team",
               "name": "rm",
               "options": [
@@ -2145,6 +2362,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a team from an organization",
           "name": "rm",
           "options": [
@@ -2168,10 +2388,16 @@
       ]
     },
     {
+      "aliases": [
+        "clusters"
+      ],
       "description": "Manage clusters for your project",
       "name": "cluster",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List clusters for your project",
           "name": "ls",
           "options": [
@@ -2215,6 +2441,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Describe a cluster",
           "name": "get",
           "options": [
@@ -2495,6 +2724,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a cluster from your project",
           "name": "rm",
           "options": [
@@ -2541,6 +2773,9 @@
           ]
         },
         {
+          "aliases": [
+            "indexes"
+          ],
           "description": "Manage cluster rolling indexes for your project",
           "name": "index",
           "subcommands": [
@@ -2604,14 +2839,23 @@
           ]
         },
         {
+          "aliases": [
+            "search"
+          ],
           "description": "Manage Atlas Search for your cluster",
           "name": "fts",
           "subcommands": [
             {
+              "aliases": [
+                "indexes"
+              ],
               "description": "Manage Atlas Search indexes for your cluster",
               "name": "index",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List Atlas search indexes for a cluster",
                   "name": "ls",
                   "options": [
@@ -2921,6 +3165,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a search index from a cluster",
                   "name": "rm",
                   "options": [
@@ -2955,10 +3202,20 @@
           ]
         },
         {
+          "aliases": [
+            "online-archives",
+            "onlineArchive",
+            "onlinearchive",
+            "online-archive",
+            "onlineArchives"
+          ],
           "description": "Manage online archives for your cluster",
           "name": "onlinearchives",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List online archives for a cluster",
               "name": "ls",
               "options": [
@@ -3244,6 +3501,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete an online archive from a cluster",
               "name": "rm",
               "options": [
@@ -3300,10 +3560,21 @@
           ]
         },
         {
+          "aliases": [
+            "connection-strings",
+            "connectionString",
+            "connectionstring",
+            "connection-string",
+            "cs",
+            "connectionStrings"
+          ],
           "description": "Manage MongoDB cluster connection string",
           "name": "connectionstrings",
           "subcommands": [
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Retrieve the SRV connection string of your MongoDB cluster",
               "name": "get",
               "options": [
@@ -3340,10 +3611,20 @@
           ]
         },
         {
+          "aliases": [
+            "available-regions",
+            "availableRegion",
+            "availableregion",
+            "available-region",
+            "availableRegions"
+          ],
           "description": "Manage available regions for your project",
           "name": "availableregions",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List available regions for your project",
               "name": "ls",
               "options": [
@@ -3391,10 +3672,16 @@
       ]
     },
     {
+      "aliases": [
+        "dbusers"
+      ],
       "description": "Manage database users for your project",
       "name": "dbuser",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List Atlas database users for your project",
           "name": "ls",
           "options": [
@@ -3438,6 +3725,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Return a single Atlas database user for your project",
           "name": "get",
           "options": [
@@ -3571,6 +3861,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a database user for your project",
           "name": "rm",
           "options": [
@@ -3664,10 +3957,16 @@
           ]
         },
         {
+          "aliases": [
+            "certs"
+          ],
           "description": "Manage Atlas x509 certificates for your database users",
           "name": "cert",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List of all Atlas-managed, unexpired certificates for a database user",
               "name": "ls",
               "options": [
@@ -3740,6 +4039,14 @@
       ]
     },
     {
+      "aliases": [
+        "custom-db-roles",
+        "customDbRole",
+        "customdbrole",
+        "custom-db-role",
+        "customDBRoles",
+        "customDbRoles"
+      ],
       "description": "Manage custom database roles for your project",
       "name": "customdbroles",
       "subcommands": [
@@ -3787,6 +4094,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Return a single custom database role for your project",
           "name": "get",
           "options": [
@@ -3812,6 +4122,9 @@
           ]
         },
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List custom database roles for your project",
           "name": "ls",
           "options": [
@@ -3855,6 +4168,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a custom database role for your project",
           "name": "rm",
           "options": [
@@ -3927,10 +4243,22 @@
       ]
     },
     {
+      "aliases": [
+        "access-lists",
+        "accessList",
+        "accesslist",
+        "access-list",
+        "whitelists",
+        "whitelist",
+        "accessLists"
+      ],
       "description": "Manage the access IP access list for your project",
       "name": "accesslists",
       "subcommands": [
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Describe an IP access list entry",
           "name": "get",
           "options": [
@@ -3956,6 +4284,9 @@
           ]
         },
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List Atlas IP access list entries for your project",
           "name": "ls",
           "options": [
@@ -4057,6 +4388,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete an IP access list from your project",
           "name": "rm",
           "options": [
@@ -4080,10 +4414,20 @@
       ]
     },
     {
+      "aliases": [
+        "data-lakes",
+        "dataLake",
+        "datalake",
+        "data-lake",
+        "dataLakes"
+      ],
       "description": "Manage Atlas Data Lakes for your project",
       "name": "datalakes",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List Atlas Data Lakes for your project",
           "name": "ls",
           "options": [
@@ -4177,6 +4521,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a data lake from your project",
           "name": "rm",
           "options": [
@@ -4252,10 +4599,16 @@
       ]
     },
     {
+      "aliases": [
+        "alerts"
+      ],
       "description": "Manage alerts for your project",
       "name": "alert",
       "subcommands": [
         {
+          "aliases": [
+            "settings"
+          ],
           "description": "Manages alerts configuration for your project",
           "name": "config",
           "subcommands": [
@@ -4519,6 +4872,9 @@
               ]
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Returns alert configurations for the specified project",
               "name": "ls",
               "options": [
@@ -4562,6 +4918,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Deletes the specified alert configuration in a specified project",
               "name": "rm",
               "options": [
@@ -4583,10 +4942,16 @@
               ]
             },
             {
+              "aliases": [
+                "fields"
+              ],
               "description": "Manages alert configuration fields for your project",
               "name": "field",
               "subcommands": [
                 {
+                  "aliases": [
+                    "type"
+                  ],
                   "description": "Lists available field types for your alert configurations",
                   "name": "types",
                   "options": [
@@ -4866,6 +5231,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Retrieves one alert for the specified project",
           "name": "get",
           "options": [
@@ -4891,6 +5259,9 @@
           ]
         },
         {
+          "aliases": [
+            "list"
+          ],
           "description": "Retrieves all alerts for the specified Atlas project",
           "name": "ls",
           "options": [
@@ -4943,6 +5314,9 @@
           ]
         },
         {
+          "aliases": [
+            "acknowledge"
+          ],
           "description": "Acknowledges one alert for the specified project",
           "name": "ack",
           "options": [
@@ -4993,6 +5367,9 @@
           ]
         },
         {
+          "aliases": [
+            "unacknowledge"
+          ],
           "description": "Unacknowledges one alert for the specified project",
           "name": "unack",
           "options": [
@@ -5031,6 +5408,9 @@
           "name": "global",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Returns all global alerts for the specified Ops Manager project",
               "name": "ls",
               "options": [
@@ -5078,14 +5458,23 @@
       ]
     },
     {
+      "aliases": [
+        "backups"
+      ],
       "description": "Manage cloud backups for your project",
       "name": "backup",
       "subcommands": [
         {
+          "aliases": [
+            "snapshots"
+          ],
           "description": "Manage cloud backup snapshots for your project",
           "name": "snapshot",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List cloud backup snapshots for your project and cluster",
               "name": "ls",
               "options": [
@@ -5129,6 +5518,9 @@
               ]
             },
             {
+              "aliases": [
+                "create"
+              ],
               "description": "Create a backup snapshot for your project and cluster",
               "name": "take",
               "options": [
@@ -5230,6 +5622,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a backup snapshot",
               "name": "rm",
               "options": [
@@ -5262,10 +5657,16 @@
           ]
         },
         {
+          "aliases": [
+            "restores"
+          ],
           "description": "Manage cloud backup restore jobs for your project",
           "name": "restore",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List cloud backup restore jobs for your project and cluster",
               "name": "ls",
               "options": [
@@ -5401,10 +5802,16 @@
       ]
     },
     {
+      "aliases": [
+        "events"
+      ],
       "description": "Manage events for your organization or project",
       "name": "event",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "Return all events for an organization or project",
           "name": "ls",
           "options": [
@@ -5484,10 +5891,18 @@
           ]
         },
         {
+          "aliases": [
+            "orgs",
+            "org",
+            "organizations"
+          ],
           "description": "Organization operations",
           "name": "organization",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Return all events for an organization",
               "name": "ls",
               "options": [
@@ -5560,10 +5975,16 @@
           ]
         },
         {
+          "aliases": [
+            "projects"
+          ],
           "description": "Project operations",
           "name": "project",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Return all events for a project",
               "name": "ls",
               "options": [
@@ -5638,10 +6059,18 @@
       ]
     },
     {
+      "aliases": [
+        "measurements",
+        "measurement",
+        "metrics"
+      ],
       "description": "Get metrics on the MongoDB process",
       "name": "metric",
       "subcommands": [
         {
+          "aliases": [
+            "processes"
+          ],
           "description": "Get MongoDB process metrics for a given host",
           "name": "process",
           "options": [
@@ -5730,10 +6159,16 @@
           ]
         },
         {
+          "aliases": [
+            "disks"
+          ],
           "description": "List available disks or disk metrics for a given host",
           "name": "disk",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List available disks or disk partitions for a given host",
               "name": "ls",
               "options": [
@@ -5867,10 +6302,16 @@
           ]
         },
         {
+          "aliases": [
+            "databases"
+          ],
           "description": "List available databases or database metrics for a given host",
           "name": "database",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List available databases or database metrics for a given host",
               "name": "ls",
               "options": [
@@ -6006,14 +6447,24 @@
       ]
     },
     {
+      "aliases": [
+        "performance-advisor",
+        "performanceAdvisor"
+      ],
       "description": "Performance Advisor operations",
       "name": "performanceadvisor",
       "subcommands": [
         {
+          "aliases": [
+            "namespaces"
+          ],
           "description": "Retrieve namespaces for collections experiencing slow queries",
           "name": "namespace",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Retrieve up to 20 namespaces for collections experiencing slow queries for a specified host",
               "name": "ls",
               "options": [
@@ -6077,10 +6528,20 @@
           ]
         },
         {
+          "aliases": [
+            "slow-query-logs",
+            "slowQueryLog",
+            "slowquerylog",
+            "slow-query-log",
+            "slowQueryLogs"
+          ],
           "description": "Get log lines for slow queries for a specified host",
           "name": "slowquerylogs",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Return log lines for slow queries that the Performance Advisor and Query Profiler identified",
               "name": "ls",
               "options": [
@@ -6162,10 +6623,20 @@
           ]
         },
         {
+          "aliases": [
+            "suggested-indexes",
+            "suggestedIndex",
+            "suggestedindex",
+            "suggested-index",
+            "suggestedIndexes"
+          ],
           "description": "Get suggested indexes for collections experiencing slow queries",
           "name": "suggestedindexes",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Retrieve suggested indexes for collections experiencing slow queries",
               "name": "ls",
               "options": [
@@ -6256,10 +6727,18 @@
           ]
         },
         {
+          "aliases": [
+            "sot",
+            "slowMS",
+            "slowOperationThreshold"
+          ],
           "description": "Enable or disable management of the slow operation threshold for your cluster",
           "name": "slowOT",
           "subcommands": [
             {
+              "aliases": [
+                "enable"
+              ],
               "description": "Enable the application-managed slow operation threshold for your project",
               "name": "ls",
               "options": [
@@ -6294,6 +6773,9 @@
       ]
     },
     {
+      "aliases": [
+        "logs"
+      ],
       "description": "Download host logs for your project",
       "name": "log",
       "subcommands": [
@@ -6351,10 +6833,16 @@
       ]
     },
     {
+      "aliases": [
+        "processes"
+      ],
       "description": "Manage MongoDB processes for your project",
       "name": "process",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List MongoDB processes for your project",
           "name": "ls",
           "options": [
@@ -6400,10 +6888,20 @@
       ]
     },
     {
+      "aliases": [
+        "private-endpoints",
+        "privateEndpoint",
+        "privateendpoint",
+        "private-endpoint",
+        "privateEndpoints"
+      ],
       "description": "Manage Atlas private endpoints",
       "name": "privateendpoints",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List Atlas Private Endpoints for your project",
           "name": "ls",
           "options": [
@@ -6447,6 +6945,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Return a specific Private Endpoints for your project",
           "name": "get",
           "options": [
@@ -6515,6 +7016,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a private endpoint from your project",
           "name": "rm",
           "options": [
@@ -6560,10 +7064,16 @@
           ]
         },
         {
+          "aliases": [
+            "interfaces"
+          ],
           "description": "Manage Atlas private endpoint interfaces",
           "name": "interface",
           "subcommands": [
             {
+              "aliases": [
+                "create"
+              ],
               "description": "Add a new interface to a private endpoint",
               "name": "add",
               "options": [
@@ -6598,6 +7108,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return a specific private endpoint interface for your project",
               "name": "get",
               "options": [
@@ -6632,6 +7145,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a private endpoint interface from your project",
               "name": "rm",
               "options": [
@@ -6668,6 +7184,9 @@
           "name": "aws",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List AWS Private Endpoints for your project",
               "name": "ls",
               "options": [
@@ -6711,6 +7230,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return a specific AWS Private Endpoints for your project",
               "name": "get",
               "options": [
@@ -6770,6 +7292,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a specific AWS Private Endpoint for your project",
               "name": "rm",
               "options": [
@@ -6806,10 +7331,16 @@
               ]
             },
             {
+              "aliases": [
+                "interfaces"
+              ],
               "description": "Manage Atlas AWS private endpoint interfaces",
               "name": "interface",
               "subcommands": [
                 {
+                  "aliases": [
+                    "create"
+                  ],
                   "description": "Add a new interface to a AWS private endpoint",
                   "name": "add",
                   "options": [
@@ -6844,6 +7375,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return a specific AWS private endpoint interface for your project",
                   "name": "get",
                   "options": [
@@ -6878,6 +7412,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a specific AWS private endpoint interface and the related endpoint service for your project",
                   "name": "rm",
                   "options": [
@@ -6916,6 +7453,9 @@
           "name": "azure",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List Azure Private Endpoints for your project",
               "name": "ls",
               "options": [
@@ -6959,6 +7499,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return a specific Azure Private Endpoints for your project",
               "name": "get",
               "options": [
@@ -7018,6 +7561,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a specific Azure Private Endpoint for your project",
               "name": "rm",
               "options": [
@@ -7054,10 +7600,16 @@
               ]
             },
             {
+              "aliases": [
+                "interfaces"
+              ],
               "description": "Manage Atlas Azure private endpoint interfaces",
               "name": "interface",
               "subcommands": [
                 {
+                  "aliases": [
+                    "create"
+                  ],
                   "description": "Add a new Azure interface to a private endpoint",
                   "name": "add",
                   "options": [
@@ -7101,6 +7653,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return a specific Azure private endpoint interface for your project",
                   "name": "get",
                   "options": [
@@ -7135,6 +7690,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a specific Azure private endpoint interface and related service for your project",
                   "name": "rm",
                   "options": [
@@ -7207,6 +7765,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a GCP private endpoint for your project",
               "name": "rm",
               "options": [
@@ -7228,6 +7789,9 @@
               ]
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List GCP private endpoints for your project",
               "name": "ls",
               "options": [
@@ -7271,6 +7835,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return a specific GCP private endpoint for your project",
               "name": "get",
               "options": [
@@ -7311,10 +7878,16 @@
               ]
             },
             {
+              "aliases": [
+                "interfaces"
+              ],
               "description": "Manage Atlas GCP private endpoint interfaces",
               "name": "interface",
               "subcommands": [
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return a specific GCP private endpoint interface for your project",
                   "name": "get",
                   "options": [
@@ -7349,6 +7922,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a specific GCP private endpoint interface for your project",
                   "name": "rm",
                   "options": [
@@ -7379,6 +7955,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "create"
+                  ],
                   "description": "Create a GCP private endpoint interface",
                   "name": "add",
                   "options": [
@@ -7435,6 +8014,13 @@
           ]
         },
         {
+          "aliases": [
+            "regional-modes",
+            "regionalMode",
+            "regionalmode",
+            "regional-mode",
+            "regionalModes"
+          ],
           "description": "Manage regionalized private endpoint setting for your Atlas project",
           "name": "regionalmodes",
           "subcommands": [
@@ -7489,6 +8075,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Get the regionalized private endpoint setting for your Atlas project",
               "name": "get",
               "options": [
@@ -7516,6 +8105,13 @@
           ]
         },
         {
+          "aliases": [
+            "data-lakes",
+            "dataLake",
+            "datalake",
+            "data-lake",
+            "dataLakes"
+          ],
           "description": "Manage Data Lake private endpoints",
           "name": "datalakes",
           "subcommands": [
@@ -7567,6 +8163,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List Data Lake private endpoints for your project",
                   "name": "ls",
                   "options": [
@@ -7592,6 +8191,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return a specific Data Lake private endpoint for your project",
                   "name": "get",
                   "options": [
@@ -7617,6 +8219,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a specific Data Lake private endpoint for your project",
                   "name": "rm",
                   "options": [
@@ -7642,6 +8247,10 @@
           ]
         },
         {
+          "aliases": [
+            "online-archive",
+            "onlineArchive"
+          ],
           "description": "Manage Online Archive private endpoints",
           "name": "onlinearchive",
           "subcommands": [
@@ -7693,6 +8302,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List Data Lake private endpoints for your project",
                   "name": "ls",
                   "options": [
@@ -7718,6 +8330,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return a specific Data Lake private endpoint for your project",
                   "name": "get",
                   "options": [
@@ -7743,6 +8358,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a specific Data Lake private endpoint for your project",
                   "name": "rm",
                   "options": [
@@ -7774,10 +8392,16 @@
       "name": "networking",
       "subcommands": [
         {
+          "aliases": [
+            "containers"
+          ],
           "description": "Manage Network Peering containers",
           "name": "container",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List network peering containers in an Atlas project",
               "name": "ls",
               "options": [
@@ -7830,6 +8454,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Remove one network peering container in an Atlas project",
               "name": "rm",
               "options": [
@@ -7857,6 +8484,9 @@
           "name": "peering",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Retrieve details for all network peering connections in one Atlas project",
               "name": "ls",
               "options": [
@@ -8150,6 +8780,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a peering connection from an Atlas project",
               "name": "rm",
               "options": [
@@ -8179,6 +8812,14 @@
       "name": "security",
       "subcommands": [
         {
+          "aliases": [
+            "customer-certs",
+            "customerCert",
+            "customercert",
+            "customer-cert",
+            "certs",
+            "customerCerts"
+          ],
           "description": "Manage customer x509 certificates for your project",
           "name": "customercerts",
           "subcommands": [
@@ -8504,6 +9145,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete an LDAP configuration userToDNMapping from an LDAP configuration",
               "name": "rm",
               "options": [
@@ -8554,14 +9198,24 @@
       ]
     },
     {
+      "aliases": [
+        "integrations"
+      ],
       "description": "Third party integration operations",
       "name": "integration",
       "subcommands": [
         {
+          "aliases": [
+            "create"
+          ],
           "description": "Create operations",
           "name": "update",
           "subcommands": [
             {
+              "aliases": [
+                "newRelic",
+                "NEW_RELIC"
+              ],
               "description": "Create or update the New Relic integration",
               "name": "new_relic",
               "options": [
@@ -8623,6 +9277,10 @@
               ]
             },
             {
+              "aliases": [
+                "opsGenie",
+                "OPS_GENIE"
+              ],
               "description": "Create or update the Ops Genie integration",
               "name": "ops_genie",
               "options": [
@@ -8666,6 +9324,10 @@
               ]
             },
             {
+              "aliases": [
+                "pagerDuty",
+                "PAGER_DUTY"
+              ],
               "description": "Create or update the PagerDuty integration",
               "name": "pager_duty",
               "options": [
@@ -8700,6 +9362,9 @@
               ]
             },
             {
+              "aliases": [
+                "DATADOG"
+              ],
               "description": "Create or update the Datadog integration",
               "name": "datadog",
               "options": [
@@ -8743,6 +9408,10 @@
               ]
             },
             {
+              "aliases": [
+                "victorOps",
+                "VICTOR_OPS"
+              ],
               "description": "Create or update the VictorOps integrations",
               "name": "victor_ops",
               "options": [
@@ -8786,6 +9455,9 @@
               ]
             },
             {
+              "aliases": [
+                "FLOWDOCK"
+              ],
               "description": "Create or update the Flowdock integration",
               "name": "flowdock",
               "options": [
@@ -8838,6 +9510,9 @@
               ]
             },
             {
+              "aliases": [
+                "WEBHOOK"
+              ],
               "description": "Create or update the Webhook integration",
               "name": "webhook",
               "options": [
@@ -8883,6 +9558,9 @@
           ]
         },
         {
+          "aliases": [
+            "list"
+          ],
           "description": "List third party integrations",
           "name": "ls",
           "options": [
@@ -8908,6 +9586,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Delete a third party integration",
           "name": "rm",
           "options": [
@@ -8956,6 +9637,13 @@
       ]
     },
     {
+      "aliases": [
+        "maintenance-windows",
+        "maintenanceWindow",
+        "maintenancewindow",
+        "maintenance-window",
+        "maintenanceWindows"
+      ],
       "description": "Manage Atlas maintenance windows",
       "name": "maintenancewindows",
       "subcommands": [
@@ -9009,6 +9697,10 @@
           ]
         },
         {
+          "aliases": [
+            "delete",
+            "clear"
+          ],
           "description": "Clear the maintenance window",
           "name": "rm",
           "options": [
@@ -9065,6 +9757,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Get a maintenance window",
           "name": "get",
           "options": [
@@ -9092,10 +9787,20 @@
       ]
     },
     {
+      "aliases": [
+        "custom-dns",
+        "customDn",
+        "customdn",
+        "custom-dn",
+        "customDns"
+      ],
       "description": "Manage DNS configuration of Atlas project’s clusters deployed to AWS",
       "name": "customdns",
       "subcommands": [
         {
+          "aliases": [
+            "aws"
+          ],
           "description": "Manage DNS configuration of an Atlas project’s cluster deployed to AWS",
           "name": "aw",
           "subcommands": [
@@ -9150,6 +9855,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Describe the custom DNS configuration of an Atlas project’s cluster deployed to AWS",
               "name": "get",
               "options": [
@@ -9179,10 +9887,24 @@
       ]
     },
     {
+      "aliases": [
+        "cloud-providers",
+        "cloudProvider",
+        "cloudprovider",
+        "cloud-provider",
+        "cloudProviders"
+      ],
       "description": "Manage unified IAM role access in Atlas",
       "name": "cloudproviders",
       "subcommands": [
         {
+          "aliases": [
+            "access-roles",
+            "accessRole",
+            "accessrole",
+            "access-role",
+            "accessRoles"
+          ],
           "description": "Manage AWS IAM role access in Atlas",
           "name": "accessroles",
           "subcommands": [
@@ -9276,6 +9998,9 @@
               ]
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List AWS IAM role access in Atlas",
               "name": "ls",
               "options": [
@@ -9305,10 +10030,16 @@
       ]
     },
     {
+      "aliases": [
+        "serverless"
+      ],
       "description": "Manage serverless instances for your project",
       "name": "sl",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "Return all serverless instances in the specified project",
           "name": "ls",
           "options": [
@@ -9352,6 +10083,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Return one serverless instance in the specified project",
           "name": "get",
           "options": [
@@ -9377,6 +10111,9 @@
           ]
         },
         {
+          "aliases": [
+            "delete"
+          ],
           "description": "Remove a serverless instance from your project",
           "name": "rm",
           "options": [
@@ -9458,6 +10195,14 @@
       ]
     },
     {
+      "aliases": [
+        "live-migrations",
+        "liveMigration",
+        "livemigration",
+        "live-migration",
+        "lm",
+        "liveMigrations"
+      ],
       "description": "Manage a Live Migration to Atlas for your organization",
       "name": "livemigrations",
       "subcommands": [
@@ -9500,6 +10245,9 @@
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete one link-token",
               "name": "rm",
               "options": [
@@ -9635,6 +10383,9 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return one validation job",
               "name": "get",
               "options": [
@@ -9779,6 +10530,9 @@
           ]
         },
         {
+          "aliases": [
+            "describe"
+          ],
           "description": "Return one migration job",
           "name": "get",
           "options": [
@@ -9830,10 +10584,20 @@
       ]
     },
     {
+      "aliases": [
+        "access-logs",
+        "accessLog",
+        "accesslog",
+        "access-log",
+        "accessLogs"
+      ],
       "description": "Manage the access logs of a cluster",
       "name": "accesslogs",
       "subcommands": [
         {
+          "aliases": [
+            "list"
+          ],
           "description": "Retrieve the access logs of a cluster identified by the cluster's name or hostname",
           "name": "ls",
           "options": [
@@ -10040,18 +10804,30 @@
               "name": "set"
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List available profiles",
               "name": "ls"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return a specific profile",
               "name": "get"
             },
             {
+              "aliases": [
+                "rename"
+              ],
               "description": "Rename a profile",
               "name": "mv"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a profile",
               "name": "rm"
             }
@@ -10080,10 +10856,16 @@
           "name": "quickstart"
         },
         {
+          "aliases": [
+            "projects"
+          ],
           "description": "Project operations",
           "name": "project",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List projects",
               "name": "ls"
             },
@@ -10092,18 +10874,35 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a project",
               "name": "rm"
             },
             {
+              "aliases": [
+                "get",
+                "describe"
+              ],
               "description": "Describe a project",
               "name": "show"
             },
             {
+              "aliases": [
+                "api-keys",
+                "apiKey",
+                "apikey",
+                "api-key",
+                "apiKeys"
+              ],
               "description": "Manage API Keys for your project",
               "name": "apikeys",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List API Keys for your project",
                   "name": "ls"
                 },
@@ -10112,34 +10911,55 @@
                   "name": "create"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete an API Key for your project",
                   "name": "rm"
                 },
                 {
+                  "aliases": [
+                    "assign"
+                  ],
                   "description": "Assign an API Key to a project",
                   "name": "update"
                 }
               ]
             },
             {
+              "aliases": [
+                "users"
+              ],
               "description": "Manage users for a project",
               "name": "user",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List all users for a project",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete user from a project",
                   "name": "rm"
                 }
               ]
             },
             {
+              "aliases": [
+                "teams"
+              ],
               "description": "Teams operations",
               "name": "team",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Get all teams in a project",
                   "name": "ls"
                 },
@@ -10148,36 +10968,60 @@
                   "name": "add"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete team from a project",
                   "name": "rm"
                 },
                 {
+                  "aliases": [
+                    "update"
+                  ],
                   "description": "Update roles for a team in a project",
                   "name": "updates"
                 }
               ]
             },
             {
+              "aliases": [
+                "invitations"
+              ],
               "description": "Invitation operations",
               "name": "invitation",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Retrieves all pending invitations to the specified project",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Retrieve details for one pending invitation to the specified project",
                   "name": "get"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Deletes one pending invitation to the specified project",
                   "name": "rm"
                 },
                 {
+                  "aliases": [
+                    "invite"
+                  ],
                   "description": "Invites one user to the project that you specify",
                   "name": "create"
                 },
                 {
+                  "aliases": [
+                    "update"
+                  ],
                   "description": "Updates one pending invitation by invitationId or email to the project that you specify",
                   "name": "updates"
                 }
@@ -10186,14 +11030,25 @@
           ]
         },
         {
+          "aliases": [
+            "orgs",
+            "org",
+            "organizations"
+          ],
           "description": "Organization operations",
           "name": "organization",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List organizations",
               "name": "ls"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Describe an organizations",
               "name": "show"
             },
@@ -10202,22 +11057,41 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete an organization",
               "name": "rm"
             },
             {
+              "aliases": [
+                "api-keys",
+                "apiKey",
+                "apikey",
+                "api-key",
+                "apiKeys"
+              ],
               "description": "Organization API Keys operations",
               "name": "apikeys",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List API Keys for your organization",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Get a specific Organization API Key",
                   "name": "show"
                 },
                 {
+                  "aliases": [
+                    "assign"
+                  ],
                   "description": "Update an Organization API Key",
                   "name": "updates"
                 },
@@ -10226,14 +11100,29 @@
                   "name": "create"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete an Organization API Key",
                   "name": "rm"
                 },
                 {
+                  "aliases": [
+                    "access-lists",
+                    "accessList",
+                    "accesslist",
+                    "access-list",
+                    "whitelists",
+                    "whitelist",
+                    "accessLists"
+                  ],
                   "description": "Manage the IP access list for your API Key",
                   "name": "accesslists",
                   "subcommands": [
                     {
+                      "aliases": [
+                        "list"
+                      ],
                       "description": "List IP access list entries for your API Key",
                       "name": "ls"
                     },
@@ -10242,6 +11131,9 @@
                       "name": "create"
                     },
                     {
+                      "aliases": [
+                        "delete"
+                      ],
                       "description": "Delete an IP access list from your API Key",
                       "name": "rm"
                     }
@@ -10250,36 +11142,60 @@
               ]
             },
             {
+              "aliases": [
+                "users"
+              ],
               "description": "Users operations",
               "name": "user",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List users in a organization",
                   "name": "ls"
                 }
               ]
             },
             {
+              "aliases": [
+                "invitations"
+              ],
               "description": "Invitation operations",
               "name": "invitation",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Retrieves all pending invitations to the specified organization",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Retrieve details for one pending invitation to the specified organization",
                   "name": "get"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Deletes one pending invitation to the specified organization",
                   "name": "rm"
                 },
                 {
+                  "aliases": [
+                    "update"
+                  ],
                   "description": "Updates one pending invitation by invitationId or email to the project that you specify",
                   "name": "updates"
                 },
                 {
+                  "aliases": [
+                    "invite"
+                  ],
                   "description": "Invites one user to the organization that you specify",
                   "name": "create"
                 }
@@ -10288,14 +11204,27 @@
           ]
         },
         {
+          "aliases": [
+            "global-api-keys",
+            "globalApiKey",
+            "globalapikey",
+            "global-api-key",
+            "globalApiKeys"
+          ],
           "description": "Global API Keys operations",
           "name": "globalapikeys",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List Global API Keys",
               "name": "ls"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Get a specific Global API Key",
               "name": "show"
             },
@@ -10308,20 +11237,42 @@
               "name": "update"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a Global API Key",
               "name": "rm"
             }
           ]
         },
         {
+          "aliases": [
+            "global-access-lists",
+            "globalAccessList",
+            "globalaccesslist",
+            "global-access-list",
+            "globalWhitelists",
+            "globalwhitelists",
+            "global-whitelists",
+            "globalWhitelist",
+            "globalwhitelist",
+            "global-whitelist",
+            "globalAccessLists"
+          ],
           "description": "Manage IP access list for Global API Key",
           "name": "globalaccesslists",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List Atlas IP access list entries for Global API Key",
               "name": "ls"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return one Global IP access list entry",
               "name": "show"
             },
@@ -10330,12 +11281,18 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete an IP access list from Global API Key",
               "name": "rm"
             }
           ]
         },
         {
+          "aliases": [
+            "users"
+          ],
           "description": "Users operations",
           "name": "user",
           "subcommands": [
@@ -10344,24 +11301,39 @@
               "name": "invite"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Get a user by username or id",
               "name": "get"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete an Ops Manager user",
               "name": "rm"
             }
           ]
         },
         {
+          "aliases": [
+            "teams"
+          ],
           "description": "Teams operations",
           "name": "team",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Get all teams in an organization",
               "name": "ls"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Get a team in an organization",
               "name": "get"
             },
@@ -10370,10 +11342,16 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "users"
+              ],
               "description": "Users operations",
               "name": "user",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List users of a team",
                   "name": "ls"
                 },
@@ -10382,26 +11360,41 @@
                   "name": "add"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete user from a team",
                   "name": "rm"
                 }
               ]
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a team from an organization",
               "name": "rm"
             }
           ]
         },
         {
+          "aliases": [
+            "clusters"
+          ],
           "description": "Manage clusters for your project",
           "name": "cluster",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List clusters for your project",
               "name": "ls"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Describe a cluster",
               "name": "get"
             },
@@ -10426,6 +11419,9 @@
               "name": "start"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a cluster from your project",
               "name": "rm"
             },
@@ -10434,6 +11430,9 @@
               "name": "loadSampleData"
             },
             {
+              "aliases": [
+                "indexes"
+              ],
               "description": "Manage cluster rolling indexes for your project",
               "name": "index",
               "subcommands": [
@@ -10444,14 +11443,23 @@
               ]
             },
             {
+              "aliases": [
+                "search"
+              ],
               "description": "Manage Atlas Search for your cluster",
               "name": "fts",
               "subcommands": [
                 {
+                  "aliases": [
+                    "indexes"
+                  ],
                   "description": "Manage Atlas Search indexes for your cluster",
                   "name": "index",
                   "subcommands": [
                     {
+                      "aliases": [
+                        "list"
+                      ],
                       "description": "List Atlas search indexes for a cluster",
                       "name": "ls"
                     },
@@ -10468,6 +11476,9 @@
                       "name": "update"
                     },
                     {
+                      "aliases": [
+                        "delete"
+                      ],
                       "description": "Delete a search index from a cluster",
                       "name": "rm"
                     }
@@ -10476,10 +11487,20 @@
               ]
             },
             {
+              "aliases": [
+                "online-archives",
+                "onlineArchive",
+                "onlinearchive",
+                "online-archive",
+                "onlineArchives"
+              ],
               "description": "Manage online archives for your cluster",
               "name": "onlinearchives",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List online archives for a cluster",
                   "name": "ls"
                 },
@@ -10504,6 +11525,9 @@
                   "name": "pause"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete an online archive from a cluster",
                   "name": "rm"
                 },
@@ -10514,20 +11538,41 @@
               ]
             },
             {
+              "aliases": [
+                "connection-strings",
+                "connectionString",
+                "connectionstring",
+                "connection-string",
+                "cs",
+                "connectionStrings"
+              ],
               "description": "Manage MongoDB cluster connection string",
               "name": "connectionstrings",
               "subcommands": [
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Retrieve the SRV connection string of your MongoDB cluster",
                   "name": "get"
                 }
               ]
             },
             {
+              "aliases": [
+                "available-regions",
+                "availableRegion",
+                "availableregion",
+                "available-region",
+                "availableRegions"
+              ],
               "description": "Manage available regions for your project",
               "name": "availableregions",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List available regions for your project",
                   "name": "ls"
                 }
@@ -10536,14 +11581,23 @@
           ]
         },
         {
+          "aliases": [
+            "dbusers"
+          ],
           "description": "Manage database users for your project",
           "name": "dbuser",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List Atlas database users for your project",
               "name": "ls"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return a single Atlas database user for your project",
               "name": "get"
             },
@@ -10552,6 +11606,9 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a database user for your project",
               "name": "rm"
             },
@@ -10560,10 +11617,16 @@
               "name": "update"
             },
             {
+              "aliases": [
+                "certs"
+              ],
               "description": "Manage Atlas x509 certificates for your database users",
               "name": "cert",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List of all Atlas-managed, unexpired certificates for a database user",
                   "name": "ls"
                 },
@@ -10576,6 +11639,14 @@
           ]
         },
         {
+          "aliases": [
+            "custom-db-roles",
+            "customDbRole",
+            "customdbrole",
+            "custom-db-role",
+            "customDBRoles",
+            "customDbRoles"
+          ],
           "description": "Manage custom database roles for your project",
           "name": "customdbroles",
           "subcommands": [
@@ -10584,14 +11655,23 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return a single custom database role for your project",
               "name": "get"
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List custom database roles for your project",
               "name": "ls"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a custom database role for your project",
               "name": "rm"
             },
@@ -10602,14 +11682,29 @@
           ]
         },
         {
+          "aliases": [
+            "access-lists",
+            "accessList",
+            "accesslist",
+            "access-list",
+            "whitelists",
+            "whitelist",
+            "accessLists"
+          ],
           "description": "Manage the access IP access list for your project",
           "name": "accesslists",
           "subcommands": [
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Describe an IP access list entry",
               "name": "get"
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List Atlas IP access list entries for your project",
               "name": "ls"
             },
@@ -10618,16 +11713,29 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete an IP access list from your project",
               "name": "rm"
             }
           ]
         },
         {
+          "aliases": [
+            "data-lakes",
+            "dataLake",
+            "datalake",
+            "data-lake",
+            "dataLakes"
+          ],
           "description": "Manage Atlas Data Lakes for your project",
           "name": "datalakes",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List Atlas Data Lakes for your project",
               "name": "ls"
             },
@@ -10640,6 +11748,9 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a data lake from your project",
               "name": "rm"
             },
@@ -10650,10 +11761,16 @@
           ]
         },
         {
+          "aliases": [
+            "alerts"
+          ],
           "description": "Manage alerts for your project",
           "name": "alert",
           "subcommands": [
             {
+              "aliases": [
+                "settings"
+              ],
               "description": "Manages alerts configuration for your project",
               "name": "config",
               "subcommands": [
@@ -10662,18 +11779,30 @@
                   "name": "create"
                 },
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Returns alert configurations for the specified project",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Deletes the specified alert configuration in a specified project",
                   "name": "rm"
                 },
                 {
+                  "aliases": [
+                    "fields"
+                  ],
                   "description": "Manages alert configuration fields for your project",
                   "name": "field",
                   "subcommands": [
                     {
+                      "aliases": [
+                        "type"
+                      ],
                       "description": "Lists available field types for your alert configurations",
                       "name": "types"
                     }
@@ -10686,18 +11815,30 @@
               ]
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Retrieves one alert for the specified project",
               "name": "get"
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Retrieves all alerts for the specified Atlas project",
               "name": "ls"
             },
             {
+              "aliases": [
+                "acknowledge"
+              ],
               "description": "Acknowledges one alert for the specified project",
               "name": "ack"
             },
             {
+              "aliases": [
+                "unacknowledge"
+              ],
               "description": "Unacknowledges one alert for the specified project",
               "name": "unack"
             },
@@ -10706,6 +11847,9 @@
               "name": "global",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Returns all global alerts for the specified Ops Manager project",
                   "name": "ls"
                 }
@@ -10714,18 +11858,30 @@
           ]
         },
         {
+          "aliases": [
+            "backups"
+          ],
           "description": "Manage cloud backups for your project",
           "name": "backup",
           "subcommands": [
             {
+              "aliases": [
+                "snapshots"
+              ],
               "description": "Manage cloud backup snapshots for your project",
               "name": "snapshot",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List cloud backup snapshots for your project and cluster",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "create"
+                  ],
                   "description": "Create a backup snapshot for your project and cluster",
                   "name": "take"
                 },
@@ -10738,16 +11894,25 @@
                   "name": "watch"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a backup snapshot",
                   "name": "rm"
                 }
               ]
             },
             {
+              "aliases": [
+                "restores"
+              ],
               "description": "Manage cloud backup restore jobs for your project",
               "name": "restore",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List cloud backup restore jobs for your project and cluster",
                   "name": "ls"
                 },
@@ -10760,28 +11925,48 @@
           ]
         },
         {
+          "aliases": [
+            "events"
+          ],
           "description": "Manage events for your organization or project",
           "name": "event",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Return all events for an organization or project",
               "name": "ls"
             },
             {
+              "aliases": [
+                "orgs",
+                "org",
+                "organizations"
+              ],
               "description": "Organization operations",
               "name": "organization",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Return all events for an organization",
                   "name": "ls"
                 }
               ]
             },
             {
+              "aliases": [
+                "projects"
+              ],
               "description": "Project operations",
               "name": "project",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Return all events for a project",
                   "name": "ls"
                 }
@@ -10790,18 +11975,32 @@
           ]
         },
         {
+          "aliases": [
+            "measurements",
+            "measurement",
+            "metrics"
+          ],
           "description": "Get metrics on the MongoDB process",
           "name": "metric",
           "subcommands": [
             {
+              "aliases": [
+                "processes"
+              ],
               "description": "Get MongoDB process metrics for a given host",
               "name": "process"
             },
             {
+              "aliases": [
+                "disks"
+              ],
               "description": "List available disks or disk metrics for a given host",
               "name": "disk",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List available disks or disk partitions for a given host",
                   "name": "ls"
                 },
@@ -10812,10 +12011,16 @@
               ]
             },
             {
+              "aliases": [
+                "databases"
+              ],
               "description": "List available databases or database metrics for a given host",
               "name": "database",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List available databases or database metrics for a given host",
                   "name": "ls"
                 },
@@ -10828,44 +12033,82 @@
           ]
         },
         {
+          "aliases": [
+            "performance-advisor",
+            "performanceAdvisor"
+          ],
           "description": "Performance Advisor operations",
           "name": "performanceadvisor",
           "subcommands": [
             {
+              "aliases": [
+                "namespaces"
+              ],
               "description": "Retrieve namespaces for collections experiencing slow queries",
               "name": "namespace",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Retrieve up to 20 namespaces for collections experiencing slow queries for a specified host",
                   "name": "ls"
                 }
               ]
             },
             {
+              "aliases": [
+                "slow-query-logs",
+                "slowQueryLog",
+                "slowquerylog",
+                "slow-query-log",
+                "slowQueryLogs"
+              ],
               "description": "Get log lines for slow queries for a specified host",
               "name": "slowquerylogs",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Return log lines for slow queries that the Performance Advisor and Query Profiler identified",
                   "name": "ls"
                 }
               ]
             },
             {
+              "aliases": [
+                "suggested-indexes",
+                "suggestedIndex",
+                "suggestedindex",
+                "suggested-index",
+                "suggestedIndexes"
+              ],
               "description": "Get suggested indexes for collections experiencing slow queries",
               "name": "suggestedindexes",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Retrieve suggested indexes for collections experiencing slow queries",
                   "name": "ls"
                 }
               ]
             },
             {
+              "aliases": [
+                "sot",
+                "slowMS",
+                "slowOperationThreshold"
+              ],
               "description": "Enable or disable management of the slow operation threshold for your cluster",
               "name": "slowOT",
               "subcommands": [
                 {
+                  "aliases": [
+                    "enable"
+                  ],
                   "description": "Enable the application-managed slow operation threshold for your project",
                   "name": "ls"
                 },
@@ -10878,6 +12121,9 @@
           ]
         },
         {
+          "aliases": [
+            "logs"
+          ],
           "description": "Download host logs for your project",
           "name": "log",
           "subcommands": [
@@ -10888,24 +12134,43 @@
           ]
         },
         {
+          "aliases": [
+            "processes"
+          ],
           "description": "Manage MongoDB processes for your project",
           "name": "process",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List MongoDB processes for your project",
               "name": "ls"
             }
           ]
         },
         {
+          "aliases": [
+            "private-endpoints",
+            "privateEndpoint",
+            "privateendpoint",
+            "private-endpoint",
+            "privateEndpoints"
+          ],
           "description": "Manage Atlas private endpoints",
           "name": "privateendpoints",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List Atlas Private Endpoints for your project",
               "name": "ls"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return a specific Private Endpoints for your project",
               "name": "get"
             },
@@ -10914,6 +12179,9 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a private endpoint from your project",
               "name": "rm"
             },
@@ -10922,18 +12190,30 @@
               "name": "watch"
             },
             {
+              "aliases": [
+                "interfaces"
+              ],
               "description": "Manage Atlas private endpoint interfaces",
               "name": "interface",
               "subcommands": [
                 {
+                  "aliases": [
+                    "create"
+                  ],
                   "description": "Add a new interface to a private endpoint",
                   "name": "add"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return a specific private endpoint interface for your project",
                   "name": "get"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a private endpoint interface from your project",
                   "name": "rm"
                 }
@@ -10944,10 +12224,16 @@
               "name": "aws",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List AWS Private Endpoints for your project",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return a specific AWS Private Endpoints for your project",
                   "name": "get"
                 },
@@ -10956,6 +12242,9 @@
                   "name": "create"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a specific AWS Private Endpoint for your project",
                   "name": "rm"
                 },
@@ -10964,18 +12253,30 @@
                   "name": "watch"
                 },
                 {
+                  "aliases": [
+                    "interfaces"
+                  ],
                   "description": "Manage Atlas AWS private endpoint interfaces",
                   "name": "interface",
                   "subcommands": [
                     {
+                      "aliases": [
+                        "create"
+                      ],
                       "description": "Add a new interface to a AWS private endpoint",
                       "name": "add"
                     },
                     {
+                      "aliases": [
+                        "describe"
+                      ],
                       "description": "Return a specific AWS private endpoint interface for your project",
                       "name": "get"
                     },
                     {
+                      "aliases": [
+                        "delete"
+                      ],
                       "description": "Delete a specific AWS private endpoint interface and the related endpoint service for your project",
                       "name": "rm"
                     }
@@ -10988,10 +12289,16 @@
               "name": "azure",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List Azure Private Endpoints for your project",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return a specific Azure Private Endpoints for your project",
                   "name": "get"
                 },
@@ -11000,6 +12307,9 @@
                   "name": "create"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a specific Azure Private Endpoint for your project",
                   "name": "rm"
                 },
@@ -11008,18 +12318,30 @@
                   "name": "watch"
                 },
                 {
+                  "aliases": [
+                    "interfaces"
+                  ],
                   "description": "Manage Atlas Azure private endpoint interfaces",
                   "name": "interface",
                   "subcommands": [
                     {
+                      "aliases": [
+                        "create"
+                      ],
                       "description": "Add a new Azure interface to a private endpoint",
                       "name": "add"
                     },
                     {
+                      "aliases": [
+                        "describe"
+                      ],
                       "description": "Return a specific Azure private endpoint interface for your project",
                       "name": "get"
                     },
                     {
+                      "aliases": [
+                        "delete"
+                      ],
                       "description": "Delete a specific Azure private endpoint interface and related service for your project",
                       "name": "rm"
                     }
@@ -11036,14 +12358,23 @@
                   "name": "create"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a GCP private endpoint for your project",
                   "name": "rm"
                 },
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List GCP private endpoints for your project",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return a specific GCP private endpoint for your project",
                   "name": "get"
                 },
@@ -11052,18 +12383,30 @@
                   "name": "watch"
                 },
                 {
+                  "aliases": [
+                    "interfaces"
+                  ],
                   "description": "Manage Atlas GCP private endpoint interfaces",
                   "name": "interface",
                   "subcommands": [
                     {
+                      "aliases": [
+                        "describe"
+                      ],
                       "description": "Return a specific GCP private endpoint interface for your project",
                       "name": "get"
                     },
                     {
+                      "aliases": [
+                        "delete"
+                      ],
                       "description": "Delete a specific GCP private endpoint interface for your project",
                       "name": "rm"
                     },
                     {
+                      "aliases": [
+                        "create"
+                      ],
                       "description": "Create a GCP private endpoint interface",
                       "name": "add"
                     }
@@ -11072,6 +12415,13 @@
               ]
             },
             {
+              "aliases": [
+                "regional-modes",
+                "regionalMode",
+                "regionalmode",
+                "regional-mode",
+                "regionalModes"
+              ],
               "description": "Manage regionalized private endpoint setting for your Atlas project",
               "name": "regionalmodes",
               "subcommands": [
@@ -11084,12 +12434,22 @@
                   "name": "disable"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Get the regionalized private endpoint setting for your Atlas project",
                   "name": "get"
                 }
               ]
             },
             {
+              "aliases": [
+                "data-lakes",
+                "dataLake",
+                "datalake",
+                "data-lake",
+                "dataLakes"
+              ],
               "description": "Manage Data Lake private endpoints",
               "name": "datalakes",
               "subcommands": [
@@ -11102,14 +12462,23 @@
                       "name": "create"
                     },
                     {
+                      "aliases": [
+                        "list"
+                      ],
                       "description": "List Data Lake private endpoints for your project",
                       "name": "ls"
                     },
                     {
+                      "aliases": [
+                        "describe"
+                      ],
                       "description": "Return a specific Data Lake private endpoint for your project",
                       "name": "get"
                     },
                     {
+                      "aliases": [
+                        "delete"
+                      ],
                       "description": "Delete a specific Data Lake private endpoint for your project",
                       "name": "rm"
                     }
@@ -11118,6 +12487,10 @@
               ]
             },
             {
+              "aliases": [
+                "online-archive",
+                "onlineArchive"
+              ],
               "description": "Manage Online Archive private endpoints",
               "name": "onlinearchive",
               "subcommands": [
@@ -11130,14 +12503,23 @@
                       "name": "create"
                     },
                     {
+                      "aliases": [
+                        "list"
+                      ],
                       "description": "List Data Lake private endpoints for your project",
                       "name": "ls"
                     },
                     {
+                      "aliases": [
+                        "describe"
+                      ],
                       "description": "Return a specific Data Lake private endpoint for your project",
                       "name": "get"
                     },
                     {
+                      "aliases": [
+                        "delete"
+                      ],
                       "description": "Delete a specific Data Lake private endpoint for your project",
                       "name": "rm"
                     }
@@ -11152,14 +12534,23 @@
           "name": "networking",
           "subcommands": [
             {
+              "aliases": [
+                "containers"
+              ],
               "description": "Manage Network Peering containers",
               "name": "container",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List network peering containers in an Atlas project",
                   "name": "ls"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Remove one network peering container in an Atlas project",
                   "name": "rm"
                 }
@@ -11170,6 +12561,9 @@
               "name": "peering",
               "subcommands": [
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "Retrieve details for all network peering connections in one Atlas project",
                   "name": "ls"
                 },
@@ -11196,6 +12590,9 @@
                   "name": "watch"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete a peering connection from an Atlas project",
                   "name": "rm"
                 }
@@ -11208,6 +12605,14 @@
           "name": "security",
           "subcommands": [
             {
+              "aliases": [
+                "customer-certs",
+                "customerCert",
+                "customercert",
+                "customer-cert",
+                "certs",
+                "customerCerts"
+              ],
               "description": "Manage customer x509 certificates for your project",
               "name": "customercerts",
               "subcommands": [
@@ -11250,6 +12655,9 @@
                   "name": "save"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete an LDAP configuration userToDNMapping from an LDAP configuration",
                   "name": "rm"
                 },
@@ -11262,48 +12670,85 @@
           ]
         },
         {
+          "aliases": [
+            "integrations"
+          ],
           "description": "Third party integration operations",
           "name": "integration",
           "subcommands": [
             {
+              "aliases": [
+                "create"
+              ],
               "description": "Create operations",
               "name": "update",
               "subcommands": [
                 {
+                  "aliases": [
+                    "newRelic",
+                    "NEW_RELIC"
+                  ],
                   "description": "Create or update the New Relic integration",
                   "name": "new_relic"
                 },
                 {
+                  "aliases": [
+                    "opsGenie",
+                    "OPS_GENIE"
+                  ],
                   "description": "Create or update the Ops Genie integration",
                   "name": "ops_genie"
                 },
                 {
+                  "aliases": [
+                    "pagerDuty",
+                    "PAGER_DUTY"
+                  ],
                   "description": "Create or update the PagerDuty integration",
                   "name": "pager_duty"
                 },
                 {
+                  "aliases": [
+                    "DATADOG"
+                  ],
                   "description": "Create or update the Datadog integration",
                   "name": "datadog"
                 },
                 {
+                  "aliases": [
+                    "victorOps",
+                    "VICTOR_OPS"
+                  ],
                   "description": "Create or update the VictorOps integrations",
                   "name": "victor_ops"
                 },
                 {
+                  "aliases": [
+                    "FLOWDOCK"
+                  ],
                   "description": "Create or update the Flowdock integration",
                   "name": "flowdock"
                 },
                 {
+                  "aliases": [
+                    "WEBHOOK"
+                  ],
                   "description": "Create or update the Webhook integration",
                   "name": "webhook"
                 }
               ]
             },
             {
+              "aliases": [
+                "list"
+              ],
               "description": "List third party integrations",
               "name": "ls"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Delete a third party integration",
               "name": "rm"
             },
@@ -11314,6 +12759,13 @@
           ]
         },
         {
+          "aliases": [
+            "maintenance-windows",
+            "maintenanceWindow",
+            "maintenancewindow",
+            "maintenance-window",
+            "maintenanceWindows"
+          ],
           "description": "Manage Atlas maintenance windows",
           "name": "maintenancewindows",
           "subcommands": [
@@ -11322,6 +12774,10 @@
               "name": "update"
             },
             {
+              "aliases": [
+                "delete",
+                "clear"
+              ],
               "description": "Clear the maintenance window",
               "name": "rm"
             },
@@ -11330,16 +12786,29 @@
               "name": "defer"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Get a maintenance window",
               "name": "get"
             }
           ]
         },
         {
+          "aliases": [
+            "custom-dns",
+            "customDn",
+            "customdn",
+            "custom-dn",
+            "customDns"
+          ],
           "description": "Manage DNS configuration of Atlas project’s clusters deployed to AWS",
           "name": "customdns",
           "subcommands": [
             {
+              "aliases": [
+                "aws"
+              ],
               "description": "Manage DNS configuration of an Atlas project’s cluster deployed to AWS",
               "name": "aw",
               "subcommands": [
@@ -11352,6 +12821,9 @@
                   "name": "disable"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Describe the custom DNS configuration of an Atlas project’s cluster deployed to AWS",
                   "name": "get"
                 }
@@ -11360,10 +12832,24 @@
           ]
         },
         {
+          "aliases": [
+            "cloud-providers",
+            "cloudProvider",
+            "cloudprovider",
+            "cloud-provider",
+            "cloudProviders"
+          ],
           "description": "Manage unified IAM role access in Atlas",
           "name": "cloudproviders",
           "subcommands": [
             {
+              "aliases": [
+                "access-roles",
+                "accessRole",
+                "accessrole",
+                "access-role",
+                "accessRoles"
+              ],
               "description": "Manage AWS IAM role access in Atlas",
               "name": "accessroles",
               "subcommands": [
@@ -11386,6 +12872,9 @@
                   ]
                 },
                 {
+                  "aliases": [
+                    "list"
+                  ],
                   "description": "List AWS IAM role access in Atlas",
                   "name": "ls"
                 }
@@ -11394,18 +12883,30 @@
           ]
         },
         {
+          "aliases": [
+            "serverless"
+          ],
           "description": "Manage serverless instances for your project",
           "name": "sl",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Return all serverless instances in the specified project",
               "name": "ls"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return one serverless instance in the specified project",
               "name": "get"
             },
             {
+              "aliases": [
+                "delete"
+              ],
               "description": "Remove a serverless instance from your project",
               "name": "rm"
             },
@@ -11420,6 +12921,14 @@
           ]
         },
         {
+          "aliases": [
+            "live-migrations",
+            "liveMigration",
+            "livemigration",
+            "live-migration",
+            "lm",
+            "liveMigrations"
+          ],
           "description": "Manage a Live Migration to Atlas for your organization",
           "name": "livemigrations",
           "subcommands": [
@@ -11432,6 +12941,9 @@
                   "name": "create"
                 },
                 {
+                  "aliases": [
+                    "delete"
+                  ],
                   "description": "Delete one link-token",
                   "name": "rm"
                 }
@@ -11446,6 +12958,9 @@
                   "name": "create"
                 },
                 {
+                  "aliases": [
+                    "describe"
+                  ],
                   "description": "Return one validation job",
                   "name": "get"
                 }
@@ -11456,6 +12971,9 @@
               "name": "create"
             },
             {
+              "aliases": [
+                "describe"
+              ],
               "description": "Return one migration job",
               "name": "get"
             },
@@ -11466,10 +12984,20 @@
           ]
         },
         {
+          "aliases": [
+            "access-logs",
+            "accessLog",
+            "accesslog",
+            "access-log",
+            "accessLogs"
+          ],
           "description": "Manage the access logs of a cluster",
           "name": "accesslogs",
           "subcommands": [
             {
+              "aliases": [
+                "list"
+              ],
               "description": "Retrieve the access logs of a cluster identified by the cluster's name or hostname",
               "name": "ls"
             }

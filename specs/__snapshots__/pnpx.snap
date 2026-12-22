@@ -301,7 +301,12 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "js"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "file"
@@ -710,7 +715,12 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "js"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "logFile"
@@ -785,7 +795,12 @@
               "args": {
                 "generators": [
                   {
-                    "requires_js": true
+                    "path_filter": {
+                      "extensions": [
+                        "js"
+                      ]
+                    },
+                    "template": "filepaths"
                   }
                 ],
                 "name": "file"
@@ -2682,6 +2697,9 @@
           ]
         },
         {
+          "aliases": [
+            "-v"
+          ],
           "description": "Print current version of Prisma components",
           "name": "version",
           "subcommands": [

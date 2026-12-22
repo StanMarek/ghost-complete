@@ -3,7 +3,12 @@
     "description": "File name to output the compiled binary bindings",
     "generators": [
       {
-        "requires_js": true
+        "path_filter": {
+          "extensions": [
+            "wasm"
+          ]
+        },
+        "template": "filepaths"
       }
     ],
     "name": "input"
