@@ -527,7 +527,7 @@ When `XDG_STATE_HOME` is unset, it falls back to:
 
 The parent directory is created automatically on startup. If directory creation fails, Ghost Complete prints a one-line warning to stderr and falls back to stderr logging for the duration of that run. If the log file itself can't be opened, it prints a one-line warning and runs without logging.
 
-Subcommands (`status`, `doctor`, `crash-log`, `forget`, `validate-specs`, `config`, `install`, `uninstall`) log to stderr by default; pass `--log-file` to redirect them.
+Subcommands (`status`, `doctor`, `crash-log`, `forget`, `spec`, `validate-specs`, `config`, `install`, `uninstall`) log to stderr by default; pass `--log-file` to redirect them.
 
 ### Level Hierarchy
 

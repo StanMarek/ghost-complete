@@ -185,7 +185,7 @@ Beyond specs, built-in providers offer:
 
 Many specs include dynamic generators that run shell commands for live results (e.g., `brew list`, `docker ps`, `kubectl get`). Generator results are cached with configurable TTL. A loading indicator (`...`) appears while generators run. Specs that originally relied on inline JavaScript (Fig `postProcess`, `script: () => [...]`, `custom: async () => [...]`) execute through the embedded `gc-jsrt` runtime — see [`docs/JS_RUNTIME.md`](docs/JS_RUNTIME.md) for the sandbox model.
 
-Custom specs go in `~/.config/ghost-complete/specs/`. See [docs/COMPLETION_SPEC.md](docs/COMPLETION_SPEC.md) for the format reference.
+Custom specs go in `~/.config/ghost-complete/specs/`. `ghost-complete spec new <command>` drafts one from the command's `--help`. See [docs/COMPLETION_SPEC.md](docs/COMPLETION_SPEC.md) for the format reference.
 
 ## Architecture
 

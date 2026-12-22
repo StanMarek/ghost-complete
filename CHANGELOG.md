@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`ghost-complete spec new <command>`** drafts a completion spec from
+  `--help` of a command and its subcommands, and says what to check by hand
+  (#203).
 - **Completions for commands without a spec.** Go programs built with cobra are
   asked directly, and for others the completion functions of zsh are used, which
   macOS and Homebrew have for many tools (`hdiutil`, `networksetup`,

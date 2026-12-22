@@ -590,6 +590,24 @@ hints, and `status --json` (schema 1.2) emits the structured list under
 `command_alias_conflict_details`. The conflicts are also available on
 `SpecStore::conflicts()` for in-process consumers.
 
+## Drafting a spec
+
+Let the command describe itself:
+
+```bash
+ghost-complete spec new mytool
+```
+
+This runs `mytool --help`, then `--help` for every subcommand it lists, and writes `~/.config/ghost-complete/specs/mytool.json` (or into the first directory of `paths.spec_dirs`). Go programs built with cobra are asked for completions as well. The summary says what to check by hand: values without suggestions, options that may or may not take a value, and subcommands without help.
+
+- `--depth N` reads N levels of subcommands (default 3). At most 500 commands are run, each for up to 5 seconds.
+- `--dry-run` prints the spec instead.
+- `--force` replaces an existing spec.
+
+It understands the layouts of clap, cobra, argparse and GNU tools. A value is completed with files or directories if its name says so (`<FILE>`, `DIR`), and with choices if the help lists them. **The command really runs**, so don't use this on one that ignores `--help`.
+
+For a command without a spec, Ghost Complete also [asks the command or zsh](CONFIGURATION.md#commands-without-a-spec) while you type. A spec wins over that, answers without running anything, and can be edited.
+
 ## Validation
 
 Validate your specs with:

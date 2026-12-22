@@ -153,6 +153,43 @@
     {
       "description": "Delete the recorded commands and learned ranking",
       "name": "forget"
+    },
+    {
+      "description": "Create completion specs",
+      "name": "spec",
+      "subcommands": [
+        {
+          "args": {
+            "name": "command",
+            "template": "filepaths"
+          },
+          "description": "Draft a spec from what a command says about itself",
+          "name": "new",
+          "options": [
+            {
+              "args": {
+                "name": "n"
+              },
+              "description": "How many levels of subcommands to read",
+              "name": [
+                "--depth"
+              ]
+            },
+            {
+              "description": "Print the spec instead of writing it",
+              "name": [
+                "--dry-run"
+              ]
+            },
+            {
+              "description": "Replace an existing spec",
+              "name": [
+                "--force"
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -4,6 +4,7 @@ mod install;
 mod latency;
 mod rank;
 mod sanitize;
+mod spec_new;
 mod status;
 mod tui;
 mod validate;
@@ -134,6 +135,11 @@ enum Command {
     CrashLog,
     /// Delete the recorded commands and learned ranking
     Forget,
+    /// Create completion specs
+    Spec {
+        #[command(subcommand)]
+        subcommand: SpecCommand,
+    },
     // Catch-all for argv that doesn't match a named subcommand — clap routes
     // it here so we can dispatch to proxy mode without emitting an "unknown
     // subcommand" error. clap suppresses `///` docs on `external_subcommand`
@@ -143,6 +149,14 @@ enum Command {
     // derives the right parser automatically under `external_subcommand`.
     #[command(external_subcommand)]
     External(Vec<OsString>),
+}
+
+#[derive(Subcommand)]
+enum SpecCommand {
+    /// Draft a spec from what a command says about itself
+    ///
+    /// Runs the command and its subcommands with --help.
+    New(spec_new::Options),
 }
 
 #[derive(Subcommand)]
@@ -363,6 +377,12 @@ fn main() -> Result<()> {
         Some(Command::Forget) => {
             init_tracing(log_level, log_file.as_deref())?;
             forget()
+        }
+        Some(Command::Spec {
+            subcommand: SpecCommand::New(options),
+        }) => {
+            init_tracing(log_level, log_file.as_deref())?;
+            spec_new::run(config_path.as_deref(), &options)
         }
         Some(Command::External(argv)) => {
             run_proxy(log_level, log_file, config_path.as_deref(), argv)

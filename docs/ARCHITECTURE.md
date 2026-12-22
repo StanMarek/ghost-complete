@@ -63,7 +63,7 @@ The workspace contains 9 crates under `crates/`:
 
 | Crate | Purpose | Key Dependencies |
 |-------|---------|------------------|
-| [`ghost-complete`](../crates/ghost-complete/) | Binary entry point, CLI (`clap`), install/uninstall, `status`, `doctor`, `crash-log`, `forget`, `validate-specs` | clap |
+| [`ghost-complete`](../crates/ghost-complete/) | Binary entry point, CLI (`clap`), install/uninstall, `status`, `doctor`, `crash-log`, `forget`, `validate-specs`, `spec new` (`spec_new/help.rs` parses help texts) | clap |
 | [`gc-pty`](../crates/gc-pty/) | PTY proxy event loop — spawns shell, multiplexes stdin/stdout with `tokio::select!`, handles SIGWINCH, async generator merge, crash containment | portable-pty, tokio |
 | [`gc-parser`](../crates/gc-parser/) | VT escape sequence parsing — cursor position, screen dimensions, prompt boundaries (OSC 133 + OSC 7771), CWD (OSC 7), exported env (OSC 7773), and who asked the terminal for the cursor position or its colors | vte |
 | [`gc-buffer`](../crates/gc-buffer/) | Command line reconstruction — current command, argument position, pipes, redirects, quotes | |
