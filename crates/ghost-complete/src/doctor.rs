@@ -243,7 +243,7 @@ fn check_keybinding_conflicts(config: &gc_config::GhostConfig) -> Option<CheckRe
 
 /// Check 3: Theme style strings valid
 fn check_theme(config: &gc_config::GhostConfig) -> CheckResult {
-    let resolved = match config.theme.resolve() {
+    let resolved = match config.theme.resolve(gc_config::Background::Dark) {
         Ok(t) => t,
         Err(e) => return CheckResult::fail(format!("Theme preset: {e}")),
     };

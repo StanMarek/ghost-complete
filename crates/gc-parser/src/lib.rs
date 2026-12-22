@@ -3,9 +3,11 @@
 //! Uses the `vte` crate to parse ANSI/VT sequences and track cursor position,
 //! screen dimensions, prompt boundaries (OSC 133), and CWD (OSC 7).
 
+mod colors;
 mod performer;
 mod state;
 
+pub use colors::{ColorQueries, SchemeReportFor};
 pub use state::{CprOwner, CprToken, Diagnostic, TerminalState};
 
 #[cfg(any(test, feature = "test-utils"))]

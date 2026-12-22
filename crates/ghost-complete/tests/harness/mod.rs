@@ -47,6 +47,11 @@ impl GhostProcess {
 
     /// [`Self::spawn`] with extra environment variables for the proxy.
     pub fn spawn_with_env(env: &[(&str, &str)]) -> Self {
+        Self::spawn_with(env, None)
+    }
+
+    /// [`Self::spawn_with_env`] with a `config.toml`.
+    pub fn spawn_with(env: &[(&str, &str)], config: Option<&str>) -> Self {
         let pty_process_guard = lock_pty_process();
 
         let pty_system = native_pty_system();
@@ -74,6 +79,11 @@ impl GhostProcess {
         // developer's real home.
         let home = tempfile::tempdir().expect("failed to create temp HOME");
         cmd.env("HOME", home.path());
+        if let Some(config) = config {
+            let dir = home.path().join(".config/ghost-complete");
+            std::fs::create_dir_all(&dir).expect("failed to create config dir");
+            std::fs::write(dir.join("config.toml"), config).expect("failed to write config");
+        }
         for var in [
             "XDG_CONFIG_HOME",
             "XDG_DATA_HOME",

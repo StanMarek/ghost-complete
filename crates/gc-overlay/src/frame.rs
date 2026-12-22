@@ -10,13 +10,14 @@
 //! replacement. render_popup() is 2325 lines with 115 tests and subtle ANSI
 //! byte-level state transitions. Rewiring it through a frame model is
 //! high-risk for zero user-visible benefit. Instead, frame.rs reuses the
-//! same pure helpers (kind_icon, sanitize_display_text,
+//! same pure helpers (IconSet::gutter, sanitize_display_text,
 //! translate_match_indices) and implements parallel content construction.
 
 use gc_suggest::Suggestion;
 
-use crate::layout::{DESC_GAP_COLS, GUTTER_COLS, TRAILING_PAD_COLS};
-use crate::render::{kind_icon, sanitize_display_text, translate_match_indices};
+use crate::icons::IconSet;
+use crate::layout::{DESC_GAP_COLS, TRAILING_PAD_COLS};
+use crate::render::{sanitize_display_text, translate_match_indices};
 use crate::types::{OverlayState, PopupLayout};
 use crate::util::{display_text, truncate_with_ellipsis};
 
@@ -142,19 +143,19 @@ pub fn build_content_row(
     item_width: u16,
     is_selected: bool,
     scrollbar: ScrollbarCell,
+    icons: &IconSet,
 ) -> ContentRow {
     let mut spans: Vec<StyledSpan> = Vec::new();
     let total_width = item_width as usize;
 
     // 1. Gutter: " K "
-    let icon = kind_icon(s.kind);
     spans.push(StyledSpan {
-        text: format!(" {icon} "),
+        text: icons.gutter(s.kind).to_string(),
         style: SpanStyle::Gutter,
     });
 
     // 2. Text with match highlighting
-    let max_text_cols = total_width.saturating_sub(GUTTER_COLS);
+    let max_text_cols = total_width.saturating_sub(icons.cols());
     let (raw_display_text, prefix_char_count) = display_text(s);
     let sanitized = sanitize_display_text(raw_display_text);
     let match_indices = translate_match_indices(
@@ -167,7 +168,7 @@ pub fn build_content_row(
         segment_highlighted_text(&sanitized, &match_indices, max_text_cols);
     spans.extend(text_spans);
 
-    let gutter_text_len = GUTTER_COLS + cols_written;
+    let gutter_text_len = icons.cols() + cols_written;
 
     // 3. Description (if present and room available)
     let desc_sanitized = s
@@ -234,6 +235,7 @@ pub fn build_popup_frame(
     effective_max: usize,
     borders: bool,
     loading: bool,
+    icons: &IconSet,
 ) -> Option<PopupFrame> {
     if suggestions.is_empty() || layout.height == 0 {
         return None;
@@ -298,6 +300,7 @@ pub fn build_popup_frame(
             item_width,
             is_selected,
             scrollbar,
+            icons,
         )));
     }
 
@@ -477,7 +480,7 @@ mod tests {
             Some("Switch branches"),
             SuggestionKind::Subcommand,
         );
-        let row = build_content_row(&s, 40, false, ScrollbarCell::None);
+        let row = build_content_row(&s, 40, false, ScrollbarCell::None, &IconSet::default());
         assert!(!row.is_selected);
         assert_eq!(row.scrollbar, ScrollbarCell::None);
 
@@ -485,7 +488,7 @@ mod tests {
         assert_eq!(row.spans[0].style, SpanStyle::Gutter);
         assert!(row.spans[0]
             .text
-            .contains(kind_icon(SuggestionKind::Subcommand)));
+            .contains(IconSet::default().gutter(SuggestionKind::Subcommand)));
 
         // Should contain description span with Description style
         let has_desc = row
@@ -509,7 +512,7 @@ mod tests {
             Some("Switch branches"),
             SuggestionKind::Subcommand,
         );
-        let row = build_content_row(&s, 40, true, ScrollbarCell::None);
+        let row = build_content_row(&s, 40, true, ScrollbarCell::None, &IconSet::default());
         assert!(row.is_selected);
 
         // When selected, description should use Plain style, not Description
@@ -526,7 +529,7 @@ mod tests {
     #[test]
     fn content_row_filepath_basename() {
         let s = make("src/main.rs", None, SuggestionKind::FilePath);
-        let row = build_content_row(&s, 30, false, ScrollbarCell::None);
+        let row = build_content_row(&s, 30, false, ScrollbarCell::None, &IconSet::default());
         let full_text: String = row.spans.iter().map(|s| s.text.as_str()).collect();
 
         // Should contain "main.rs" (basename), not "src/"
@@ -553,7 +556,7 @@ mod tests {
         // "checkout": c(0) h(1) e(2) c(3) k(4) o(5) u(6) t(7)
         // Match indices 0 and 6 -> 'c' and 'u'
         let s = make_with_matches("checkout", None, SuggestionKind::Command, vec![0, 6]);
-        let row = build_content_row(&s, 30, false, ScrollbarCell::None);
+        let row = build_content_row(&s, 30, false, ScrollbarCell::None, &IconSet::default());
 
         let highlight_spans: Vec<&StyledSpan> = row
             .spans
@@ -579,7 +582,7 @@ mod tests {
             SuggestionKind::Command,
         );
         // Width 8: GUTTER(4) + "ls"(2) + trailing(1) = 7, only 1 col left for desc
-        let row = build_content_row(&s, 8, false, ScrollbarCell::None);
+        let row = build_content_row(&s, 8, false, ScrollbarCell::None, &IconSet::default());
         let has_desc = row
             .spans
             .iter()
@@ -592,7 +595,13 @@ mod tests {
         let long_desc = "a".repeat(200);
         let s = make("cmd", Some(&long_desc), SuggestionKind::Command);
         let item_width: u16 = 30;
-        let row = build_content_row(&s, item_width, false, ScrollbarCell::None);
+        let row = build_content_row(
+            &s,
+            item_width,
+            false,
+            ScrollbarCell::None,
+            &IconSet::default(),
+        );
 
         let full_text: String = row.spans.iter().map(|span| span.text.as_str()).collect();
         let full_width = unicode_width::UnicodeWidthStr::width(full_text.as_str());
@@ -628,7 +637,7 @@ mod tests {
     #[test]
     fn content_row_scrollbar_cell() {
         let s = make("item", None, SuggestionKind::Command);
-        let row = build_content_row(&s, 20, false, ScrollbarCell::Thumb);
+        let row = build_content_row(&s, 20, false, ScrollbarCell::Thumb, &IconSet::default());
         assert_eq!(row.scrollbar, ScrollbarCell::Thumb);
     }
 
@@ -646,7 +655,7 @@ mod tests {
             height: 5,
             scroll_deficit: 0,
         };
-        let result = build_popup_frame(&[], &state, &layout, 10, true, false);
+        let result = build_popup_frame(&[], &state, &layout, 10, true, false, &IconSet::default());
         assert!(result.is_none());
     }
 
@@ -661,7 +670,15 @@ mod tests {
             height: 0,
             scroll_deficit: 0,
         };
-        let result = build_popup_frame(&suggestions, &state, &layout, 10, true, false);
+        let result = build_popup_frame(
+            &suggestions,
+            &state,
+            &layout,
+            10,
+            true,
+            false,
+            &IconSet::default(),
+        );
         assert!(result.is_none());
     }
 
@@ -683,7 +700,16 @@ mod tests {
             height: 4, // 2 content + 2 borders
             scroll_deficit: 0,
         };
-        let frame = build_popup_frame(&suggestions, &state, &layout, 10, true, false).unwrap();
+        let frame = build_popup_frame(
+            &suggestions,
+            &state,
+            &layout,
+            10,
+            true,
+            false,
+            &IconSet::default(),
+        )
+        .unwrap();
         assert!(frame.borders);
         assert_eq!(frame.total_width, 40);
         assert_eq!(frame.content_width, 38); // 40 - 2 borders
@@ -721,7 +747,16 @@ mod tests {
             height: 2, // 2 content, no borders
             scroll_deficit: 0,
         };
-        let frame = build_popup_frame(&suggestions, &state, &layout, 10, false, false).unwrap();
+        let frame = build_popup_frame(
+            &suggestions,
+            &state,
+            &layout,
+            10,
+            false,
+            false,
+            &IconSet::default(),
+        )
+        .unwrap();
         assert!(!frame.borders);
         assert_eq!(frame.content_width, 30);
         assert_eq!(frame.rows.len(), 2);
@@ -740,7 +775,16 @@ mod tests {
             height: 3, // 1 content + 2 borders
             scroll_deficit: 0,
         };
-        let frame = build_popup_frame(&suggestions, &state, &layout, 10, true, true).unwrap();
+        let frame = build_popup_frame(
+            &suggestions,
+            &state,
+            &layout,
+            10,
+            true,
+            true,
+            &IconSet::default(),
+        )
+        .unwrap();
 
         // Should have: top border, 1 content, loading, bottom border = 4 rows
         assert_eq!(frame.rows.len(), 4);
@@ -779,7 +823,16 @@ mod tests {
             height: 3, // 3 content, no borders
             scroll_deficit: 0,
         };
-        let frame = build_popup_frame(&suggestions, &state, &layout, 10, false, false).unwrap();
+        let frame = build_popup_frame(
+            &suggestions,
+            &state,
+            &layout,
+            10,
+            false,
+            false,
+            &IconSet::default(),
+        )
+        .unwrap();
         assert_eq!(frame.rows.len(), 3);
 
         // Row 0 should not be selected, row 1 should be selected
@@ -808,7 +861,16 @@ mod tests {
             height: 5, // 5 content, no borders
             scroll_deficit: 0,
         };
-        let frame = build_popup_frame(&suggestions, &state, &layout, 5, false, false).unwrap();
+        let frame = build_popup_frame(
+            &suggestions,
+            &state,
+            &layout,
+            5,
+            false,
+            false,
+            &IconSet::default(),
+        )
+        .unwrap();
         assert_eq!(frame.rows.len(), 5);
 
         // At least one row should have Thumb and at least one Track
@@ -841,7 +903,16 @@ mod tests {
             height: 2,
             scroll_deficit: 0,
         };
-        let frame = build_popup_frame(&suggestions, &state, &layout, 10, false, false).unwrap();
+        let frame = build_popup_frame(
+            &suggestions,
+            &state,
+            &layout,
+            10,
+            false,
+            false,
+            &IconSet::default(),
+        )
+        .unwrap();
         for row in &frame.rows {
             if let PopupRow::Content(ref cr) = row {
                 assert_eq!(
@@ -864,7 +935,16 @@ mod tests {
             height: 3, // 1 content + 2 borders
             scroll_deficit: 0,
         };
-        let frame = build_popup_frame(&suggestions, &state, &layout, 10, true, false).unwrap();
+        let frame = build_popup_frame(
+            &suggestions,
+            &state,
+            &layout,
+            10,
+            true,
+            false,
+            &IconSet::default(),
+        )
+        .unwrap();
         // content_width = 25 - 2 = 23
         assert_eq!(frame.content_width, 23);
         if let PopupRow::Border { ref text } = frame.rows[0] {
@@ -889,7 +969,16 @@ mod tests {
             height: 5, // 5 content, no borders
             scroll_deficit: 0,
         };
-        let frame = build_popup_frame(&suggestions, &state, &layout, 5, false, false).unwrap();
+        let frame = build_popup_frame(
+            &suggestions,
+            &state,
+            &layout,
+            5,
+            false,
+            false,
+            &IconSet::default(),
+        )
+        .unwrap();
         assert_eq!(frame.rows.len(), 5);
 
         // First visible row should be selected (index 3 = scroll_offset)

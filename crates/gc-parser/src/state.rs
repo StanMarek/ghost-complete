@@ -3,7 +3,10 @@ use std::fmt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-/// Origin of a pending CPR (Cursor Position Report) request. Used by the
+use crate::ColorQueries;
+
+/// Origin of a pending terminal query, in the first place a CPR (Cursor
+/// Position Report) request; [`ColorQueries`] shares it. Used by the
 /// proxy to decide whether an incoming `CSI row;col R` response should be
 /// consumed for ghost-complete's own cursor sync (`Ours`) or forwarded to
 /// the program inside the PTY that asked for it (`Shell`).
@@ -135,6 +138,7 @@ pub struct TerminalState {
     /// `rollback_cpr` can locate and remove an entry even after Task A has
     /// popped earlier siblings.
     next_cpr_id: u64,
+    colors: ColorQueries,
 }
 
 impl TerminalState {
@@ -166,6 +170,7 @@ impl TerminalState {
             last_diagnostic: None,
             cpr_queue: VecDeque::new(),
             next_cpr_id: 0,
+            colors: ColorQueries::default(),
         }
     }
 
@@ -393,6 +398,11 @@ impl TerminalState {
     /// and tests only — no dispatch logic should branch on this.
     pub fn cpr_queue_len(&self) -> usize {
         self.cpr_queue.len()
+    }
+
+    /// Pending color queries and color-scheme reports; see [`ColorQueries`].
+    pub fn colors_mut(&mut self) -> &mut ColorQueries {
+        &mut self.colors
     }
 
     /// Override the command buffer with a predicted value (e.g., after Tab

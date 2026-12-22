@@ -3,6 +3,7 @@
 /// Parses known sequences (arrows, PageUp/PageDown, Home/End, Tab, Enter, Escape,
 /// Ctrl+Space, Ctrl+/, Ctrl+A through Ctrl+Z, and the bindable [`Chord`]s) and
 /// passes through everything else as Raw bytes.
+use std::time::Duration;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ArrowDir {
@@ -59,6 +60,11 @@ pub enum KeyEvent {
     Printable(char),
     /// Cursor Position Report response (CSI row;col R) — 1-indexed.
     CursorPositionReport(u16, u16),
+    /// Reply to an `OSC 11 ; ?` background query, as sent. Only recognised while
+    /// a query is outstanding, see [`KeyParser::expect_background_reply`].
+    BackgroundReport(Vec<u8>),
+    /// Color-scheme report (`CSI ? 997 ; Ps n`), as sent.
+    ColorSchemeReport(Vec<u8>),
     /// A bindable key together with the bytes the terminal sent for it. Several
     /// encodings map to one chord, so the bytes are kept for forwarding.
     /// Bindings carry no bytes; compare with [`KeyEvent::is_same_key`].
@@ -105,6 +111,10 @@ impl KeyEvent {
 /// One read() call can contain multiple keystrokes (e.g. fast typing or
 /// paste). This returns them all in order.
 pub fn parse_keys(buf: &[u8]) -> Vec<KeyEvent> {
+    parse_keys_expecting(buf, false)
+}
+
+fn parse_keys_expecting(buf: &[u8], expect_background: bool) -> Vec<KeyEvent> {
     let mut events = Vec::new();
     let mut i = 0;
 
@@ -131,6 +141,13 @@ pub fn parse_keys(buf: &[u8]) -> Vec<KeyEvent> {
                 i += 1;
             }
             0x1B => {
+                if expect_background {
+                    if let BackgroundReply::Complete(len) = scan_background_reply(&buf[i..]) {
+                        events.push(KeyEvent::BackgroundReport(buf[i..i + len].to_vec()));
+                        i += len;
+                        continue;
+                    }
+                }
                 // Escape or CSI sequence
                 if i + 2 < buf.len() && buf[i + 1] == b'[' {
                     match buf[i + 2] {
@@ -203,6 +220,11 @@ pub fn parse_keys(buf: &[u8]) -> Vec<KeyEvent> {
                                         events.push(KeyEvent::CursorPositionReport(row, col));
                                         continue;
                                     }
+                                }
+                                if matches!(&buf[start + 2..i], b"?997;1n" | b"?997;2n") {
+                                    events
+                                        .push(KeyEvent::ColorSchemeReport(buf[start..i].to_vec()));
+                                    continue;
                                 }
                                 if let Some(chord) =
                                     chord_from_csi(&buf[start + 2..i - 1], final_byte)
@@ -347,9 +369,62 @@ fn chord_from_csi(params: &[u8], final_byte: u8) -> Option<Chord> {
     }
 }
 
+/// What a buffer starting at an ESC holds of an `OSC 11` reply.
+#[derive(Debug, PartialEq, Eq)]
+enum BackgroundReply {
+    /// A whole reply of this many bytes.
+    Complete(usize),
+    /// The start of one; the rest may still be coming.
+    Partial,
+    No,
+}
+
+const BACKGROUND_REPLY_PREFIX: &[u8] = b"\x1b]11;";
+
+/// Longer than any color a terminal reports. Caps how much input can be held
+/// back when what looked like a reply never ends.
+const MAX_BACKGROUND_REPLY: usize = 64;
+
+fn scan_background_reply(buf: &[u8]) -> BackgroundReply {
+    let prefix = BACKGROUND_REPLY_PREFIX;
+    if buf.len() < prefix.len() {
+        return if prefix.starts_with(buf) {
+            BackgroundReply::Partial
+        } else {
+            BackgroundReply::No
+        };
+    }
+    if !buf.starts_with(prefix) {
+        return BackgroundReply::No;
+    }
+    let color_len = buf[prefix.len()..]
+        .iter()
+        .take_while(|b| (0x20..0x7F).contains(*b))
+        .count();
+    let end = prefix.len() + color_len;
+    if end > MAX_BACKGROUND_REPLY {
+        return BackgroundReply::No;
+    }
+    match &buf[end..] {
+        [0x07, ..] => BackgroundReply::Complete(end + 1),
+        [0x1B, b'\\', ..] => BackgroundReply::Complete(end + 2),
+        [] | [0x1B] => BackgroundReply::Partial,
+        _ => BackgroundReply::No,
+    }
+}
+
+/// How long after a background query a lone `ESC ]` is taken for the start of
+/// the reply. It is also what Alt+] sends, and that must not get stuck in a
+/// terminal that never answers.
+const REPLY_START_WINDOW: Duration = Duration::from_secs(1);
+
 #[derive(Debug, Default)]
 pub struct KeyParser {
     pending: Vec<u8>,
+    /// Time since the background query whose reply is outstanding, if any.
+    background_queried: Option<Duration>,
+    /// The last read ended in a lone ESC, which was passed on at once.
+    ended_in_escape: bool,
 }
 
 impl KeyParser {
@@ -357,19 +432,77 @@ impl KeyParser {
         Self::default()
     }
 
+    /// Tell the parser whether a reply to an `OSC 11 ; ?` query may arrive, and
+    /// how long ago the query was sent. Without one, the bytes of a reply are
+    /// ordinary input.
+    pub fn expect_background_reply(&mut self, queried: Option<Duration>) {
+        self.background_queried = queried;
+    }
+
     pub fn parse(&mut self, buf: &[u8]) -> Vec<KeyEvent> {
         let mut combined = Vec::with_capacity(self.pending.len() + buf.len());
         combined.extend_from_slice(&self.pending);
         combined.extend_from_slice(buf);
 
-        let complete = incomplete_escape_suffix_start(&combined).unwrap_or(combined.len());
-        let keys = parse_keys(&combined[..complete]);
-        self.pending = combined.split_off(complete);
-        keys
+        let mut events = Vec::new();
+        let after_escape = std::mem::take(&mut self.ended_in_escape);
+        let expecting = self.background_queried.is_some();
+        if expecting && after_escape {
+            // The reply was split right after its ESC. That one is already on
+            // its way to the shell, so what is left is the reply without it.
+            let mut whole = vec![0x1B];
+            whole.extend_from_slice(&combined);
+            match scan_background_reply(&whole) {
+                BackgroundReply::Complete(len) => {
+                    events.push(KeyEvent::BackgroundReport(whole[1..len].to_vec()));
+                    combined.drain(..len - 1);
+                }
+                BackgroundReply::Partial if self.may_hold_reply_start(whole.len()) => {
+                    self.pending = combined;
+                    self.ended_in_escape = true;
+                    return events;
+                }
+                _ => {}
+            }
+        }
+
+        let hold_from = expecting
+            .then(|| self.partial_background_reply_start(&combined))
+            .flatten()
+            .or_else(|| incomplete_escape_suffix_start(&combined));
+        // `pending` keeps its bytes until everything has been parsed: after a
+        // panic, `take_pending` still has them.
+        let held = hold_from.map(|start| combined.split_off(start));
+        events.extend(parse_keys_expecting(&combined, expecting));
+        self.pending = held.unwrap_or_default();
+        self.ended_in_escape = self.pending.is_empty() && events.last() == Some(&KeyEvent::Escape);
+        events
+    }
+
+    /// Where an unfinished background reply at the end of `buf` starts.
+    fn partial_background_reply_start(&self, buf: &[u8]) -> Option<usize> {
+        let start = (0..buf.len()).find(|&i| {
+            buf[i] == 0x1B && scan_background_reply(&buf[i..]) == BackgroundReply::Partial
+        })?;
+        self.may_hold_reply_start(buf.len() - start)
+            .then_some(start)
+    }
+
+    /// Whether to hold back `len` bytes that could be the start of a reply. A
+    /// lone Escape never is.
+    fn may_hold_reply_start(&self, len: usize) -> bool {
+        match len {
+            0 | 1 => false,
+            2 => self
+                .background_queried
+                .is_some_and(|age| age <= REPLY_START_WINDOW),
+            _ => true,
+        }
     }
 
     /// Hand back the bytes held as the start of an incomplete sequence.
     pub fn take_pending(&mut self) -> Vec<u8> {
+        self.ended_in_escape = false;
         std::mem::take(&mut self.pending)
     }
 }
@@ -700,5 +833,137 @@ mod tests {
                 KeyEvent::Printable('b'),
             ]
         );
+    }
+
+    // -- background color replies --
+
+    fn expecting(queried: Duration) -> KeyParser {
+        let mut parser = KeyParser::new();
+        parser.expect_background_reply(Some(queried));
+        parser
+    }
+
+    const REPLY_ST: &[u8] = b"\x1b]11;rgb:1e1e/1e1e/2e2e\x1b\\";
+    const REPLY_BEL: &[u8] = b"\x1b]11;rgb:ffff/ffff/ffff\x07";
+
+    #[test]
+    fn background_reply_is_one_event_between_keys() {
+        for reply in [REPLY_ST, REPLY_BEL] {
+            let input = [b"a", reply, b"\x1b[A"].concat();
+            assert_eq!(
+                expecting(Duration::ZERO).parse(&input),
+                vec![
+                    KeyEvent::Printable('a'),
+                    KeyEvent::BackgroundReport(reply.to_vec()),
+                    KeyEvent::ArrowUp,
+                ]
+            );
+        }
+    }
+
+    #[test]
+    fn background_reply_is_ordinary_input_when_nobody_asked() {
+        let events = KeyParser::new().parse(REPLY_ST);
+        assert!(!events
+            .iter()
+            .any(|e| matches!(e, KeyEvent::BackgroundReport(_))));
+        assert_eq!(forward(&events), REPLY_ST);
+    }
+
+    #[test]
+    fn background_reply_survives_a_split_at_any_byte() {
+        for reply in [REPLY_ST, REPLY_BEL] {
+            for at in 1..reply.len() {
+                let mut parser = expecting(Duration::ZERO);
+                let mut events = parser.parse(&reply[..at]);
+                events.extend(parser.parse(&reply[at..]));
+                events.extend(parser.parse(b"x"));
+                // Split after its first byte, the ESC has been passed on and
+                // the rest is still recognised.
+                let expected = if at == 1 {
+                    vec![
+                        KeyEvent::Escape,
+                        KeyEvent::BackgroundReport(reply[1..].to_vec()),
+                        KeyEvent::Printable('x'),
+                    ]
+                } else {
+                    vec![
+                        KeyEvent::BackgroundReport(reply.to_vec()),
+                        KeyEvent::Printable('x'),
+                    ]
+                };
+                assert_eq!(events, expected, "split at {at}");
+            }
+            // One byte per read.
+            let mut parser = expecting(Duration::ZERO);
+            let events: Vec<_> = reply.iter().flat_map(|b| parser.parse(&[*b])).collect();
+            assert_eq!(forward(&events), reply);
+            assert!(events.len() <= 2, "{events:?}");
+        }
+    }
+
+    #[test]
+    fn a_late_background_reply_is_recognised() {
+        assert_eq!(
+            expecting(Duration::from_secs(600)).parse(REPLY_ST),
+            vec![KeyEvent::BackgroundReport(REPLY_ST.to_vec())]
+        );
+    }
+
+    #[test]
+    fn keys_are_not_held_back_while_a_reply_is_outstanding() {
+        // A terminal that never answers.
+        let mut parser = expecting(Duration::from_secs(5));
+        assert_eq!(parser.parse(b"\x1b"), vec![KeyEvent::Escape]);
+        assert_eq!(parser.parse(b"b"), vec![KeyEvent::Printable('b')]);
+        assert_eq!(
+            parser.parse(b"\x1b]"),
+            vec![KeyEvent::Raw(b"\x1b]".to_vec())]
+        );
+        assert_eq!(parser.parse(b"1"), vec![KeyEvent::Printable('1')]);
+        // Right after the query, Alt+] waits for the next key and no longer.
+        let mut parser = expecting(Duration::ZERO);
+        assert_eq!(parser.parse(b"\x1b]"), vec![]);
+        assert_eq!(
+            parser.parse(b"x"),
+            vec![KeyEvent::Raw(b"\x1b]".to_vec()), KeyEvent::Printable('x')]
+        );
+    }
+
+    #[test]
+    fn what_is_not_a_background_reply_passes_unchanged() {
+        let endless = [b"\x1b]11;".as_slice(), &[b'a'; 80]].concat();
+        for input in [
+            b"\x1b]10;rgb:0000/0000/0000\x07".as_slice(),
+            b"\x1b]11;rgb:00\r",
+            b"\x1b]11;rgb:00\x1b[A",
+            b"\x1b]112\x07",
+            b"\x1b\x1b]1x",
+            &endless,
+        ] {
+            let mut parser = expecting(Duration::ZERO);
+            let mut events: Vec<_> = input.iter().flat_map(|b| parser.parse(&[*b])).collect();
+            events.extend(parser.parse(b"z"));
+            assert_eq!(forward(&events), [input, b"z"].concat(), "{input:?}");
+        }
+    }
+
+    #[test]
+    fn color_scheme_reports_are_recognised() {
+        for report in [b"\x1b[?997;1n", b"\x1b[?997;2n"] {
+            assert_eq!(
+                parse_keys(report),
+                vec![KeyEvent::ColorSchemeReport(report.to_vec())]
+            );
+        }
+        let other = b"\x1b[?997;3n";
+        assert_eq!(parse_keys(other), vec![KeyEvent::Raw(other.to_vec())]);
+    }
+
+    fn forward(events: &[KeyEvent]) -> Vec<u8> {
+        events
+            .iter()
+            .flat_map(crate::handler::key_to_bytes)
+            .collect()
     }
 }

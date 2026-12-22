@@ -1,16 +1,18 @@
 use std::io::Write;
 
 use anyhow::{bail, Result};
-use gc_suggest::{FileStatus, Suggestion, SuggestionKind};
+use gc_suggest::{FileStatus, Suggestion};
 use gc_terminal::TerminalProfile;
 
 use crate::ansi;
+use crate::icons::IconSet;
 use crate::layout;
 use crate::types::{OverlayState, PopupLayout};
 use crate::util::{display_text, truncate_with_ellipsis};
 
 /// Precomputed ANSI sequences for popup styling.
 /// Keeps gc-overlay independent of gc-config.
+#[derive(Clone)]
 pub struct PopupTheme {
     pub selected_on: Vec<u8>,
     pub description_on: Vec<u8>,
@@ -28,6 +30,7 @@ pub struct PopupTheme {
     pub borders: bool,
     pub spinner: bool,
     pub show_provider_errors: bool,
+    pub icons: IconSet,
 }
 
 impl Default for PopupTheme {
@@ -51,6 +54,7 @@ impl Default for PopupTheme {
             borders: false,
             spinner: true,
             show_provider_errors: false,
+            icons: IconSet::default(),
         }
     }
 }
@@ -403,6 +407,7 @@ pub fn render_popup_unframed(
         min_width,
         max_width,
         theme.borders,
+        theme.icons.cols(),
     );
 
     if layout.height == 0 {
@@ -495,7 +500,7 @@ pub fn render_popup_unframed(
         // Explicit cursor positioning before scrollbar/border to guard
         // against Nerd Font PUA icon width discrepancies. unicode-width
         // reports PUA icons as 1 column but they may render as 2. If the
-        // actual glyph width differs from GUTTER_COLS, format_item's
+        // actual glyph width differs from IconSet::cols(), format_item's
         // output is off by 1 column. This move_to guarantees alignment.
         let scrollbar_col = border_col + (if theme.borders { 1 } else { 0 }) + item_width;
 
@@ -869,31 +874,6 @@ pub(crate) fn sanitize_display_text(text: &str) -> String {
     text.chars().filter(|c| !c.is_control()).collect()
 }
 
-/// Nerd Font icon character for the gutter of a given suggestion kind.
-pub(crate) fn kind_icon(kind: SuggestionKind) -> char {
-    match kind {
-        SuggestionKind::Command => '\u{F120}',    // nf-fa-terminal
-        SuggestionKind::Subcommand => '\u{F0DA}', // nf-fa-chevron_right
-        SuggestionKind::Flag => '\u{F024}',       // nf-fa-flag
-        SuggestionKind::FilePath => '\u{F15B}',   // nf-fa-file
-        SuggestionKind::Directory => '\u{F07B}',  // nf-fa-folder
-        SuggestionKind::GitBranch => '\u{E0A0}',  // nf-pl-branch
-        SuggestionKind::GitTag => '\u{F02B}',     // nf-fa-tag
-        SuggestionKind::GitRemote => '\u{F0C1}',  // nf-fa-link
-        SuggestionKind::History => '\u{F1DA}',    // nf-fa-history
-        SuggestionKind::EnvVar => '$',
-        SuggestionKind::ProviderValue => '\u{F0AD}', // nf-fa-wrench — dynamic arg value from a native provider
-        SuggestionKind::EnumValue => '\u{F0CB}',     // nf-fa-list_ol — enumerated arg value
-    }
-}
-
-/// Write the leading gutter (`" K "`) for a suggestion row. Always occupies
-/// `layout::GUTTER_COLS` display columns.
-fn write_gutter(buf: &mut Vec<u8>, kind: SuggestionKind) {
-    let kind_char = kind_icon(kind);
-    let _ = write!(buf, " {kind_char} ");
-}
-
 /// Re-enable the row's base text style after an `ansi::reset` inside
 /// `format_item`. Selected rows get `selected_on` (reverse video); unselected
 /// rows get `item_text_on` when a custom style is configured.
@@ -1080,10 +1060,11 @@ fn format_item(
     is_selected: bool,
     theme: &PopupTheme,
 ) {
-    write_gutter(buf, s.kind);
+    buf.extend_from_slice(theme.icons.gutter(s.kind).as_bytes());
+    let gutter_cols = theme.icons.cols();
 
     let total_width = width as usize;
-    let max_text_chars = total_width.saturating_sub(crate::layout::GUTTER_COLS);
+    let max_text_chars = total_width.saturating_sub(gutter_cols);
 
     // For filesystem entries, show just the last path component (the user
     // already typed the prefix, so repeating it wastes popup space).
@@ -1111,7 +1092,7 @@ fn format_item(
         theme,
     );
 
-    let gutter_text_len = crate::layout::GUTTER_COLS + cols_written;
+    let gutter_text_len = gutter_cols + cols_written;
     write_description(buf, s, total_width, gutter_text_len, is_selected, theme);
 }
 
@@ -1119,6 +1100,7 @@ fn format_item(
 mod tests {
     use super::*;
     use crate::types::{DEFAULT_MAX_POPUP_WIDTH, DEFAULT_MAX_VISIBLE, DEFAULT_MIN_POPUP_WIDTH};
+    use gc_suggest::SuggestionKind;
     use gc_suggest::SuggestionSource;
 
     fn ghostty_profile() -> TerminalProfile {
@@ -2962,6 +2944,7 @@ mod tests {
             DEFAULT_MIN_POPUP_WIDTH,
             DEFAULT_MAX_POPUP_WIDTH,
             false, // no borders
+            4,
         );
         let bordered = layout::compute_layout(
             &suggestions,
@@ -2974,6 +2957,7 @@ mod tests {
             DEFAULT_MIN_POPUP_WIDTH,
             DEFAULT_MAX_POPUP_WIDTH,
             true,
+            4,
         );
         assert_eq!(
             bordered.width - layout.width,
@@ -3198,8 +3182,70 @@ mod tests {
         assert_eq!(layout.height, 0);
     }
 
+    /// In every icon mode a row fills the popup exactly: it is as wide as the
+    /// layout says, counting a glyph's second column where one is reserved.
     #[test]
-    fn kind_icon_returns_documented_glyph_for_enum_value() {
-        assert_eq!(kind_icon(SuggestionKind::EnumValue), '\u{F0CB}');
+    fn rows_are_exactly_as_wide_as_the_popup_in_every_icon_mode() {
+        let suggestions = [
+            make("alpha", Some("first"), SuggestionKind::GitBranch),
+            make("be", None, SuggestionKind::Flag),
+        ];
+        let glyphs_reserved = [
+            (IconSet::nerd(&[]), 1),
+            (IconSet::ascii(&[]), 0),
+            (IconSet::none(), 0),
+            (IconSet::ascii(&[(SuggestionKind::Flag, "\u{1F6A9}")]), 0),
+        ];
+        for (icons, reserved) in glyphs_reserved {
+            let theme = PopupTheme {
+                icons,
+                ..PopupTheme::default()
+            };
+            for s in &suggestions {
+                let mut buf = Vec::new();
+                format_item(&mut buf, s, 30, true, &theme);
+                let row = String::from_utf8(buf).unwrap();
+                let visible = row
+                    .replace("\x1b[7m", "")
+                    .replace("\x1b[1m", "")
+                    .replace("\x1b[0m", "");
+                assert_eq!(
+                    unicode_width::UnicodeWidthStr::width(visible.as_str()),
+                    30 - reserved,
+                    "{visible:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn popup_is_narrower_without_an_icon_column() {
+        let suggestions = [make("a-rather-long-suggestion", None, SuggestionKind::Flag)];
+        let width = |icons| {
+            let theme = PopupTheme {
+                icons,
+                ..PopupTheme::default()
+            };
+            render_popup(
+                &mut Vec::new(),
+                &suggestions,
+                &OverlayState::new(),
+                0,
+                0,
+                24,
+                80,
+                10,
+                10,
+                60,
+                &theme,
+                0,
+                FeedbackKind::None,
+                &TerminalProfile::for_ghostty(),
+            )
+            .width
+        };
+        assert_eq!(width(IconSet::nerd(&[])), 4 + 24 + 1);
+        assert_eq!(width(IconSet::ascii(&[])), 3 + 24 + 1);
+        assert_eq!(width(IconSet::none()), 1 + 24 + 1);
     }
 }

@@ -47,7 +47,7 @@ impl Passthrough {
         let _ = crash::contain("popup teardown", || handler.retire());
         let mut stdout = std::io::stdout().lock();
         let _ = stdout
-            .write_all(&crash::take_overlay_cleanup())
+            .write_all(&crash::take_terminal_cleanup())
             .and_then(|()| stdout.flush());
     }
 }

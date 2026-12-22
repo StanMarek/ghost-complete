@@ -7,6 +7,7 @@
 pub mod ansi;
 pub mod detail;
 pub mod frame;
+mod icons;
 pub(crate) mod layout;
 mod render;
 pub mod sync_frame;
@@ -18,6 +19,7 @@ pub use detail::{
     wrap_description, DetailLayout, DetailPosition,
 };
 pub use frame::{ContentRow, PopupFrame, PopupRow, ScrollbarCell, SpanStyle, StyledSpan};
+pub use icons::IconSet;
 pub use render::{
     clear_popup, clear_popup_unframed, parse_style, popup_additional_scroll_deficit,
     render_indicator_row, render_popup, render_popup_unframed, FeedbackKind, PopupTheme,

@@ -31,7 +31,7 @@ use std::io::Write as _;
 use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
 use std::panic::{catch_unwind, AssertUnwindSafe, PanicHookInfo};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicPtr, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU32, AtomicU64, AtomicUsize, Ordering};
 use std::sync::OnceLock;
 use std::task::Poll;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -203,15 +203,34 @@ pub(crate) fn set_overlay_areas(popup: Option<Area>, detail: Option<Area>) {
     OVERLAY[1].store(pack(detail), Ordering::Release);
 }
 
-/// Bytes that take the overlay off the screen, empty if there is none. Each
-/// area is handed out once, so a later caller can't blank out what the shell
-/// has drawn there since.
-pub(crate) fn take_overlay_cleanup() -> Vec<u8> {
-    cleanup_bytes(
+/// The proxy turned color-scheme reports on (see `background`).
+static SCHEME_REPORTS: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn scheme_reports_enabled() {
+    SCHEME_REPORTS.store(true, Ordering::Release);
+}
+
+/// Bytes that stop color-scheme reports, once if the proxy turned them on.
+/// Nobody would keep them from the shell after this.
+pub(crate) fn take_scheme_reports_off() -> &'static [u8] {
+    if SCHEME_REPORTS.swap(false, Ordering::AcqRel) {
+        b"\x1b[?2031l"
+    } else {
+        b""
+    }
+}
+
+/// Bytes that take the overlay off the screen and undo the proxy's terminal
+/// modes, empty if there is nothing to do. Each area is handed out once, so a
+/// later caller can't blank out what the shell has drawn there since.
+pub(crate) fn take_terminal_cleanup() -> Vec<u8> {
+    let mut bytes = cleanup_bytes(
         OVERLAY
             .iter()
             .filter_map(|slot| unpack(slot.swap(0, Ordering::AcqRel))),
-    )
+    );
+    bytes.extend_from_slice(take_scheme_reports_off());
+    bytes
 }
 
 fn cleanup_bytes(areas: impl Iterator<Item = Area>) -> Vec<u8> {
@@ -289,7 +308,7 @@ fn on_panic(info: &PanicHookInfo<'_>) {
     if takes_proxy_down || matches!(scope, Scope::SuggestionPath(_)) {
         // Clear before ending the synchronized update, so that a frame the
         // panic left open covers the clearing.
-        let mut bytes = take_overlay_cleanup();
+        let mut bytes = take_terminal_cleanup();
         gc_overlay::ansi::end_sync(&mut bytes);
         if takes_proxy_down {
             bytes.extend_from_slice(b"\x1b[0m\x1b[?25h");

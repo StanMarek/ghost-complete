@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use gc_buffer::{byte_to_char_offset, char_to_byte_offset, parse_command_context};
-use gc_config::DescriptionBoxMode;
+use gc_config::{Background, DescriptionBoxMode};
 use gc_overlay::types::{
     OverlayState, PopupLayout, DEFAULT_MAX_POPUP_WIDTH, DEFAULT_MAX_VISIBLE,
     DEFAULT_MIN_POPUP_WIDTH,
@@ -495,6 +495,11 @@ pub struct InputHandler {
     auto_trigger: bool,
     keybindings: Keybindings,
     theme: PopupTheme,
+    /// The themes for a dark and a light background while the preset is
+    /// `auto`; `theme` is a copy of one of them.
+    auto_themes: Option<[PopupTheme; 2]>,
+    /// The terminal's background as last reported.
+    background: Background,
     /// Per-spawn timeout (ms) applied to async script / git generators.
     /// Populated via [`InputHandler::with_suggest_config`] during builder
     /// phase, defaulting to [`DEFAULT_GENERATOR_TIMEOUT_MS`] when unset.
@@ -648,6 +653,8 @@ impl InputHandler {
             auto_trigger: true,
             keybindings: Keybindings::default(),
             theme: PopupTheme::default(),
+            auto_themes: None,
+            background: Background::default(),
             generator_timeout_ms: DEFAULT_GENERATOR_TIMEOUT_MS,
             dynamic_rx: None,
             dynamic_task: None,
@@ -958,6 +965,33 @@ impl InputHandler {
                 self.engine.match_mode(),
             )
         }
+    }
+
+    /// Follow the terminal's background with these themes, or stop following
+    /// it and keep the current theme.
+    pub(crate) fn set_auto_themes(&mut self, themes: Option<[PopupTheme; 2]>) {
+        self.auto_themes = themes;
+        self.set_background(self.background);
+    }
+
+    /// An open popup changes color the next time it is drawn.
+    pub(crate) fn set_background(&mut self, background: Background) {
+        self.background = background;
+        if let Some([dark, light]) = &self.auto_themes {
+            self.theme = match background {
+                Background::Dark => dark.clone(),
+                Background::Light => light.clone(),
+            };
+        }
+    }
+
+    pub(crate) fn follows_background(&self) -> bool {
+        self.auto_themes.is_some()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn theme(&self) -> &PopupTheme {
+        &self.theme
     }
 
     /// Update runtime-configurable fields without restarting the proxy.
@@ -2954,6 +2988,7 @@ impl InputHandler {
             self.max_visible,
             self.theme.borders,
             screen_rows,
+            self.theme.icons.cols(),
         ) {
             self.detail_debounce.displayed_idx = Some(idx);
             return None;
@@ -4122,7 +4157,10 @@ pub fn key_to_bytes(key: &KeyEvent) -> Vec<u8> {
             c.encode_utf8(&mut buf).as_bytes().to_vec()
         }
         KeyEvent::CursorPositionReport(_, _) => Vec::new(), // intercepted in proxy
-        KeyEvent::Chord(_, bytes) | KeyEvent::Raw(bytes) => bytes.clone(),
+        KeyEvent::Chord(_, bytes)
+        | KeyEvent::BackgroundReport(bytes)
+        | KeyEvent::ColorSchemeReport(bytes)
+        | KeyEvent::Raw(bytes) => bytes.clone(),
     }
 }
 
@@ -4843,6 +4881,8 @@ mod tests {
             auto_trigger: true,
             keybindings: Keybindings::default(),
             theme: PopupTheme::default(),
+            auto_themes: None,
+            background: Background::default(),
             generator_timeout_ms: DEFAULT_GENERATOR_TIMEOUT_MS,
             dynamic_rx: None,
             dynamic_task: None,
@@ -6449,6 +6489,7 @@ mod tests {
             borders: true,
             spinner: true,
             show_provider_errors: false,
+            ..PopupTheme::default()
         };
 
         handler.update_config(

@@ -18,7 +18,7 @@ use gc_suggest::Suggestion;
 use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
 
 use crate::ansi;
-use crate::layout::{DESC_GAP_COLS, GUTTER_COLS, TRAILING_PAD_COLS};
+use crate::layout::{DESC_GAP_COLS, TRAILING_PAD_COLS};
 use crate::render::{sanitize_display_text, PopupTheme};
 use crate::types::PopupLayout;
 use crate::util::{display_text, TRUNCATION_ELLIPSIS};
@@ -57,6 +57,7 @@ pub fn description_overflows_main_popup(
     max_visible: usize,
     borders: bool,
     screen_rows: u16,
+    gutter_cols: usize,
 ) -> bool {
     matches!(
         inline_description_fit(
@@ -65,7 +66,8 @@ pub fn description_overflows_main_popup(
             total_suggestions,
             max_visible,
             borders,
-            screen_rows
+            screen_rows,
+            gutter_cols
         ),
         InlineDescriptionFit::HiddenNoRoom | InlineDescriptionFit::Truncated
     )
@@ -78,6 +80,7 @@ fn inline_description_fit(
     max_visible: usize,
     borders: bool,
     screen_rows: u16,
+    gutter_cols: usize,
 ) -> InlineDescriptionFit {
     let Some(desc) = suggestion.description.as_deref() else {
         return InlineDescriptionFit::Missing;
@@ -116,7 +119,7 @@ fn inline_description_fit(
     };
     let (dt, _) = display_text(suggestion);
     let text_cols = UnicodeWidthStr::width(dt);
-    let gutter_text_len = GUTTER_COLS + text_cols;
+    let gutter_text_len = gutter_cols + text_cols;
     let max_desc_cols = item_width
         .saturating_sub(gutter_text_len)
         .saturating_sub(DESC_GAP_COLS)
@@ -482,7 +485,9 @@ mod tests {
         // Plenty of room — no overflow.
         let s = make_suggestion("git", Some("current branch"));
         let pl = layout(0, 0, 60, 10);
-        assert!(!description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
+        assert!(!description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
     }
 
     #[test]
@@ -493,35 +498,45 @@ mod tests {
             Some("Switch branches or restore working tree files with this very long description"),
         );
         let pl = layout(0, 0, 30, 10);
-        assert!(description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
+        assert!(description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
     }
 
     #[test]
     fn overflow_check_no_description_returns_false() {
         let s = make_suggestion("git", None);
         let pl = layout(0, 0, 60, 10);
-        assert!(!description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
+        assert!(!description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
     }
 
     #[test]
     fn overflow_check_empty_description_returns_false() {
         let s = make_suggestion("git", Some(""));
         let pl = layout(0, 0, 60, 10);
-        assert!(!description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
+        assert!(!description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
     }
 
     #[test]
     fn overflow_check_zero_width_popup_returns_false() {
         let s = make_suggestion("git", Some("anything"));
         let pl = layout(0, 0, 0, 0);
-        assert!(!description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
+        assert!(!description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
     }
 
     #[test]
     fn overflow_check_pure_ansi_description_treated_as_missing() {
         let s = make_suggestion("git", Some("\x1b[2J\x1b[31m\x1b[H"));
         let pl = layout(0, 0, 60, 10);
-        assert!(!description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
+        assert!(!description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
     }
 
     #[test]
@@ -533,9 +548,13 @@ mod tests {
         let s = make_suggestion("checkout", Some("123456789012345"));
         let pl = layout(0, 0, 30, 10);
         // Without scrollbar (1 suggestion): budget = 30-4-8-2-1 = 15, desc=15 → no overflow.
-        assert!(!description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
+        assert!(!description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
         // With scrollbar (more suggestions than max_visible): budget = 14, desc=15 → overflow.
-        assert!(description_overflows_main_popup(&s, &pl, 20, 10, false, 24));
+        assert!(description_overflows_main_popup(
+            &s, &pl, 20, 10, false, 24, 4
+        ));
     }
 
     #[test]
@@ -554,11 +573,13 @@ mod tests {
         //   - Naive heuristic (max_visible alone): 10 > 20 = false → wrong!
         let s = make_suggestion("checkout", Some("123456789012345"));
         let pl = layout(0, 0, 30, 10);
-        assert!(description_overflows_main_popup(&s, &pl, 10, 20, false, 8));
+        assert!(description_overflows_main_popup(
+            &s, &pl, 10, 20, false, 8, 4
+        ));
         // Sanity check: same suggestion count + max_visible on a tall screen
         // does NOT trigger the scrollbar — so the gate correctly says "fits".
         assert!(!description_overflows_main_popup(
-            &s, &pl, 10, 20, false, 100
+            &s, &pl, 10, 20, false, 100, 4
         ));
     }
 
@@ -569,7 +590,9 @@ mod tests {
         // the side/below detail box to remain visible.
         let s = make_suggestion("cmd", Some("ok"));
         let pl = layout(0, 0, 12, 10);
-        assert!(description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
+        assert!(description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
     }
 
     #[test]
@@ -579,8 +602,12 @@ mod tests {
         // Borders: budget = (30-2)-4-3-2-1 = 18, desc=20 → overflows.
         let s = make_suggestion("cmd", Some("12345678901234567890"));
         let pl = layout(0, 0, 30, 10);
-        assert!(!description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
-        assert!(description_overflows_main_popup(&s, &pl, 1, 10, true, 24));
+        assert!(!description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
+        assert!(description_overflows_main_popup(
+            &s, &pl, 1, 10, true, 24, 4
+        ));
     }
 
     #[test]
@@ -589,10 +616,14 @@ mod tests {
         let s = make_suggestion("cmd", Some("\u{65E5}\u{672C}\u{8A9E}\u{6F22}"));
         let pl = layout(0, 0, 18, 10);
         // budget = 18-4-3-2-1 = 8, desc cols = 8 → exact fit, no overflow.
-        assert!(!description_overflows_main_popup(&s, &pl, 1, 10, false, 24));
+        assert!(!description_overflows_main_popup(
+            &s, &pl, 1, 10, false, 24, 4
+        ));
         // Trim popup by 1 col → budget = 7, desc = 8 → overflow.
         let pl2 = layout(0, 0, 17, 10);
-        assert!(description_overflows_main_popup(&s, &pl2, 1, 10, false, 24));
+        assert!(description_overflows_main_popup(
+            &s, &pl2, 1, 10, false, 24, 4
+        ));
     }
 
     // --- compute_detail_layout cascade ---

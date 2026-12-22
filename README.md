@@ -152,7 +152,7 @@ dismiss = "escape"
 trigger = "ctrl+/"
 
 [theme]
-preset = "dark"  # dark, light, catppuccin, material-darker
+preset = "dark"  # or "auto" (follows the terminal), light, catppuccin, tokyonight, nord, ...
 
 [suggest]
 max_results = 50

@@ -209,10 +209,7 @@ fn apply_edit(app: &mut App) {
     let key = field.key;
     let field_key = format!("{section}.{key}");
 
-    if field.field_type == FieldType::StyleString
-        && fields::supports_inherit(field)
-        && buffer == super::app::INHERIT_SENTINEL
-    {
+    if fields::supports_inherit(field) && buffer == super::app::INHERIT_SENTINEL {
         apply_field_removal(app, section, key);
         app.edit_state = EditState::None;
         return;
@@ -221,7 +218,7 @@ fn apply_edit(app: &mut App) {
     // Build the TOML value. Strings go through `Value::from` to handle
     // embedded quotes/backslashes; numeric/array literals are parsed.
     let value_result = match field.field_type {
-        FieldType::StyleString => Ok(toml_patch::string_value(&buffer)),
+        FieldType::StyleString | FieldType::Icon => Ok(toml_patch::string_value(&buffer)),
         FieldType::Keys => keys_value(&buffer),
         _ => toml_patch::parse_value(&buffer),
     };
@@ -601,6 +598,31 @@ mod tests {
         apply_edit(&mut app);
         let error = app.errors.first().map(|(_, msg)| msg.clone());
         (app.config.keybindings.accept.0, error)
+    }
+
+    #[test]
+    fn icon_edits_are_validated_saved_and_removed() {
+        let mut app = make_app("[theme]\npreset = \"nord\"\n");
+        app.section_idx = fields::SECTIONS
+            .iter()
+            .position(|s| *s == "theme.icons")
+            .unwrap();
+        app.field_idx = app
+            .displayed_fields()
+            .iter()
+            .position(|f| f.key == "git_branch")
+            .unwrap();
+        let mut edit = |text: &str| {
+            app.edit_state = EditState::Text {
+                buffer: text.into(),
+                cursor: 0,
+            };
+            apply_edit(&mut app);
+            (app.config.theme.icons.git_branch.clone(), app.errors.len())
+        };
+        assert_eq!(edit("br"), (Some("br".into()), 0));
+        assert_eq!(edit("branch"), (Some("br".into()), 1));
+        assert_eq!(edit(crate::tui::app::INHERIT_SENTINEL), (None, 0));
     }
 
     #[test]

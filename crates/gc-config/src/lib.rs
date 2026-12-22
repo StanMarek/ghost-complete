@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
 use serde::{de, Deserialize, Deserializer, Serialize};
+use unicode_width::UnicodeWidthStr;
 
 fn deserialize_saturating_u16<'de, D>(deserializer: D) -> std::result::Result<u16, D::Error>
 where
@@ -298,6 +299,9 @@ pub struct PopupConfig {
     /// and moving down from the last selects the first. Default `false`: up on
     /// the first item clears the selection, down on the last does nothing.
     pub wrap_navigation: bool,
+    /// Icons in front of the suggestions. Default `"nerd"`; `[theme.icons]`
+    /// replaces single ones.
+    pub icons: IconMode,
 }
 
 impl Default for PopupConfig {
@@ -317,6 +321,7 @@ impl Default for PopupConfig {
             description_box_debounce_ms: 80,
             tab_accepts_top: false,
             wrap_navigation: false,
+            icons: IconMode::Nerd,
         }
     }
 }
@@ -485,6 +490,89 @@ impl SpecCacheConfig {
     }
 }
 
+/// Which glyphs the popup draws in front of each suggestion.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum IconMode {
+    /// Nerd Font glyphs.
+    #[default]
+    Nerd,
+    /// Plain ASCII characters, for fonts without Nerd Font glyphs.
+    Ascii,
+    /// No icons and no icon column. Overrides in `[theme.icons]` are ignored.
+    None,
+}
+
+/// Whether the terminal's background is dark or light, which decides the
+/// preset that `theme.preset = "auto"` stands for.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Background {
+    #[default]
+    Dark,
+    Light,
+}
+
+/// `[theme.icons]`: replacement icons per suggestion kind, on top of
+/// `popup.icons`. `None` keeps the mode's icon, `Some("")` leaves it blank.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct IconOverrides {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub command: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub subcommand: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub flag: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file_path: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub directory: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub git_branch: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub git_tag: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub git_remote: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub history: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub env_var: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub provider_value: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub enum_value: Option<String>,
+}
+
+impl IconOverrides {
+    fn validate(&self) -> Result<()> {
+        for (kind, icon) in [
+            ("command", &self.command),
+            ("subcommand", &self.subcommand),
+            ("flag", &self.flag),
+            ("file_path", &self.file_path),
+            ("directory", &self.directory),
+            ("git_branch", &self.git_branch),
+            ("git_tag", &self.git_tag),
+            ("git_remote", &self.git_remote),
+            ("history", &self.history),
+            ("env_var", &self.env_var),
+            ("provider_value", &self.provider_value),
+            ("enum_value", &self.enum_value),
+        ] {
+            let Some(icon) = icon else { continue };
+            if icon.chars().any(char::is_control) {
+                bail!("invalid theme.icons.{kind}: {icon:?} contains a control character");
+            }
+            if UnicodeWidthStr::width(icon.as_str()) > MAX_ICON_COLS {
+                bail!("invalid theme.icons.{kind}: {icon:?} is wider than {MAX_ICON_COLS} columns");
+            }
+        }
+        Ok(())
+    }
+}
+
+const MAX_ICON_COLS: usize = 2;
+
 /// User-facing theme config. Deserialized directly from `config.toml`.
 ///
 /// Each override field is `Option<String>` so we can distinguish three cases:
@@ -499,7 +587,12 @@ impl SpecCacheConfig {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ThemeConfig {
+    /// A name from [`THEME_PRESETS`], [`AUTO_PRESET`], or empty for `dark`.
     pub preset: String,
+    /// Preset that `auto` uses on a dark background. Empty means `dark`.
+    pub auto_dark: String,
+    /// Preset that `auto` uses on a light background. Empty means `light`.
+    pub auto_light: String,
     // `skip_serializing_if` is required for every Option here: TOML has no
     // null, so `toml::Value::try_from` would error on a `None` field. The
     // two-pass loader in `GhostConfig::load` serializes the strict view to
@@ -531,6 +624,7 @@ pub struct ThemeConfig {
     pub git_untracked: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub git_conflicted: Option<String>,
+    pub icons: IconOverrides,
 }
 
 /// Fully resolved theme — every field is a concrete style string (possibly
@@ -579,16 +673,22 @@ impl ThemeConfig {
     /// of `parse_style` is blocked by a dependency cycle: gc-config →
     /// gc-overlay → gc-suggest → gc-config.
     pub fn validate(&self) -> Result<()> {
-        // Validate the preset name so a validated ThemeConfig is guaranteed
-        // to resolve() successfully. Valid names mirror preset_values(); an
-        // empty string is allowed because resolve() treats it as "dark".
-        if !self.preset.is_empty() {
-            match self.preset.as_str() {
-                "dark" | "light" | "catppuccin" | "material-darker" => {}
-                other => bail!(
-                    "invalid theme.preset: {:?} (valid: dark, light, catppuccin, material-darker)",
-                    other
-                ),
+        // Validate the preset names so a validated ThemeConfig is guaranteed
+        // to resolve() successfully. An empty name means the field's default.
+        for (field, name, auto_allowed) in [
+            ("preset", &self.preset, true),
+            ("auto_dark", &self.auto_dark, false),
+            ("auto_light", &self.auto_light, false),
+        ] {
+            let known = name.is_empty()
+                || THEME_PRESETS.contains(&name.as_str())
+                || (auto_allowed && name == AUTO_PRESET);
+            if !known {
+                bail!(
+                    "invalid theme.{field}: {name:?} (valid: {}{})",
+                    if auto_allowed { "auto, " } else { "" },
+                    THEME_PRESETS.join(", ")
+                );
             }
         }
         validate_opt_style("theme.selected", self.selected.as_deref())?;
@@ -604,7 +704,12 @@ impl ThemeConfig {
         validate_opt_style("theme.git_staged", self.git_staged.as_deref())?;
         validate_opt_style("theme.git_untracked", self.git_untracked.as_deref())?;
         validate_opt_style("theme.git_conflicted", self.git_conflicted.as_deref())?;
-        Ok(())
+        self.icons.validate()
+    }
+
+    /// Whether the preset follows the terminal's background.
+    pub fn is_auto(&self) -> bool {
+        self.preset == AUTO_PRESET
     }
 
     /// Resolve preset base + field overrides into a [`ResolvedTheme`].
@@ -612,13 +717,19 @@ impl ThemeConfig {
     /// For each override field: `Some(v)` wins (including `Some("")`,
     /// which means "explicitly no styling"); `None` inherits the preset's
     /// value for that field.
-    pub fn resolve(&self) -> Result<ResolvedTheme> {
-        let preset_name = if self.preset.is_empty() {
-            "dark"
-        } else {
-            &self.preset
+    ///
+    /// `background` only matters for the `auto` preset.
+    pub fn resolve(&self, background: Background) -> Result<ResolvedTheme> {
+        let or_default = |name: &str, default: &str| match name {
+            "" => default.to_string(),
+            name => name.to_string(),
         };
-        let base = preset_values(preset_name)?;
+        let preset_name = match (self.is_auto(), background) {
+            (false, _) => or_default(&self.preset, "dark"),
+            (true, Background::Dark) => or_default(&self.auto_dark, "dark"),
+            (true, Background::Light) => or_default(&self.auto_light, "light"),
+        };
+        let base = preset_values(&preset_name)?;
         Ok(ResolvedTheme {
             selected: self.selected.clone().unwrap_or(base.selected),
             description: self.description.clone().unwrap_or(base.description),
@@ -694,7 +805,26 @@ fn validate_u8_color(num: &str, token: &str, field: &str) -> Result<()> {
     })
 }
 
-fn preset_values(name: &str) -> Result<ResolvedTheme> {
+/// Every built-in color preset, in the order the config editor offers them.
+pub const THEME_PRESETS: &[&str] = &[
+    "dark",
+    "light",
+    "catppuccin",
+    "material-darker",
+    "tokyonight",
+    "gruvbox",
+    "nord",
+    "rose-pine",
+    "dracula",
+    "solarized",
+];
+
+/// `theme.preset` value that picks `auto_dark` or `auto_light` to match the
+/// terminal's background.
+pub const AUTO_PRESET: &str = "auto";
+
+/// The styles of one of [`THEME_PRESETS`].
+pub fn preset_values(name: &str) -> Result<ResolvedTheme> {
     let theme = match name {
         "dark" => ResolvedTheme {
             selected: "reverse".into(),
@@ -756,9 +886,106 @@ fn preset_values(name: &str) -> Result<ResolvedTheme> {
             git_untracked: "fg:#89ddff".into(),
             git_conflicted: "fg:#ff5370 bold".into(),
         },
+        // The "night" variant
+        "tokyonight" => ResolvedTheme {
+            selected: "fg:#c0caf5 bg:#283457 bold".into(),
+            description: "fg:#565f89".into(),
+            match_highlight: "fg:#ff9e64 bold".into(),
+            item_text: String::new(),
+            scrollbar: "fg:#3b4261".into(),
+            border: "fg:#3b4261".into(),
+            feedback_loading: "fg:#565f89".into(),
+            feedback_empty: "fg:#565f89".into(),
+            feedback_error: "dim fg:#f7768e".into(),
+            git_modified: "fg:#e0af68".into(),
+            git_staged: "fg:#9ece6a".into(),
+            git_untracked: "fg:#7dcfff".into(),
+            git_conflicted: "fg:#f7768e bold".into(),
+        },
+        // Dark mode
+        "gruvbox" => ResolvedTheme {
+            selected: "fg:#ebdbb2 bg:#504945 bold".into(),
+            description: "fg:#928374".into(),
+            match_highlight: "fg:#fabd2f bold".into(),
+            item_text: String::new(),
+            scrollbar: "fg:#665c54".into(),
+            border: "fg:#665c54".into(),
+            feedback_loading: "fg:#928374".into(),
+            feedback_empty: "fg:#928374".into(),
+            feedback_error: "dim fg:#fb4934".into(),
+            git_modified: "fg:#fabd2f".into(),
+            git_staged: "fg:#b8bb26".into(),
+            git_untracked: "fg:#83a598".into(),
+            git_conflicted: "fg:#fb4934 bold".into(),
+        },
+        // 616e88 is nord-vim's comment colour; nord3 is too dark to read
+        "nord" => ResolvedTheme {
+            selected: "fg:#eceff4 bg:#434c5e bold".into(),
+            description: "fg:#616e88".into(),
+            match_highlight: "fg:#88c0d0 bold".into(),
+            item_text: String::new(),
+            scrollbar: "fg:#4c566a".into(),
+            border: "fg:#4c566a".into(),
+            feedback_loading: "fg:#616e88".into(),
+            feedback_empty: "fg:#616e88".into(),
+            feedback_error: "dim fg:#bf616a".into(),
+            git_modified: "fg:#ebcb8b".into(),
+            git_staged: "fg:#a3be8c".into(),
+            git_untracked: "fg:#88c0d0".into(),
+            git_conflicted: "fg:#bf616a bold".into(),
+        },
+        // The main variant
+        "rose-pine" => ResolvedTheme {
+            selected: "fg:#e0def4 bg:#403d52 bold".into(),
+            description: "fg:#6e6a86".into(),
+            match_highlight: "fg:#f6c177 bold".into(),
+            item_text: String::new(),
+            scrollbar: "fg:#524f67".into(),
+            border: "fg:#524f67".into(),
+            feedback_loading: "fg:#6e6a86".into(),
+            feedback_empty: "fg:#6e6a86".into(),
+            feedback_error: "dim fg:#eb6f92".into(),
+            git_modified: "fg:#f6c177".into(),
+            git_staged: "fg:#9ccfd8".into(),
+            git_untracked: "fg:#c4a7e7".into(),
+            git_conflicted: "fg:#eb6f92 bold".into(),
+        },
+        // The classic palette
+        "dracula" => ResolvedTheme {
+            selected: "fg:#f8f8f2 bg:#44475a bold".into(),
+            description: "fg:#6272a4".into(),
+            match_highlight: "fg:#f1fa8c bold".into(),
+            item_text: String::new(),
+            scrollbar: "fg:#6272a4".into(),
+            border: "fg:#6272a4".into(),
+            feedback_loading: "fg:#6272a4".into(),
+            feedback_empty: "fg:#6272a4".into(),
+            feedback_error: "dim fg:#ff5555".into(),
+            git_modified: "fg:#f1fa8c".into(),
+            git_staged: "fg:#50fa7b".into(),
+            git_untracked: "fg:#8be9fd".into(),
+            git_conflicted: "fg:#ff5555 bold".into(),
+        },
+        // The dark variant
+        "solarized" => ResolvedTheme {
+            selected: "fg:#93a1a1 bg:#073642 bold".into(),
+            description: "fg:#586e75".into(),
+            match_highlight: "fg:#b58900 bold".into(),
+            item_text: String::new(),
+            scrollbar: "fg:#586e75".into(),
+            border: "fg:#586e75".into(),
+            feedback_loading: "fg:#586e75".into(),
+            feedback_empty: "fg:#586e75".into(),
+            feedback_error: "dim fg:#dc322f".into(),
+            git_modified: "fg:#b58900".into(),
+            git_staged: "fg:#859900".into(),
+            git_untracked: "fg:#2aa198".into(),
+            git_conflicted: "fg:#dc322f bold".into(),
+        },
         _ => bail!(
-            "unknown theme preset: {:?} (valid: dark, light, catppuccin, material-darker)",
-            name
+            "unknown theme preset: {:?} (valid: {})",
+            name,
+            THEME_PRESETS.join(", ")
         ),
     };
     Ok(theme)
@@ -812,6 +1039,7 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "popup.description_box_debounce_ms",
         "popup.tab_accepts_top",
         "popup.wrap_navigation",
+        "popup.icons",
         // [suggest]
         "suggest.max_results",
         "suggest.max_history_results",
@@ -845,8 +1073,10 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "keybindings.last",
         "keybindings.toggle_detail",
         "keybindings.trigger",
-        // [theme] — 14 fields
+        // [theme] — 16 fields
         "theme.preset",
+        "theme.auto_dark",
+        "theme.auto_light",
         "theme.selected",
         "theme.description",
         "theme.match_highlight",
@@ -860,6 +1090,19 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "theme.git_staged",
         "theme.git_untracked",
         "theme.git_conflicted",
+        // [theme.icons]
+        "theme.icons.command",
+        "theme.icons.subcommand",
+        "theme.icons.flag",
+        "theme.icons.file_path",
+        "theme.icons.directory",
+        "theme.icons.git_branch",
+        "theme.icons.git_tag",
+        "theme.icons.git_remote",
+        "theme.icons.history",
+        "theme.icons.env_var",
+        "theme.icons.provider_value",
+        "theme.icons.enum_value",
         // [experimental]
         "experimental.multi_terminal",
         "experimental.aws_sdk_provider",
@@ -1549,7 +1792,7 @@ selected = ""
         // description was omitted — stays None
         assert_eq!(config.theme.description, None);
 
-        let resolved = config.theme.resolve().unwrap();
+        let resolved = config.theme.resolve(Background::Dark).unwrap();
         // Explicit empty wins: no styling even though dark preset has "reverse"
         assert_eq!(resolved.selected, "");
         // Omitted field inherits from dark preset
@@ -1559,7 +1802,7 @@ selected = ""
     #[test]
     fn test_resolve_no_preset_uses_dark() {
         let config = ThemeConfig::default();
-        let resolved = config.resolve().unwrap();
+        let resolved = config.resolve(Background::Dark).unwrap();
         assert_eq!(resolved.selected, "reverse");
         assert_eq!(resolved.description, "dim");
         assert_eq!(resolved.match_highlight, "bold");
@@ -1580,7 +1823,7 @@ selected = ""
             ..ThemeConfig::default()
         };
         config.validate().unwrap();
-        let resolved = config.resolve().unwrap();
+        let resolved = config.resolve(Background::Dark).unwrap();
         assert_eq!(resolved.feedback_loading, "bold fg:#89b4fa");
         assert_eq!(resolved.feedback_empty, "dim");
         assert_eq!(resolved.feedback_error, "fg:196");
@@ -1599,7 +1842,7 @@ selected = ""
                 preset: preset.into(),
                 ..ThemeConfig::default()
             };
-            let resolved = config.resolve().unwrap();
+            let resolved = config.resolve(Background::Dark).unwrap();
             assert_eq!(resolved.feedback_loading, resolved.description);
             assert_eq!(resolved.feedback_empty, resolved.description);
             assert_eq!(resolved.feedback_error, error_style);
@@ -1608,7 +1851,7 @@ selected = ""
 
     #[test]
     fn test_validate_accepts_all_known_presets() {
-        for preset in &["", "dark", "light", "catppuccin", "material-darker"] {
+        for preset in ["", AUTO_PRESET].iter().chain(THEME_PRESETS) {
             let config = ThemeConfig {
                 preset: (*preset).into(),
                 ..Default::default()
@@ -1616,6 +1859,79 @@ selected = ""
             config
                 .validate()
                 .unwrap_or_else(|e| panic!("preset {preset:?} should validate, got: {e}"));
+        }
+    }
+
+    #[test]
+    fn every_listed_preset_resolves_to_valid_styles() {
+        for preset in THEME_PRESETS {
+            let t = preset_values(preset).unwrap();
+            for style in [
+                &t.selected,
+                &t.description,
+                &t.match_highlight,
+                &t.item_text,
+                &t.scrollbar,
+                &t.border,
+                &t.feedback_loading,
+                &t.feedback_empty,
+                &t.feedback_error,
+                &t.git_modified,
+                &t.git_staged,
+                &t.git_untracked,
+                &t.git_conflicted,
+            ] {
+                validate_style_str(preset, style).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn auto_preset_follows_the_background() {
+        let auto: GhostConfig = toml::from_str("[theme]\npreset = \"auto\"").unwrap();
+        let selected = |c: &GhostConfig, bg| c.theme.resolve(bg).unwrap().selected;
+        let preset = |name| preset_values(name).unwrap().selected;
+        assert_eq!(selected(&auto, Background::Dark), preset("dark"));
+        assert_eq!(selected(&auto, Background::Light), preset("light"));
+
+        let picked: GhostConfig = toml::from_str(
+            "[theme]\npreset = \"auto\"\nauto_dark = \"nord\"\nauto_light = \"solarized\"",
+        )
+        .unwrap();
+        assert_eq!(selected(&picked, Background::Dark), preset("nord"));
+        assert_eq!(selected(&picked, Background::Light), preset("solarized"));
+
+        let fixed: GhostConfig = toml::from_str("[theme]\npreset = \"nord\"").unwrap();
+        assert_eq!(selected(&fixed, Background::Light), preset("nord"));
+    }
+
+    #[test]
+    fn auto_dark_and_light_must_name_a_real_preset() {
+        for toml in ["auto_dark = \"auto\"", "auto_light = \"lite\""] {
+            let theme: ThemeConfig = toml::from_str(toml).unwrap();
+            let err = theme.validate().unwrap_err().to_string();
+            assert!(err.contains("theme.auto_"), "{err}");
+        }
+    }
+
+    #[test]
+    fn icon_settings_parse_and_validate() {
+        let config: GhostConfig = toml::from_str(
+            "[popup]\nicons = \"ascii\"\n[theme.icons]\ngit_branch = \"\u{e0a0}\"\nflag = \"\"",
+        )
+        .unwrap();
+        assert_eq!(config.popup.icons, IconMode::Ascii);
+        assert_eq!(config.theme.icons.git_branch.as_deref(), Some("\u{e0a0}"));
+        assert_eq!(config.theme.icons.flag.as_deref(), Some(""));
+        assert_eq!(config.theme.icons.command, None);
+        config.theme.validate().unwrap();
+        assert_eq!(GhostConfig::default().popup.icons, IconMode::Nerd);
+
+        for bad in ["abc", "\\u001b", "\u{1f600}!"] {
+            let theme: ThemeConfig =
+                toml::from_str(&format!("[icons]\ncommand = \"{bad}\"")).unwrap();
+            let err = theme.validate().unwrap_err().to_string();
+            assert!(err.contains("theme.icons.command"), "{err}");
         }
     }
 
@@ -1641,7 +1957,7 @@ selected = ""
             preset: "catppuccin".into(),
             ..Default::default()
         };
-        let resolved = config.resolve().unwrap();
+        let resolved = config.resolve(Background::Dark).unwrap();
         assert_eq!(resolved.selected, "fg:#cdd6f4 bg:#585b70 bold");
         assert_eq!(resolved.description, "fg:#6c7086");
         assert_eq!(resolved.match_highlight, "fg:#f9e2af bold");
@@ -1657,7 +1973,7 @@ selected = ""
             match_highlight: Some("underline".into()),
             ..Default::default()
         };
-        let resolved = config.resolve().unwrap();
+        let resolved = config.resolve(Background::Dark).unwrap();
         // Override wins
         assert_eq!(resolved.match_highlight, "underline");
         // Rest from preset
@@ -1671,7 +1987,7 @@ selected = ""
             preset: "nonexistent".into(),
             ..Default::default()
         };
-        assert!(config.resolve().is_err());
+        assert!(config.resolve(Background::Dark).is_err());
     }
 
     #[test]
@@ -1680,7 +1996,7 @@ selected = ""
             preset: "material-darker".into(),
             ..Default::default()
         };
-        let resolved = config.resolve().unwrap();
+        let resolved = config.resolve(Background::Dark).unwrap();
         assert_eq!(resolved.selected, "fg:#eeffff bg:#424242 bold");
         assert_eq!(resolved.description, "fg:#616161");
         assert_eq!(resolved.match_highlight, "fg:#ffcb6b bold");
@@ -1694,7 +2010,7 @@ selected = ""
             preset: "light".into(),
             ..Default::default()
         };
-        let resolved = config.resolve().unwrap();
+        let resolved = config.resolve(Background::Dark).unwrap();
         assert_eq!(resolved.selected, "fg:#1e1e2e bg:#dce0e8 bold");
         assert_eq!(resolved.description, "fg:#6c6f85");
         assert_eq!(resolved.match_highlight, "fg:#d20f39 bold");

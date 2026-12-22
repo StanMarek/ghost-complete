@@ -10,14 +10,15 @@ use gc_parser::{CprOwner, CprToken, TerminalParser};
 use tokio::signal::unix::{signal, SignalKind};
 use tokio::sync::{mpsc, Notify};
 
-use gc_config::GhostConfig;
+use gc_config::{Background, GhostConfig};
 
 use gc_suggest::latency;
 use gc_suggest::spec_dirs::{resolve_spec_dirs_with_provenance, SpecDirResolution};
 use gc_terminal::TerminalProfile;
 use portable_pty::PtySize;
 
-use crate::config_watch::{build_popup_theme, spawn_config_watcher};
+use crate::background;
+use crate::config_watch::{build_auto_themes, build_popup_theme, spawn_config_watcher};
 use crate::crash::{self, Panicked};
 use crate::cwd_sync::ProcessCwdSync;
 use crate::handler::{
@@ -138,14 +139,8 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     // Check what the config can get wrong before anything has side effects.
     let keybindings =
         Keybindings::from_config(&config.keybindings).context("invalid keybindings")?;
-    let resolved_theme = config.theme.resolve().context("invalid theme preset")?;
-    let theme = build_popup_theme(
-        &resolved_theme,
-        config.popup.borders,
-        config.popup.spinner,
-        config.popup.show_provider_errors,
-    )
-    .context("invalid theme")?;
+    let theme = build_popup_theme(config, Background::Dark).context("invalid theme")?;
+    let auto_themes = build_auto_themes(config).context("invalid theme")?;
 
     // Log tmux detection and propagate recursion guard to future panes
     if std::env::var("TMUX").is_ok() {
@@ -250,6 +245,7 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
             config.experimental.aws_sdk_fallback_to_cli,
         );
     handler.set_wrap_navigation(config.popup.wrap_navigation);
+    handler.set_auto_themes(auto_themes);
     let dynamic_notify = handler.dynamic_notify();
     let feedback_notify = handler.feedback_tick_notify();
     let detail_notify = handler.detail_redraw_notify();
@@ -263,7 +259,12 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
     // Config hot-reload: watch config.toml for changes
     let config_watcher_handle = if let Some(config_dir) = gc_config::config_dir() {
         let config_path = config_dir.join("config.toml");
-        match spawn_config_watcher(config_path, Arc::clone(&handler), Arc::clone(&passthrough)) {
+        match spawn_config_watcher(
+            config_path,
+            Arc::clone(&handler),
+            Arc::clone(&parser),
+            Arc::clone(&passthrough),
+        ) {
             Ok(handle) => Some(handle),
             Err(e) => {
                 tracing::warn!("failed to start config watcher: {e}");
@@ -329,6 +330,10 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
 
     // Channel to signal that one of the I/O tasks has finished, and why
     let (shutdown_tx, mut shutdown_rx) = mpsc::channel::<ShutdownCause>(1);
+
+    if config.theme.is_auto() {
+        background::query(&parser);
+    }
 
     // Task A: stdin → PTY (user keystrokes to shell, with popup interception)
     let mut input = InputRelay {
@@ -462,6 +467,12 @@ pub async fn run_proxy(shell: &OsStr, args: &[OsString], config: &GhostConfig) -
         h.flush_frecency();
     });
 
+    // Only after a normal exit: otherwise the terminal is gone, or Task B may
+    // still hold stdout and make us wait for it.
+    if cause == ShutdownCause::ShellExited {
+        background::stop_watching();
+    }
+
     // Return the terminal to cooked mode *before* the bounded reap below, so
     // nobody stares at a broken prompt while we wait for the shell.
     drop(raw_guard);
@@ -586,6 +597,8 @@ impl InputRelay {
             return self.relay_untouched(chunk);
         }
         self.read_at = Instant::now();
+        self.key_parser
+            .expect_background_reply(background::awaiting_reply(&self.parser));
         let Ok(keys) = crash::contain("stdin task", || self.key_parser.parse(chunk)) else {
             self.passthrough.engage("stdin task");
             return self.relay_untouched(chunk);
@@ -606,14 +619,18 @@ impl InputRelay {
     }
 
     fn relay_untouched(&mut self, chunk: &[u8]) -> Result<(), ShutdownCause> {
-        // The answer to a cursor position request we sent before the crash
-        // may still arrive. The shell must not see it, so look for it.
-        let awaits_own_cpr = {
+        // The answer to a cursor position or background color request we sent
+        // before the crash may still arrive. The shell must not see it, so
+        // look for it.
+        let (awaits_own_cpr, background_queried) = {
             let mut p = lock_recovering(&self.parser);
-            p.state_mut().prune_stale_cpr(CPR_STALE_THRESHOLD);
-            p.state().awaits_own_cpr()
+            let state = p.state_mut();
+            state.prune_stale_cpr(CPR_STALE_THRESHOLD);
+            let queried = state.colors_mut().awaiting_own_background();
+            (state.awaits_own_cpr(), queried)
         };
-        if awaits_own_cpr {
+        self.key_parser.expect_background_reply(background_queried);
+        if awaits_own_cpr || background_queried.is_some() {
             for key in self.key_parser.parse(chunk) {
                 self.forward_untouched(&key)?;
             }
@@ -631,6 +648,15 @@ impl InputRelay {
                 return Ok(());
             }
             return self.write_to_shell(format!("\x1b[{row};{col}R").as_bytes());
+        }
+        if matches!(key, KeyEvent::BackgroundReport(_)) {
+            let owner = lock_recovering(&self.parser)
+                .state_mut()
+                .colors_mut()
+                .claim_background_reply();
+            if owner == Some(CprOwner::Ours) {
+                return Ok(());
+            }
         }
         self.write_to_shell(&key_to_bytes(key))
     }
@@ -653,6 +679,27 @@ impl InputRelay {
     /// Deal with the key at the front of `self.keys`, removing it at the
     /// point from which it must not be forwarded again.
     fn process_key(&mut self, key: &KeyEvent) -> Flow {
+        if matches!(
+            key,
+            KeyEvent::BackgroundReport(_) | KeyEvent::ColorSchemeReport(_)
+        ) {
+            // About to be claimed, see below.
+            self.keys.pop_front();
+            let forward =
+                background::handle_report(key, &self.parser, &self.handler).unwrap_or_default();
+            if !forward.is_empty()
+                && write_pty_or_shutdown(
+                    self.pty_writer.as_mut(),
+                    forward,
+                    "forward terminal color report",
+                )
+                .is_err()
+            {
+                return Flow::Stop(ShutdownCause::ShellExited);
+            }
+            return Flow::Done;
+        }
+
         // CPR (Cursor Position Report) responses arrive here
         // from the real terminal. If we sent the request, consume
         // it for cursor sync. Otherwise forward it through the
@@ -890,7 +937,7 @@ impl OutputRelay {
 
     fn process(&mut self, chunk: &[u8], filtered: &[u8], progress: &mut OutputProgress) -> Flow {
         // Feed bytes through the VT parser to track terminal state
-        let (needs_cpr, display_dirty, viewport_scrolls) = {
+        let (needs_cpr, display_dirty, viewport_scrolls, rearm_scheme_reports) = {
             let mut p = match self.parser.lock() {
                 Ok(p) => p,
                 Err(e) => {
@@ -905,6 +952,7 @@ impl OutputRelay {
                 state.take_cursor_sync_requested(),
                 state.take_display_dirty(),
                 state.take_viewport_scroll_count(),
+                state.colors_mut().take_scheme_rearm(),
             )
         };
 
@@ -951,6 +999,13 @@ impl OutputRelay {
             stdout
                 .write_all(&cleanup)
                 .and_then(|()| stdout.write_all(filtered))
+                .and_then(|()| {
+                    if rearm_scheme_reports {
+                        stdout.write_all(background::SCHEME_REPORTS_ON)
+                    } else {
+                        Ok(())
+                    }
+                })
                 .and_then(|()| {
                     if send_cpr {
                         tracing::debug!("sending CPR request (CSI 6n)");

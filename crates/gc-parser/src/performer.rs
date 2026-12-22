@@ -59,10 +59,22 @@ impl Perform for TerminalState {
                         if subparams.first().copied() == Some(7) {
                             self.set_autowrap(enabled);
                         }
+                        if subparams.first().copied() == Some(2031) {
+                            self.colors_mut().program_set_scheme_reports(enabled);
+                        }
                     }
+                }
+                'n' if csi_param(params, 0, 0) == 996 => {
+                    self.colors_mut().program_queried_scheme();
                 }
                 _ => {}
             }
+            return;
+        }
+
+        // DECRQM: is mode 2031 set?
+        if intermediates == b"?$" && action == 'p' && csi_param(params, 0, 0) == 2031 {
+            self.colors_mut().program_probed_scheme_reports();
             return;
         }
 
@@ -166,6 +178,8 @@ impl Perform for TerminalState {
                 b'7' => self.save_cursor(),
                 b'8' => self.restore_cursor(),
                 b'M' => self.reverse_index(),
+                // RIS — full reset, which also turns color-scheme reports off
+                b'c' => self.colors_mut().program_set_scheme_reports(false),
                 _ => {}
             }
         }
@@ -188,6 +202,7 @@ impl Perform for TerminalState {
                         // the proxy can query the real terminal for the actual
                         // cursor position and correct any VT tracking drift.
                         self.request_cursor_sync();
+                        self.colors_mut().prompt_started();
                         self.set_prompt_row(self.cursor_row());
                         self.set_in_prompt(true);
                         tracing::debug!(
@@ -212,6 +227,15 @@ impl Perform for TerminalState {
                     _ => {}
                 }
             }
+            // OSC 10/11 — query (`?`) or set the foreground/background color.
+            // Extra parameters address the following colors, so
+            // `OSC 10 ; ? ; ?` queries both.
+            b"10" | b"11" => {
+                let offset = if params[0] == b"10" { 2 } else { 1 };
+                if params.get(offset).is_some_and(|p| *p == b"?") {
+                    self.colors_mut().program_queried_background();
+                }
+            }
             // OSC 7771 — Ghost Complete prompt boundary (terminal-agnostic)
             // Mirrors OSC 133 behavior but is emitted by our shell integration
             // on all terminals, including those without native OSC 133 support.
@@ -223,6 +247,7 @@ impl Perform for TerminalState {
                 match params[1] {
                     b"A" => {
                         self.request_cursor_sync();
+                        self.colors_mut().prompt_started();
                         self.set_prompt_row(self.cursor_row());
                         self.set_in_prompt(true);
                         tracing::debug!(

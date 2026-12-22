@@ -65,7 +65,7 @@ The workspace contains 9 crates under `crates/`:
 |-------|---------|------------------|
 | [`ghost-complete`](../crates/ghost-complete/) | Binary entry point, CLI (`clap`), install/uninstall, `status`, `doctor`, `crash-log`, `validate-specs` | clap |
 | [`gc-pty`](../crates/gc-pty/) | PTY proxy event loop — spawns shell, multiplexes stdin/stdout with `tokio::select!`, handles SIGWINCH, async generator merge, crash containment | portable-pty, tokio |
-| [`gc-parser`](../crates/gc-parser/) | VT escape sequence parsing — cursor position, screen dimensions, prompt boundaries (OSC 133 + OSC 7771), CWD (OSC 7), exported env (OSC 7773) | vte |
+| [`gc-parser`](../crates/gc-parser/) | VT escape sequence parsing — cursor position, screen dimensions, prompt boundaries (OSC 133 + OSC 7771), CWD (OSC 7), exported env (OSC 7773), and who asked the terminal for the cursor position or its colors | vte |
 | [`gc-buffer`](../crates/gc-buffer/) | Command line reconstruction — current command, argument position, pipes, redirects, quotes | |
 | [`gc-suggest`](../crates/gc-suggest/) | Suggestion engine — dispatches to providers, fuzzy-ranks with nucleo, async generators with transform pipelines and TTL caching | nucleo, serde_json |
 | [`gc-overlay`](../crates/gc-overlay/) | ANSI popup rendering — cursor save/restore, synchronized output, scroll-to-make-room, scrollbar, fuzzy match highlighting | |
@@ -143,7 +143,7 @@ The PTY proxy runs four concurrent worker tasks plus a main coordination loop:
 
 | Task | Spawn type | Role |
 |------|-----------|------|
-| **Task A** (stdin reader) | `spawn_blocking` | Reads user keystrokes, intercepts popup navigation when visible, forwards to shell PTY |
+| **Task A** (stdin reader) | `spawn_blocking` | Reads user keystrokes, intercepts popup navigation when visible, forwards to shell PTY. Also receives the terminal's replies: keeps the ones the proxy asked for (cursor position, background color for `theme.preset = "auto"`) and forwards the rest ([ADR 0009](adr/0009-terminal-color-queries.md)) |
 | **Task B** (PTY reader) | `spawn_blocking` | Reads shell output, runs VT parser, detects triggers, renders popup, forwards to stdout |
 | **Task C** (debounce timer) | `tokio::spawn` (only when `delay_ms > 0`) | Waits for typing pauses, fires delayed suggestion triggers |
 | **Task D** (merge loop) | `tokio::spawn` | Drains async generator results from an `mpsc` channel and merges them into the visible popup |

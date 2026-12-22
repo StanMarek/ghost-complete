@@ -153,6 +153,27 @@ fn panic_while_handling_a_key_clears_the_popup_and_loses_no_input() {
     assert_shell_works(&mut proc);
 }
 
+/// With `preset = "auto"` the proxy keeps the terminal's color reports from
+/// the shell. After a crash nobody does, so it must turn them off, and still
+/// swallow the reply it is waiting for.
+#[test]
+fn color_reports_do_not_reach_the_shell_after_a_crash() {
+    let mut proc = GhostProcess::spawn_with(
+        &[("GHOST_COMPLETE_TEST_PANIC", "shell-output")],
+        Some("[theme]\npreset = \"auto\"\n"),
+    );
+    the_crash_report(&proc);
+    proc.expect_output("\x1b[?2031h");
+    proc.expect_output("\x1b[?2031l");
+
+    proc.send_line("read held");
+    std::thread::sleep(Duration::from_millis(300));
+    proc.write_raw(b"a\x1b]11;rgb:0000/0000/0000\x07b\n");
+    proc.send_line("echo held=$held.");
+    proc.expect_output("held=ab.");
+    assert_shell_works(&mut proc);
+}
+
 #[test]
 fn panic_while_reading_shell_output_loses_no_output() {
     // The very first output, so everything below runs in passthrough.

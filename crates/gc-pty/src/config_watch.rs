@@ -10,8 +10,10 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
-use gc_config::GhostConfig;
-use gc_overlay::{parse_style, PopupTheme};
+use gc_config::{Background, GhostConfig, IconMode};
+use gc_overlay::{parse_style, IconSet, PopupTheme};
+use gc_parser::TerminalParser;
+use gc_suggest::SuggestionKind;
 use notify::{EventKind, RecursiveMode, Watcher};
 
 use crate::crash;
@@ -54,6 +56,7 @@ impl Drop for ConfigWatcherHandle {
 pub fn spawn_config_watcher(
     config_path: PathBuf,
     handler: Arc<Mutex<InputHandler>>,
+    parser: Arc<Mutex<TerminalParser>>,
     passthrough: Arc<Passthrough>,
 ) -> Result<ConfigWatcherHandle> {
     let (tx, rx) = std::sync::mpsc::channel::<notify::Result<notify::Event>>();
@@ -140,6 +143,9 @@ pub fn spawn_config_watcher(
             match applied {
                 Ok(()) => {
                     tracing::info!("config reloaded successfully");
+                    if config.theme.is_auto() && !passthrough.is_engaged() {
+                        crate::background::query(&parser);
+                    }
                     tracing::debug!(
                         "note: changes to delay_ms, max_results, providers, spec_dirs, \
                          and [experimental] require a restart to take effect"
@@ -166,18 +172,10 @@ pub fn spawn_config_watcher(
 /// Returns `Err` on theme/keybinding resolution failure or a poisoned handler
 /// lock; the caller keeps the previous config and never crashes.
 fn apply_config_reload(handler: &Arc<Mutex<InputHandler>>, config: &GhostConfig) -> Result<()> {
-    let resolved_theme = config
-        .theme
-        .resolve()
-        .map_err(|e| anyhow::anyhow!("theme preset: {e}"))?;
-
-    let theme = build_popup_theme(
-        &resolved_theme,
-        config.popup.borders,
-        config.popup.spinner,
-        config.popup.show_provider_errors,
-    )
-    .map_err(|e| anyhow::anyhow!("theme styles: {e}"))?;
+    let theme = build_popup_theme(config, Background::Dark)
+        .map_err(|e| anyhow::anyhow!("theme styles: {e}"))?;
+    let auto_themes =
+        build_auto_themes(config).map_err(|e| anyhow::anyhow!("theme styles: {e}"))?;
 
     let keybindings = Keybindings::from_config(&config.keybindings)
         .map_err(|e| anyhow::anyhow!("keybindings: {e}"))?;
@@ -203,6 +201,7 @@ fn apply_config_reload(handler: &Arc<Mutex<InputHandler>>, config: &GhostConfig)
             config.popup.tab_accepts_top,
         );
         h.set_wrap_navigation(config.popup.wrap_navigation);
+        h.set_auto_themes(auto_themes);
         (cleanup, h.overlay_write_ticket())
     };
     if !cleanup.is_empty() {
@@ -214,14 +213,54 @@ fn apply_config_reload(handler: &Arc<Mutex<InputHandler>>, config: &GhostConfig)
     Ok(())
 }
 
-/// Build a `PopupTheme` from a [`gc_config::ResolvedTheme`] (preset merged
-/// with user overrides), parsing each style string.
+/// The themes for a dark and a light background if the preset is `auto`.
+pub(crate) fn build_auto_themes(config: &GhostConfig) -> Result<Option<[PopupTheme; 2]>> {
+    if !config.theme.is_auto() {
+        return Ok(None);
+    }
+    Ok(Some([
+        build_popup_theme(config, Background::Dark)?,
+        build_popup_theme(config, Background::Light)?,
+    ]))
+}
+
+/// The icons that `popup.icons` and `[theme.icons]` ask for.
+pub fn icon_set(config: &GhostConfig) -> IconSet {
+    let icons = &config.theme.icons;
+    let overrides: Vec<_> = [
+        (SuggestionKind::Command, &icons.command),
+        (SuggestionKind::Subcommand, &icons.subcommand),
+        (SuggestionKind::Flag, &icons.flag),
+        (SuggestionKind::FilePath, &icons.file_path),
+        (SuggestionKind::Directory, &icons.directory),
+        (SuggestionKind::GitBranch, &icons.git_branch),
+        (SuggestionKind::GitTag, &icons.git_tag),
+        (SuggestionKind::GitRemote, &icons.git_remote),
+        (SuggestionKind::History, &icons.history),
+        (SuggestionKind::EnvVar, &icons.env_var),
+        (SuggestionKind::ProviderValue, &icons.provider_value),
+        (SuggestionKind::EnumValue, &icons.enum_value),
+    ]
+    .into_iter()
+    .filter_map(|(kind, icon)| Some((kind, icon.as_deref()?)))
+    .collect();
+    match config.popup.icons {
+        IconMode::Nerd => IconSet::nerd(&overrides),
+        IconMode::Ascii => IconSet::ascii(&overrides),
+        IconMode::None => IconSet::none(),
+    }
+}
+
+/// Build a `PopupTheme` from the config: the preset (for `auto`, the one for
+/// `background`) merged with user overrides, with each style string parsed.
 pub(crate) fn build_popup_theme(
-    resolved: &gc_config::ResolvedTheme,
-    borders: bool,
-    spinner: bool,
-    show_provider_errors: bool,
+    config: &GhostConfig,
+    background: Background,
 ) -> Result<PopupTheme> {
+    let resolved = config
+        .theme
+        .resolve(background)
+        .map_err(|e| anyhow::anyhow!("theme preset: {e}"))?;
     Ok(PopupTheme {
         selected_on: parse_style(&resolved.selected)
             .map_err(|e| anyhow::anyhow!("invalid theme.selected: {e}"))?,
@@ -249,9 +288,10 @@ pub(crate) fn build_popup_theme(
             .map_err(|e| anyhow::anyhow!("invalid theme.git_untracked: {e}"))?,
         git_conflicted_on: parse_style(&resolved.git_conflicted)
             .map_err(|e| anyhow::anyhow!("invalid theme.git_conflicted: {e}"))?,
-        borders,
-        spinner,
-        show_provider_errors,
+        borders: config.popup.borders,
+        spinner: config.popup.spinner,
+        show_provider_errors: config.popup.show_provider_errors,
+        icons: icon_set(config),
     })
 }
 
@@ -261,24 +301,57 @@ mod tests {
 
     #[test]
     fn test_build_popup_theme_valid() {
-        let resolved = gc_config::ResolvedTheme {
-            selected: "reverse".into(),
-            description: "dim".into(),
-            match_highlight: "bold".into(),
-            item_text: String::new(),
-            scrollbar: "dim".into(),
-            border: "dim".into(),
-            feedback_loading: "dim".into(),
-            feedback_empty: "dim".into(),
-            feedback_error: "dim fg:#f38ba8".into(),
-            git_modified: "fg:3".into(),
-            git_staged: "fg:2".into(),
-            git_untracked: "fg:6".into(),
-            git_conflicted: "fg:1 bold".into(),
-        };
-        let result = build_popup_theme(&resolved, true, true, false);
+        let mut config = GhostConfig::default();
+        config.popup.borders = true;
+        let result = build_popup_theme(&config, Background::Dark);
         assert!(result.is_ok());
         assert!(result.unwrap().borders);
+    }
+
+    #[test]
+    fn auto_theme_keeps_the_known_background_across_reloads() {
+        let handler = Arc::new(Mutex::new(
+            InputHandler::new(&[], gc_terminal::TerminalProfile::for_ghostty())
+                .expect("handler builds"),
+        ));
+        let selected = || handler.lock().unwrap().theme().selected_on.clone();
+        let preset =
+            |name: &str| parse_style(&gc_config::preset_values(name).unwrap().selected).unwrap();
+        let mut config = GhostConfig::default();
+        config.theme.preset = gc_config::AUTO_PRESET.into();
+        config.theme.auto_dark = "nord".into();
+        apply_config_reload(&handler, &config).unwrap();
+        assert_eq!(selected(), preset("nord"));
+
+        handler.lock().unwrap().set_background(Background::Light);
+        assert_eq!(selected(), preset("light"));
+        config.theme.auto_light = "solarized".into();
+        apply_config_reload(&handler, &config).unwrap();
+        assert_eq!(selected(), preset("solarized"));
+
+        config.theme.preset = "dracula".into();
+        apply_config_reload(&handler, &config).unwrap();
+        handler.lock().unwrap().set_background(Background::Dark);
+        assert_eq!(selected(), preset("dracula"));
+    }
+
+    #[test]
+    fn icon_settings_reach_the_theme() {
+        let mut config: GhostConfig = toml::from_str(
+            "[popup]\nicons = \"ascii\"\n[theme.icons]\ngit_branch = \"b\"\nenum_value = \"e\"",
+        )
+        .unwrap();
+        let theme = build_popup_theme(&config, Background::Dark).unwrap();
+        assert_eq!(
+            theme.icons,
+            IconSet::ascii(&[
+                (SuggestionKind::GitBranch, "b"),
+                (SuggestionKind::EnumValue, "e")
+            ])
+        );
+        config.popup.icons = IconMode::None;
+        assert_eq!(icon_set(&config), IconSet::none());
+        assert_eq!(icon_set(&GhostConfig::default()), IconSet::default());
     }
 
     /// A live config reload must carry `popup.render_block_ms` all the way
@@ -381,6 +454,7 @@ mod tests {
             let watcher_handle = spawn_config_watcher(
                 config_path.clone(),
                 Arc::clone(&handler),
+                Arc::new(Mutex::new(TerminalParser::new(24, 80))),
                 Arc::new(Passthrough::new(Arc::clone(&handler))),
             )
             .expect("watcher spawns");

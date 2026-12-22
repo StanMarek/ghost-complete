@@ -4,14 +4,6 @@ use unicode_width::UnicodeWidthStr;
 use crate::types::PopupLayout;
 use crate::util::display_text;
 
-/// Display-column width of the gutter area (" K ") in a popup row.
-///
-/// Nerd Font PUA codepoints used for kind icons (e.g. \u{F120}) report
-/// `UnicodeWidthChar::width == 1` but render as 2 columns in Nerd Font
-/// terminals. We use 4 (space + 2-col icon + space) to prevent off-by-one
-/// overflow in width calculations.
-pub(crate) const GUTTER_COLS: usize = 4;
-
 /// Display-column width of the gap rendered between suggestion text and its
 /// inline description. Two spaces: wide enough to be visually distinct from
 /// the text itself, narrow enough not to crowd out description content on
@@ -36,6 +28,7 @@ pub fn compute_layout(
     min_width: u16,
     max_width: u16,
     borders: bool,
+    gutter_cols: usize,
 ) -> PopupLayout {
     // Suppress rendering entirely when the terminal is too narrow for the
     // minimum popup width — rendering off-screen corrupts terminal state.
@@ -57,7 +50,7 @@ pub fn compute_layout(
         .iter()
         .skip(scroll_offset)
         .take(max_visible)
-        .map(item_display_width)
+        .map(|s| item_display_width(s, gutter_cols))
         .max()
         .unwrap_or(min_width.saturating_sub(border_pad) as usize);
     // Defense-in-depth: ensure the clamp upper bound is never below min_width.
@@ -97,8 +90,8 @@ pub fn compute_layout(
 
 /// Calculate display width for a single suggestion line.
 /// Format: " K text  description " where K is kind char.
-fn item_display_width(suggestion: &Suggestion) -> usize {
-    // gutter = GUTTER_COLS, then text, then optional "  desc", then trailing space
+fn item_display_width(suggestion: &Suggestion, gutter_cols: usize) -> usize {
+    // gutter, then text, then optional "  desc", then trailing space
     let (dt, _) = display_text(suggestion);
     let text_len = UnicodeWidthStr::width(dt);
     let desc_len = suggestion
@@ -106,7 +99,7 @@ fn item_display_width(suggestion: &Suggestion) -> usize {
         .as_ref()
         .map(|d| UnicodeWidthStr::width(d.as_str()) + DESC_GAP_COLS)
         .unwrap_or(0);
-    GUTTER_COLS + text_len + desc_len + TRAILING_PAD_COLS
+    gutter_cols + text_len + desc_len + TRAILING_PAD_COLS
 }
 
 #[cfg(test)]
@@ -114,6 +107,41 @@ mod tests {
     use super::*;
     use crate::types::{DEFAULT_MAX_POPUP_WIDTH, DEFAULT_MAX_VISIBLE, DEFAULT_MIN_POPUP_WIDTH};
     use gc_suggest::SuggestionKind;
+
+    // The default (Nerd Font) gutter.
+    const GUTTER_COLS: usize = 4;
+
+    fn item_display_width(suggestion: &Suggestion) -> usize {
+        super::item_display_width(suggestion, GUTTER_COLS)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn compute_layout(
+        suggestions: &[Suggestion],
+        scroll_offset: usize,
+        cursor_row: u16,
+        cursor_col: u16,
+        screen_rows: u16,
+        screen_cols: u16,
+        max_visible: usize,
+        min_width: u16,
+        max_width: u16,
+        borders: bool,
+    ) -> PopupLayout {
+        super::compute_layout(
+            suggestions,
+            scroll_offset,
+            cursor_row,
+            cursor_col,
+            screen_rows,
+            screen_cols,
+            max_visible,
+            min_width,
+            max_width,
+            borders,
+            GUTTER_COLS,
+        )
+    }
 
     fn make(text: &str, desc: Option<&str>) -> Suggestion {
         Suggestion {
@@ -414,7 +442,7 @@ mod tests {
     fn test_gutter_cols_accounts_for_nerd_font_width() {
         // GUTTER_COLS must be 4 to account for Nerd Font PUA icons rendering
         // as 2 columns: space(1) + icon(2) + space(1) = 4
-        assert_eq!(GUTTER_COLS, 4);
+        assert_eq!(crate::IconSet::default().cols(), GUTTER_COLS);
         // Simple command: gutter(4) + "ls"(2) + trailing(1) = 7
         let s = make("ls", None);
         assert_eq!(item_display_width(&s), GUTTER_COLS + 2 + TRAILING_PAD_COLS);

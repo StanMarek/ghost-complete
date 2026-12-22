@@ -56,6 +56,7 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # description_box_debounce_ms = 80  # Description-box selection debounce; 0 disables
 # tab_accepts_top = false  # Set true to make Tab accept the top suggestion when nothing is navigated (Fig/Kiro-style); Enter still runs the line
 # wrap_navigation = false  # Set true to wrap from the last suggestion to the first and back
+# icons = \"nerd\"  # \"nerd\", \"ascii\" (needs no Nerd Font), \"none\"
 
 # [suggest]
 # max_results = 50
@@ -96,7 +97,9 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # trigger = \"ctrl+/\"
 
 [theme]
-# preset = \"dark\"
+# preset = \"dark\"  # auto, dark, light, catppuccin, material-darker, tokyonight, gruvbox, nord, rose-pine, dracula, solarized
+# auto_dark = \"dark\"  # Preset that \"auto\" uses on a dark terminal background
+# auto_light = \"light\"  # Preset that \"auto\" uses on a light terminal background
 # selected = \"reverse\"
 # description = \"dim\"
 # match_highlight = \"bold\"
@@ -110,6 +113,20 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # git_staged = \"fg:2\"
 # git_untracked = \"fg:6\"
 # git_conflicted = \"fg:1 bold\"
+
+# [theme.icons]  # Replace single icons; at most 2 columns wide, \"\" leaves the icon out
+# command = \">\"
+# subcommand = \"+\"
+# flag = \"-\"
+# file_path = \".\"
+# directory = \"/\"
+# git_branch = \"*\"
+# git_tag = \"#\"
+# git_remote = \"@\"
+# history = \"!\"
+# env_var = \"$\"
+# provider_value = \"=\"
+# enum_value = \":\"
 
 # [experimental]
 # multi_terminal = false  # Set to true to enable unsupported/unknown terminals

@@ -1,3 +1,4 @@
+use gc_config::Background;
 use gc_overlay::frame::{build_popup_frame, PopupRow, ScrollbarCell, SpanStyle};
 use gc_overlay::types::{OverlayState, PopupLayout};
 use ratatui::layout::Rect;
@@ -7,6 +8,7 @@ use ratatui::widgets::{Block, Borders, Paragraph};
 use ratatui::Frame;
 
 use super::app::App;
+use super::fields;
 use super::sample::sample_suggestions;
 
 /// Parse a Ghost Complete style string (e.g. "reverse bold fg:#FF0000") into a
@@ -56,7 +58,28 @@ fn parse_hex_color(hex: &str) -> Option<Color> {
     Some(Color::Rgb(r, g, b))
 }
 
-/// Render the popup preview pane.
+/// Every preset in its own colors, one per line, with `current` marked.
+fn preset_lines(current: &str) -> Vec<Line<'static>> {
+    gc_config::THEME_PRESETS
+        .iter()
+        .filter_map(|name| Some((name, gc_config::preset_values(name).ok()?)))
+        .map(|(name, theme)| {
+            let marker = if *name == current { "\u{25b8}" } else { " " };
+            let item = parse_ratatui_style(&theme.item_text);
+            Line::from(vec![
+                Span::raw(format!("{marker} {name:<16}")),
+                Span::styled(" checkout ", parse_ratatui_style(&theme.selected)),
+                Span::raw(" "),
+                Span::styled("che", parse_ratatui_style(&theme.match_highlight)),
+                Span::styled("rry", item),
+                Span::styled("  Apply", parse_ratatui_style(&theme.description)),
+            ])
+        })
+        .collect()
+}
+
+/// Render the popup preview pane. On a field that names a preset, the presets
+/// to choose from are listed under the popup.
 pub fn render_preview(frame: &mut Frame, app: &App, area: Rect) {
     let block = Block::default()
         .title(" Preview ")
@@ -70,8 +93,47 @@ pub fn render_preview(frame: &mut Frame, app: &App, area: Rect) {
         return;
     }
 
+    let theme = &app.config.theme;
+    let displayed = app.displayed_fields();
+    let preset_field = displayed
+        .get(app.field_idx)
+        .copied()
+        .filter(|field| fields::is_preset_field(field));
+    let background = match preset_field {
+        Some(field) if field.key == "auto_light" => Background::Light,
+        _ => Background::Dark,
+    };
+
+    let mut popup_area = inner;
+    if let Some(field) = preset_field {
+        let configured = match field.key {
+            "auto_dark" => &theme.auto_dark,
+            "auto_light" => &theme.auto_light,
+            _ => &theme.preset,
+        };
+        let current = if configured.is_empty() {
+            field.default
+        } else {
+            configured
+        };
+        let mut lines = vec![Line::raw("")];
+        lines.extend(preset_lines(current));
+        let list_height = (lines.len() as u16).min(inner.height);
+        popup_area.height -= list_height;
+        let list_area = Rect {
+            y: popup_area.y + popup_area.height,
+            height: list_height,
+            ..inner
+        };
+        frame.render_widget(Paragraph::new(lines), list_area);
+    }
+    let inner = popup_area;
+    if inner.height < 3 {
+        return;
+    }
+
     // Resolve theme styles
-    let resolved = app.config.theme.resolve().unwrap_or_default();
+    let resolved = theme.resolve(background).unwrap_or_default();
     let selected_style = parse_ratatui_style(&resolved.selected);
     let description_style = parse_ratatui_style(&resolved.description);
     let match_highlight_style = parse_ratatui_style(&resolved.match_highlight);
@@ -105,9 +167,15 @@ pub fn render_preview(frame: &mut Frame, app: &App, area: Rect) {
         scroll_deficit: 0,
     };
 
-    let Some(popup_frame) =
-        build_popup_frame(&suggestions, &state, &layout, max_visible, borders, false)
-    else {
+    let Some(popup_frame) = build_popup_frame(
+        &suggestions,
+        &state,
+        &layout,
+        max_visible,
+        borders,
+        false,
+        &gc_pty::icon_set(&app.config),
+    ) else {
         return;
     };
 
@@ -234,5 +302,43 @@ mod tests {
         assert!(s.add_modifier.contains(Modifier::BOLD));
         assert_eq!(s.fg, Some(Color::Rgb(0x1e, 0x1e, 0x2e)));
         assert_eq!(s.bg, Some(Color::Rgb(0xdc, 0xe0, 0xe8)));
+    }
+
+    /// The preview pane as text, with `key` of the theme section focused.
+    fn preview_text(raw_toml: &str, key: &str) -> String {
+        use ratatui::{backend::TestBackend, Terminal};
+        let config = toml::from_str(raw_toml).unwrap();
+        let mut app = App::new(config, raw_toml.into(), "/tmp/config.toml".into());
+        app.section_idx = fields::SECTIONS.iter().position(|s| *s == "theme").unwrap();
+        app.field_idx = app
+            .displayed_fields()
+            .iter()
+            .position(|f| f.key == key)
+            .unwrap();
+        let mut terminal = Terminal::new(TestBackend::new(50, 30)).unwrap();
+        terminal
+            .draw(|f| render_preview(f, &app, f.area()))
+            .unwrap();
+        let buffer = terminal.backend().buffer();
+        buffer
+            .content()
+            .chunks(50)
+            .map(|row| row.iter().map(|c| c.symbol()).collect::<String>() + "\n")
+            .collect()
+    }
+
+    #[test]
+    fn presets_are_listed_while_one_is_being_chosen() {
+        let toml = "[popup]\nicons = \"ascii\"\n[theme]\npreset = \"auto\"\nauto_dark = \"nord\"\n";
+        let text = preview_text(toml, "auto_dark");
+        for preset in gc_config::THEME_PRESETS {
+            assert!(text.contains(preset), "{preset} missing:\n{text}");
+        }
+        assert!(text.contains("\u{25b8} nord"), "{text}");
+        assert!(text.contains(" + checkout"), "the popup stays:\n{text}");
+        assert!(preview_text(toml, "auto_light").contains("\u{25b8} light"));
+
+        let text = preview_text(toml, "selected");
+        assert!(!text.contains("tokyonight"), "{text}");
     }
 }

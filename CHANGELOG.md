@@ -41,6 +41,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   suggestion to the first and back (#197).
 - `ghost-complete doctor` warns when a key you bind is also used by zsh or by
   another action, and the config editor now rejects invalid key names (#197).
+- **The theme can follow the terminal's background.** `[theme] preset = "auto"`
+  asks the terminal for its background color and uses the `auto_dark` or
+  `auto_light` preset, at startup, on config reload, and when a terminal that
+  supports it reports that its colors changed (#198).
+- **Six more theme presets:** `tokyonight`, `gruvbox`, `nord`, `rose-pine`,
+  `dracula` and `solarized`. The config editor shows every preset in its own
+  colors while you choose one (#198).
+- **Icons without a Nerd Font.** `[popup] icons = "ascii"` uses plain
+  characters and `"none"` removes the icon column; `[theme.icons]` replaces
+  the icon of a single suggestion kind (#198).
 
 ### Changed
 

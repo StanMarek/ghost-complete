@@ -8,6 +8,8 @@ pub enum FieldType {
     Enum(&'static [&'static str]),
     /// Style string like "bold fg:#FF0000".
     StyleString,
+    /// Text of a popup icon.
+    Icon,
     /// Array of characters.
     CharArray,
     /// One key name, or several (see [`gc_config::KeyList`]).
@@ -42,12 +44,22 @@ pub const SECTIONS: &[&str] = &[
     "suggest.spec_cache",
     "keybindings",
     "theme",
+    "theme.icons",
     "paths",
     "experimental",
 ];
 
 pub fn supports_inherit(field: &FieldMeta) -> bool {
-    field.section == "theme" && field.key != "preset"
+    match field.section {
+        "theme" => !is_preset_field(field),
+        "theme.icons" => true,
+        _ => false,
+    }
+}
+
+/// Whether the field's value is the name of a theme preset.
+pub fn is_preset_field(field: &FieldMeta) -> bool {
+    field.section == "theme" && matches!(field.key, "preset" | "auto_dark" | "auto_light")
 }
 
 pub fn section_label(section: &str) -> &'static str {
@@ -59,11 +71,27 @@ pub fn section_label(section: &str) -> &'static str {
         "suggest.spec_cache" => "Spec Cache",
         "keybindings" => "Keybindings",
         "theme" => "Theme",
+        "theme.icons" => "Icons",
         "paths" => "Paths",
         "experimental" => "Experimental",
         _ => "Unknown",
     }
 }
+
+/// `theme.preset` choices: `auto`, then [`gc_config::THEME_PRESETS`].
+const PRESET_CHOICES: &[&str] = &[
+    "auto",
+    "dark",
+    "light",
+    "catppuccin",
+    "material-darker",
+    "tokyonight",
+    "gruvbox",
+    "nord",
+    "rose-pine",
+    "dracula",
+    "solarized",
+];
 
 pub fn all_fields() -> Vec<FieldMeta> {
     vec![
@@ -204,6 +232,14 @@ pub fn all_fields() -> Vec<FieldMeta> {
             default: "false",
             reload: ReloadBehavior::Live,
             help: "Wrap from the last suggestion to the first and back",
+        },
+        FieldMeta {
+            section: "popup",
+            key: "icons",
+            field_type: FieldType::Enum(&["nerd", "ascii", "none"]),
+            default: "nerd",
+            reload: ReloadBehavior::Live,
+            help: "Icons before suggestions; ascii needs no Nerd Font",
         },
         // suggest
         FieldMeta {
@@ -429,10 +465,26 @@ pub fn all_fields() -> Vec<FieldMeta> {
         FieldMeta {
             section: "theme",
             key: "preset",
-            field_type: FieldType::Enum(&["dark", "light", "catppuccin", "material-darker"]),
+            field_type: FieldType::Enum(PRESET_CHOICES),
             default: "dark",
             reload: ReloadBehavior::Live,
-            help: "Color theme preset",
+            help: "Color theme preset; auto follows the terminal background",
+        },
+        FieldMeta {
+            section: "theme",
+            key: "auto_dark",
+            field_type: FieldType::Enum(gc_config::THEME_PRESETS),
+            default: "dark",
+            reload: ReloadBehavior::Live,
+            help: "Preset that auto uses on a dark background",
+        },
+        FieldMeta {
+            section: "theme",
+            key: "auto_light",
+            field_type: FieldType::Enum(gc_config::THEME_PRESETS),
+            default: "light",
+            reload: ReloadBehavior::Live,
+            help: "Preset that auto uses on a light background",
         },
         FieldMeta {
             section: "theme",
@@ -537,6 +589,103 @@ pub fn all_fields() -> Vec<FieldMeta> {
             default: "",
             reload: ReloadBehavior::Live,
             help: "Style for the description of conflicted files",
+        },
+        // theme.icons
+        FieldMeta {
+            section: "theme.icons",
+            key: "command",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for commands; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "subcommand",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for subcommands; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "flag",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for options; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "file_path",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for files; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "directory",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for directories; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "git_branch",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for Git branches; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "git_tag",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for Git tags; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "git_remote",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for Git remotes; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "history",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for history lines; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "env_var",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for environment variables; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "provider_value",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for values from providers and generators; at most 2 columns wide",
+        },
+        FieldMeta {
+            section: "theme.icons",
+            key: "enum_value",
+            field_type: FieldType::Icon,
+            default: "",
+            reload: ReloadBehavior::Live,
+            help: "Icon for fixed argument values; at most 2 columns wide",
         },
         // paths
         FieldMeta {
@@ -772,6 +921,12 @@ mod tests {
                 "{section}.{key} did not survive serialize/deserialize round-trip"
             );
         }
+    }
+
+    #[test]
+    fn every_preset_can_be_chosen() {
+        assert_eq!(super::PRESET_CHOICES[0], gc_config::AUTO_PRESET);
+        assert_eq!(&super::PRESET_CHOICES[1..], gc_config::THEME_PRESETS);
     }
 
     #[test]

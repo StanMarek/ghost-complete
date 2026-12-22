@@ -43,6 +43,7 @@ Controls the popup appearance.
 | `description_box_debounce_ms` | integer | `80` | Debounce window (ms) for description-box updates on selection change. Holding arrow keys causes the box to update at most once per window, avoiding flicker. Set to `0` to disable debounce. Clamped to `[0, 500]`. |
 | `tab_accepts_top` | bool | `false` | When `true`, the accept key (Tab) accepts the top-ranked suggestion even when you haven't navigated yet, instead of forwarding a literal tab to the shell. Restores the Fig/Kiro "type, glance, Tab" flow without the extra arrow-key press. Only the `accept` action is affected: with the default bindings the `accept_and_enter` action (Enter) is a separate binding and still runs the command line, so a stray Enter never silently accepts the top suggestion. (If you rebind the `accept` action itself onto Enter, Enter becomes the accept key and will accept the top item.) |
 | `wrap_navigation` | bool | `false` | When `true`, moving up from the first suggestion (or with nothing selected) selects the last one, and moving down from the last selects the first. When `false`, up on the first suggestion clears the selection and down on the last does nothing. Page movement never wraps. |
+| `icons` | string | `"nerd"` | Icons in front of the suggestions. `"nerd"` needs a [Nerd Font](https://www.nerdfonts.com/); `"ascii"` uses plain characters that every font has; `"none"` removes the icon column. Replace single icons with [`[theme.icons]`](#themeicons). |
 
 ```toml
 [popup]
@@ -60,6 +61,7 @@ description_box_lines = 5
 description_box_debounce_ms = 80
 tab_accepts_top = false
 wrap_navigation = false
+icons = "nerd"
 ```
 
 Popup width is content-driven (sized to the longest visible suggestion) and clamped to `[min_width, max_width]`. Descriptions that don't fit are truncated with a single-column ellipsis (`…`). Set `description_box = "side"` to surface a wrapped description when the inline description would be hidden or truncated. The box is capped by `description_box_lines` and available rows without permanently widening the main popup.
@@ -231,7 +233,9 @@ Customize popup colors and styles. Values are space-separated SGR token strings.
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `preset` | string | `""` | Base preset: `dark`, `light`, `catppuccin`, `material-darker`. Empty uses `dark`. Field overrides below take priority over preset values. |
+| `preset` | string | `""` | Base preset: a name from [Presets](#presets), or `auto` to [follow the terminal's background](#automatic-dark-and-light). Empty uses `dark`. Field overrides below take priority over preset values. |
+| `auto_dark` | string | `""` | Preset that `auto` uses on a dark background. Empty uses `dark`. |
+| `auto_light` | string | `""` | Preset that `auto` uses on a light background. Empty uses `light`. |
 | `selected` | string | (from preset) | Style for the selected (highlighted) item |
 | `description` | string | (from preset) | Style for suggestion descriptions |
 | `match_highlight` | string | (from preset) | Style for fuzzy-matched characters |
@@ -262,6 +266,12 @@ feedback_error = "dim fg:#d20f39"
 | `light` | `fg:#1e1e2e bg:#dce0e8 bold` | `fg:#6c6f85` | `fg:#d20f39 bold` | *(none)* | `fg:#9ca0b0` | `fg:#9ca0b0` | `dim fg:#d20f39` |
 | `catppuccin` | `fg:#cdd6f4 bg:#585b70 bold` | `fg:#6c7086` | `fg:#f9e2af bold` | *(none)* | `fg:#585b70` | `fg:#585b70` | `dim fg:#f38ba8` |
 | `material-darker` | `fg:#eeffff bg:#424242 bold` | `fg:#616161` | `fg:#ffcb6b bold` | *(none)* | `fg:#424242` | `fg:#424242` | `dim fg:#ff5370` |
+| `tokyonight` | `fg:#c0caf5 bg:#283457 bold` | `fg:#565f89` | `fg:#ff9e64 bold` | *(none)* | `fg:#3b4261` | `fg:#3b4261` | `dim fg:#f7768e` |
+| `gruvbox` | `fg:#ebdbb2 bg:#504945 bold` | `fg:#928374` | `fg:#fabd2f bold` | *(none)* | `fg:#665c54` | `fg:#665c54` | `dim fg:#fb4934` |
+| `nord` | `fg:#eceff4 bg:#434c5e bold` | `fg:#616e88` | `fg:#88c0d0 bold` | *(none)* | `fg:#4c566a` | `fg:#4c566a` | `dim fg:#bf616a` |
+| `rose-pine` | `fg:#e0def4 bg:#403d52 bold` | `fg:#6e6a86` | `fg:#f6c177 bold` | *(none)* | `fg:#524f67` | `fg:#524f67` | `dim fg:#eb6f92` |
+| `dracula` | `fg:#f8f8f2 bg:#44475a bold` | `fg:#6272a4` | `fg:#f1fa8c bold` | *(none)* | `fg:#6272a4` | `fg:#6272a4` | `dim fg:#ff5555` |
+| `solarized` | `fg:#93a1a1 bg:#073642 bold` | `fg:#586e75` | `fg:#b58900 bold` | *(none)* | `fg:#586e75` | `fg:#586e75` | `dim fg:#dc322f` |
 
 | Preset | Git Modified | Git Staged | Git Untracked | Git Conflicted |
 |--------|--------------|------------|---------------|----------------|
@@ -269,8 +279,59 @@ feedback_error = "dim fg:#d20f39"
 | `light` | `fg:#df8e1d` | `fg:#40a02b` | `fg:#179299` | `fg:#d20f39 bold` |
 | `catppuccin` | `fg:#f9e2af` | `fg:#a6e3a1` | `fg:#94e2d5` | `fg:#f38ba8 bold` |
 | `material-darker` | `fg:#ffcb6b` | `fg:#c3e88d` | `fg:#89ddff` | `fg:#ff5370 bold` |
+| `tokyonight` | `fg:#e0af68` | `fg:#9ece6a` | `fg:#7dcfff` | `fg:#f7768e bold` |
+| `gruvbox` | `fg:#fabd2f` | `fg:#b8bb26` | `fg:#83a598` | `fg:#fb4934 bold` |
+| `nord` | `fg:#ebcb8b` | `fg:#a3be8c` | `fg:#88c0d0` | `fg:#bf616a bold` |
+| `rose-pine` | `fg:#f6c177` | `fg:#9ccfd8` | `fg:#c4a7e7` | `fg:#eb6f92 bold` |
+| `dracula` | `fg:#f1fa8c` | `fg:#50fa7b` | `fg:#8be9fd` | `fg:#ff5555 bold` |
+| `solarized` | `fg:#b58900` | `fg:#859900` | `fg:#2aa198` | `fg:#dc322f bold` |
 
 All presets leave `item_text` unstyled (default terminal foreground). `feedback_loading` and `feedback_empty` inherit `description` by default. Override `item_text` to colorize non-selected items.
+
+The named palettes use the published colors of their dark variants (Tokyo Night "night", Gruvbox dark, Rosé Pine main, Solarized dark). `ghost-complete config edit` shows every preset in its own colors while a preset field is selected.
+
+#### Automatic dark and light
+
+```toml
+[theme]
+preset = "auto"
+auto_dark = "tokyonight"
+auto_light = "light"
+```
+
+With `preset = "auto"`, Ghost Complete asks the terminal for its background color (`OSC 11`) at startup and whenever the config changes, and uses `auto_dark` or `auto_light` to match. The question doesn't delay anything: until the answer arrives, or if the terminal never answers, `auto_dark` applies. Field overrides such as `selected` apply on both backgrounds.
+
+Terminals that support color-scheme notifications (DECSET 2031) also tell Ghost Complete when their colors change, for example when macOS switches between light and dark. In other terminals, open a new shell or save the config to have the color checked again. An open popup keeps its colors until it is next redrawn.
+
+Programs that ask the terminal for its colors or for these notifications themselves, such as Neovim, still get their answers.
+
+#### `[theme.icons]`
+
+Replaces single icons, whatever [`popup.icons`](#popup) is set to, except that `"none"` shows no icons at all. An icon can be up to two columns wide; `""` leaves it blank.
+
+| Field | Suggestions | `"ascii"` icon |
+|-------|-------------|----------------|
+| `command` | Commands | `>` |
+| `subcommand` | Subcommands | `+` |
+| `flag` | Options | `-` |
+| `file_path` | Files | `.` |
+| `directory` | Directories | `/` |
+| `git_branch` | Git branches | `*` |
+| `git_tag` | Git tags | `#` |
+| `git_remote` | Git remotes | `@` |
+| `history` | History lines | `!` |
+| `env_var` | Environment variables | `$` |
+| `provider_value` | Values from providers and generators | `=` |
+| `enum_value` | Fixed argument values | `:` |
+
+```toml
+[popup]
+icons = "ascii"
+
+[theme.icons]
+git_branch = "\u2387"  # any character your font has
+flag = ""
+```
 
 #### Style String Syntax
 
@@ -632,7 +693,7 @@ If Ghost Complete can't start (see [Startup errors](#startup-errors)), it starts
 
 - **Terminal shell integration:** Ghostty's and Kitty's own zsh integration (cursor shape, titles, `jump_to_prompt`, the sudo and ssh helpers) keeps working in the shell behind Ghost Complete. `init.zsh` hands it over before starting Ghost Complete, and while it is loaded Ghost Complete leaves marking prompts to the terminal.
 - **Config hot-reload:** Some fields are applied live without restarting your shell. Others require a shell restart. See the table below.
-- **Nerd Font icons:** The popup gutter uses Nerd Font icons. If your terminal font doesn't include Nerd Font patches, you'll see placeholder characters. Use a [Nerd Font](https://www.nerdfonts.com/) for the best experience.
+- **Nerd Font icons:** The popup gutter uses Nerd Font icons. If your terminal font doesn't include Nerd Font patches, you'll see placeholder characters. Use a [Nerd Font](https://www.nerdfonts.com/), or set `[popup] icons = "ascii"`.
 - **History control:** Use `max_history_results` (not `providers.history`) to control history. Set to `0` to disable history entirely.
 - **Popup navigation:** PageUp, PageDown, Home, and End navigate the popup when it is visible and are forwarded to the shell when it is hidden. Rebind them with `page_up`, `page_down`, `first` and `last` in [`[keybindings]`](#keybindings).
 - **Installed shell scripts:** `ghost-complete install` copies `init.zsh` and `ghost-complete.zsh` into `~/.config/ghost-complete/shell/`. At startup the proxy rewrites either file when it differs from the copy built into the binary, so the scripts always match the binary you run, and edits made to them directly are reverted. To keep your own version of a script, make that file a symlink; symlinked scripts are never rewritten.
@@ -646,11 +707,12 @@ If the proxy can't start (a `config.toml` that doesn't parse, an invalid key nam
 | Section | Fields | Live Reload |
 |---------|--------|:-----------:|
 | `[theme]` | All fields | Yes |
+| `[theme.icons]` | All fields | Yes |
 | `[keybindings]` | All fields | Yes |
 | `[trigger]` | `auto_chars` | Yes |
 | `[trigger]` | `delay_ms` | No |
 | `[trigger]` | `auto_trigger` | Yes |
-| `[popup]` | `max_visible`, `borders`, `feedback_dismiss_ms`, `spinner`, `show_provider_errors`, `render_block_ms`, `min_width`, `max_width`, `description_box`, `description_box_max_width`, `description_box_lines`, `description_box_debounce_ms`, `tab_accepts_top`, `wrap_navigation` | Yes |
+| `[popup]` | `max_visible`, `borders`, `feedback_dismiss_ms`, `spinner`, `show_provider_errors`, `render_block_ms`, `min_width`, `max_width`, `description_box`, `description_box_max_width`, `description_box_lines`, `description_box_debounce_ms`, `tab_accepts_top`, `wrap_navigation`, `icons` | Yes |
 | `[suggest]` | All fields | No |
 | `[suggest.providers]` | All fields | No |
 | `[suggest.spec_cache]` | All fields | No |
