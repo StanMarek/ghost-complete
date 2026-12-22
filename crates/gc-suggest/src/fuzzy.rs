@@ -62,12 +62,27 @@ pub fn rank_with_mode(
     suggestions.retain_mut(|s| {
         let haystack = Utf32String::from(s.text.as_str());
         indices_buf.clear();
-        match pattern.indices(haystack.slice(..), &mut matcher, &mut indices_buf) {
+        let text_score = pattern.indices(haystack.slice(..), &mut matcher, &mut indices_buf);
+        indices_buf.sort_unstable();
+        indices_buf.dedup();
+        let alias_score = s
+            .aliases
+            .iter()
+            .filter_map(|alias| {
+                let haystack = Utf32String::from(alias.as_str());
+                pattern.score(haystack.slice(..), &mut matcher)
+            })
+            .max();
+        // The highlight covers the displayed text, so an alias-only match has
+        // no indices.
+        s.match_indices = if text_score.is_some() {
+            indices_buf.clone()
+        } else {
+            Vec::new()
+        };
+        match text_score.max(alias_score) {
             Some(score) => {
                 s.score = score;
-                indices_buf.sort_unstable();
-                indices_buf.dedup();
-                s.match_indices = indices_buf.clone();
                 true
             }
             None => false,

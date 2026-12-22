@@ -383,6 +383,9 @@
       ]
     },
     {
+      "aliases": [
+        "$0"
+      ],
       "description": "Shows help",
       "name": "help",
       "options": [
@@ -395,6 +398,9 @@
       ]
     },
     {
+      "aliases": [
+        "cc"
+      ],
       "description": "Clears Bit's cache from current working machine",
       "name": "clear-cache",
       "options": [
@@ -446,6 +452,9 @@
       ]
     },
     {
+      "aliases": [
+        "rm"
+      ],
       "args": {
         "description": "Component name, ID, or pattern"
       },
@@ -587,6 +596,9 @@
       "name": "pack"
     },
     {
+      "aliases": [
+        "d"
+      ],
       "args": {
         "description": "Component name or component id"
       },
@@ -730,6 +742,9 @@
       ]
     },
     {
+      "aliases": [
+        "e"
+      ],
       "args": {
         "description": "Component patterns"
       },
@@ -835,6 +850,9 @@
       ]
     },
     {
+      "aliases": [
+        "dependencies"
+      ],
       "description": "Manage dependencies",
       "name": "deps",
       "subcommands": [
@@ -1072,6 +1090,9 @@
       ]
     },
     {
+      "aliases": [
+        "mv"
+      ],
       "args": [
         {
           "description": "The component's current directory"
@@ -1107,6 +1128,9 @@
       ]
     },
     {
+      "aliases": [
+        "env"
+      ],
       "description": "List all components maintained by the workspace and their corresponding envs",
       "name": "envs",
       "subcommands": [
@@ -1178,6 +1202,9 @@
       ]
     },
     {
+      "aliases": [
+        "c"
+      ],
       "args": {
         "description": "Component name, component ID, or component pattern. Use component pattern to select multiple components. Use comma to separate patterns and \"!\" to exclude. E.g. \"ui/**, !ui/button\". Wrap the pattern with quotes"
       },
@@ -1243,6 +1270,9 @@
       "name": "ui-build"
     },
     {
+      "aliases": [
+        "U"
+      ],
       "args": [
         {
           "description": "Permitted values: [head, latest, reset, specific-version]"
@@ -1320,6 +1350,9 @@
       ]
     },
     {
+      "aliases": [
+        "in"
+      ],
       "args": {
         "description": "A list of packages to install"
       },
@@ -1400,10 +1433,16 @@
       ]
     },
     {
+      "aliases": [
+        "un"
+      ],
       "description": "Uninstall dependencies.\n\nbit uninstall [packages...]",
       "name": "uninstall"
     },
     {
+      "aliases": [
+        "up"
+      ],
       "args": {
         "description": "A string list of package names, or patterns (separated by space), e.g. \"@teambit/ @my-org/ui/\". The patterns should be in glob format. By default, all packages are selected"
       },
@@ -1484,6 +1523,9 @@
       "name": "component-issues"
     },
     {
+      "aliases": [
+        "t"
+      ],
       "args": {
         "description": "Component name, component id, or component pattern. Use component pattern to select multiple components. Use comma to separate patterns and \"!\" to exclude. e.g. \"ui/**, !ui/button\" wrap the pattern with quotes. By default, all new and modified are tagged"
       },
@@ -1973,6 +2015,9 @@
       ]
     },
     {
+      "aliases": [
+        "s"
+      ],
       "description": "Present the current status of components in the workspace, including indication of detected issues\n\nbit status",
       "name": "status",
       "options": [
@@ -2041,6 +2086,9 @@
       ]
     },
     {
+      "aliases": [
+        "at"
+      ],
       "args": {
         "description": "Component name, component id, or component pattern. Use component pattern to select multiple components. Use comma to separate patterns and \"!\" to exclude. e.g. \"ui/**, !ui/button\" wrap the pattern with quotes"
       },
@@ -2139,6 +2187,9 @@
       "name": "aspect"
     },
     {
+      "aliases": [
+        "E"
+      ],
       "args": {
         "description": "Component name, component id, or component pattern"
       },
@@ -2276,6 +2327,9 @@
       ]
     },
     {
+      "aliases": [
+        "ls"
+      ],
       "args": {
         "description": "Remote scope to list components from"
       },
@@ -2644,6 +2698,9 @@
       ]
     },
     {
+      "aliases": [
+        "l"
+      ],
       "description": "Manage lanes - if no sub-command is used, runs 'bit lane list'",
       "name": "lane",
       "subcommands": [
@@ -3157,6 +3214,9 @@
       ]
     },
     {
+      "aliases": [
+        "ms"
+      ],
       "args": {
         "description": "Component name, component ID, or component pattern"
       },
@@ -3465,6 +3525,9 @@
       "name": "use"
     },
     {
+      "aliases": [
+        "workspace-config"
+      ],
       "description": "Manage workspace config files.\n\nbit ws-config <sub-command>",
       "name": "ws-config",
       "subcommands": [

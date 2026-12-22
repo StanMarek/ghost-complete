@@ -30,9 +30,7 @@ export function convertSpec(figSpec) {
 
   // Convert subcommands
   if (figSpec.subcommands && Array.isArray(figSpec.subcommands)) {
-    result.subcommands = figSpec.subcommands
-      .map(convertSubcommand)
-      .filter(Boolean);
+    result.subcommands = convertSubcommands(figSpec.subcommands);
   }
 
   // Convert options
@@ -49,6 +47,26 @@ export function convertSpec(figSpec) {
 }
 
 /**
+ * Convert sibling subcommands. An alias that is already the name or alias of
+ * another sibling is dropped: it could only ever resolve to one of them.
+ */
+function convertSubcommands(figSubs) {
+  const subs = figSubs.map(convertSubcommand).filter(Boolean);
+  const taken = new Set(subs.map((sub) => sub.name));
+  for (const sub of subs) {
+    if (!sub.aliases) continue;
+    const free = sub.aliases.filter((alias) => {
+      if (taken.has(alias)) return false;
+      taken.add(alias);
+      return true;
+    });
+    if (free.length > 0) sub.aliases = free;
+    else delete sub.aliases;
+  }
+  return subs;
+}
+
+/**
  * Convert a Fig subcommand to Ghost Complete format.
  */
 function convertSubcommand(figSub) {
@@ -58,6 +76,10 @@ function convertSubcommand(figSub) {
 
   if (figSub.name !== undefined) {
     result.name = normalizeName(figSub.name);
+    if (Array.isArray(figSub.name)) {
+      const aliases = normalizeNameArray(figSub.name.slice(1));
+      if (aliases.length > 0) result.aliases = aliases;
+    }
   }
 
   if (figSub.description) {
@@ -70,9 +92,7 @@ function convertSubcommand(figSub) {
 
   // Recurse into nested subcommands
   if (figSub.subcommands && Array.isArray(figSub.subcommands)) {
-    result.subcommands = figSub.subcommands
-      .map(convertSubcommand)
-      .filter(Boolean);
+    result.subcommands = convertSubcommands(figSub.subcommands);
   }
 
   // Convert options
@@ -298,7 +318,8 @@ function convertSuggestion(figSug) {
 /**
  * Normalize a Fig name (string or string[]) to a single string.
  * For the top-level spec name, we want a single string.
- * For subcommands with aliases (e.g. ["ls", "list"]), use the first name.
+ * For subcommands with aliases (e.g. ["ls", "list"]), use the first name;
+ * convertSubcommand keeps the others in `aliases`.
  */
 function normalizeName(name) {
   if (Array.isArray(name)) {

@@ -53,7 +53,7 @@ where
             source: SuggestionSource::Env,
             score: 0,
             match_indices: Vec::new(),
-            priority: None,
+            ..Default::default()
         })
         .collect();
 

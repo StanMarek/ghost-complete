@@ -37,6 +37,9 @@
   ],
   "subcommands": [
     {
+      "aliases": [
+        "app"
+      ],
       "description": "Operations with apps. Uses helm. Flags are prepended with 'helm' can also be accurately described by helm documentation",
       "name": "apps",
       "options": [
@@ -211,14 +214,23 @@
           "name": "upgrade"
         },
         {
+          "aliases": [
+            "lt"
+          ],
           "description": "List templates available for installation",
           "name": "list-templates"
         },
         {
+          "aliases": [
+            "st"
+          ],
           "description": "Show versions available to install for an app template",
           "name": "show-tempate"
         },
         {
+          "aliases": [
+            "sa"
+          ],
           "description": "Show an app's available versions and revisions",
           "name": "show-app"
         },
@@ -313,6 +325,9 @@
       ]
     },
     {
+      "aliases": [
+        "cluster"
+      ],
       "description": "Operations on clusters",
       "name": "clusters"
     },
@@ -333,6 +348,9 @@
       "name": "kubectl"
     },
     {
+      "aliases": [
+        "-l"
+      ],
       "args": {
         "description": "The server url you want to login to",
         "name": "SERVER_URL"
@@ -353,22 +371,37 @@
       ]
     },
     {
+      "aliases": [
+        "machine"
+      ],
       "description": "Operations on machines",
       "name": "machines"
     },
     {
+      "aliases": [
+        "multiclusterapp"
+      ],
       "description": "Operations with multi-cluster apps",
       "name": "multiclusterapps"
     },
     {
+      "aliases": [
+        "namespace"
+      ],
       "description": "Operations on namespaces",
       "name": "namespaces"
     },
     {
+      "aliases": [
+        "node"
+      ],
       "description": "Operations on nodes",
       "name": "nodes"
     },
     {
+      "aliases": [
+        "project"
+      ],
       "description": "Operations on projects",
       "name": "projects"
     },
@@ -445,6 +478,9 @@
       ]
     },
     {
+      "aliases": [
+        "setting"
+      ],
       "description": "Show settings for the current server",
       "name": "settings",
       "subcommands": [
@@ -533,6 +569,9 @@
       "name": "token"
     },
     {
+      "aliases": [
+        "h"
+      ],
       "description": "Shows a list of commands or help for one command",
       "name": "help"
     }

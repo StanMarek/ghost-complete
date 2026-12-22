@@ -3,6 +3,11 @@
   "name": "tmux",
   "subcommands": [
     {
+      "aliases": [
+        "at",
+        "attach",
+        "attach-session"
+      ],
       "description": "Attach to last session",
       "name": "a",
       "options": [
@@ -82,6 +87,9 @@
       ]
     },
     {
+      "aliases": [
+        "bind-key"
+      ],
       "args": [
         {
           "description": "The key to bind",
@@ -134,6 +142,9 @@
       ]
     },
     {
+      "aliases": [
+        "break-pane"
+      ],
       "description": "Break a pane from an exiting into a new window",
       "name": "breakp",
       "options": [
@@ -216,6 +227,9 @@
       ]
     },
     {
+      "aliases": [
+        "capture-pane"
+      ],
       "description": "Capture the contents of a pane to a buffer",
       "name": "capturep",
       "options": [
@@ -591,6 +605,9 @@
       ]
     },
     {
+      "aliases": [
+        "clear-history"
+      ],
       "description": "Remove and clear history for a pane",
       "name": "clearhist"
     },
@@ -678,6 +695,9 @@
       ]
     },
     {
+      "aliases": [
+        "confirm-before"
+      ],
       "args": {
         "description": "The command to run",
         "isVariadic": true,
@@ -776,6 +796,9 @@
       ]
     },
     {
+      "aliases": [
+        "delete-buffer"
+      ],
       "description": "Delete a paste buffer",
       "name": "deleteb",
       "options": [
@@ -804,6 +827,9 @@
       ]
     },
     {
+      "aliases": [
+        "detach-client"
+      ],
       "description": "Detach a client from the server",
       "name": "detach",
       "options": [
@@ -860,6 +886,9 @@
       ]
     },
     {
+      "aliases": [
+        "display-menu"
+      ],
       "args": [
         {
           "description": "The name of the menu",
@@ -942,6 +971,9 @@
       ]
     },
     {
+      "aliases": [
+        "display-message"
+      ],
       "args": {
         "description": "The message to display",
         "isOptional": true,
@@ -1008,6 +1040,9 @@
       ]
     },
     {
+      "aliases": [
+        "display-panes"
+      ],
       "args": {
         "isOptional": true,
         "name": "template"
@@ -1054,6 +1089,9 @@
       ]
     },
     {
+      "aliases": [
+        "find-window"
+      ],
       "args": {
         "description": "A string to search for",
         "name": "match-string"
@@ -1114,6 +1152,9 @@
       ]
     },
     {
+      "aliases": [
+        "has-session"
+      ],
       "description": "Check and report if a session exists on the server",
       "name": "has",
       "options": [
@@ -1134,10 +1175,18 @@
       ]
     },
     {
+      "aliases": [
+        "if-shell"
+      ],
       "description": "Execute a tmux command if a shell-command succeeded",
       "name": "if"
     },
     {
+      "aliases": [
+        "join-pane",
+        "movep",
+        "move-pane"
+      ],
       "description": "Split a pane and move an existing one into the new space",
       "name": "joinp",
       "options": [
@@ -1196,6 +1245,9 @@
       ]
     },
     {
+      "aliases": [
+        "kill-pane"
+      ],
       "description": "Destroy a given pane",
       "name": "killp",
       "options": [
@@ -1226,6 +1278,9 @@
       "name": "kill-server"
     },
     {
+      "aliases": [
+        "kill-session"
+      ],
       "description": "Kill/delete sessions",
       "name": "kill-ses",
       "options": [
@@ -1258,6 +1313,9 @@
       ]
     },
     {
+      "aliases": [
+        "kill-window"
+      ],
       "description": "Destroy a given window",
       "name": "killw",
       "options": [
@@ -1284,6 +1342,9 @@
       ]
     },
     {
+      "aliases": [
+        "last-pane"
+      ],
       "description": "Select the previously selected pane",
       "name": "lastp",
       "options": [
@@ -1322,6 +1383,9 @@
       ]
     },
     {
+      "aliases": [
+        "last-window"
+      ],
       "description": "Select the previously selected window",
       "name": "last",
       "options": [
@@ -1342,6 +1406,9 @@
       ]
     },
     {
+      "aliases": [
+        "link-window"
+      ],
       "description": "Link a window to another",
       "name": "linkw",
       "options": [
@@ -1400,10 +1467,16 @@
       ]
     },
     {
+      "aliases": [
+        "list-buffers"
+      ],
       "description": "List paste buffers of a session",
       "name": "lsb"
     },
     {
+      "aliases": [
+        "list-clients"
+      ],
       "description": "List clients attached to a server",
       "name": "lsc",
       "options": [
@@ -1434,6 +1507,9 @@
       ]
     },
     {
+      "aliases": [
+        "list-commands"
+      ],
       "args": {
         "description": "The command to list syntax of",
         "isOptional": true,
@@ -1455,10 +1531,16 @@
       ]
     },
     {
+      "aliases": [
+        "list-keys"
+      ],
       "description": "List all key-bindings",
       "name": "lsk"
     },
     {
+      "aliases": [
+        "list-panes"
+      ],
       "description": "List panes of a window",
       "name": "lsp",
       "options": [
@@ -1510,6 +1592,9 @@
       ]
     },
     {
+      "aliases": [
+        "list-sessions"
+      ],
       "description": "List sessions managed by a server",
       "name": "ls",
       "options": [
@@ -1535,6 +1620,9 @@
       ]
     },
     {
+      "aliases": [
+        "list-windows"
+      ],
       "description": "List windows of a session",
       "name": "lsw",
       "options": [
@@ -1580,6 +1668,9 @@
       ]
     },
     {
+      "aliases": [
+        "load-buffer"
+      ],
       "args": {
         "description": "Load from this path",
         "name": "path"
@@ -1632,6 +1723,9 @@
       ]
     },
     {
+      "aliases": [
+        "lock-client"
+      ],
       "description": "Lock a client",
       "name": "lockc",
       "options": [
@@ -1652,10 +1746,16 @@
       ]
     },
     {
+      "aliases": [
+        "lock-server"
+      ],
       "description": "Lock all clients attached to the server",
       "name": "lock"
     },
     {
+      "aliases": [
+        "lock-session"
+      ],
       "description": "Lock all clients attached to a session",
       "name": "locks",
       "options": [
@@ -1676,6 +1776,9 @@
       ]
     },
     {
+      "aliases": [
+        "move-window"
+      ],
       "description": "Move a window to another",
       "name": "movew",
       "options": [
@@ -1740,6 +1843,9 @@
       ]
     },
     {
+      "aliases": [
+        "new-session"
+      ],
       "args": {
         "description": "A shell command to run when creating the session",
         "name": "shell-command"
@@ -1892,6 +1998,9 @@
       ]
     },
     {
+      "aliases": [
+        "new-window"
+      ],
       "args": {
         "description": "A shell command to run when creating the window",
         "name": "shell-command"
@@ -1992,6 +2101,9 @@
       ]
     },
     {
+      "aliases": [
+        "next-layout"
+      ],
       "description": "Move a window to the next layout",
       "name": "nextl",
       "options": [
@@ -2012,6 +2124,9 @@
       ]
     },
     {
+      "aliases": [
+        "next-window"
+      ],
       "description": "Move to the next window in a session",
       "name": "next",
       "options": [
@@ -2038,10 +2153,16 @@
       ]
     },
     {
+      "aliases": [
+        "paste-buffer"
+      ],
       "description": "Insert a paste buffer into the window",
       "name": "pasteb"
     },
     {
+      "aliases": [
+        "pipe-pane"
+      ],
       "args": {
         "description": "The shell-command to run",
         "isOptional": true,
@@ -2085,6 +2206,9 @@
       ]
     },
     {
+      "aliases": [
+        "previous-layout"
+      ],
       "description": "Move a window to the previous layout",
       "name": "prevl",
       "options": [
@@ -2105,6 +2229,9 @@
       ]
     },
     {
+      "aliases": [
+        "previous-window"
+      ],
       "description": "Move to the previous window in a session",
       "name": "prev",
       "options": [
@@ -2131,6 +2258,9 @@
       ]
     },
     {
+      "aliases": [
+        "refresh-client"
+      ],
       "args": {
         "description": "An adjustment value to use",
         "isOptional": true,
@@ -2260,6 +2390,9 @@
       ]
     },
     {
+      "aliases": [
+        "rename-session"
+      ],
       "args": {
         "description": "The new name of the session",
         "name": "new-name"
@@ -2284,6 +2417,9 @@
       ]
     },
     {
+      "aliases": [
+        "rename-window"
+      ],
       "args": {
         "description": "The new name of the window",
         "name": "new-name"
@@ -2308,6 +2444,9 @@
       ]
     },
     {
+      "aliases": [
+        "resize-pane"
+      ],
       "args": {
         "description": "Adjustment used with -ULDR",
         "name": "adjustment"
@@ -2392,6 +2531,9 @@
       ]
     },
     {
+      "aliases": [
+        "resize-window"
+      ],
       "args": {
         "description": "Adjustment used with -ULDR",
         "name": "adjustment"
@@ -2470,6 +2612,9 @@
       ]
     },
     {
+      "aliases": [
+        "respawn-pane"
+      ],
       "args": {
         "description": "A shell command to run when creating the pane",
         "isOptional": true,
@@ -2522,6 +2667,9 @@
       ]
     },
     {
+      "aliases": [
+        "respawn-window"
+      ],
       "args": {
         "description": "A shell command to run when creating the window",
         "isOptional": true,
@@ -2574,6 +2722,9 @@
       ]
     },
     {
+      "aliases": [
+        "rotate-window"
+      ],
       "description": "Rotate positions of panes in a window",
       "name": "rotatew",
       "options": [
@@ -2612,14 +2763,23 @@
       ]
     },
     {
+      "aliases": [
+        "run-shell"
+      ],
       "description": "Execute a command without create a new window",
       "name": "run"
     },
     {
+      "aliases": [
+        "save-buffer"
+      ],
       "description": "Save a paste buffer to a file",
       "name": "saveb"
     },
     {
+      "aliases": [
+        "select-layout"
+      ],
       "args": {
         "description": "Use the last preset layout used if not specified",
         "isOptional": true,
@@ -2669,6 +2829,9 @@
       ]
     },
     {
+      "aliases": [
+        "select-pane"
+      ],
       "description": "Make a pane the active one in the window",
       "name": "selectp",
       "options": [
@@ -2758,6 +2921,9 @@
       ]
     },
     {
+      "aliases": [
+        "select-window"
+      ],
       "description": "Select a window",
       "name": "selectw",
       "options": [
@@ -2802,6 +2968,9 @@
       ]
     },
     {
+      "aliases": [
+        "send-keys"
+      ],
       "description": "Send key(s) to a window",
       "name": "send"
     },
@@ -2810,10 +2979,16 @@
       "name": "send-prefix"
     },
     {
+      "aliases": [
+        "server-info"
+      ],
       "description": "Show every session, window, pane, etc",
       "name": "info"
     },
     {
+      "aliases": [
+        "set-buffer"
+      ],
       "args": {
         "description": "The data to set in the buffer",
         "name": "data"
@@ -2881,6 +3056,9 @@
       ]
     },
     {
+      "aliases": [
+        "set-environment"
+      ],
       "description": "(Un)set an environment variable",
       "name": "setenv"
     },
@@ -2889,18 +3067,30 @@
       "name": "set-hook"
     },
     {
+      "aliases": [
+        "set-option"
+      ],
       "description": "Set a session option",
       "name": "set"
     },
     {
+      "aliases": [
+        "set-window-option"
+      ],
       "description": "Set a window option",
       "name": "setw"
     },
     {
+      "aliases": [
+        "show-buffer"
+      ],
       "description": "Display the contents of a paste buffer",
       "name": "showb"
     },
     {
+      "aliases": [
+        "show-environment"
+      ],
       "description": "Display the environment",
       "name": "showenv",
       "options": [
@@ -2925,6 +3115,9 @@
       "name": "show-hooks"
     },
     {
+      "aliases": [
+        "show-messages"
+      ],
       "description": "Show client's message log",
       "name": "showmsgs",
       "options": [
@@ -2957,14 +3150,23 @@
       ]
     },
     {
+      "aliases": [
+        "show-options"
+      ],
       "description": "Show session options",
       "name": "show"
     },
     {
+      "aliases": [
+        "show-winsow-options"
+      ],
       "description": "Show window options",
       "name": "showw"
     },
     {
+      "aliases": [
+        "source-file"
+      ],
       "args": {
         "isVariadic": true,
         "name": "path"
@@ -2999,6 +3201,9 @@
       ]
     },
     {
+      "aliases": [
+        "split-window"
+      ],
       "args": {
         "description": "A shell command to run when creating the pane",
         "isOptional": true,
@@ -3100,10 +3305,16 @@
       ]
     },
     {
+      "aliases": [
+        "start-server"
+      ],
       "description": "Start a tmux server",
       "name": "start"
     },
     {
+      "aliases": [
+        "suspend-client"
+      ],
       "description": "Suspend a client",
       "name": "suspendc",
       "options": [
@@ -3124,6 +3335,9 @@
       ]
     },
     {
+      "aliases": [
+        "swap-pane"
+      ],
       "description": "Swap two panes",
       "name": "swapp",
       "options": [
@@ -3182,6 +3396,9 @@
       ]
     },
     {
+      "aliases": [
+        "swap-window"
+      ],
       "description": "Swap two windows",
       "name": "swapw",
       "options": [
@@ -3222,6 +3439,9 @@
       ]
     },
     {
+      "aliases": [
+        "switch-client"
+      ],
       "description": "Switch the client to another session",
       "name": "switchc",
       "options": [
@@ -3301,6 +3521,9 @@
       ]
     },
     {
+      "aliases": [
+        "unbind-key"
+      ],
       "args": {
         "description": "The key to unbind",
         "name": "key"
@@ -3338,6 +3561,9 @@
       ]
     },
     {
+      "aliases": [
+        "unlink-window"
+      ],
       "description": "Unlink a window",
       "name": "unlinkw",
       "options": [
@@ -3364,6 +3590,9 @@
       ]
     },
     {
+      "aliases": [
+        "wait-for"
+      ],
       "args": {
         "description": "Wait for this channel",
         "name": "channel"

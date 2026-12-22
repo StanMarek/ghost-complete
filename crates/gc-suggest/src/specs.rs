@@ -177,6 +177,9 @@ pub fn sanitize_spec_strings(spec: &mut CompletionSpec) {
     let mut stack: Vec<&mut SubcommandSpec> = spec.subcommands.iter_mut().collect();
     while let Some(sub) = stack.pop() {
         sanitize_string(&mut sub.name);
+        for alias in &mut sub.aliases {
+            sanitize_string(alias);
+        }
         sanitize_opt(&mut sub.description);
         for arg in &mut sub.args {
             sanitize_arg_spec(arg);
@@ -271,6 +274,10 @@ pub struct CompletionSpec {
 #[derive(Debug, Clone, Deserialize)]
 pub struct SubcommandSpec {
     pub name: String,
+    /// Other names the subcommand answers to (`npm i` for `npm install`).
+    /// They resolve when typed; the popup lists only `name`.
+    #[serde(default)]
+    pub aliases: Vec<String>,
     pub description: Option<String>,
     #[serde(default)]
     pub subcommands: Vec<SubcommandSpec>,
@@ -2542,11 +2549,17 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
             // tokens too. Option `args` arrays are positional; flattening them
             // here would make later option values look like subcommands.
             if let Some(opt) = find_option(current_options, arg) {
-                let consumed = completed_option_value_count(args, arg_idx, opt);
-                if consumed > 0 {
-                    arg_idx += 1 + consumed;
-                    continue;
-                }
+                arg_idx += 1 + completed_option_value_count(args, arg_idx, opt);
+                continue;
+            }
+            // A few subcommands have a flag-like alias (`pnpm -r`).
+            let sub = (!past_positional)
+                .then(|| find_subcommand(current_subcommands, arg))
+                .flatten();
+            if let Some(sub) = sub {
+                current_subcommands = &sub.subcommands;
+                current_options = &sub.options;
+                current_args = &sub.args;
             }
             arg_idx += 1;
             continue;
@@ -2554,7 +2567,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
 
         // Try to match a subcommand (only before the first positional arg)
         if !past_positional {
-            if let Some(sub) = current_subcommands.iter().find(|s| s.name == *arg) {
+            if let Some(sub) = find_subcommand(current_subcommands, arg) {
                 current_subcommands = &sub.subcommands;
                 current_options = &sub.options;
                 current_args = &sub.args;
@@ -2574,6 +2587,7 @@ pub fn resolve_spec(spec: &CompletionSpec, ctx: &CommandContext) -> SpecResoluti
         .iter()
         .map(|s| Suggestion {
             text: s.name.clone(),
+            aliases: s.aliases.clone(),
             description: s.description.clone(),
             kind: SuggestionKind::Subcommand,
             source: SuggestionSource::Spec,
@@ -2897,6 +2911,49 @@ fn find_option<'a>(options: &'a [OptionSpec], flag: &str) -> Option<&'a OptionSp
         .find(|o| o.name.iter().any(|n| n == base_flag))
 }
 
+/// Find a subcommand by name, else by alias. Names win so that a stray alias
+/// can never shadow a real subcommand.
+fn find_subcommand<'a>(
+    subcommands: &'a [SubcommandSpec],
+    token: &str,
+) -> Option<&'a SubcommandSpec> {
+    subcommands.iter().find(|s| s.name == token).or_else(|| {
+        subcommands
+            .iter()
+            .find(|s| s.aliases.iter().any(|alias| alias == token))
+    })
+}
+
+/// Drop aliases that are blank or already taken by a sibling subcommand.
+fn validate_subcommand_aliases(
+    subcommands: &mut [SubcommandSpec],
+    spec_name: &str,
+    warnings: &mut Vec<String>,
+) {
+    if subcommands.iter().all(|s| s.aliases.is_empty()) {
+        return;
+    }
+    let mut taken: HashSet<String> = subcommands.iter().map(|s| s.name.clone()).collect();
+    for sub in subcommands {
+        let SubcommandSpec { name, aliases, .. } = sub;
+        aliases.retain(|alias| {
+            if alias.trim().is_empty() {
+                warnings.push(format!(
+                    "subcommand `{name}` in {spec_name} has an empty alias; dropping"
+                ));
+                return false;
+            }
+            if !taken.insert(alias.clone()) {
+                warnings.push(format!(
+                    "alias `{alias}` of subcommand `{name}` in {spec_name} is already taken by a sibling; dropping"
+                ));
+                return false;
+            }
+            true
+        });
+    }
+}
+
 /// Walk all generators in a spec tree, validate their transform pipelines,
 /// and remove generators with invalid pipelines. Returns warnings for each
 /// removed generator.
@@ -2912,8 +2969,10 @@ pub fn validate_spec_generators(spec: &mut CompletionSpec) -> Vec<String> {
         }
     }
 
+    validate_subcommand_aliases(&mut spec.subcommands, &spec.name, &mut warnings);
     let mut stack: Vec<&mut SubcommandSpec> = spec.subcommands.iter_mut().collect();
     while let Some(sub) = stack.pop() {
+        validate_subcommand_aliases(&mut sub.subcommands, &spec.name, &mut warnings);
         validate_args_generators(&mut sub.args, &spec.name, &mut warnings);
         for opt in &mut sub.options {
             for arg_spec in opt.args.iter_mut().chain(opt.extra_args.iter_mut()) {
@@ -3153,6 +3212,8 @@ pub fn estimated_heap_bytes(spec: &CompletionSpec) -> usize {
     let mut stack: Vec<&SubcommandSpec> = spec.subcommands.iter().collect();
     while let Some(sub) = stack.pop() {
         total += sub.name.len();
+        total += sub.aliases.capacity() * std::mem::size_of::<String>();
+        total += sub.aliases.iter().map(|a| a.len()).sum::<usize>();
         total += opt_string_heap(&sub.description);
         total += sub.args.capacity() * std::mem::size_of::<ArgSpec>();
         total += sub.args.iter().map(arg_spec_heap).sum::<usize>();
@@ -4633,6 +4694,7 @@ mod tests {
         for i in 0..200 {
             tail.push(SubcommandSpec {
                 name: format!("s{i}"),
+                aliases: Vec::new(),
                 description: None,
                 subcommands: Vec::new(),
                 options: Vec::new(),
@@ -4644,6 +4706,24 @@ mod tests {
         // Should not panic / stack-overflow
         let warnings = validate_spec_generators(&mut spec);
         assert!(warnings.is_empty());
+    }
+
+    #[test]
+    fn aliases_taken_by_a_sibling_are_dropped_with_a_warning() {
+        let mut spec: CompletionSpec = serde_json::from_str(
+            r#"{"name": "tool", "subcommands": [
+                {"name": "remove", "aliases": ["rm", "delete", " "]},
+                {"name": "purge", "aliases": ["rm"]},
+                {"name": "delete"},
+                {"name": "group", "subcommands": [{"name": "a", "aliases": ["a"]}]}
+            ]}"#,
+        )
+        .unwrap();
+        let warnings = validate_spec_generators(&mut spec);
+        assert_eq!(warnings.len(), 4, "{warnings:?}");
+        assert_eq!(spec.subcommands[0].aliases, ["rm"]);
+        assert!(spec.subcommands[1].aliases.is_empty());
+        assert!(spec.subcommands[3].subcommands[0].aliases.is_empty());
     }
 
     #[test]

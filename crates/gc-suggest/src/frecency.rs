@@ -716,8 +716,7 @@ mod tests {
             kind: SuggestionKind::Subcommand,
             source: SuggestionSource::Spec,
             score: 100,
-            match_indices: vec![],
-            priority: None,
+            ..Default::default()
         }];
 
         db.boost_scores(&mut suggestions, Some("git"));
@@ -738,8 +737,7 @@ mod tests {
             kind: SuggestionKind::History,
             source: SuggestionSource::History,
             score: 42,
-            match_indices: vec![],
-            priority: None,
+            ..Default::default()
         }];
         db.boost_scores(&mut suggestions, None);
         assert_eq!(suggestions[0].score, 42);
@@ -817,8 +815,7 @@ mod tests {
             kind: SuggestionKind::History,
             source: SuggestionSource::History,
             score: 10,
-            match_indices: vec![],
-            priority: None,
+            ..Default::default()
         }];
 
         // Even when called with Some("git"), history items should look up with None

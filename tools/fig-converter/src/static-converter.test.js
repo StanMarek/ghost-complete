@@ -55,6 +55,40 @@ describe('convertSpec', () => {
     assert.equal(result.subcommands[0].subcommands[0].args.length, 2);
   });
 
+  it('keeps the other names of a subcommand as aliases', () => {
+    const { subcommands } = convertSpec({
+      name: 'npm',
+      subcommands: [
+        { name: ['install', 'i', , 'add'] },
+        { name: ['update'] },
+        { name: 'ls' },
+        { name: 'recursive', subcommands: [{ name: ['run', 'run-script'] }] },
+      ],
+    });
+    assert.deepStrictEqual(subcommands, [
+      { name: 'install', aliases: ['i', 'add'] },
+      { name: 'update' },
+      { name: 'ls' },
+      { name: 'recursive', subcommands: [{ name: 'run', aliases: ['run-script'] }] },
+    ]);
+  });
+
+  it('drops an alias that a sibling already uses', () => {
+    const { subcommands } = convertSpec({
+      name: 'tool',
+      subcommands: [
+        { name: ['remove', 'rm', 'delete'] },
+        { name: ['purge', 'rm'] },
+        { name: 'delete' },
+      ],
+    });
+    assert.deepStrictEqual(subcommands, [
+      { name: 'remove', aliases: ['rm'] },
+      { name: 'purge' },
+      { name: 'delete' },
+    ]);
+  });
+
   it('converts options with array names', () => {
     const result = convertSpec({
       name: 'test',

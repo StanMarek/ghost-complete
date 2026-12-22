@@ -87,6 +87,10 @@ pub enum SuggestionSource {
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Suggestion {
     pub text: String,
+    /// Other names the query may match (`rb` for npm's `rebuild`). They are
+    /// never shown or inserted.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub aliases: Vec<String>,
     pub description: Option<String>,
     pub kind: SuggestionKind,
     pub source: SuggestionSource,
@@ -110,6 +114,7 @@ impl Default for Suggestion {
         // to Command (which would misclassify silently).
         Self {
             text: String::new(),
+            aliases: Vec::new(),
             description: None,
             kind: SuggestionKind::ProviderValue,
             source: SuggestionSource::Provider,

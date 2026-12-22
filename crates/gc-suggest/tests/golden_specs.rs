@@ -568,6 +568,7 @@ fn aws_no_corrected_in_warnings() {
     }
     let aws_root = gc_suggest::specs::SubcommandSpec {
         name: "aws".to_string(),
+        aliases: Vec::new(),
         description: aws.description.clone(),
         subcommands: aws.subcommands.clone(),
         options: aws.options.clone(),

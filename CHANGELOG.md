@@ -32,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Subcommand aliases resolve: `npm i`, `pnpm i`, `cargo b`, `npm list` and
+  hundreds more.** The spec converter kept only the first name of a
+  subcommand, so completing after any of its short forms offered the parent
+  command's subcommands instead. Specs now carry the other names in
+  `aliases`. The popup still lists one name per subcommand, and typing an
+  alias finds it (`npm rb` offers `rebuild`) (#189).
 - **`node`, `python`, `tsx`, `cargo --manifest-path` and about 50 other
   commands complete files again.** Their Fig specs list files by extension or
   name through a helper that the spec converter could not read, so those

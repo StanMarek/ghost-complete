@@ -46,7 +46,8 @@ Ghost Complete uses a Fig-compatible JSON format for completion specs. Specs def
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `name` | string | Yes | Subcommand name |
+| `name` | string | Yes | Subcommand name, the one the popup lists |
+| `aliases` | string[] | No | Other names that resolve to this subcommand (`["i", "add"]` for npm's `install`). They are not listed, but typing one finds the subcommand. An alias equal to a sibling's name or alias is dropped with a `validate-specs` warning |
 | `description` | string | No | Description shown in the popup |
 | `priority` | u8 | No | Rank override, see [Priority and ranking](#priority-and-ranking) |
 | `subcommands` | SubcommandSpec[] | No | Nested subcommands (recursive) |
@@ -564,7 +565,7 @@ This checks JSON syntax and schema compliance, reporting errors with file names 
 When you type a command, Ghost Complete:
 
 1. Looks up the spec by the command name (first word)
-2. Walks through your typed arguments, matching subcommands greedily
+2. Walks through your typed arguments, matching subcommands (by name, then by alias) greedily
 3. At the deepest matched position, collects available subcommands, options, and generators
 4. If the preceding word was a flag that takes an argument, uses that flag's `args` spec for templates/generators
 5. Feeds all candidates into the fuzzy ranker with your current input as the query

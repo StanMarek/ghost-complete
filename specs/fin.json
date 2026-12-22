@@ -148,6 +148,9 @@
           "name": "dump"
         },
         {
+          "aliases": [
+            "ls"
+          ],
           "description": "Show list of existing databases",
           "name": "list"
         },
@@ -314,6 +317,9 @@
           "priority": 70
         },
         {
+          "aliases": [
+            "rm"
+          ],
           "args": {
             "generators": [
               {
@@ -659,6 +665,9 @@
           ]
         },
         {
+          "aliases": [
+            "rm"
+          ],
           "args": {
             "isVariadic": true,
             "name": "VAR"
@@ -853,6 +862,9 @@
       ]
     },
     {
+      "aliases": [
+        "rc"
+      ],
       "args": {
         "name": "command"
       },
@@ -949,6 +961,9 @@
       "name": "vhosts"
     },
     {
+      "aliases": [
+        "d"
+      ],
       "description": "Run Docker commands directly",
       "name": "docker",
       "subcommands": [
@@ -13350,6 +13365,9 @@
               ]
             },
             {
+              "aliases": [
+                "convert"
+              ],
               "args": {
                 "generators": [
                   {
@@ -14658,6 +14676,9 @@
       ]
     },
     {
+      "aliases": [
+        "dc"
+      ],
       "description": "Run Docker Compose commands directly",
       "name": "docker-compose",
       "options": [
@@ -14896,6 +14917,9 @@
           ]
         },
         {
+          "aliases": [
+            "convert"
+          ],
           "args": {
             "generators": [
               {
@@ -16202,6 +16226,9 @@
       ]
     },
     {
+      "aliases": [
+        "dm"
+      ],
       "args": {
         "name": "command"
       },
@@ -16292,6 +16319,11 @@
       ]
     },
     {
+      "aliases": [
+        "--version",
+        "v",
+        "-v"
+      ],
       "description": "Print fin version. [v, -v] prints short version",
       "name": "version"
     }
