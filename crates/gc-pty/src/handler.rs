@@ -2969,62 +2969,53 @@ impl InputHandler {
             ScreenSize { rows, cols }
         };
 
-        let (delete_chars, replacement, command) = if selected.kind
-            == gc_suggest::SuggestionKind::History
-        {
-            // History: delete the entire buffer up to cursor, then type
-            // the full command. Cursor is always at buffer end when
-            // popup is visible (arrow keys dismiss), but we use cursor
-            // (not buffer.chars().count()) because over-deleting past
-            // cursor into the prompt would be worse than leaving
-            // trailing chars.
-            //
-            // Defense-in-depth: clamp cursor to buffer length even
-            // though set_command_buffer already clamps, to prevent PTY
-            // corruption if an unclamped value ever reaches here.
-            let buf_len = buffer.chars().count();
-            let safe_cursor = cursor.min(buf_len);
-            if safe_cursor != buf_len {
-                tracing::warn!(
-                    cursor = safe_cursor,
-                    buffer_len = buf_len,
-                    "history accept: cursor not at end of buffer — \
+        let (delete_chars, replacement, command) =
+            if selected.kind == gc_suggest::SuggestionKind::History {
+                // History: delete the entire buffer up to cursor, then type
+                // the full command. Cursor is always at buffer end when
+                // popup is visible (arrow keys dismiss), but we use cursor
+                // (not buffer.chars().count()) because over-deleting past
+                // cursor into the prompt would be worse than leaving
+                // trailing chars.
+                //
+                // Defense-in-depth: clamp cursor to buffer length even
+                // though set_command_buffer already clamps, to prevent PTY
+                // corruption if an unclamped value ever reaches here.
+                let buf_len = buffer.chars().count();
+                let safe_cursor = cursor.min(buf_len);
+                if safe_cursor != buf_len {
+                    tracing::warn!(
+                        cursor = safe_cursor,
+                        buffer_len = buf_len,
+                        "history accept: cursor not at end of buffer — \
                          using cursor position to avoid over-deleting into prompt"
-                );
-            }
-            (safe_cursor, selected.text.clone(), ctx.command)
-        } else {
-            // Delete one 0x7F per ON-SCREEN character of the current word, NOT
-            // per character of the tokenizer-decoded `current_word`. The raw
-            // buffer can hold backslash escapes / an opening quote (e.g.
-            // `My\ Folder/` or `'My Fo`) that the tokenizer strips; counting
-            // the decoded word would under-delete by exactly those bytes and
-            // leave stray chars before the replacement. Compute the span from
-            // the raw word start up to the cursor instead.
-            let byte_cursor = char_to_byte_offset(buffer, cursor);
-            let raw_word_start = current_word_raw_start(buffer, byte_cursor);
-            // In a quoted context the raw word start points at the opening
-            // quote, but that quote is structural and must survive the accept —
-            // the quoted escape arms emit bare text assuming it does. Stop the
-            // delete span after the opening quote so it is preserved; the
-            // unquoted case deletes the whole raw word unchanged.
-            let delete_start =
-                current_word_delete_start(buffer, raw_word_start, byte_cursor, ctx.quote_state);
-            let on_screen_word_len = buffer[delete_start..byte_cursor].chars().count();
-            // Filesystem suggestions go through shell-escape so paths
-            // containing spaces or other metacharacters survive
-            // re-parsing by the shell. The chaining caller reuses the
-            // same escaped string (returned below) so the predicted
-            // buffer matches what the shell will actually see.
-            let raw = selected.text.clone();
-            let escaped = match selected.kind {
-                gc_suggest::SuggestionKind::FilePath | gc_suggest::SuggestionKind::Directory => {
-                    shell_escape_for_context(&raw, ctx.quote_state)
+                    );
                 }
-                _ => raw,
+                (safe_cursor, selected.text.clone(), ctx.command)
+            } else {
+                // Delete one 0x7F per ON-SCREEN character of the current word, NOT
+                // per character of the tokenizer-decoded `current_word`. The raw
+                // buffer can hold backslash escapes / an opening quote (e.g.
+                // `My\ Folder/` or `'My Fo`) that the tokenizer strips; counting
+                // the decoded word would under-delete by exactly those bytes and
+                // leave stray chars before the replacement. Compute the span from
+                // the raw word start up to the cursor instead.
+                let byte_cursor = char_to_byte_offset(buffer, cursor);
+                let raw_word_start = current_word_raw_start(buffer, byte_cursor);
+                // In a quoted context the raw word start points at the opening
+                // quote, but that quote is structural and must survive the accept —
+                // the quoted escape arms emit bare text assuming it does. Stop the
+                // delete span after the opening quote so it is preserved; the
+                // unquoted case deletes the whole raw word unchanged.
+                let delete_start =
+                    current_word_delete_start(buffer, raw_word_start, byte_cursor, ctx.quote_state);
+                let on_screen_word_len = buffer[delete_start..byte_cursor].chars().count();
+                // The chaining caller reuses the same escaped string (returned
+                // below) so the predicted buffer matches what the shell will
+                // actually see.
+                let escaped = insertion_text(selected, &selected.text, ctx.quote_state)?;
+                (on_screen_word_len, escaped, ctx.command)
             };
-            (on_screen_word_len, escaped, ctx.command)
-        };
 
         // Record accepted completion for frecency scoring.
         // History items are full commands — always keyed without command scope
@@ -3151,10 +3142,57 @@ struct AcceptLocked {
     escaped_replacement: String,
 }
 
+/// What to type into the shell for `text`, the suggestion's text or a part of
+/// it. `None` when it can't be typed safely. Every insertion of a suggestion
+/// other than a history line must go through here.
+///
+/// File names, git refs and tool output are data, often from a repository
+/// somebody else wrote, and must not run a command when the line is entered:
+///
+/// - A control character is refused, whatever the source. The line editor acts
+///   on it at once (a carriage return runs the line), escaped or not.
+/// - Paths and git refs are escaped. Git allows `;`, `&`, `|`, `$` and
+///   backquotes in a branch name.
+/// - Values from generators and native providers are escaped only when they
+///   hold a character that can start a command or an expansion. Otherwise they
+///   stay as they are, since a generator may quote its own values.
+///
+/// Text from specs is the spec author's own and may be shell syntax.
+fn insertion_text(
+    suggestion: &Suggestion,
+    text: &str,
+    quote: gc_buffer::QuoteState,
+) -> Option<String> {
+    use gc_suggest::{SuggestionKind, SuggestionSource};
+
+    if text.chars().any(char::is_control) {
+        tracing::debug!("suggestion contains a control character: not inserted");
+        return None;
+    }
+    let escape = match suggestion.kind {
+        SuggestionKind::FilePath
+        | SuggestionKind::Directory
+        | SuggestionKind::GitBranch
+        | SuggestionKind::GitTag
+        | SuggestionKind::GitRemote => true,
+        _ => {
+            matches!(
+                suggestion.source,
+                SuggestionSource::Script | SuggestionSource::Provider
+            ) && text.contains([';', '&', '|', '<', '>', '(', ')', '$', '`'])
+        }
+    };
+    Some(if escape {
+        shell_escape_for_context(text, quote)
+    } else {
+        text.to_string()
+    })
+}
+
 /// Quote-context-aware shell escape for filesystem path insertions.
 ///
 /// The shell parses words differently depending on quote state: unquoted
-/// words split on whitespace and interpret `*?[]{}~$`<>|&;()#`, single quotes
+/// words split on whitespace and interpret `*?[]{}~$`<>|&;()#!`, single quotes
 /// only end on the next `'`, and double quotes interpret `$\`"\\`. Without
 /// matching the user's current quote state, accepting a path with spaces
 /// silently corrupts the next command line.
@@ -3202,6 +3240,7 @@ fn shell_escape_for_context(text: &str, quote: gc_buffer::QuoteState) -> String 
                         | '{'
                         | '}'
                         | '#'
+                        | '!'
                 )
             };
             let mut out = String::with_capacity(text.len() + 4);
@@ -8326,6 +8365,122 @@ mod tests {
         // Some(non-zero), call teardown_popup, assert exactly one begin_sync /
         // end_sync pair AND that BOTH the popup-clear and the detail-clear
         // bytes sit between them.
+    }
+
+    // ---- insertion_text: names from a repository or a tool are data ----
+
+    fn inserted(
+        text: &str,
+        kind: gc_suggest::SuggestionKind,
+        source: gc_suggest::SuggestionSource,
+    ) -> Option<String> {
+        let suggestion = Suggestion {
+            text: text.into(),
+            kind,
+            source,
+            ..Default::default()
+        };
+        insertion_text(&suggestion, text, gc_buffer::QuoteState::None)
+    }
+
+    /// The shell runs the line at a carriage return or a newline, escaped or
+    /// not, so a file name with one in it could run a command.
+    #[test]
+    fn text_with_control_characters_is_never_inserted() {
+        use gc_suggest::{SuggestionKind as K, SuggestionSource as S};
+        for text in [
+            "a\rid\r", "a\nid\n", "a\x1b[A", "a\x03", "a\x7f", "a\u{9b}A",
+        ] {
+            for (kind, source) in [
+                (K::FilePath, S::Filesystem),
+                (K::GitBranch, S::Git),
+                (K::ProviderValue, S::Script),
+                (K::Subcommand, S::Spec),
+            ] {
+                assert_eq!(inserted(text, kind, source), None, "{text:?} as {kind:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn git_refs_are_escaped() {
+        use gc_suggest::{SuggestionKind as K, SuggestionSource as S};
+        for kind in [K::GitBranch, K::GitTag, K::GitRemote] {
+            assert_eq!(
+                inserted("x;id${IFS}`id`", kind, S::Git).as_deref(),
+                Some(r"x\;id\$\{IFS\}\`id\`")
+            );
+            assert_eq!(
+                inserted("feature/login-2", kind, S::Git).as_deref(),
+                Some("feature/login-2")
+            );
+        }
+    }
+
+    #[test]
+    fn tool_output_cannot_start_a_command() {
+        use gc_suggest::{SuggestionKind as K, SuggestionSource as S};
+        for source in [S::Script, S::Provider] {
+            for text in [
+                "a;id", "a&id", "a|id", "$(id)", "`id`", "\"\";id", "a>b", "<(id)",
+            ] {
+                let out = inserted(text, K::ProviderValue, source).unwrap();
+                assert_eq!(
+                    out,
+                    shell_escape_for_context(text, gc_buffer::QuoteState::None),
+                    "{text:?}"
+                );
+            }
+            // A generator may quote its own values or offer a glob.
+            for text in ["\"two words\"", "src/*", "build:prod", "user@host"] {
+                assert_eq!(
+                    inserted(text, K::ProviderValue, source).as_deref(),
+                    Some(text)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn spec_text_is_inserted_as_written() {
+        use gc_suggest::{SuggestionKind as K, SuggestionSource as S};
+        assert_eq!(
+            inserted("$(cat file)", K::EnumValue, S::Spec).as_deref(),
+            Some("$(cat file)")
+        );
+        assert_eq!(
+            inserted("$HOME", K::EnvVar, S::Env).as_deref(),
+            Some("$HOME")
+        );
+    }
+
+    /// `!` starts a history expansion.
+    #[test]
+    fn shell_escape_unquoted_escapes_history_expansion() {
+        let out = shell_escape_for_context("a!id", gc_buffer::QuoteState::None);
+        assert_eq!(out, r"a\!id");
+    }
+
+    #[test]
+    fn accepting_a_name_with_a_carriage_return_sends_nothing() {
+        let mut handler = make_handler();
+        let parser = Arc::new(Mutex::new(TerminalParser::new(24, 80)));
+        parser
+            .lock()
+            .unwrap()
+            .state_mut()
+            .predict_command_buffer("cat ".into(), 4);
+        handler.suggestions = vec![Suggestion {
+            text: "a\rid\r".into(),
+            kind: gc_suggest::SuggestionKind::FilePath,
+            source: gc_suggest::SuggestionSource::Filesystem,
+            ..Default::default()
+        }];
+        handler.visible = true;
+        handler.overlay.selected = Some(0);
+        assert!(handler.accept_suggestion(&parser).is_empty());
+        let mut out = Vec::new();
+        assert!(handler.accept_with_chaining(&parser, &mut out).is_empty());
     }
 
     // ---- shell_escape_for_context unit tests ----

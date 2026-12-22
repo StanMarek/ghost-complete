@@ -103,6 +103,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **Accepting a crafted file or branch name can no longer run a command.** A
+  file name containing a carriage return was typed into the shell as is, which
+  ran whatever stood before and after it, and git branch, tag and remote names
+  were inserted without escaping, although git allows `;`, `&`, `|`, `$` and
+  backquotes in them. A cloned repository or an unpacked archive could carry
+  either. Names with control characters are no longer offered or inserted,
+  git refs are escaped like paths, and so are values from script generators
+  and native providers when they contain a character that could start a
+  command.
 - **The embedded JavaScript engine is updated past known memory-corruption
   bugs.** Specs with JS generators run in QuickJS; versions of `rquickjs`
   before 0.15 bundle a QuickJS with use-after-free and out-of-bounds bugs that

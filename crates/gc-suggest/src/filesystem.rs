@@ -102,6 +102,11 @@ fn list_entries(dir: &Path, prefix: &str, current_word: &str) -> Result<Vec<Sugg
             continue;
         }
 
+        // Such a name can't be typed into the shell.
+        if name_str.contains(char::is_control) {
+            continue;
+        }
+
         // A symlink counts as what it points to, so a linked directory can be
         // descended into.
         let is_dir = entry
@@ -217,6 +222,16 @@ mod tests {
         let provider = FilesystemProvider::new();
         let results = provider.provide(&ctx, tmp.path()).unwrap();
         assert!(results.iter().any(|s| s.text == ".hidden"));
+    }
+
+    #[test]
+    fn test_names_with_control_characters_are_left_out() {
+        let tmp = setup_dir();
+        std::fs::write(tmp.path().join("evil\rid\r"), "").unwrap();
+        let results = FilesystemProvider::new()
+            .provide(&ctx_with_word(""), tmp.path())
+            .unwrap();
+        assert_eq!(results.len(), 3, "{results:?}");
     }
 
     #[test]
