@@ -24,6 +24,7 @@ mod js_arity;
 pub mod js_runtime;
 pub mod json_path;
 pub mod latency;
+mod learned;
 pub mod mirror;
 pub mod path_filter;
 pub mod pipeline;
@@ -45,8 +46,9 @@ pub use embedded::{
     embedded_filenames, embedded_spec_contents, embedded_spec_count,
     purge_embedded_cache_if_present,
 };
-pub use engine::{SuggestionEngine, SyncResult};
+pub use engine::{Explained, SuggestionEngine, SyncResult};
 pub use json_path::{JsonPath, JsonPathSegment};
+pub use learned::Bonus;
 pub use pipeline::try_run_pipeline;
 pub use specs::{
     check_json_depth, embedded_corpus_counters, parse_spec_checked_and_sanitized,

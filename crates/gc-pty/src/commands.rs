@@ -42,6 +42,12 @@ struct Running {
     at: u64,
 }
 
+pub(crate) struct Recorded {
+    pub(crate) record: CommandRecord,
+    /// The log was empty: the user may have deleted it.
+    pub(crate) is_first: bool,
+}
+
 #[derive(Default)]
 pub(crate) struct CommandRecorder {
     /// `None` when recording is off.
@@ -69,11 +75,11 @@ impl CommandRecorder {
         self.log.is_some()
     }
 
-    /// The record of the command that finished, already in the log.
+    /// The command that finished, already in the log.
     ///
     /// A start always replaces the one before: its end never came because
     /// `exec` replaced the shell.
-    pub(crate) fn observe(&mut self, event: CommandEvent) -> Option<CommandRecord> {
+    pub(crate) fn observe(&mut self, event: CommandEvent) -> Option<Recorded> {
         let log = self.log.as_ref()?;
         match event {
             CommandEvent::Started { line, cwd } => {
@@ -97,11 +103,13 @@ impl CommandRecorder {
                     line: running.line,
                     status,
                     duration_ms: running.since.elapsed().as_millis() as u64,
+                    session: std::process::id(),
                 };
-                if let Err(e) = log.append(&record) {
+                let is_first = log.append(&record).unwrap_or_else(|e| {
                     tracing::warn!("can't record a command: {e:#}");
-                }
-                Some(record)
+                    false
+                });
+                Some(Recorded { record, is_first })
             }
         }
     }
@@ -142,7 +150,7 @@ mod tests {
         assert!(recorder.observe(start("exec zsh")).is_none());
         recorder.observe(start("make"));
         std::thread::sleep(std::time::Duration::from_millis(5));
-        let record = recorder.observe(end(2)).unwrap();
+        let record = recorder.observe(end(2)).unwrap().record;
         assert_eq!((record.dir.as_str(), record.status), ("/work", 2));
         assert!(record.duration_ms >= 5);
         assert!(record.at > 1_700_000_000);

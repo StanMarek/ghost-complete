@@ -405,7 +405,35 @@ pub struct SuggestConfig {
     /// into the `SuggestionEngine` at builder time alongside `max_results`.
     pub match_mode: MatchMode,
     pub providers: ProvidersConfig,
+    pub ranking: RankingConfig,
     pub spec_cache: SpecCacheConfig,
+}
+
+/// How much the commands you run count when suggestions are ordered, next to
+/// how well they match. Each is the score for the first use, and grows with
+/// the logarithm of the (decayed) number of uses. 0 turns it off.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RankingConfig {
+    /// Uses in the same repository, or directory outside of one.
+    pub directory: u16,
+    /// Uses in other projects of the same type (Rust, Node, ...).
+    pub project: u16,
+    /// Uses anywhere.
+    pub global: u16,
+    /// Uses right after the command that ran last.
+    pub sequence: u16,
+}
+
+impl Default for RankingConfig {
+    fn default() -> Self {
+        Self {
+            directory: 60,
+            project: 15,
+            global: 30,
+            sequence: 60,
+        }
+    }
 }
 
 impl Default for SuggestConfig {
@@ -416,6 +444,7 @@ impl Default for SuggestConfig {
             generator_timeout_ms: 5000,
             match_mode: MatchMode::default(),
             providers: ProvidersConfig::default(),
+            ranking: RankingConfig::default(),
             spec_cache: SpecCacheConfig::default(),
         }
     }
@@ -1055,6 +1084,7 @@ const MAX_VISIBLE_DEFAULT: usize = 10;
 const MAX_VISIBLE_UPPER: usize = 50;
 const MAX_RESULTS_UPPER: usize = 10_000;
 const MAX_RESULTS_DEFAULT: usize = 50;
+const RANKING_WEIGHT_UPPER: u16 = 1000;
 const RENDER_BLOCK_MS_UPPER: u16 = 300;
 const FEEDBACK_DISMISS_MS_UPPER: u16 = 10_000;
 const POPUP_MIN_WIDTH_FLOOR: u16 = 10;
@@ -1112,6 +1142,11 @@ pub fn all_field_paths() -> Vec<&'static str> {
         "suggest.providers.git",
         "suggest.providers.js_runtime",
         "suggest.providers.zoxide_cd",
+        // [suggest.ranking]
+        "suggest.ranking.directory",
+        "suggest.ranking.project",
+        "suggest.ranking.global",
+        "suggest.ranking.sequence",
         // [suggest.spec_cache]
         "suggest.spec_cache.idle_ttl_secs",
         "suggest.spec_cache.sweep_interval_secs",
@@ -1213,6 +1248,20 @@ impl GhostConfig {
                 MAX_RESULTS_DEFAULT,
             );
             self.suggest.max_results = MAX_RESULTS_DEFAULT;
+        }
+        let ranking = &mut self.suggest.ranking;
+        for (name, weight) in [
+            ("directory", &mut ranking.directory),
+            ("project", &mut ranking.project),
+            ("global", &mut ranking.global),
+            ("sequence", &mut ranking.sequence),
+        ] {
+            if *weight > RANKING_WEIGHT_UPPER {
+                tracing::warn!(
+                    "suggest.ranking.{name}={weight} exceeds maximum {RANKING_WEIGHT_UPPER}, clamping"
+                );
+                *weight = RANKING_WEIGHT_UPPER;
+            }
         }
         if self.popup.render_block_ms > RENDER_BLOCK_MS_UPPER {
             tracing::warn!(

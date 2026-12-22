@@ -149,6 +149,45 @@ fn keeps_recording_after_exec_zsh() {
 }
 
 #[test]
+fn explains_the_ranking_it_learned() {
+    let home = tempfile::tempdir().unwrap();
+    let log = home.path().join(LOG);
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let at = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    // As written before sessions were recorded.
+    let record = |line: &str| {
+        format!(r#"{{"at":{at},"dir":"/","line":"{line}","status":0,"duration_ms":1}}"#) + "\n"
+    };
+    std::fs::write(
+        &log,
+        record("git stash") + &record("git rebase") + &record("git stash"),
+    )
+    .unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_ghost-complete"))
+        .args(["status", "--json", "--rank", "git "])
+        .current_dir("/")
+        .env("HOME", home.path())
+        .env("ZDOTDIR", home.path())
+        .env_remove("XDG_STATE_HOME")
+        .env_remove("XDG_CONFIG_HOME")
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{:?}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let rows: Vec<Value> = serde_json::from_slice(&out.stdout).unwrap();
+    // `rebase` usually follows `stash`, which outweighs one more use.
+    assert_eq!(rows[0]["text"], "rebase", "{rows:?}");
+    assert!(rows[0]["sequence"].as_u64() > Some(50), "{rows:?}");
+    assert_eq!(rows[1]["text"], "stash");
+}
+
+#[test]
 fn records_nothing_when_that_is_off() {
     let Some(mut gc) = zsh("", "[history]\nrecord = false\n") else {
         return;

@@ -14,6 +14,7 @@ use crate::alias_expand::expand_alias_for_spec;
 use crate::cache::{
     hash_env, hash_js_source, hash_js_source_with_tokens, CacheKey, GeneratorCache,
 };
+use crate::command_log::CommandRecord;
 use crate::commands::CommandsProvider;
 use crate::env::EnvProvider;
 use crate::filesystem::FilesystemProvider;
@@ -24,6 +25,7 @@ use crate::git_status::{GitStatusCache, Repo};
 use crate::history::{HistoryProvider, DEFAULT_MAX_HISTORY_ENTRIES};
 use crate::js_runtime::{JsExecContext, JsRuntimeAdapter};
 use crate::latency;
+use crate::learned::{Bonus, Learned, Position, Scorer};
 use crate::priority;
 use crate::provider::Provider;
 use crate::providers::{self, ProviderCtx, ProviderKind, ProviderResolution};
@@ -381,6 +383,7 @@ pub struct SuggestionEngine {
     /// don't run again until the next session.
     crashed_generators: Mutex<HashSet<u64>>,
     frecency_db: FrecencyDb,
+    learned: Learned,
     max_results: usize,
     max_history_results: usize,
     /// Match strategy applied by every `fuzzy::rank_with_mode` call in this
@@ -400,6 +403,19 @@ pub struct SuggestionEngine {
     /// `js_runtime` were missing — they're dropped from the generator
     /// pool. Mirrors `ProvidersConfig::js_runtime` from `gc-config`.
     providers_js_runtime: bool,
+}
+
+/// The parts of a suggestion's score.
+#[derive(Debug)]
+pub struct Explained {
+    pub suggestion: Suggestion,
+    /// How well it matches what is typed.
+    pub matched: u32,
+    /// Accepted from the popup before.
+    pub accepted: u32,
+    pub learned: Bonus,
+    /// The command keeps failing, so its score is a quarter.
+    pub failing: bool,
 }
 
 /// A command line after alias expansion and unwrapping, see
@@ -448,6 +464,7 @@ impl SuggestionEngine {
             token_only_demotion_state: Arc::new(TokenOnlyDemotionState::default()),
             crashed_generators: Mutex::default(),
             frecency_db: FrecencyDb::load(),
+            learned: Learned::load_async(),
             max_results: fuzzy::DEFAULT_MAX_RESULTS,
             max_history_results: 5,
             match_mode: fuzzy::MatchMode::Fuzzy,
@@ -535,6 +552,7 @@ impl SuggestionEngine {
             token_only_demotion_state: Arc::new(TokenOnlyDemotionState::default()),
             crashed_generators: Mutex::default(),
             frecency_db: FrecencyDb::empty(),
+            learned: Learned::empty(),
             max_results: fuzzy::DEFAULT_MAX_RESULTS,
             max_history_results: 5,
             match_mode: fuzzy::MatchMode::Fuzzy,
@@ -585,6 +603,27 @@ impl SuggestionEngine {
     pub fn record_frecency(&self, command: Option<&str>, kind: SuggestionKind, text: &str) {
         let key = crate::frecency::frecency_key(command, kind, text);
         self.frecency_db.record(&key);
+    }
+
+    pub fn with_ranking(mut self, weights: gc_config::RankingConfig) -> Self {
+        self.learned.weights = weights;
+        self
+    }
+
+    /// Learn from a command the user ran.
+    pub fn learn(&self, record: &CommandRecord) {
+        self.learned.learn(record);
+    }
+
+    /// Drop what was learned from commands, because their log is gone.
+    pub fn forget_learned(&self) {
+        self.learned.forget();
+    }
+
+    /// Load what the engine otherwise loads in the background.
+    pub fn load_now(&self) {
+        self.alias_map.install(crate::alias::load_shell_aliases());
+        self.learned.load_now();
     }
 
     /// Flush unsaved frecency records to disk. Call on shutdown.
@@ -1907,7 +1946,10 @@ impl SuggestionEngine {
         // below, so we avoid a second `history_provider.provide` round.
         let history_entries: Vec<Suggestion> = if history_lane_allowed {
             match self.history_provider.provide(ctx, cwd) {
-                Ok(h) => h,
+                Ok(mut h) => {
+                    self.learned.drop_not_found(&mut h);
+                    h
+                }
                 Err(e) => {
                     tracing::warn!("history provider error: {e}");
                     Vec::new()
@@ -1933,12 +1975,7 @@ impl SuggestionEngine {
             .min(self.max_history_results);
         let normal_budget = self.max_results.saturating_sub(reserved_history);
 
-        let mut results = fuzzy::rank_with_mode(
-            &ctx.current_word,
-            candidates,
-            normal_budget,
-            self.match_mode,
-        );
+        let mut results = self.rank(&ctx.current_word, candidates, normal_budget, ctx, cwd);
 
         // History fuzzy-fill: with `normal_budget` shrunk above, there is
         // now at least `reserved_history` extra room for the entries that
@@ -1949,28 +1986,48 @@ impl SuggestionEngine {
                 .max_history_results
                 .min(self.max_results.saturating_sub(results.len()));
             if remaining > 0 {
-                results.extend(fuzzy::rank_with_mode(
-                    buffer,
-                    history_entries,
-                    remaining,
-                    self.match_mode,
-                ));
+                // Below the others, which the merge in `gc-pty` keeps up.
+                results.extend(self.rank(buffer, history_entries, remaining, ctx, cwd));
             }
         }
 
-        // Apply frecency boost to ALL suggestions, then re-sort by
-        // (history-partition, score-desc, priority-desc, alpha).
-        //
-        // The explicit `priority::lane` partition is retained on purpose
-        // even though `priority::effective(History) == 10` would normally
-        // sink history to the bottom. Frecency can boost a heavily-used
-        // history entry's `score` well above non-history items, and
-        // because score is the primary sort key, a boosted history match
-        // could otherwise outrank domain content on the same query. The
-        // partition guarantees history never outranks non-history
-        // regardless of how aggressive frecency gets.
+        crate::file_label::describe_files(&mut results, cwd);
+        self.mark_file_status(&mut results, cwd);
+        results
+    }
+
+    /// Match `candidates` against `query` and order them by match and by what
+    /// the user uses at this point of the line `ctx`. Generator results
+    /// merged into a popup go through here as well.
+    pub fn rank(
+        &self,
+        query: &str,
+        mut candidates: Vec<Suggestion>,
+        max_results: usize,
+        ctx: &CommandContext,
+        cwd: &Path,
+    ) -> Vec<Suggestion> {
+        // They can come from an earlier ranking, and without a query matching
+        // doesn't score them anew.
+        for candidate in &mut candidates {
+            candidate.score = 0;
+        }
+        // Cut off only after boosting: what the user uses most may match
+        // worse than the rest.
+        let mut results = fuzzy::rank_with_mode(query, candidates, usize::MAX, self.match_mode);
         self.frecency_db
             .boost_scores(&mut results, ctx.command.as_deref());
+        self.with_learned(ctx, cwd, |scorer| {
+            for result in &mut results {
+                result.score = if scorer.is_failing(result) {
+                    result.score / 4
+                } else {
+                    result.score.saturating_add(scorer.bonus(result).total())
+                };
+            }
+        });
+        // The lanes stay apart however large a boost gets, so that history
+        // never outranks what fits the word being typed.
         results.sort_by(|a, b| {
             priority::lane(a)
                 .cmp(&priority::lane(b))
@@ -1978,10 +2035,64 @@ impl SuggestionEngine {
                 .then_with(|| priority::effective(b).cmp(&priority::effective(a)))
                 .then_with(|| a.text.cmp(&b.text))
         });
-
-        crate::file_label::describe_files(&mut results, cwd);
-        self.mark_file_status(&mut results, cwd);
+        results.truncate(max_results);
         results
+    }
+
+    fn with_learned<T>(
+        &self,
+        ctx: &CommandContext,
+        cwd: &Path,
+        run: impl FnOnce(&Scorer<'_>) -> T,
+    ) -> T {
+        let line = self.resolve_line(ctx, cwd);
+        let position = match line.ctx.command.as_deref() {
+            Some(command) if line.ctx.word_index > 0 => Position::Argument {
+                command,
+                path: line.spec.as_deref().map_or_else(Vec::new, |spec| {
+                    let words = specs::subcommand_words(spec, &line.ctx.args);
+                    words.into_iter().map(|(_, name)| name).collect()
+                }),
+                spec: line.spec.as_deref(),
+            },
+            _ => Position::Command,
+        };
+        run(&self.learned.scorer(position, cwd, &self.alias_map))
+    }
+
+    /// Why the suggestions for `buffer` are in this order, best first.
+    /// Without the results of generators.
+    pub fn explain(&self, buffer: &str, cwd: &Path) -> Result<Vec<Explained>> {
+        let ctx = gc_buffer::parse_command_context(buffer, buffer.chars().count());
+        let suggestions = self.suggest_sync(&ctx, cwd, buffer)?.suggestions;
+        let mut accepted = suggestions.clone();
+        for suggestion in &mut accepted {
+            suggestion.score = 0;
+        }
+        self.frecency_db
+            .boost_scores(&mut accepted, ctx.command.as_deref());
+        Ok(self.with_learned(&ctx, cwd, |scorer| {
+            let suggestions = suggestions.into_iter().zip(accepted);
+            suggestions
+                .map(|(suggestion, accepted)| {
+                    let failing = scorer.is_failing(&suggestion);
+                    let learned = if failing {
+                        Bonus::default()
+                    } else {
+                        scorer.bonus(&suggestion)
+                    };
+                    let accepted = accepted.score;
+                    let boosts = learned.total().saturating_add(accepted);
+                    Explained {
+                        matched: suggestion.score.saturating_sub(boosts),
+                        accepted,
+                        learned,
+                        failing,
+                        suggestion,
+                    }
+                })
+                .collect()
+        }))
     }
 
     /// Mark file rows with the last known git status of `cwd`'s repository.

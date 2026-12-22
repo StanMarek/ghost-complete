@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Suggestions learn from the commands you run.** What you use often comes
+  first, most of all in the same repository and after the same command: after
+  `git add`, `git ` puts `commit` first if you usually run it next. History
+  lines that keep failing go down, and those of unknown commands (`gti`) are
+  left out. `[suggest.ranking]` has the weights, and
+  `ghost-complete status --rank "git ch"` explains an order (#194).
 - **Ghost Complete records the commands you run in zsh**, with directory, exit
   status and duration, to learn from them. The records stay on your machine.
   Commands with a leading space or that match `HISTORY_IGNORE` are left out,
@@ -114,6 +120,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Generator results such as git branches are now ordered by use as well. They
+  weren't before, and merging them also dropped the boost of the suggestions
+  already shown (#194).
+- A suggestion you use often is no longer cut off by `max_results` because
+  others match better or come first in the alphabet (#194).
 - A subcommand after `--flag=value` resolves again: `git --git-dir=x checkout `
   skipped `checkout` as if it were a second value (#192).
 - JS generators behind a shell alias receive the expanded command line as

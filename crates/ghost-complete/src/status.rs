@@ -457,7 +457,7 @@ pub struct FileScan {
 /// True when status should supplement resolved filesystem dirs with the
 /// embedded corpus. A valid explicit `paths.spec_dirs` is an exact override;
 /// otherwise the runtime falls back to embedded specs after auto-detection.
-fn include_embedded_for_configured_dirs(configured: &[String]) -> bool {
+pub(crate) fn include_embedded_for_configured_dirs(configured: &[String]) -> bool {
     if configured.is_empty() {
         return true;
     }

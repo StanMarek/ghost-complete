@@ -2651,6 +2651,16 @@ struct SpecWalk<'a> {
     at_command: bool,
     /// Index in the args of the command this one wraps. The walk stops there.
     inner_command: Option<usize>,
+    /// The subcommands with their index in the args.
+    path: Vec<(usize, &'a str)>,
+}
+
+/// The subcommands among `args`, by index and canonical name.
+pub(crate) fn subcommand_words<'a>(
+    spec: &'a CompletionSpec,
+    args: &'a [String],
+) -> Vec<(usize, &'a str)> {
+    walk_spec(spec, args).path
 }
 
 fn walk_spec<'a>(spec: &'a CompletionSpec, args: &'a [String]) -> SpecWalk<'a> {
@@ -2677,6 +2687,7 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &'a [String]) -> SpecWalk<'a> {
     let mut past_positional = false;
     let mut flags = Vec::new();
     let mut parent_flags = 0;
+    let mut path = Vec::new();
 
     while arg_idx < args.len() {
         let arg = &args[arg_idx];
@@ -2703,6 +2714,7 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &'a [String]) -> SpecWalk<'a> {
                 .then(|| find_subcommand(current_subcommands, arg))
                 .flatten();
             if let Some(sub) = sub {
+                path.push((arg_idx, sub.name.as_str()));
                 current_subcommands = &sub.subcommands;
                 current_options = &sub.options;
                 current_args = &sub.args;
@@ -2718,6 +2730,7 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &'a [String]) -> SpecWalk<'a> {
         // Try to match a subcommand (only before the first positional arg)
         if !past_positional {
             if let Some(sub) = find_subcommand(current_subcommands, arg) {
+                path.push((arg_idx, sub.name.as_str()));
                 current_subcommands = &sub.subcommands;
                 current_options = &sub.options;
                 current_args = &sub.args;
@@ -2750,6 +2763,7 @@ fn walk_spec<'a>(spec: &'a CompletionSpec, args: &'a [String]) -> SpecWalk<'a> {
         past_positional,
         at_command: inner_command.is_none() && command_at == Some(positionals),
         inner_command,
+        path,
     }
 }
 

@@ -2,6 +2,7 @@ mod config_cmd;
 mod doctor;
 mod install;
 mod latency;
+mod rank;
 mod sanitize;
 mod status;
 mod tui;
@@ -116,6 +117,9 @@ enum Command {
         /// Show how fast recent sessions responded instead (local statistics)
         #[arg(long, conflicts_with_all = ["strict", "baseline", "verbose"])]
         latency: bool,
+        /// Show how the suggestions for a command line are scored instead
+        #[arg(long, value_name = "LINE", conflicts_with_all = ["strict", "baseline", "verbose", "latency"])]
+        rank: Option<String>,
     },
     /// Show or edit resolved configuration
     Config {
@@ -321,10 +325,14 @@ fn main() -> Result<()> {
             baseline,
             verbose,
             latency,
+            rank,
         }) => {
             init_tracing(log_level, log_file.as_deref())?;
             if latency {
                 return latency::run(json);
+            }
+            if let Some(line) = rank {
+                return rank::run(config_path.as_deref(), &line, json);
             }
             status::run_status_with_opts(
                 config_path.as_deref(),

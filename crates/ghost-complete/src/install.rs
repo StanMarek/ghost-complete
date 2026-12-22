@@ -77,6 +77,12 @@ const DEFAULT_CONFIG_TOML: &str = "\
 # js_runtime = true  # Master kill switch for the QuickJS evaluator backing requires_js generators; restart required
 # zoxide_cd = true  # Offer zoxide's directories to cd; restart required
 
+# [suggest.ranking]  # Score for using a suggestion once; restart required
+# directory = 60  # In the same repository or directory
+# project = 15  # In another project of the same type
+# global = 30  # Anywhere
+# sequence = 60  # Right after the command that ran last
+
 # [suggest.spec_cache]
 # idle_ttl_secs = 0  # Seconds idle before a parsed spec is evicted; 0 disables eviction
 # sweep_interval_secs = 60  # Background sweep cadence (seconds); ignored when idle_ttl_secs = 0

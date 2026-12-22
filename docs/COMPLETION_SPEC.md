@@ -470,7 +470,8 @@ When `cache_by_directory` is `false`, the cache key is the generator's script co
 ## Priority and ranking
 
 Suggestions sort by `(non-history-first, score-desc, priority-desc, alpha)`.
-Score is the fuzzy match score against the current word. Priority is an
+Score is the fuzzy match score against the current word plus what the user's
+habits add ([`[suggest.ranking]`](CONFIGURATION.md#suggestranking)). Priority is an
 integer in `0..=100`; higher ranks earlier. Ties break alphabetically.
 
 History suggestions are partitioned to the bottom regardless of priority

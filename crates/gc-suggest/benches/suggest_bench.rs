@@ -191,13 +191,17 @@ fn transform_benchmarks(c: &mut Criterion) {
 }
 
 fn setup_engine_and_dir() -> (SuggestionEngine, tempfile::TempDir) {
+    setup_engine_with_history(50)
+}
+
+fn setup_engine_with_history(lines: usize) -> (SuggestionEngine, tempfile::TempDir) {
     let spec_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../specs");
     let store = SpecStore::load_from_dir(&spec_dir).unwrap().store;
 
     let commands: Vec<String> = (0..100).map(|i| format!("cmd_{i}")).collect();
     let commands_provider = CommandsProvider::from_list(commands);
 
-    let history: Vec<String> = (0..50)
+    let history: Vec<String> = (0..lines)
         .map(|i| format!("git push origin branch_{i}"))
         .collect();
     let history_provider = HistoryProvider::from_entries(history);
@@ -240,6 +244,52 @@ fn engine_benchmarks(c: &mut Criterion) {
         b.iter(|| {
             engine
                 .suggest_sync(&fs_ctx, tmp.path(), "unknown_cmd_xyz ")
+                .unwrap()
+        });
+    });
+
+    // A log as full as it gets, with as many distinct uses as are kept.
+    let (unlearned_engine, _) = setup_engine_with_history(10_000);
+    let (learned_engine, learned_tmp) = setup_engine_with_history(10_000);
+    for i in 0..14_000u32 {
+        learned_engine.learn(&gc_suggest::command_log::CommandRecord {
+            at: 1_800_000_000 + u64::from(i),
+            dir: format!("/nonexistent/project_{}", i % 50),
+            line: match i % 3 {
+                0 => format!("git checkout branch_{}", i % 2000),
+                1 => format!("git commit -m 'message {i}'"),
+                _ => format!("cmd_{} arg_{i}", i % 100),
+            },
+            status: 0,
+            duration_ms: 10,
+            session: 1,
+        });
+    }
+    // The first key of a word, and the ones after it.
+    let paths = [
+        learned_tmp.path().join("dir_1"),
+        learned_tmp.path().join("dir_2"),
+    ];
+    let mut turn = 0;
+    group.bench_function("history_10k", |b| {
+        b.iter(|| {
+            unlearned_engine
+                .suggest_sync(&sub_ctx, learned_tmp.path(), "git ch")
+                .unwrap()
+        });
+    });
+    group.bench_function("learned_new_position", |b| {
+        b.iter(|| {
+            turn += 1;
+            learned_engine
+                .suggest_sync(&sub_ctx, &paths[turn % 2], "git ch")
+                .unwrap()
+        });
+    });
+    group.bench_function("learned_same_position", |b| {
+        b.iter(|| {
+            learned_engine
+                .suggest_sync(&sub_ctx, learned_tmp.path(), "git ch")
                 .unwrap()
         });
     });

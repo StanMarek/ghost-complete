@@ -117,6 +117,31 @@ match_mode = "fuzzy"  # or "substring" for contiguous matching
 
 Shell history loads up to 10,000 entries.
 
+### `[suggest.ranking]`
+
+Suggestions are ordered by how well they match what you type, and by what you use. These weights set how much the commands you ran count (see [`[history]`](#history)):
+
+| Field | Type | Default | Counts uses |
+|-------|------|---------|-------------|
+| `directory` | integer | `60` | In the same git repository, or in the same directory outside of one |
+| `project` | integer | `15` | In other projects of the same type, told by `Cargo.toml`, `package.json`, `go.mod`, `Makefile` or `pyproject.toml` |
+| `global` | integer | `30` | Anywhere, the same directory included |
+| `sequence` | integer | `60` | Right after the command that ran last. After `git add`, `git ` puts `commit` first if that is what you usually run next. |
+
+A weight is the score for one use. It grows with the logarithm of the number of uses, and a use counts half after three days. `0` turns a weight off, the maximum is `1000`. For comparison, each typed character that matches is worth about 16 to 30, and accepting a suggestion from the popup adds 100.
+
+Uses count for the command and subcommand they were typed after: `feature-x` in `git checkout feature-x` raises that branch for `git checkout`, not for `git merge`. This session's commands count at once, those of other open terminals in the next session.
+
+History lines are also judged by how they ended. A line whose command was never found (`gti status`) is left out. One that failed the last two times, or never worked, goes down. Leaving a command with Ctrl-C is no failure.
+
+To see why suggestions are in this order, run this in the directory in question:
+
+```bash
+ghost-complete status --rank "git ch"
+```
+
+It lists the score of the first 20 suggestions by these weights; `match` is how well they match, `accepted` how often you accepted them. The command that ran last is the newest one in the log. Results of generators, such as git branches, are not listed. Add `--json` for scripts.
+
 ### `[suggest.spec_cache]`
 
 Cache eviction policy for parsed completion specs. Eviction is opt-in; the
@@ -193,7 +218,7 @@ it is slow. It doesn't write to the index and doesn't run a repository's
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `record` | bool | `true` | Record the commands you run in zsh: the line, directory, time, exit status and duration. |
+| `record` | bool | `true` | Record the commands you run in zsh: the line, directory, time, exit status, duration, and which session it was. |
 | `ignore` | string | `""` | Regex of commands that are not recorded. It matches anywhere in the line; use `^` and `$` to match all of it. |
 
 ```toml
@@ -211,7 +236,7 @@ Never recorded, whatever the config says:
 - Commands longer than 4096 characters
 - Commands in a shell you start inside the session (`zsh`, `ssh`, `sudo -s`)
 
-`ghost-complete forget` deletes the records and the ranking learned from the suggestions you accept. Terminals that are open forget too.
+`ghost-complete forget` deletes the records and the ranking learned from them and from the suggestions you accept. Terminals that are open forget with the next command.
 
 `record = false` works at once. After setting it back to `true`, open a new terminal.
 
@@ -772,6 +797,7 @@ If the proxy can't start (a `config.toml` that doesn't parse, an invalid key nam
 | `[popup]` | `max_visible`, `borders`, `feedback_dismiss_ms`, `spinner`, `show_provider_errors`, `render_block_ms`, `min_width`, `max_width`, `description_box`, `description_box_max_width`, `description_box_lines`, `description_box_debounce_ms`, `preview`, `preview_lines`, `preview_files`, `preview_directories`, `preview_branches`, `tab_accepts_top`, `wrap_navigation`, `icons` | Yes |
 | `[suggest]` | All fields | No |
 | `[suggest.providers]` | All fields | No |
+| `[suggest.ranking]` | All fields | No |
 | `[suggest.spec_cache]` | All fields | No |
 | `[history]` | `record` | Turning it off: yes. Turning it on: only if it was on when the shell started |
 | `[history]` | `ignore` | Yes |

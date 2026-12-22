@@ -1,10 +1,10 @@
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use gc_buffer::{byte_to_char_offset, char_to_byte_offset, parse_command_context};
+use gc_buffer::{byte_to_char_offset, char_to_byte_offset, parse_command_context, CommandContext};
 use gc_config::{Background, DescriptionBoxMode};
 use gc_overlay::types::{
     OverlayState, PopupLayout, DEFAULT_MAX_POPUP_WIDTH, DEFAULT_MAX_VISIBLE,
@@ -22,7 +22,7 @@ use gc_suggest::{SpecCacheSweep, Suggestion, SuggestionEngine};
 use gc_terminal::TerminalProfile;
 use tokio::sync::{mpsc, Notify};
 
-use crate::commands::CommandRecorder;
+use crate::commands::{CommandRecorder, Recorded};
 use crate::crash;
 use crate::dynamic_result::{DynamicResult, ProviderTag};
 use crate::feedback::AsyncFeedback;
@@ -255,8 +255,8 @@ impl DynamicCtxSnapshot {
 /// `apply_block_result`.
 enum MergeFreshness {
     /// Spawn-time context still matches the live buffer; merge with the
-    /// returned live `current_word`.
-    Fresh { current_word: String },
+    /// returned live context.
+    Fresh { ctx: CommandContext, cwd: PathBuf },
     /// Buffer drifted — drop the results and repaint.
     Stale,
     /// Parser lock was poisoned; caller should bail without rendering.
@@ -768,7 +768,12 @@ impl InputHandler {
 
     /// The shell reported a command.
     pub(crate) fn command_event(&mut self, event: CommandEvent) {
-        self.commands.observe(event);
+        if let Some(Recorded { record, is_first }) = self.commands.observe(event) {
+            if is_first {
+                self.engine.forget_learned();
+            }
+            self.engine.learn(&record);
+        }
     }
 
     /// Also applied on config reload.
@@ -951,6 +956,20 @@ impl InputHandler {
         }
     }
 
+    /// Weights of what was learned from the commands run. Builder-time only,
+    /// like [`Self::with_suggest_config`].
+    pub fn with_ranking(self, weights: gc_config::RankingConfig) -> Self {
+        let engine = Arc::try_unwrap(self.engine)
+            .unwrap_or_else(|_| {
+                panic!("internal invariant: engine Arc was captured by shared reference")
+            })
+            .with_ranking(weights);
+        Self {
+            engine: Arc::new(engine),
+            ..self
+        }
+    }
+
     /// Set the query match strategy (fuzzy subsequence vs contiguous
     /// substring) on the underlying engine. Builder-time only — must run
     /// before the engine `Arc` is shared, like [`Self::with_suggest_config`].
@@ -973,27 +992,24 @@ impl InputHandler {
     /// — keeping them in lockstep instead of duplicating the branch at each
     /// call site.
     ///
-    /// An empty `word` keeps the FULL pool ordered by priority then text:
+    /// An empty `word` keeps the FULL pool, what the user uses most first:
     /// truncating on an empty query would alphabetically evict high-value
     /// candidates from large dynamic pools, so a later non-empty re-rank can
     /// still recover late arrivals. A non-empty `word` filters and ranks under
     /// the engine's configured match mode, capped at `max_visible * 5`.
-    fn rerank_live(&self, word: &str, mut pool: Vec<Suggestion>) -> Vec<Suggestion> {
-        if word.is_empty() {
-            pool.sort_by(|a, b| {
-                gc_suggest::priority::effective(b)
-                    .cmp(&gc_suggest::priority::effective(a))
-                    .then_with(|| a.text.cmp(&b.text))
-            });
-            pool
+    fn rerank_live(
+        &self,
+        ctx: &CommandContext,
+        cwd: &Path,
+        pool: Vec<Suggestion>,
+    ) -> Vec<Suggestion> {
+        let max_results = if ctx.current_word.is_empty() {
+            usize::MAX
         } else {
-            gc_suggest::fuzzy::rank_with_mode(
-                word,
-                pool,
-                self.max_visible * 5,
-                self.engine.match_mode(),
-            )
-        }
+            self.max_visible * 5
+        };
+        self.engine
+            .rank(&ctx.current_word, pool, max_results, ctx, cwd)
     }
 
     /// Follow the terminal's background with these themes, or stop following
@@ -2222,8 +2238,8 @@ impl InputHandler {
         // `current_word` / `fingerprint` are all from the spawn site
         // ~block_ms ago; merging against a freshly-typed buffer would rank
         // the wrong query and paint at the wrong cursor row.
-        let live_word = match self.check_merge_staleness(parser) {
-            MergeFreshness::Fresh { current_word } => current_word,
+        let (live_ctx, cwd) = match self.check_merge_staleness(parser) {
+            MergeFreshness::Fresh { ctx, cwd } => (ctx, cwd),
             MergeFreshness::Stale => {
                 self.dynamic_rx = None;
                 self.dynamic_ctx = None;
@@ -2246,7 +2262,7 @@ impl InputHandler {
         // Mirror try_merge_dynamic: rank against the LIVE query so a
         // user keystroke during the bounded wait re-filters the pool
         // instead of ranking against the stale spawn-time word.
-        let mut all = self.rerank_live(&live_word, all);
+        let mut all = self.rerank_live(&live_ctx, &cwd, all);
         self.mark_file_status(&mut all);
 
         self.replace_suggestions_and_reset_overlay(all);
@@ -2571,12 +2587,12 @@ impl InputHandler {
     /// spawn-time context still matches the user's current buffer.
     ///
     /// On `Fresh`, the caller proceeds with the merge and uses the returned
-    /// live `current_word`. On `Stale`, the caller drops the results and
+    /// live context. On `Stale`, the caller drops the results and
     /// repaints to clear the loading indicator. On `PoisonedLock`, the caller
     /// returns without re-rendering — the next `parser.lock()` would just
     /// log-and-skip again.
     fn check_merge_staleness(&mut self, parser: &Arc<Mutex<TerminalParser>>) -> MergeFreshness {
-        let current_ctx = {
+        let (current_ctx, cwd) = {
             let p = match parser.lock() {
                 Ok(p) => p,
                 Err(e) => {
@@ -2593,9 +2609,9 @@ impl InputHandler {
             let state = p.state();
             let buffer = state.command_buffer().unwrap_or("");
             let cursor = state.buffer_cursor();
-            parse_command_context(buffer, cursor)
+            let cwd = state.cwd().cloned().unwrap_or_else(|| PathBuf::from("."));
+            (parse_command_context(buffer, cursor), cwd)
         };
-        let current_word = current_ctx.current_word.clone();
 
         if self.spawned_generation != self.buffer_generation {
             self.dynamic_ctx = None;
@@ -2609,7 +2625,10 @@ impl InputHandler {
         if stale {
             return MergeFreshness::Stale;
         }
-        MergeFreshness::Fresh { current_word }
+        MergeFreshness::Fresh {
+            ctx: current_ctx,
+            cwd,
+        }
     }
 
     /// Check for pending dynamic (script generator) results and merge them
@@ -2741,8 +2760,8 @@ impl InputHandler {
                 // cleanup guarantees.
                 self.dynamic_task = None;
             }
-            let current_word = match self.check_merge_staleness(parser) {
-                MergeFreshness::Fresh { current_word } => current_word,
+            let (ctx, cwd) = match self.check_merge_staleness(parser) {
+                MergeFreshness::Fresh { ctx, cwd } => (ctx, cwd),
                 MergeFreshness::Stale => {
                     self.dynamic_rx = None;
                     self.dynamic_ctx = None;
@@ -2770,7 +2789,7 @@ impl InputHandler {
             let extras = merge_dedup_against(&self.suggestions, dynamic_results);
             self.suggestions.extend(extras);
             let merged = std::mem::take(&mut self.suggestions);
-            let mut merged = self.rerank_live(&current_word, merged);
+            let mut merged = self.rerank_live(&ctx, &cwd, merged);
             self.mark_file_status(&mut merged);
             self.suggestions = merged;
             // The rerank above reorders self.suggestions in place, so any
@@ -5087,7 +5106,8 @@ mod tests {
 
         let substring = make_handler().with_match_mode(MatchMode::Substring);
         let ranked = substring.rerank_live(
-            "cl",
+            &parse_command_context("cl", 2),
+            Path::new("/"),
             vec![
                 command_suggestion("clone", None),
                 command_suggestion("calendar", None),
@@ -5106,7 +5126,8 @@ mod tests {
         // Contrast: the default fuzzy handler keeps the subsequence match.
         let fuzzy = make_handler();
         let ranked = fuzzy.rerank_live(
-            "cl",
+            &parse_command_context("cl", 2),
+            Path::new("/"),
             vec![
                 command_suggestion("clone", None),
                 command_suggestion("calendar", None),
@@ -5126,7 +5147,8 @@ mod tests {
         // branch both merge paths share.
         let handler = make_handler();
         let ranked = handler.rerank_live(
-            "",
+            &parse_command_context("", 0),
+            Path::new("/"),
             vec![
                 command_suggestion("zebra", None),
                 command_suggestion("alpha", None),

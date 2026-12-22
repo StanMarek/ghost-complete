@@ -72,9 +72,24 @@ pub struct FrecencyEntry {
 
 impl FrecencyEntry {
     /// Compute the actual (decayed) score at the current time.
-    fn actual_score(&self, now_secs: u64) -> f64 {
+    pub(crate) fn actual_score(&self, now_secs: u64) -> f64 {
         let elapsed_hours = (now_secs.saturating_sub(self.reference_secs)) as f64 / 3600.0;
         self.stored_score / 2.0_f64.powf(elapsed_hours / HALF_LIFE_HOURS)
+    }
+
+    /// Used once, at `at`.
+    pub(crate) fn first_at(at: u64) -> Self {
+        Self {
+            stored_score: 1.0,
+            reference_secs: at,
+        }
+    }
+
+    /// Used again: decay the score to `at`, then add 1.0, clamping to
+    /// `MAX_STORED_SCORE` to prevent any infinity drift.
+    pub(crate) fn record_at(&mut self, at: u64) {
+        self.stored_score = (self.actual_score(at) + 1.0).min(MAX_STORED_SCORE);
+        self.reference_secs = at;
     }
 }
 
@@ -139,7 +154,7 @@ impl std::fmt::Debug for FrecencyDb {
     }
 }
 
-fn now_secs() -> u64 {
+pub(crate) fn now_secs() -> u64 {
     SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
         .unwrap_or_default()
@@ -546,11 +561,7 @@ impl FrecencyDb {
                     reference_secs: now,
                 });
 
-            // Decay existing score to current time, then add 1.0, clamping
-            // to MAX_STORED_SCORE to prevent any infinity drift.
-            let actual = entry.actual_score(now);
-            entry.stored_score = (actual + 1.0).min(MAX_STORED_SCORE);
-            entry.reference_secs = now;
+            entry.record_at(now);
 
             inner.dirty_count += 1;
             if inner.dirty_count >= SAVE_EVERY {
@@ -621,6 +632,9 @@ impl FrecencyDb {
     /// command-position completions.
     pub fn boost_scores(&self, suggestions: &mut [Suggestion], command: Option<&str>) {
         let inner = self.lock_inner();
+        if inner.entries.is_empty() {
+            return;
+        }
         let now = now_secs();
         for suggestion in suggestions.iter_mut() {
             // History items are full commands — always keyed without command scope

@@ -26,6 +26,9 @@ pub struct CommandRecord {
     pub line: String,
     pub status: i32,
     pub duration_ms: u64,
+    /// The proxy's process ID, which tells sessions apart.
+    #[serde(default)]
+    pub session: u32,
 }
 
 /// Without the directory and the command line.
@@ -58,19 +61,22 @@ impl CommandLog {
         }
     }
 
-    pub fn append(&self, record: &CommandRecord) -> Result<()> {
+    /// Returns whether this is the first record, because there was no log yet
+    /// or [`forget`] deleted it.
+    pub fn append(&self, record: &CommandRecord) -> Result<bool> {
         let mut line = serde_json::to_vec(record)?;
         line.push(b'\n');
         std::fs::create_dir_all(&self.dir)
             .with_context(|| format!("can't create {}", self.dir.display()))?;
         let mut file = self.lock_current()?;
+        let is_first = file.metadata()?.len() == 0 && !self.dir.join(PREVIOUS_FILE).exists();
         if file.metadata()?.len() + line.len() as u64 > self.max_bytes {
             std::fs::rename(self.dir.join(FILE), self.dir.join(PREVIOUS_FILE))?;
             file = self.lock_current()?;
         }
         // At once, so that a reader never sees half of it.
         file.write_all(&line)?;
-        Ok(())
+        Ok(is_first)
     }
 
     /// Open and lock the current file. Another session may replace it between
@@ -149,6 +155,7 @@ mod tests {
             line: line.into(),
             status: 0,
             duration_ms: 5,
+            session: 1,
         }
     }
 
@@ -161,8 +168,8 @@ mod tests {
         let tmp = TempDir::new().unwrap();
         let log = CommandLog::in_dir(tmp.path().join("state"));
         assert!(log.load().is_empty());
-        log.append(&record("echo 'a\nb'")).unwrap();
-        log.append(&record("ls")).unwrap();
+        assert!(log.append(&record("echo 'a\nb'")).unwrap());
+        assert!(!log.append(&record("ls")).unwrap());
         assert_eq!(log.load()[0], record("echo 'a\nb'"));
         assert_eq!(lines(&log), ["echo 'a\nb'", "ls"]);
         let mode = std::fs::metadata(tmp.path().join("state").join(FILE))
