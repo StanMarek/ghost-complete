@@ -303,24 +303,14 @@ fn normalize(path: &Path) -> PathBuf {
 /// nothing the repository's own config says may run a program.
 async fn run_git_status(root: &Path) -> Result<Vec<u8>, StatusError> {
     let run = async {
-        let listed = git(
-            root,
-            &[
-                "config",
-                "--null",
-                "--show-scope",
-                "--name-only",
-                "--get-regexp",
-                r"^filter\..*\.(clean|process)$",
-            ],
-        )
-        .await?;
-        let filters_off = match listed.status.code() {
-            Some(0) => disable_repo_filters(&listed.stdout).ok_or(StatusError::Failed)?,
-            // No filters at all.
-            Some(1) => Vec::new(),
-            _ => return Err(failed(&listed)),
-        };
+        // All of it: `--get-regexp` would leave out names that are not valid
+        // in the user's locale.
+        let list = ["config", "--null", "--show-scope", "--name-only", "--list"];
+        let listed = git(root, &list).await?;
+        if !listed.status.success() {
+            return Err(failed(&listed));
+        }
+        let filters_off = disable_repo_filters(&listed.stdout).ok_or(StatusError::Failed)?;
         let mut args: Vec<&str> = vec![
             // Don't write the index behind the user's back.
             "--no-optional-locks",
@@ -380,13 +370,15 @@ fn failed(output: &std::process::Output) -> StatusError {
 /// Settings that turn off the content filters which the repository itself
 /// defines. The user's own, such as Git LFS in `~/.gitconfig`, keep working.
 ///
-/// `listed` holds NUL-terminated pairs of scope and key. `None` if a filter
-/// can't be turned off.
+/// `listed` holds NUL-terminated pairs of scope and key, for all settings.
+/// `None` if a filter can't be turned off.
 fn disable_repo_filters(listed: &[u8]) -> Option<Vec<String>> {
     let mut settings = Vec::new();
     let mut fields = listed.split(|b| *b == 0);
     while let (Some(scope), Some(key)) = (fields.next(), fields.next()) {
-        if matches!(scope, b"system" | b"global") {
+        let runs_a_program =
+            key.starts_with(b"filter.") && (key.ends_with(b".clean") || key.ends_with(b".process"));
+        if !runs_a_program || matches!(scope, b"system" | b"global") {
             continue;
         }
         let key = std::str::from_utf8(key).ok()?;
@@ -688,6 +680,23 @@ mod tests {
             cached(&root).await;
             assert!(!root.join("ran").exists(), "{key}");
         }
+    }
+
+    /// Git matches config keys by a regex, and `.` doesn't match an invalid
+    /// character where the locale is UTF-8. That only shows with such a locale,
+    /// so run it with `LC_ALL=en_US.UTF-8` too.
+    #[tokio::test]
+    async fn a_filter_whose_name_is_not_utf8_does_not_run_either() {
+        let (_tmp, root) = repo();
+        std::fs::write(root.join(".gitattributes"), b"* filter=e\xff\n").unwrap();
+        let mut config = std::fs::read(root.join(".git/config")).unwrap();
+        config.extend(b"[filter \"e\xff\"]\n\tclean = ");
+        config.extend(evil_script(&root).as_bytes());
+        config.push(b'\n');
+        std::fs::write(root.join(".git/config"), config).unwrap();
+        std::fs::write(root.join("clean"), "CLEAN\n").unwrap();
+        cached(&root).await;
+        assert!(!root.join("ran").exists());
     }
 
     #[test]
